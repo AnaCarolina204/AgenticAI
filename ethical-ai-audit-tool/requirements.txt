@@ -1,0 +1,16 @@
+# Núcleo de la arquitectura de grafos con estado (Stateful Graph Architecture)
+langgraph>=0.2.60
+
+# Contrato de herramientas (Tool / Function Calling) usado por los agentes
+langchain-core>=0.3.0
+
+# Ontología de comunicación y estado, validada estrictamente (Pydantic v2)
+pydantic>=2.7
+
+# --- Librerías de dominio para las métricas deterministas -----------------
+# No son necesarias para ejecutar el PoC de este bloque (las herramientas
+# en tools/ simulan su resultado de forma determinista). Se integran de
+# forma incremental en los próximos bloques de desarrollo:
+# fairlearn>=0.10          # FairnessAgent -> demographic_parity_difference
+# presidio-analyzer>=2.2   # PrivacyAgent  -> detección de entidades PII
+# great-expectations>=0.18 # AccountabilityAgent -> validación de calidad/linaje
