@@ -25,7 +25,24 @@ def run_demo_audit() -> dict:
 
     initial_input = {
         "dataset_reference": "datasets/credit_scoring_sample_v1.csv",
-        "dataset_metadata": {"sensitive_attribute": "gender", "rows": 10000, "columns": 24},
+        "dataset_metadata": {
+            "sensitive_attribute": "gender",
+            # Usados por FairnessAgent (Capa: Métricas Deterministas):
+            "outcome_column": "loan_approved",
+            "favorable_outcome": 1,
+            # Requeridos por la fórmula EEOC de Disparate Impact: en el CSV
+            # sintético 'M' tiene mayor tasa de aprobación que 'F'.
+            "privileged_group": "M",
+            "unprivileged_group": "F",
+            "proxy_feature_columns": "zip_code,income,credit_history_length",
+            "true_outcome_column": "actual_default",
+            "predicted_outcome_column": "loan_approved",
+            # Usados por PrivacyAgent (Capa: Métricas Deterministas):
+            "pii_text_columns": ["full_name", "email", "phone", "document_id"],
+            "quasi_identifiers": ["age", "gender", "zip_code"],
+            "rows": 120,
+            "columns": 12,
+        },
     }
 
     final_state = app.invoke(initial_input)

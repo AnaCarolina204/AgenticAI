@@ -7,10 +7,26 @@ langchain-core>=0.3.0
 # Ontología de comunicación y estado, validada estrictamente (Pydantic v2)
 pydantic>=2.7
 
-# --- Librerías de dominio para las métricas deterministas -----------------
-# No son necesarias para ejecutar el PoC de este bloque (las herramientas
-# en tools/ simulan su resultado de forma determinista). Se integran de
-# forma incremental en los próximos bloques de desarrollo:
-# fairlearn>=0.10          # FairnessAgent -> demographic_parity_difference
-# presidio-analyzer>=2.2   # PrivacyAgent  -> detección de entidades PII
+# --- Capa de Métricas Deterministas / Auditoría Cuantitativa (Fairness) ---
+# Cálculo de métricas matemáticas exactas sobre el dataset real -- sin
+# aleatoriedad ni simulación por hash.
+pandas>=2.2
+scipy>=1.11
+statsmodels>=0.14
+fairlearn>=0.10
+
+# --- Capa de Métricas Deterministas / Auditoría Cuantitativa (Privacy) ----
+# presidio-analyzer instala spaCy como dependencia, pero el MODELO de
+# idioma NO es un paquete pip -- requiere descarga aparte:
+#     python -m spacy download es_core_news_lg
+presidio-analyzer>=2.2
+# presidio-anonymizer no lo usa el motor de auditoría en tiempo de
+# ejecución (el auditor diagnostica y prescribe, no modifica datos); se
+# incluye porque las recetas de mitigación generadas por
+# generate_privacy_prescription lo referencian para que quien las ejecute
+# ya lo tenga disponible.
+presidio-anonymizer>=2.2
+
+# --- Librería de dominio pendiente para Accountability --------------------
+# Se integra de forma incremental en el próximo bloque de desarrollo:
 # great-expectations>=0.18 # AccountabilityAgent -> validación de calidad/linaje

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
+from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -58,6 +59,16 @@ class AgentCommunicationMessage(BaseModel):
     # `risk_level`. Es obligatoria (ver validador) porque un hallazgo sin
     # razonamiento explícito no es auditable por un humano.
     reasoning_chain: list[str] = Field(default_factory=list)
+
+    # Snippet de mitigación determinista (ej. Fairlearn), producido
+    # exclusivamente por un motor de PRESCRIPCIÓN (ej. criterio "Reducción
+    # de Prejuicios") -- nunca se ejecuta automáticamente ni modifica datos;
+    # es texto para que un humano lo revise y aplique. Se declara como
+    # campo explícito (no como entrada libre en `description`) para que
+    # `extra="forbid"` lo siga rechazando si llega mal formado, en vez de
+    # aceptarlo silenciosamente. Los hallazgos de medición (no prescriptivos)
+    # simplemente lo dejan en `None`.
+    remediation_recipe: Optional[str] = None
 
     @field_validator("reasoning_chain")
     @classmethod
