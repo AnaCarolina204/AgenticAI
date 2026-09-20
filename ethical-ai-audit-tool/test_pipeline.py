@@ -1,4 +1,4 @@
-"""QA: prueba end-to-end de FairnessAgent y PrivacyAgent sobre el dataset sintético.
+"""QA: prueba aislada de los cuatro agentes sobre el dataset real.
 
 No es un test de pytest -- es un script standalone pensado para correrse
 manualmente y leer su salida en consola.
@@ -15,8 +15,10 @@ import os
 import sys
 from typing import Any, Callable
 
+from ethical_audit.agents.accountability_agent import accountability_agent_node
 from ethical_audit.agents.fairness_agent import fairness_agent_node
 from ethical_audit.agents.privacy_agent import privacy_agent_node
+from ethical_audit.agents.transparency_agent import transparency_agent_node
 from ethical_audit.ontology.messages import AgentCommunicationMessage
 from ethical_audit.ontology.state import AuditState
 
@@ -27,12 +29,18 @@ DATASET_REFERENCE = "datasets/credit_scoring_sample_v1.csv"
 # `run_demo_audit()`, para que un cambio futuro en el dataset de demo de
 # main.py no rompa silenciosamente esta prueba de QA.
 DATASET_METADATA: dict[str, Any] = {
+    "data_source": "credit_scoring_sample_v1.csv",
+    "collection_date": "2026-01-15",
+    "dataset_owner": "Ethical AI Audit Team",
+    "informed_consent": True,
     "sensitive_attribute": "gender",
     "outcome_column": "loan_approved",
+    "target_column": "loan_approved",
     "favorable_outcome": 1,
     "privileged_group": "M",
     "unprivileged_group": "F",
     "proxy_feature_columns": "zip_code,income,credit_history_length",
+    "feature_columns": ["zip_code", "income", "credit_history_length", "age"],
     "true_outcome_column": "actual_default",
     "predicted_outcome_column": "loan_approved",
     "pii_text_columns": ["full_name", "email", "phone", "document_id"],
@@ -115,17 +123,8 @@ def _run_agent(
 
 
 def _prescription_status(message: AgentCommunicationMessage) -> str:
-    """
-    COMPLIANT/REQUIRES_MITIGATION no es un campo propio del contrato de
-    mensajes -- se deriva de si el hallazgo trae receta de mitigación
-    adjunta (`remediation_recipe`), que solo lo tienen los criterios de
-    prescripción (Reducción de Prejuicios, Privacy Prescription).
-    """
+    """Deriva el estado de mitigación del campo común de recetas."""
     return "REQUIRES_MITIGATION" if message.remediation_recipe else "COMPLIANT"
-
-
-def _is_prescription_message(message: AgentCommunicationMessage) -> bool:
-    return message.metric_name.endswith("_violation_count")
 
 
 def _print_table(headers: list[str], rows: list[list[str]]) -> None:
@@ -141,38 +140,34 @@ def _print_table(headers: list[str], rows: list[list[str]]) -> None:
 
 
 def _print_summary(
-    fairness_messages: list[AgentCommunicationMessage],
-    privacy_messages: list[AgentCommunicationMessage],
+    messages_by_pillar: dict[str, list[AgentCommunicationMessage]],
 ) -> None:
-    print("\n=== RESUMEN DE MÉTRICAS ===\n")
+    print("\n=== RESUMEN CONSOLIDADO DE MÉTRICAS ===\n")
 
     headers = ["Pilar", "Criterio", "Valor", "Riesgo", "Estado"]
     rows: list[list[str]] = []
-    for pillar_name, messages in (("Fairness", fairness_messages), ("Privacy", privacy_messages)):
+    all_messages: list[AgentCommunicationMessage] = []
+    for pillar_name, messages in messages_by_pillar.items():
+        all_messages.extend(messages)
         for message in messages:
-            is_prescription = _is_prescription_message(message)
-            status = _prescription_status(message) if is_prescription else "-"
             rows.append(
                 [
                     pillar_name,
                     message.metric_name,
                     f"{message.metric_value:.4f}",
                     message.risk_level.value,
-                    status,
+                    _prescription_status(message) if message.remediation_recipe else "-",
                 ]
             )
 
     if rows:
         _print_table(headers, rows)
     else:
-        print("(sin mensajes -- ambos agentes fallaron antes de producir hallazgos)")
+        print("(sin mensajes -- los agentes fallaron antes de producir hallazgos)")
 
     print("\n=== RECETAS DE MITIGACIÓN (remediation_recipe) ===\n")
-    prescription_messages = [
-        message for message in (fairness_messages + privacy_messages) if _is_prescription_message(message)
-    ]
     any_recipe_printed = False
-    for message in prescription_messages:
+    for message in all_messages:
         if message.remediation_recipe:
             any_recipe_printed = True
             print(f"--- {message.ethical_dimension.value} ({message.risk_level.value}) ---")
@@ -185,7 +180,7 @@ def _print_summary(
 
 
 def main() -> int:
-    print(f"=== QA PIPELINE: Fairness + Privacy sobre '{DATASET_REFERENCE}' ===\n")
+    print(f"=== QA PIPELINE: 4 PILARES sobre '{DATASET_REFERENCE}' ===\n")
 
     dataset_ok = check_dataset_exists()
     if not dataset_ok:
@@ -196,22 +191,24 @@ def main() -> int:
 
     state = _build_state()
 
-    print("--- Ejecutando FairnessAgent ---")
-    fairness_messages, fairness_errors = _run_agent("FairnessAgent", fairness_agent_node, state)
-    print(f"{len(fairness_messages)} hallazgo(s) generado(s).\n")
+    agent_specs: list[tuple[str, Callable[[AuditState], dict[str, Any]]]] = [
+        ("FairnessAgent", fairness_agent_node),
+        ("PrivacyAgent", privacy_agent_node),
+        ("AccountabilityAgent", accountability_agent_node),
+        ("TransparencyAgent", transparency_agent_node),
+    ]
+    messages_by_pillar: dict[str, list[AgentCommunicationMessage]] = {}
+    all_errors: list[str] = []
+    for agent_name, node_fn in agent_specs:
+        print(f"--- Ejecutando {agent_name} ---")
+        messages, errors = _run_agent(agent_name, node_fn, state)
+        messages_by_pillar[agent_name.removesuffix("Agent")] = messages
+        all_errors.extend(errors)
+        print(f"{len(messages)} hallazgo(s) generado(s).\n")
 
-    privacy_messages: list[AgentCommunicationMessage] = []
-    privacy_errors: list[str] = []
-    if spacy_ok:
-        print("--- Ejecutando PrivacyAgent ---")
-        privacy_messages, privacy_errors = _run_agent("PrivacyAgent", privacy_agent_node, state)
-        print(f"{len(privacy_messages)} hallazgo(s) generado(s).\n")
-    else:
-        print("--- PrivacyAgent OMITIDO (falta el modelo spaCy) ---\n")
+    _print_summary(messages_by_pillar)
 
-    _print_summary(fairness_messages, privacy_messages)
-
-    has_failures = bool(fairness_errors) or bool(privacy_errors) or not spacy_ok
+    has_failures = bool(all_errors) or not spacy_ok
     print("\n=== RESULTADO ===")
     print("FALLÓ" if has_failures else "OK")
 

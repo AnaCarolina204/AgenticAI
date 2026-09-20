@@ -26,10 +26,10 @@ def build_audit_graph():
     """
     Construye y compila el grafo dirigido con estado (Stateful Graph).
 
-    Topología:
-        START -> supervisor
-        supervisor --(fan-out condicional)--> {fairness, transparency,
-                                                 accountability, privacy}_agent
+        Topología end-to-end:
+            START -> supervisor
+            supervisor --(fan-out condicional)--> {fairness, privacy,
+                                                     accountability, transparency}_agent
         cada *_agent -> consolidator   (fan-in: LangGraph solo ejecuta
                                          `consolidator` cuando TODOS los
                                          agentes despachados terminaron su
@@ -37,11 +37,14 @@ def build_audit_graph():
                                          manual)
         consolidator -> END
 
-    Se usa `add_conditional_edges` (en vez de 4 `add_edge` fijos desde
+        Se usa `add_conditional_edges` (en vez de 4 `add_edge` fijos desde
     supervisor) para que el fan-out esté gobernado por la decisión de
     negocio del Supervisor (`route_to_specialists`) y no hardcodeado en la
     topología -- una auditoría parcial futura (ej. solo Privacy) solo
     requiere cambiar `pending_dimensions`, no el grafo.
+
+        `AuditState.messages` usa `operator.add` como reducer, por lo que los
+        cuatro resultados escritos en paralelo se concatenan antes del fan-in.
     """
     graph = StateGraph(AuditState)
 

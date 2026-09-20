@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
+from typing import Any, Optional
 
 import joblib
 import numpy as np
@@ -95,7 +95,7 @@ def _mean_absolute_shap_values(shap_values: Any) -> np.ndarray:
 
 @tool
 def calculate_model_explainability(
-    dataset_path: str, target_column: str, model_path: str = None
+    dataset_path: str, target_column: str, model_path: Optional[str] = None
 ) -> dict[str, Any]:
     """Calcula importancia SHAP con un modelo cargado o un Random Forest subrogado."""
     df = load_dataset(dataset_path)
