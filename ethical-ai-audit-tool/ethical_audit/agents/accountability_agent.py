@@ -4,62 +4,110 @@ from __future__ import annotations
 import logging
 
 from ..common.risk_classification import classify_risk_level
-from ..ontology.enums import AgentRole, EthicalDimension
+from ..ontology.enums import AgentRole, EthicalDimension, RiskLevel
 from ..ontology.messages import AgentCommunicationMessage, MessageHeader
 from ..ontology.state import AuditState
-from ..tools.accountability_tools import calculate_data_quality_score
+from ..tools.accountability_tools import (
+    check_data_completeness,
+    check_data_integrity,
+    generate_accountability_prescription,
+)
 from .common import audit_node_guard, generate_reasoning_chain
 
 logger = logging.getLogger(__name__)
 
-# Umbral mínimo de calidad/trazabilidad de datos exigido (90% de
-# "Expectations" superadas) para considerar el dataset suficientemente
-# gobernado como para sustentar decisiones responsables sobre él.
-DATA_QUALITY_THRESHOLD = 0.90
+COMPLETENESS_THRESHOLD = 0.05
+INTEGRITY_THRESHOLD = 0.05
 
 
 @audit_node_guard(AgentRole.ACCOUNTABILITY_AGENT)
 def accountability_agent_node(state: AuditState) -> dict:
-    """Evalúa calidad, completitud y linaje de los datos como condición
-    habilitante para poder atribuir responsabilidad sobre decisiones basadas en ellos."""
-    suite = state.dataset_metadata.get("expectation_suite", "default_suite")
-
-    tool_result = calculate_data_quality_score.invoke(
-        {"dataset_reference": state.dataset_reference, "expectation_suite": suite}
+    """Evalúa completitud, integridad y prescribe mitigaciones deterministas."""
+    completeness = check_data_completeness.invoke({"dataset_path": state.dataset_reference})
+    integrity = check_data_integrity.invoke({"dataset_path": state.dataset_reference})
+    prescription = generate_accountability_prescription.invoke(
+        {"completeness_result": completeness, "integrity_result": integrity}
     )
 
-    metric_value = tool_result["metric_value"]
-    risk_level = classify_risk_level(metric_value, DATA_QUALITY_THRESHOLD, higher_is_worse=False)
-
-    reasoning_chain = generate_reasoning_chain(
-        dimension_label="Responsabilidad (Accountability)",
-        metric_name=tool_result["metric_name"],
-        metric_value=metric_value,
-        threshold=DATA_QUALITY_THRESHOLD,
-        risk_level=risk_level.value,
+    completeness_rate = float(completeness.get("metric_value", 1.0))
+    missing_rate = 1.0 - completeness_rate
+    completeness_risk = classify_risk_level(
+        missing_rate, COMPLETENESS_THRESHOLD, higher_is_worse=True
     )
+    integrity_risk = (
+        classify_risk_level(
+            integrity.get("duplicate_rate", 0.0), INTEGRITY_THRESHOLD, higher_is_worse=True
+        )
+        if not integrity.get("alerts")
+        else RiskLevel.HIGH
+    )
+    prescription_risk = RiskLevel.LOW if prescription["status"] == "COMPLIANT" else RiskLevel.HIGH
 
-    message = AgentCommunicationMessage(
-        header=MessageHeader(
-            sender=AgentRole.ACCOUNTABILITY_AGENT,
-            receiver=AgentRole.SUPERVISOR,
-            correlation_id=state.audit_id,
+    header = MessageHeader(
+        sender=AgentRole.ACCOUNTABILITY_AGENT,
+        receiver=AgentRole.SUPERVISOR,
+        correlation_id=state.audit_id,
+    )
+    messages = [
+        AgentCommunicationMessage(
+            header=header,
+            ethical_dimension=EthicalDimension.ACCOUNTABILITY,
+            risk_level=completeness_risk,
+            metric_name="Data_Completeness",
+            metric_value=float(completeness_rate),
+            reference_threshold=1.0 - COMPLETENESS_THRESHOLD,
+            description=(
+                f"Completitud global de {completeness_rate * 100:.2f}%; "
+                f"{len(completeness['alerts'])} columna(s) superan 5% de nulos."
+            ),
+            reasoning_chain=generate_reasoning_chain(
+                dimension_label="Responsabilidad (Completitud de datos)",
+                metric_name="Data_Completeness",
+                metric_value=completeness_rate,
+                threshold=1.0 - COMPLETENESS_THRESHOLD,
+                risk_level=completeness_risk.value,
+            ),
         ),
-        ethical_dimension=EthicalDimension.ACCOUNTABILITY,
-        risk_level=risk_level,
-        metric_name=tool_result["metric_name"],
-        metric_value=metric_value,
-        reference_threshold=DATA_QUALITY_THRESHOLD,
-        description=(
-            f"Suite de validación '{tool_result['expectation_suite']}' con tasa de éxito "
-            f"de {metric_value * 100:.1f}%."
+        AgentCommunicationMessage(
+            header=header,
+            ethical_dimension=EthicalDimension.ACCOUNTABILITY,
+            risk_level=integrity_risk,
+            metric_name="Data_Integrity",
+            metric_value=float(integrity["duplicate_rate"]),
+            reference_threshold=INTEGRITY_THRESHOLD,
+            description=(
+                f"Tasa de duplicados de {integrity['duplicate_rate'] * 100:.2f}%; "
+                f"{len(integrity['alerts'])} alerta(s) de integridad detectada(s)."
+            ),
+            reasoning_chain=generate_reasoning_chain(
+                dimension_label="Responsabilidad (Integridad de datos)",
+                metric_name="Data_Integrity",
+                metric_value=float(integrity["duplicate_rate"]),
+                threshold=INTEGRITY_THRESHOLD,
+                risk_level=integrity_risk.value,
+            ),
         ),
-        reasoning_chain=reasoning_chain,
-    )
+        AgentCommunicationMessage(
+            header=header,
+            ethical_dimension=EthicalDimension.ACCOUNTABILITY,
+            risk_level=prescription_risk,
+            metric_name="Accountability_Prescription",
+            metric_value=float(len(prescription["violations"])),
+            reference_threshold=0.0,
+            description=prescription["executive_summary"],
+            reasoning_chain=[
+                "1. Dimensión ética evaluada: Responsabilidad (prescripción de gobierno de datos).",
+                "2. Se combinaron las alertas de Data_Completeness y Data_Integrity.",
+                f"3. Violaciones detectadas: {len(prescription['violations'])}.",
+                f"4. Estado de mitigación: {prescription['status']}.",
+            ],
+            remediation_recipe=prescription["code_recipe"],
+        ),
+    ]
 
-    logger.info("ACCOUNTABILITY_AGENT: riesgo=%s métrica=%s", risk_level.value, metric_value)
+    logger.info("ACCOUNTABILITY_AGENT: mensajes=%d", len(messages))
 
     return {
-        "messages": [message],
+        "messages": messages,
         "completed_dimensions": [EthicalDimension.ACCOUNTABILITY],
     }

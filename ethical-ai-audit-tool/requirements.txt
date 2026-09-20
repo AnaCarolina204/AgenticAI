@@ -14,6 +14,8 @@ pandas>=2.2
 scipy>=1.11
 statsmodels>=0.14
 fairlearn>=0.10
+scikit-learn>=1.4
+shap>=0.45
 
 # --- Capa de Métricas Deterministas / Auditoría Cuantitativa (Privacy) ----
 # presidio-analyzer instala spaCy como dependencia, pero el MODELO de
