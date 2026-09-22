@@ -9,28 +9,22 @@ try:
 except ImportError:
     from ethical_audit.graph.build_graph import build_audit_graph
 
+try:
+    from config.audit_config import DEFAULT_CONFIG
+except ImportError:  # pragma: no cover - fallback si el paquete config no está en sys.path
+    import os
+    import sys
+
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from config.audit_config import DEFAULT_CONFIG
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-DATASET_REFERENCE = "datasets/credit_scoring_sample_v1.csv"
-
-DATASET_METADATA = {
-    "data_source": "credit_scoring_sample_v1.csv",
-    "collection_date": "2026-01-15",
-    "dataset_owner": "Ethical AI Audit Team",
-    "informed_consent": True,
-    "sensitive_attribute": "gender",
-    "outcome_column": "loan_approved",
-    "target_column": "loan_approved",
-    "favorable_outcome": 1,
-    "privileged_group": "M",
-    "unprivileged_group": "F",
-    "proxy_feature_columns": "zip_code,income,credit_history_length",
-    "feature_columns": ["zip_code", "income", "credit_history_length", "age"],
-    "true_outcome_column": "actual_default",
-    "predicted_outcome_column": "loan_approved",
-    "pii_text_columns": ["full_name", "email", "phone", "document_id"],
-    "quasi_identifiers": ["age", "gender", "zip_code"],
-}
+# Rutas y metadatos de la auditoría de demo -- ahora derivados de la única
+# fuente de verdad en `config/audit_config.py` (antes se escribían a mano en
+# este diccionario).
+DATASET_REFERENCE = DEFAULT_CONFIG.dataset_path
+DATASET_METADATA = DEFAULT_CONFIG.to_dataset_metadata()
 
 
 def run_demo_audit() -> dict:
