@@ -11,6 +11,7 @@ from ..tools.accountability_tools import (
     check_data_completeness,
     check_data_integrity,
     generate_accountability_prescription,
+    run_expectation_suite,
 )
 from .common import audit_node_guard, generate_reasoning_chain
 
@@ -18,6 +19,10 @@ logger = logging.getLogger(__name__)
 
 COMPLETENESS_THRESHOLD = 0.05
 INTEGRITY_THRESHOLD = 0.05
+# Piso de éxito exigido a la suite de Great Expectations (contrato de
+# esquema): por debajo de 95% de expectativas cumplidas, el dataset no
+# respeta el contrato declarado en `dataset_metadata`.
+GE_SUCCESS_RATE_THRESHOLD = 0.95
 
 
 @audit_node_guard(AgentRole.ACCOUNTABILITY_AGENT)
@@ -25,6 +30,10 @@ def accountability_agent_node(state: AuditState) -> dict:
     """Evalúa completitud, integridad y prescribe mitigaciones deterministas."""
     completeness = check_data_completeness.invoke({"dataset_path": state.dataset_reference})
     integrity = check_data_integrity.invoke({"dataset_path": state.dataset_reference})
+    expected_columns = state.dataset_metadata.get("expected_columns")
+    ge_suite = run_expectation_suite.invoke(
+        {"dataset_path": state.dataset_reference, "expected_columns": expected_columns}
+    )
     prescription = generate_accountability_prescription.invoke(
         {"completeness_result": completeness, "integrity_result": integrity}
     )
@@ -42,6 +51,11 @@ def accountability_agent_node(state: AuditState) -> dict:
         else RiskLevel.HIGH
     )
     prescription_risk = RiskLevel.LOW if prescription["status"] == "COMPLIANT" else RiskLevel.HIGH
+
+    ge_success_rate = float(ge_suite["metric_value"])
+    ge_risk = classify_risk_level(
+        ge_success_rate, GE_SUCCESS_RATE_THRESHOLD, higher_is_worse=False
+    )
 
     header = MessageHeader(
         sender=AgentRole.ACCOUNTABILITY_AGENT,
@@ -85,6 +99,27 @@ def accountability_agent_node(state: AuditState) -> dict:
                 metric_value=float(integrity["duplicate_rate"]),
                 threshold=INTEGRITY_THRESHOLD,
                 risk_level=integrity_risk.value,
+            ),
+        ),
+        AgentCommunicationMessage(
+            header=header,
+            ethical_dimension=EthicalDimension.ACCOUNTABILITY,
+            risk_level=ge_risk,
+            metric_name=ge_suite["metric_name"],
+            metric_value=ge_success_rate,
+            reference_threshold=GE_SUCCESS_RATE_THRESHOLD,
+            description=(
+                f"Suite de Great Expectations: {ge_suite['successful_expectations']}/"
+                f"{ge_suite['evaluated_expectations']} expectativas cumplidas "
+                f"({ge_success_rate * 100:.2f}%); {len(ge_suite['failed_expectations'])} "
+                "incumplida(s)."
+            ),
+            reasoning_chain=generate_reasoning_chain(
+                dimension_label="Responsabilidad (Contrato de esquema, Great Expectations)",
+                metric_name=ge_suite["metric_name"],
+                metric_value=ge_success_rate,
+                threshold=GE_SUCCESS_RATE_THRESHOLD,
+                risk_level=ge_risk.value,
             ),
         ),
         AgentCommunicationMessage(
