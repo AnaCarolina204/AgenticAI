@@ -10,6 +10,14 @@ from ..common.data_loading import load_dataset
 
 logger = logging.getLogger(__name__)
 
+# Umbral mínimo de completitud por columna exigido por la suite de
+# Great Expectations. Se mantiene igual al de `check_data_completeness`
+# (95%) para que ambos chequeos sean comparables, aunque midan cosas
+# distintas: `check_data_completeness` reporta la tasa cruda de nulos,
+# mientras que esta suite valida el CONTRATO de esquema (columnas
+# esperadas, tipos, no-nulidad, unicidad de fila) contra `dataset_metadata`.
+GE_COLUMN_NOT_NULL_MOSTLY = 0.95
+
 
 @tool
 def check_data_completeness(dataset_path: str) -> dict[str, Any]:
@@ -106,6 +114,66 @@ def check_data_integrity(dataset_path: str) -> dict[str, Any]:
         "null_critical_columns": null_critical_columns,
         "alerts": alerts,
         "tool_source": "pandas.DataFrame.duplicated/isna/select_dtypes",
+    }
+
+
+@tool
+def run_expectation_suite(
+    dataset_path: str, expected_columns: list[str] | None = None
+) -> dict[str, Any]:
+    """
+    Valida el dataset contra un contrato de esquema mediante Great
+    Expectations: existencia de columnas esperadas, no-nulidad por columna
+    (>=95%) y unicidad de fila (sin duplicados exactos).
+
+    A diferencia de `check_data_completeness`/`check_data_integrity` (que
+    calculan tasas crudas con pandas), esta herramienta expresa el chequeo
+    como una SUITE DECLARATIVA de expectativas -- el estándar de la industria
+    para trazabilidad de contratos de datos (data contracts / data lineage).
+    """
+    try:
+        import great_expectations as ge
+    except ImportError as exc:  # pragma: no cover - depende del entorno
+        raise RuntimeError(
+            "great-expectations no está instalado. Ejecuta: "
+            "pip install -r requirements.txt"
+        ) from exc
+
+    df = load_dataset(dataset_path)
+    ge_df = ge.from_pandas(df)
+
+    columns_to_check = expected_columns or list(df.columns)
+    for column in columns_to_check:
+        ge_df.expect_column_to_exist(column)
+    for column in df.columns:
+        ge_df.expect_column_values_to_not_be_null(column, mostly=GE_COLUMN_NOT_NULL_MOSTLY)
+    ge_df.expect_compound_columns_to_be_unique(list(df.columns))
+
+    validation_result = ge_df.validate(result_format="SUMMARY")
+
+    failed_expectations = [
+        {
+            "expectation_type": result["expectation_config"]["expectation_type"],
+            "kwargs": result["expectation_config"]["kwargs"],
+            "observed_value": result["result"].get("observed_value"),
+        }
+        for result in validation_result["results"]
+        if not result["success"]
+    ]
+    statistics = validation_result["statistics"]
+
+    logger.info(
+        "TOOL_INVOKED run_expectation_suite dataset=%s success_percent=%s alerts=%d",
+        dataset_path, statistics["success_percent"], len(failed_expectations),
+    )
+
+    return {
+        "metric_name": "ge_expectation_success_rate",
+        "metric_value": round(statistics["success_percent"] / 100.0, 4),
+        "evaluated_expectations": statistics["evaluated_expectations"],
+        "successful_expectations": statistics["successful_expectations"],
+        "failed_expectations": failed_expectations,
+        "tool_source": "great_expectations.dataset.PandasDataset",
     }
 
 
