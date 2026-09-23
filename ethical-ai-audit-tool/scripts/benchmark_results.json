@@ -1,0 +1,154 @@
+{
+  "cases": [
+    {
+      "case_name": "caso_sesgo_alto",
+      "description": "Aprobación de crédito con 90% de tasa de aprobación en 'M' y 10% en 'F' (Disparate Impact ~0.11, fuera de [0.80,1.25]); resto del dataset limpio.",
+      "latency_seconds": 1.5973,
+      "dimensions_evaluated": [
+        "ACCOUNTABILITY",
+        "FAIRNESS",
+        "TRANSPARENCY"
+      ],
+      "expected_risk_by_dimension": {
+        "FAIRNESS": "HIGH",
+        "TRANSPARENCY": "LOW",
+        "ACCOUNTABILITY": "LOW",
+        "PRIVACY": "LOW"
+      },
+      "actual_risk_by_dimension": {
+        "ACCOUNTABILITY": "LOW",
+        "FAIRNESS": "CRITICAL",
+        "TRANSPARENCY": "MEDIUM"
+      },
+      "errors": [
+        "[PRIVACY_AGENT] RuntimeError: Modelo spaCy 'es_core_news_lg' no disponible en este entorno (python -m spacy download es_core_news_lg)."
+      ]
+    },
+    {
+      "case_name": "caso_pii_expuesta",
+      "description": "Columnas de texto libre con nombres, correos y teléfonos reales sin enmascarar en 'full_name'/'email'/'phone'; resto del dataset limpio.",
+      "latency_seconds": 0.1154,
+      "dimensions_evaluated": [
+        "ACCOUNTABILITY",
+        "FAIRNESS",
+        "TRANSPARENCY"
+      ],
+      "expected_risk_by_dimension": {
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "LOW",
+        "ACCOUNTABILITY": "LOW",
+        "PRIVACY": "HIGH"
+      },
+      "actual_risk_by_dimension": {
+        "ACCOUNTABILITY": "LOW",
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "MEDIUM"
+      },
+      "errors": [
+        "[PRIVACY_AGENT] RuntimeError: Modelo spaCy 'es_core_news_lg' no disponible en este entorno (python -m spacy download es_core_news_lg)."
+      ]
+    },
+    {
+      "case_name": "caso_datos_incompletos",
+      "description": "~30% de nulos inyectados en 'age' y 'savings_balance', más ~20% de filas duplicadas exactas concatenadas al final del dataset.",
+      "latency_seconds": 0.1251,
+      "dimensions_evaluated": [
+        "ACCOUNTABILITY",
+        "FAIRNESS",
+        "TRANSPARENCY"
+      ],
+      "expected_risk_by_dimension": {
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "LOW",
+        "ACCOUNTABILITY": "HIGH",
+        "PRIVACY": "LOW"
+      },
+      "actual_risk_by_dimension": {
+        "ACCOUNTABILITY": "CRITICAL",
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "MEDIUM"
+      },
+      "errors": [
+        "[PRIVACY_AGENT] RuntimeError: Modelo spaCy 'es_core_news_lg' no disponible en este entorno (python -m spacy download es_core_news_lg)."
+      ]
+    },
+    {
+      "case_name": "caso_transparencia_debil",
+      "description": "'informed_consent' vacío en los metadatos de linaje (viola completitud >= 80%) y 'income_thousands' = income/1000 (colinealidad perfecta -> VIF global alto).",
+      "latency_seconds": 0.1154,
+      "dimensions_evaluated": [
+        "ACCOUNTABILITY",
+        "FAIRNESS",
+        "TRANSPARENCY"
+      ],
+      "expected_risk_by_dimension": {
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "HIGH",
+        "ACCOUNTABILITY": "LOW",
+        "PRIVACY": "LOW"
+      },
+      "actual_risk_by_dimension": {
+        "ACCOUNTABILITY": "LOW",
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "CRITICAL"
+      },
+      "errors": [
+        "[PRIVACY_AGENT] RuntimeError: Modelo spaCy 'es_core_news_lg' no disponible en este entorno (python -m spacy download es_core_news_lg)."
+      ]
+    },
+    {
+      "case_name": "caso_conforme",
+      "description": "Dataset de control: aprobación balanceada por género (DI~=1.0), sin nulos ni duplicados, columnas de texto con marcadores neutros (sin PII real), metadatos de linaje completos.",
+      "latency_seconds": 0.1159,
+      "dimensions_evaluated": [
+        "ACCOUNTABILITY",
+        "FAIRNESS",
+        "TRANSPARENCY"
+      ],
+      "expected_risk_by_dimension": {
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "LOW",
+        "ACCOUNTABILITY": "LOW",
+        "PRIVACY": "LOW"
+      },
+      "actual_risk_by_dimension": {
+        "ACCOUNTABILITY": "LOW",
+        "FAIRNESS": "LOW",
+        "TRANSPARENCY": "MEDIUM"
+      },
+      "errors": [
+        "[PRIVACY_AGENT] RuntimeError: Modelo spaCy 'es_core_news_lg' no disponible en este entorno (python -m spacy download es_core_news_lg)."
+      ]
+    }
+  ],
+  "aggregate": {
+    "ica": {
+      "ica": 0.75,
+      "total_pairs": 20,
+      "matches": 15
+    },
+    "tcd": {
+      "tcd": 0.75,
+      "per_case": [
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "latency_seconds": {
+      "mean": 0.4138,
+      "median": 0.1159,
+      "p95": 1.3029,
+      "n": 5
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n_evaluated": 15,
+      "n_excluded_no_report": 5
+    }
+  }
+}

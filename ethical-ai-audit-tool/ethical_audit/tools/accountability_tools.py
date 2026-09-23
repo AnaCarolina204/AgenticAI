@@ -196,7 +196,10 @@ def generate_accountability_prescription(
 
     affected_columns = [alert["column"] for alert in completeness_alerts]
     columns_literal = ", ".join(repr(column) for column in affected_columns)
-    recipe = f'''import pandas as pd
+    recipe = f'''# Estándar incumplido: ISO/IEC 42001 (AI management system -- controles de
+# calidad de datos) y NIST AI RMF (funciones Map/Measure -- calidad de datos
+# y de entrada).
+import pandas as pd
 
 dataset_path = "path/to/dataset.csv"
 
@@ -222,7 +225,10 @@ df.to_csv("dataset_clean.csv", index=False)
     summary = (
         f"Se detectaron {len(failures)} alerta(s) de calidad/integridad. "
         "Se recomienda imputar nulos según el tipo de columna y eliminar filas duplicadas; "
-        "la receta se entrega para revisión y ejecución controlada."
+        "la receta se entrega para revisión y ejecución controlada. "
+        "Estándares de referencia: ISO/IEC 42001 (AI management system -- controles de "
+        "calidad de datos) y NIST AI RMF (funciones Map/Measure -- calidad de datos y "
+        "de entrada)."
     )
     return {
         "status": "REQUIRES_MITIGATION",

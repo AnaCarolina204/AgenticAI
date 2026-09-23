@@ -23,6 +23,55 @@ cuenta** -- la prescripción es texto para que un humano la revise y la
 aplique de forma controlada. Esta separación (diagnóstico automático /
 remediación humana) es la decisión de diseño central del proyecto.
 
+## Funciones opcionales con LLM (Claude)
+
+La herramienta es 100% determinista por defecto: ninguna auditoría depende
+de un LLM. Opcionalmente (`ethical_audit/llm/`), y solo si se configura una
+clave de Anthropic, se pueden activar dos funciones adicionales:
+
+- **Narrativa enriquecida de hallazgos**: una explicación en lenguaje
+  natural, para lectores no técnicos, de un hallazgo ya calculado.
+- **Chat sobre el reporte**: `python chat_with_report.py` ejecuta la
+  auditoría de demo y abre una conversación en la terminal para preguntar
+  sobre el `final_report` generado (ej. "¿por qué Fairness quedó en
+  riesgo alto?").
+
+Para activarlas: copia `.env.example` a `.env` y completa
+`ANTHROPIC_API_KEY`. Si la clave no está configurada, ambas funciones
+quedan desactivadas (la narrativa se omite en silencio, el chat falla con
+un mensaje explicativo) y el resto del sistema funciona exactamente igual.
+
+En ningún caso el LLM decide ni modifica `risk_level` ni ninguna métrica:
+esos valores siempre vienen del motor determinista (`classify_risk_level`).
+El LLM solo explica o conversa sobre datos ya calculados -- coherente con
+la filosofía "Auditor, no Corrector": tampoco puede modificar el dataset o
+el modelo auditado.
+
+## Interfaz de resultados: chat conversacional en lugar de dashboard visual
+
+Esta entrega expone los resultados de la auditoría mediante
+`python chat_with_report.py` (`ReportChatAgent`, ver
+`ethical_audit/llm/`): una conversación en lenguaje natural sobre el
+`final_report` ya calculado, en vez de un dashboard gráfico con
+widgets/paneles.
+
+Es una decisión de interfaz deliberada, no una limitación de alcance. La
+salida de la auditoría (hallazgos estructurados por dimensión más una
+`remediation_recipe` textual por cada violación) es, por naturaleza,
+explicativa y textual -- coherente con la filosofía "Auditor, no
+Corrector": el sistema diagnostica y explica, no ejecuta acciones. Un chat
+le permite a un interesado no técnico preguntar directamente sobre el
+reporte (ej. "¿por qué el riesgo de fairness quedó en HIGH?") y recibir una
+respuesta en lenguaje natural anclada en las métricas ya calculadas, en vez
+de tener que leer el JSON crudo o navegar controles de un dashboard para
+llegar al mismo dato.
+
+`final_report` es JSON bien estructurado (`audit_id`, `dimensions_evaluated`,
+`risk_by_dimension`, `findings`, `errors`, ...), así que un dashboard
+gráfico futuro (ej. Streamlit o Gradio) podría construirse encima de él sin
+tocar el motor de auditoría -- pero eso queda fuera del alcance de esta
+entrega.
+
 ## Los 4 pilares y su mapeo a estándares internacionales
 
 | Pilar | Qué evalúa | Estándares de referencia |
