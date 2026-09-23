@@ -178,7 +178,10 @@ def generate_transparency_prescription(
             "code_recipe": None,
         }
 
-    recipe = '''import pandas as pd
+    recipe = '''# Estándar incumplido: EU AI Act, Art. 13 (Transparency and provision of
+# information to users) y NIST AI RMF (funciones Govern/Map -- documentación
+# y explicabilidad).
+import pandas as pd
 import shap
 from sklearn.ensemble import RandomForestClassifier
 from statsmodels.stats.outliers_influence import variance_inflation_factor
@@ -206,7 +209,10 @@ shap_values = shap.TreeExplainer(model).shap_values(X)
         "violations": violations,
         "executive_summary": (
             f"Se detectaron {len(violations)} hallazgo(s) de transparencia. "
-            "Revise la documentación de linaje, reduzca la colinealidad y valide la concentración de SHAP."
+            "Revise la documentación de linaje, reduzca la colinealidad y valide la concentración de SHAP. "
+            "Estándares de referencia: EU AI Act, Art. 13 (Transparency and provision of "
+            "information to users) y NIST AI RMF (funciones Govern/Map -- documentación y "
+            "explicabilidad)."
         ),
         "code_recipe": recipe,
     }

@@ -178,6 +178,8 @@ def _build_pii_mitigation_recipe(pii_columns: list[str]) -> str:
     """
     columns_literal = ", ".join(f'"{column}"' for column in pii_columns)
     return (
+        '# Estándar incumplido: GDPR Art. 5(1)(c) (minimización de datos) y '
+        'Art. 25 (privacidad por diseño).\n'
         'from presidio_analyzer import AnalyzerEngine\n'
         'from presidio_anonymizer import AnonymizerEngine\n'
         'from presidio_anonymizer.entities import OperatorConfig\n'
@@ -203,7 +205,13 @@ def _build_pii_mitigation_recipe(pii_columns: list[str]) -> str:
 
 
 def _build_generalization_recipe(quasi_identifiers: list[str], dtypes: dict[str, str]) -> str:
-    lines = ["import pandas as pd", ""]
+    lines = [
+        "# Estándar incumplido: GDPR Art. 5(1)(c) (minimización de datos) y Art. 25",
+        "# (privacidad por diseño). Umbral basado en k-anonimidad (Sweeney, 2002),",
+        "# el modelo de referencia estándar para riesgo de reidentificación.",
+        "import pandas as pd",
+        "",
+    ]
     for column in quasi_identifiers:
         dtype = dtypes.get(column, "object")
         if dtype.startswith(("int", "float")):
@@ -277,7 +285,10 @@ def generate_privacy_prescription(pii_result: dict, k_result: dict) -> dict:
     recomendacion_ejecutiva = (
         f"Se detectaron {len(violaciones)} violación(es) de privacidad: "
         f"{[v['regla'] for v in violaciones]}. Se adjunta un snippet de mitigación por cada "
-        f"una; el auditor no las aplica -- requieren revisión y ejecución humana."
+        f"una; el auditor no las aplica -- requieren revisión y ejecución humana. "
+        "Estándares de referencia: GDPR Art. 5(1)(c) (minimización de datos) y Art. 25 "
+        "(privacidad por diseño); el umbral de k-anonimidad sigue el modelo estándar de "
+        "Sweeney (2002) para riesgo de reidentificación."
     )
     code_recipe = "\n\n".join(violacion["code_recipe"] for violacion in violaciones)
 

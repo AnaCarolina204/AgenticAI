@@ -213,6 +213,9 @@ def calculate_equalized_odds_difference(
 # resto de features antes de entrenar), así que se usa ese en vez de
 # generar un snippet con un import inexistente.
 _CORRELATION_REMOVER_RECIPE = """\
+# Estándar incumplido: regla EEOC del 80% (four-fifths rule) y
+# EU AI Act, Art. 10 (Data and data governance / bias monitoring para
+# sistemas de IA de alto riesgo).
 from fairlearn.preprocessing import CorrelationRemover
 
 remover = CorrelationRemover(sensitive_feature_ids=["{sensitive_attribute}"])
@@ -224,6 +227,11 @@ X_transformed = remover.fit_transform(X_train)  # X_train SIN la columna sensibl
 # snippet no asume cuál feature individual es la responsable, y recomienda
 # aislarla antes de decidir qué excluir.
 _VIF_PROXY_EXCLUSION_RECIPE = """\
+# Estándar incumplido: EU AI Act, Art. 10 (Data and data governance / bias
+# monitoring para sistemas de IA de alto riesgo). El marco de valores de
+# IEEE 7000-2021 (elicitación y diseño orientado a valores) es la
+# justificación de fondo de por qué un proxy del atributo sensible
+# constituye un daño de valor, no solo un problema estadístico.
 # VIF alto entre '{sensitive_attribute}' y {proxy_columns} indica que ALGUNA
 # de esas columnas actúa como proxy (el cálculo es agregado, no aísla cuál).
 # Antes de excluir, identificar la más responsable con una regresión
@@ -233,6 +241,8 @@ X_decoupled = df.drop(columns=candidate_proxy_columns)  # ajustar tras aislar la
 """
 
 _THRESHOLD_OPTIMIZER_RECIPE = """\
+# Estándar incumplido: EU AI Act, Art. 10 (Data and data governance / bias
+# monitoring para sistemas de IA de alto riesgo).
 from fairlearn.postprocessing import ThresholdOptimizer
 
 postprocessor = ThresholdOptimizer(
@@ -321,7 +331,12 @@ def generate_fairness_prescription(
     recomendacion_ejecutiva = (
         f"Se detectaron {len(violaciones)} violación(es) de umbral: "
         f"{[v['regla'] for v in violaciones]}. Se adjunta un snippet de mitigación "
-        f"por cada una; el auditor no las aplica -- requieren revisión y ejecución humana."
+        f"por cada una; el auditor no las aplica -- requieren revisión y ejecución humana. "
+        "Estándares de referencia: regla EEOC del 80% (four-fifths rule) y EU AI Act, "
+        "Art. 10 (Data and data governance / bias monitoring para sistemas de IA de "
+        "alto riesgo); cuando la violación involucra proxies del atributo sensible "
+        "(VIF), aplica además el marco de elicitación de valores de IEEE 7000-2021 "
+        "como justificación de diseño."
     )
     code_recipe = "\n\n".join(violacion["code_recipe"] for violacion in violaciones)
 
