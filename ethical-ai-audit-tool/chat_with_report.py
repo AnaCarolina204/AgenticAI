@@ -10,7 +10,7 @@ from ethical_audit.main import run_demo_audit
 if __name__ == "__main__":
     if not is_llm_available():
         print(
-            "ANTHROPIC_API_KEY no está configurada. Copia .env.example a .env "
+            "GOOGLE_API_KEY no está configurada. Copia .env.example a .env "
             "y completa el valor para usar el chat sobre el reporte."
         )
         sys.exit(1)
