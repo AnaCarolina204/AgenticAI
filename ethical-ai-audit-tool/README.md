@@ -47,30 +47,57 @@ El LLM solo explica o conversa sobre datos ya calculados -- coherente con
 la filosofía "Auditor, no Corrector": tampoco puede modificar el dataset o
 el modelo auditado.
 
-## Interfaz de resultados: chat conversacional en lugar de dashboard visual
-
-Esta entrega expone los resultados de la auditoría mediante
-`python chat_with_report.py` (`ReportChatAgent`, ver
-`ethical_audit/llm/`): una conversación en lenguaje natural sobre el
-`final_report` ya calculado, en vez de un dashboard gráfico con
-widgets/paneles.
-
-Es una decisión de interfaz deliberada, no una limitación de alcance. La
-salida de la auditoría (hallazgos estructurados por dimensión más una
-`remediation_recipe` textual por cada violación) es, por naturaleza,
-explicativa y textual -- coherente con la filosofía "Auditor, no
-Corrector": el sistema diagnostica y explica, no ejecuta acciones. Un chat
-le permite a un interesado no técnico preguntar directamente sobre el
-reporte (ej. "¿por qué el riesgo de fairness quedó en HIGH?") y recibir una
-respuesta en lenguaje natural anclada en las métricas ya calculadas, en vez
-de tener que leer el JSON crudo o navegar controles de un dashboard para
-llegar al mismo dato.
+## Interfaz de resultados: dashboard Streamlit + chat conversacional
 
 `final_report` es JSON bien estructurado (`audit_id`, `dimensions_evaluated`,
-`risk_by_dimension`, `findings`, `errors`, ...), así que un dashboard
-gráfico futuro (ej. Streamlit o Gradio) podría construirse encima de él sin
-tocar el motor de auditoría -- pero eso queda fuera del alcance de esta
-entrega.
+`risk_by_dimension`, `findings`, `errors`, ...), por lo que esta entrega lo
+expone de dos formas complementarias, ambas construidas ENCIMA del mismo
+motor determinista sin modificarlo -- coherente con la filosofía "Auditor,
+no Corrector": el sistema diagnostica y explica, nunca ejecuta acciones
+sobre el dataset o el modelo auditado.
+
+### `app.py` (dashboard visual)
+
+```
+streamlit run app.py
+```
+
+Un dashboard Streamlit de una sola página con 4 pestañas:
+
+- **📁 Cargar y Configurar**: sube un CSV (o carga el dataset de ejemplo
+  `datasets/credit_scoring_sample_v1.csv` con un clic), mapea sus columnas
+  a los metadatos que necesita la auditoría (atributo sensible, outcome,
+  grupos privilegiado/no privilegiado, proxies, PII, cuasi-identificadores,
+  ...) y ejecuta el grafo completo (`build_audit_graph().invoke(...)`).
+- **🔍 Diagnóstico de Calidad (Nivel 1)**: corre `DataCleaningAdvisor` sobre
+  el CSV crudo apenas se sube, independiente de si ya se ejecutó la
+  auditoría ética -- Nivel 1 precede conceptualmente a Nivel 2 (ver más
+  arriba).
+- **⚖️ Auditoría Ética (Nivel 2)**: badge de riesgo global, gráfica de
+  riesgo por pilar (Plotly, coloreada por nivel de severidad) y una tabla
+  de hallazgos con expandibles por hallazgo que muestran la
+  `reasoning_chain` y la `remediation_recipe` -- aquí es donde se hacen
+  visibles las citas a estándares (EEOC, GDPR, EU AI Act, NIST AI RMF, IEEE
+  7000-2021, ISO 42001) de cada hallazgo.
+- **💬 Chat sobre el Reporte**: el mismo `ReportChatAgent` de abajo,
+  integrado como chat nativo de Streamlit sobre el reporte ya calculado.
+
+Los colores de riesgo (LOW/MEDIUM/HIGH/CRITICAL) son consistentes en toda
+la interfaz y siempre van acompañados de la etiqueta de texto -- nunca solo
+color. El código vive en `dashboard/` (`audit_runner.py` puentea con el
+grafo, `charts.py` define las gráficas Plotly y la paleta).
+
+### `chat_with_report.py` (alternativa por terminal)
+
+Para quien prefiere no levantar un servidor Streamlit,
+`python chat_with_report.py` (`ReportChatAgent`, ver `ethical_audit/llm/`)
+sigue disponible: una conversación en lenguaje natural sobre el
+`final_report` ya calculado, directamente en la terminal. Le permite a un
+interesado no técnico preguntar directamente sobre el reporte (ej. "¿por
+qué el riesgo de fairness quedó en HIGH?") sin tener que leer el JSON
+crudo. Ambas interfaces requieren `ANTHROPIC_API_KEY` en `.env` (copiar de
+`.env.example`) para el chat -- el dashboard degrada mostrando un aviso
+claro en vez de un chat roto si la clave no está configurada.
 
 ## Los 4 pilares y su mapeo a estándares internacionales
 
