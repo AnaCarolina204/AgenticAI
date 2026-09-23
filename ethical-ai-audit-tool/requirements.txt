@@ -43,5 +43,12 @@ great-expectations>=0.18,<1.0
 langchain-anthropic>=0.3
 python-dotenv>=1.0
 
+# --- Interfaz de usuario (dashboard) ----------------------------------------
+# Dashboard visual (app.py) sobre el mismo final_report que ya consumen
+# ethical_audit/main.py (CLI) y chat_with_report.py -- no reemplaza a
+# ninguno de los dos, es una interfaz adicional.
+streamlit>=1.38
+plotly>=5.24
+
 # --- Pruebas ---------------------------------------------------------------
 pytest>=8.0
