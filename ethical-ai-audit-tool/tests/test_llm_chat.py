@@ -33,7 +33,7 @@ def sample_final_report() -> dict:
 
 
 def test_ask_raises_when_llm_unavailable(monkeypatch, sample_final_report):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
 
     agent = ReportChatAgent(sample_final_report)
 
@@ -42,7 +42,7 @@ def test_ask_raises_when_llm_unavailable(monkeypatch, sample_final_report):
 
 
 def test_ask_returns_mocked_answer_and_grows_history(monkeypatch, sample_final_report):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-fake-key")
+    monkeypatch.setenv("GOOGLE_API_KEY", "sk-fake-key")
 
     mock_llm = MagicMock()
     mock_llm.invoke.side_effect = [

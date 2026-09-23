@@ -38,9 +38,10 @@ great-expectations>=0.18,<1.0
 
 # --- Capa de Lenguaje Natural (LLM opcional) --------------------------------
 # Enriquecimiento narrativo de hallazgos y chat sobre el reporte -- OPCIONAL
-# y desactivado por defecto (requiere ANTHROPIC_API_KEY); el núcleo
-# determinista de la auditoría no depende de estos paquetes.
-langchain-anthropic>=0.3
+# y desactivado por defecto (requiere GOOGLE_API_KEY, gratuita en
+# https://aistudio.google.com/apikey); el núcleo determinista de la
+# auditoría no depende de estos paquetes.
+langchain-google-genai>=2.0
 python-dotenv>=1.0
 
 # --- Interfaz de usuario (dashboard) ----------------------------------------

@@ -7,6 +7,13 @@ sobre `dashboard/audit_runner.py`, `dashboard/charts.py` y las clases ya
 existentes (`DataCleaningAdvisor`, `ReportChatAgent`). El sistema sigue
 diagnosticando y explicando hallazgos, nunca modificando el dataset
 auditado ni "corrigiéndolo" automáticamente.
+
+Diseño CHAT-FIRST: el panel principal es una conversación. El CSV se sube
+DESDE el chat (adjunto o botón de demo), el LLM (o una plantilla si no hay
+`GOOGLE_API_KEY`) publica un resumen ejecutivo apenas hay resultados, y el
+detalle completo (gráficas, tabla, razonamiento por hallazgo) vive en
+expanders debajo del historial de chat -- nunca detrás de una pestaña
+separada que el usuario tenga que descubrir.
 """
 from __future__ import annotations
 
@@ -28,7 +35,7 @@ from dashboard.charts import (  # noqa: E402
     risk_color,
     style_findings_table,
 )
-from ethical_audit.llm.chat import ReportChatAgent  # noqa: E402
+from ethical_audit.llm.chat import ReportChatAgent, generate_report_summary  # noqa: E402
 from ethical_audit.llm.client import is_llm_available  # noqa: E402
 from ethical_audit.quality.data_cleaning_advisor import DataCleaningAdvisor  # noqa: E402
 
@@ -43,10 +50,11 @@ st.caption(
 # --- Estado de sesión --------------------------------------------------------
 st.session_state.setdefault("dataset_path", None)
 st.session_state.setdefault("df", None)
-st.session_state.setdefault("column_defaults", {})
+st.session_state.setdefault("quality_reports", None)
 st.session_state.setdefault("final_report", None)
 st.session_state.setdefault("chat_agent", None)
 st.session_state.setdefault("chat_history", [])
+st.session_state.setdefault("welcomed", False)
 
 
 def _safe_default(options: list[str], preferred, fallback_index: int = 0):
@@ -56,54 +64,149 @@ def _safe_default(options: list[str], preferred, fallback_index: int = 0):
     return options[fallback_index] if options else None
 
 
+def _post(role: str, content: str) -> None:
+    """Agrega un mensaje al historial de chat (no lo renderiza -- eso pasa en el loop principal)."""
+    st.session_state["chat_history"].append((role, content))
+
+
+def _quality_summary_message(df: pd.DataFrame, reports) -> str:
+    """
+    Resumen corto y plantillado (sin LLM) de calidad de datos, para publicarse
+    de inmediato tras cargar un CSV -- el diagnóstico Nivel 1 es determinista
+    y rápido, así que este mensaje debe funcionar incluso sin GOOGLE_API_KEY.
+    """
+    null_cols = [r.column for r in reports if "null" in r.diagnosis.lower() or "nulo" in r.diagnosis.lower()]
+    outlier_cols = [r.column for r in reports if "outlier" in r.diagnosis.lower() or "atípic" in r.diagnosis.lower()]
+    return (
+        f"Cargué tu dataset de **{len(df)} filas** y **{len(df.columns)} columnas**. "
+        f"Encontré **{len(null_cols)} columna(s)** con nulos relevantes y "
+        f"**{len(outlier_cols)} columna(s)** con posibles outliers -- puedes ver el "
+        "detalle completo en el panel '🔍 Ver diagnóstico de calidad completo' abajo.\n\n"
+        "Ahora configura el mapeo de columnas para la auditoría ética en el panel "
+        "'⚙️ Configurar variables de la auditoría ética' y presiona **Ejecutar auditoría**."
+    )
+
+
 def _load_dataframe(path: str) -> None:
+    """Carga un CSV nuevo, corre el diagnóstico Nivel 1 y publica el resumen en el chat."""
     st.session_state["dataset_path"] = path
-    st.session_state["df"] = pd.read_csv(path)
+    df = pd.read_csv(path)
+    st.session_state["df"] = df
     st.session_state["final_report"] = None
     st.session_state["chat_agent"] = None
-    st.session_state["chat_history"] = []
+
+    reports = DataCleaningAdvisor().analyze(df)
+    st.session_state["quality_reports"] = reports
+
+    _post("assistant", _quality_summary_message(df, reports))
 
 
-tab_config, tab_quality, tab_ethics, tab_chat = st.tabs(
-    [
-        "📁 Cargar y Configurar",
-        "🔍 Diagnóstico de Calidad (Nivel 1)",
-        "⚖️ Auditoría Ética (Nivel 2)",
-        "💬 Chat sobre el Reporte",
-    ]
+def _save_uploaded_file(uploaded_file) -> str:
+    tmp_dir = Path(tempfile.mkdtemp(prefix="ethical_audit_ui_"))
+    tmp_path = tmp_dir / uploaded_file.name
+    tmp_path.write_bytes(uploaded_file.getvalue())
+    return str(tmp_path)
+
+
+# --- Mensaje de bienvenida (una sola vez, antes de cualquier dataset) -------
+if not st.session_state["welcomed"] and st.session_state["df"] is None:
+    _post(
+        "assistant",
+        "¡Hola! Soy el asistente de esta herramienta de auditoría ética de IA.\n\n"
+        "**Auditor, no Corrector**: diagnostico y explico riesgos en tus datos y "
+        "modelos según 4 pilares -- **fairness, privacidad, accountability y "
+        "transparencia** -- pero nunca modifico ni \"corrijo\" nada automáticamente; "
+        "las decisiones son siempre humanas.\n\n"
+        "Para empezar, adjunta un CSV con el clip de abajo (o usa el botón de "
+        "dataset de ejemplo) y te cuento qué encuentro.",
+    )
+    st.session_state["welcomed"] = True
+
+# ============================================================================
+# Historial de chat
+# ============================================================================
+for role, content in st.session_state["chat_history"]:
+    with st.chat_message(role):
+        st.markdown(content)
+
+# ============================================================================
+# Botón de dataset de ejemplo (junto al chat, siempre visible)
+# ============================================================================
+col_demo, col_hint = st.columns([1, 3])
+with col_demo:
+    if st.button("📎 Usar dataset de ejemplo"):
+        _load_dataframe(default_dataset_path())
+        st.rerun()
+with col_hint:
+    st.caption("O adjunta tu propio CSV con el ícono de clip en el chat de abajo.")
+
+# ============================================================================
+# Entrada de chat (con adjunto de archivo) -- upload EN el chat
+# ============================================================================
+chat_value = st.chat_input(
+    "Adjunta un CSV o pregunta algo sobre el reporte...",
+    accept_file=True,
+    file_type=["csv"],
 )
 
+if chat_value:
+    # `chat_value` puede ser un string plano (versiones viejas / sin adjunto)
+    # o un `ChatInputValue` con `.text` y `.files` -- se maneja de forma
+    # defensiva porque el shape exacto varía entre versiones de Streamlit.
+    text = getattr(chat_value, "text", chat_value) or ""
+    files = list(getattr(chat_value, "files", []) or [])
+
+    if files:
+        csv_path = _save_uploaded_file(files[0])
+        if text.strip():
+            _post("user", f"{text}\n\n📎 *(adjunto: {files[0].name})*")
+        else:
+            _post("user", f"📎 *(adjunto: {files[0].name})*")
+        _load_dataframe(csv_path)
+        st.rerun()
+    elif text.strip():
+        _post("user", text)
+        final_report = st.session_state["final_report"]
+        if final_report is None:
+            _post(
+                "assistant",
+                "Todavía no hay un reporte de auditoría sobre el cual conversar. "
+                "Adjunta un CSV (clip del chat) o usa el botón de dataset de ejemplo, "
+                "y luego ejecuta la auditoría en el panel de configuración de abajo.",
+            )
+        elif not is_llm_available():
+            _post(
+                "assistant",
+                "Las preguntas libres sobre el reporte requieren una clave "
+                "`GOOGLE_API_KEY` configurada en un archivo `.env` (copia "
+                "`.env.example` a `.env` y completa el valor). Mientras tanto, "
+                "puedes revisar el resumen y el análisis detallado abajo.",
+            )
+        else:
+            if st.session_state["chat_agent"] is None:
+                st.session_state["chat_agent"] = ReportChatAgent(final_report)
+            try:
+                answer = st.session_state["chat_agent"].ask(text)
+            except Exception as exc:  # noqa: BLE001 - la UI debe degradar con un mensaje legible
+                answer = f"No se pudo obtener respuesta del LLM: {exc}"
+            _post("assistant", answer)
+        st.rerun()
+
+if not is_llm_available():
+    st.info(
+        "ℹ️ El chat funciona en modo determinista: la carga, el diagnóstico de "
+        "calidad y la auditoría ética funcionan sin clave. Configura "
+        "`GOOGLE_API_KEY` en `.env` para preguntas libres y resúmenes generados "
+        "por LLM (si no, se usa un resumen basado en plantilla)."
+    )
+
+df = st.session_state["df"]
+
 # ============================================================================
-# TAB 1: Carga + configuración + ejecución
+# Panel de configuración + ejecución (debajo del chat)
 # ============================================================================
-with tab_config:
-    st.subheader("1. Cargar dataset")
-    col_upload, col_demo = st.columns([2, 1])
-
-    with col_upload:
-        uploaded = st.file_uploader("Sube un CSV", type=["csv"])
-        if uploaded is not None:
-            tmp_dir = Path(tempfile.mkdtemp(prefix="ethical_audit_ui_"))
-            tmp_path = tmp_dir / uploaded.name
-            tmp_path.write_bytes(uploaded.getvalue())
-            if st.session_state["dataset_path"] != str(tmp_path):
-                _load_dataframe(str(tmp_path))
-
-    with col_demo:
-        st.write("")
-        st.write("")
-        if st.button("Cargar dataset de ejemplo"):
-            _load_dataframe(default_dataset_path())
-
-    df = st.session_state["df"]
-
-    if df is None:
-        st.info("Sube un CSV o carga el dataset de ejemplo para continuar.")
-    else:
-        st.success(f"Dataset cargado: {len(df)} filas, {len(df.columns)} columnas.")
-        st.dataframe(df.head(20), use_container_width=True)
-
-        st.subheader("2. Mapeo de columnas")
+if df is not None:
+    with st.expander("⚙️ Configurar variables de la auditoría ética", expanded=True):
         columns = list(df.columns)
         demo_meta = default_metadata()
         is_demo = st.session_state["dataset_path"] == default_dataset_path()
@@ -170,7 +273,9 @@ with tab_config:
 
             st.markdown("**Metadatos de linaje (gobierno de datos)**")
             m1, m2, m3, m4 = st.columns(4)
-            data_source = m1.text_input("Fuente de datos", value=prefill.get("data_source", uploaded.name if uploaded else "dataset.csv"))
+            data_source = m1.text_input(
+                "Fuente de datos", value=prefill.get("data_source", Path(st.session_state["dataset_path"]).name)
+            )
             collection_date = m2.text_input("Fecha de recolección", value=prefill.get("collection_date", "2026-01-01"))
             dataset_owner = m3.text_input("Propietario del dataset", value=prefill.get("dataset_owner", "N/A"))
             informed_consent = m4.checkbox("Consentimiento informado", value=prefill.get("informed_consent", True))
@@ -201,120 +306,75 @@ with tab_config:
                     final_report = run_audit(st.session_state["dataset_path"], dataset_metadata)
                 st.session_state["final_report"] = final_report
                 st.session_state["chat_agent"] = None
-                st.session_state["chat_history"] = []
-                st.success("Auditoría completada. Revisa la pestaña 'Auditoría Ética (Nivel 2)'.")
+
+                with st.spinner("Generando resumen ejecutivo..."):
+                    summary = generate_report_summary(final_report)
+                _post("assistant", summary)
+                st.rerun()
             except Exception as exc:  # noqa: BLE001 - la UI debe degradar con un mensaje legible
                 st.error(f"No se pudo ejecutar la auditoría: {exc}")
 
-# ============================================================================
-# TAB 2: Diagnóstico de calidad (Nivel 1) -- independiente del grafo ético
-# ============================================================================
-with tab_quality:
-    st.subheader("Diagnóstico de Calidad de Datos (Nivel 1)")
-    st.caption(
-        "Motor de reglas deterministas que diagnostica y SUGIERE tratamientos de "
-        "limpieza -- no los ejecuta (Human-in-the-Loop). Disponible en cuanto se "
-        "carga un CSV, sin necesidad de correr la auditoría ética."
-    )
-    df = st.session_state["df"]
-    if df is None:
-        st.info("Sube un CSV en la pestaña 'Cargar y Configurar' para ver este diagnóstico.")
-    else:
-        reports = DataCleaningAdvisor().analyze(df)
-        health_matrix = DataCleaningAdvisor().to_health_matrix(reports)
-        st.dataframe(health_matrix, use_container_width=True)
+    # ------------------------------------------------------------------------
+    # Diagnóstico de calidad completo (Nivel 1)
+    # ------------------------------------------------------------------------
+    quality_reports = st.session_state["quality_reports"]
+    if quality_reports is not None:
+        with st.expander("🔍 Ver diagnóstico de calidad completo"):
+            health_matrix = DataCleaningAdvisor().to_health_matrix(quality_reports)
+            st.dataframe(health_matrix, use_container_width=True)
 
-        st.markdown("**Justificación por columna**")
-        for r in reports:
-            with st.expander(f"{r.column} — {r.diagnosis}"):
-                st.write(r.justification)
-                st.write(f"- Sugerencia de imputación: {r.imputation_suggestion}")
-                st.write(f"- Sugerencia de outliers: {r.outlier_suggestion}")
+            st.markdown("**Justificación por columna**")
+            for r in quality_reports:
+                with st.expander(f"{r.column} — {r.diagnosis}"):
+                    st.write(r.justification)
+                    st.write(f"- Sugerencia de imputación: {r.imputation_suggestion}")
+                    st.write(f"- Sugerencia de outliers: {r.outlier_suggestion}")
 
-# ============================================================================
-# TAB 3: Auditoría ética (Nivel 2) -- gráficas + tabla + expandibles
-# ============================================================================
-with tab_ethics:
-    st.subheader("Auditoría Ética (Nivel 2)")
+    # ------------------------------------------------------------------------
+    # Análisis detallado de la auditoría ética (Nivel 2)
+    # ------------------------------------------------------------------------
     final_report = st.session_state["final_report"]
-    if final_report is None:
-        st.info("Ejecuta la auditoría desde la pestaña 'Cargar y Configurar' para ver resultados.")
-    else:
-        overall = final_report.get("overall_risk_level", "N/A")
-        badge_color = risk_color(overall)
-        st.markdown(
-            f"""
-            <div style="background-color:{badge_color}; color:white; padding:0.75rem 1rem;
-                        border-radius:0.5rem; font-size:1.1rem; font-weight:600; display:inline-block;">
-                Riesgo global: {overall}
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    if final_report is not None:
+        with st.expander("📊 Ver análisis detallado", expanded=True):
+            overall = final_report.get("overall_risk_level", "N/A")
+            badge_color = risk_color(overall)
+            st.markdown(
+                f"""
+                <div style="background-color:{badge_color}; color:white; padding:0.75rem 1rem;
+                            border-radius:0.5rem; font-size:1.1rem; font-weight:600; display:inline-block;">
+                    Riesgo global: {overall}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-        if final_report.get("errors"):
-            with st.expander(f"⚠️ {len(final_report['errors'])} error(es) durante la auditoría"):
-                for err in final_report["errors"]:
-                    st.write(f"- {err}")
+            if final_report.get("errors"):
+                with st.expander(f"⚠️ {len(final_report['errors'])} error(es) durante la auditoría"):
+                    for err in final_report["errors"]:
+                        st.write(f"- {err}")
 
-        st.plotly_chart(
-            build_risk_by_dimension_chart(final_report.get("risk_by_dimension", {})),
-            use_container_width=True,
-        )
+            st.plotly_chart(
+                build_risk_by_dimension_chart(final_report.get("risk_by_dimension", {})),
+                use_container_width=True,
+            )
 
-        st.markdown("### Hallazgos")
-        findings = final_report.get("findings", [])
-        if findings:
-            findings_df = findings_to_dataframe(findings)
-            st.dataframe(style_findings_table(findings_df), use_container_width=True)
+            st.markdown("### Hallazgos")
+            findings = final_report.get("findings", [])
+            if findings:
+                findings_df = findings_to_dataframe(findings)
+                st.dataframe(style_findings_table(findings_df), use_container_width=True)
 
-            st.markdown("### Detalle por hallazgo (razonamiento y remediación)")
-            for f in findings:
-                header = f"[{f.get('risk_level')}] {f.get('ethical_dimension')} — {f.get('metric_name')}"
-                with st.expander(header):
-                    st.write(f.get("description", ""))
-                    if f.get("reasoning_chain"):
-                        st.markdown("**Cadena de razonamiento:**")
-                        for step in f["reasoning_chain"]:
-                            st.markdown(f"- {step}")
-                    if f.get("remediation_recipe"):
-                        st.markdown("**Receta de remediación:**")
-                        st.code(f["remediation_recipe"])
-        else:
-            st.info("No se generaron hallazgos.")
-
-# ============================================================================
-# TAB 4: Chat sobre el reporte
-# ============================================================================
-with tab_chat:
-    st.subheader("Chat sobre el Reporte")
-    final_report = st.session_state["final_report"]
-
-    if final_report is None:
-        st.info("Ejecuta una auditoría primero para poder conversar sobre su reporte.")
-    elif not is_llm_available():
-        st.warning(
-            "El chat requiere una clave `ANTHROPIC_API_KEY` configurada en un archivo "
-            "`.env` (copia `.env.example` a `.env` y completa el valor) para habilitarse."
-        )
-    else:
-        if st.session_state["chat_agent"] is None:
-            st.session_state["chat_agent"] = ReportChatAgent(final_report)
-            st.session_state["chat_history"] = []
-
-        for role, content in st.session_state["chat_history"]:
-            with st.chat_message(role):
-                st.write(content)
-
-        question = st.chat_input("Pregunta algo sobre este reporte de auditoría...")
-        if question:
-            st.session_state["chat_history"].append(("user", question))
-            with st.chat_message("user"):
-                st.write(question)
-            try:
-                answer = st.session_state["chat_agent"].ask(question)
-            except Exception as exc:  # noqa: BLE001
-                answer = f"No se pudo obtener respuesta del LLM: {exc}"
-            st.session_state["chat_history"].append(("assistant", answer))
-            with st.chat_message("assistant"):
-                st.write(answer)
+                st.markdown("### Detalle por hallazgo (razonamiento y remediación)")
+                for f in findings:
+                    header = f"[{f.get('risk_level')}] {f.get('ethical_dimension')} — {f.get('metric_name')}"
+                    with st.expander(header):
+                        st.write(f.get("description", ""))
+                        if f.get("reasoning_chain"):
+                            st.markdown("**Cadena de razonamiento:**")
+                            for step in f["reasoning_chain"]:
+                                st.markdown(f"- {step}")
+                        if f.get("remediation_recipe"):
+                            st.markdown("**Receta de remediación:**")
+                            st.code(f["remediation_recipe"])
+            else:
+                st.info("No se generaron hallazgos.")

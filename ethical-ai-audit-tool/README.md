@@ -23,11 +23,13 @@ cuenta** -- la prescripción es texto para que un humano la revise y la
 aplique de forma controlada. Esta separación (diagnóstico automático /
 remediación humana) es la decisión de diseño central del proyecto.
 
-## Funciones opcionales con LLM (Claude)
+## Funciones opcionales con LLM (Google Gemini)
 
 La herramienta es 100% determinista por defecto: ninguna auditoría depende
 de un LLM. Opcionalmente (`ethical_audit/llm/`), y solo si se configura una
-clave de Anthropic, se pueden activar dos funciones adicionales:
+clave de Google Gemini (gratuita, sin tarjeta de crédito, en
+https://aistudio.google.com/apikey), se pueden activar dos funciones
+adicionales:
 
 - **Narrativa enriquecida de hallazgos**: una explicación en lenguaje
   natural, para lectores no técnicos, de un hallazgo ya calculado.
@@ -37,7 +39,7 @@ clave de Anthropic, se pueden activar dos funciones adicionales:
   riesgo alto?").
 
 Para activarlas: copia `.env.example` a `.env` y completa
-`ANTHROPIC_API_KEY`. Si la clave no está configurada, ambas funciones
+`GOOGLE_API_KEY`. Si la clave no está configurada, ambas funciones
 quedan desactivadas (la narrativa se omite en silencio, el chat falla con
 un mensaje explicativo) y el resto del sistema funciona exactamente igual.
 
@@ -95,7 +97,7 @@ sigue disponible: una conversación en lenguaje natural sobre el
 `final_report` ya calculado, directamente en la terminal. Le permite a un
 interesado no técnico preguntar directamente sobre el reporte (ej. "¿por
 qué el riesgo de fairness quedó en HIGH?") sin tener que leer el JSON
-crudo. Ambas interfaces requieren `ANTHROPIC_API_KEY` en `.env` (copiar de
+crudo. Ambas interfaces requieren `GOOGLE_API_KEY` en `.env` (copiar de
 `.env.example`) para el chat -- el dashboard degrada mostrando un aviso
 claro en vez de un chat roto si la clave no está configurada.
 
