@@ -108,7 +108,21 @@ def fairness_agent_node(state: AuditState) -> dict:
 def _evaluate_disparate_impact(
     state: AuditState, sensitive_attribute: str
 ) -> tuple[AgentCommunicationMessage, dict[str, Any]]:
-    """Criterio: Equidad."""
+    """
+    Criterio: Equidad, medido con el Disparate Impact Ratio (regla del 80%, EEOC).
+
+    Lee de `dataset_metadata` (con defaults pensados para el dataset de
+    ejemplo del proyecto) qué columna es el resultado favorable y cuáles son
+    los valores de grupo privilegiado/desprotegido dentro de
+    `sensitive_attribute`, invoca la tool determinista
+    `calculate_disparate_impact_ratio` y clasifica el riesgo con
+    `_classify_disparate_impact_risk` (no con `classify_risk_level` directo,
+    por la asimetría del DI explicada en la constante `DISPARATE_IMPACT_*`
+    de este módulo). Devuelve tanto el `AgentCommunicationMessage` final
+    como el `tool_result` crudo, porque `_evaluate_fairness_prescription`
+    necesita este último (además de los de VIF y Equalized Odds) para decidir
+    si prescribe una receta de mitigación.
+    """
     outcome_column = state.dataset_metadata.get("outcome_column", "loan_approved")
     favorable_outcome = state.dataset_metadata.get("favorable_outcome", 1)
     privileged_group = state.dataset_metadata.get("privileged_group", "M")
@@ -169,7 +183,18 @@ def _evaluate_disparate_impact(
 def _evaluate_sensitive_attribute_vif(
     state: AuditState, sensitive_attribute: str
 ) -> tuple[AgentCommunicationMessage, dict[str, Any]]:
-    """Criterio: Justicia Algorítmica (detección de proxies del atributo sensible)."""
+    """
+    Criterio: Justicia Algorítmica, medido mediante el VIF del atributo
+    sensible frente a las demás features del dataset (detección de proxies).
+
+    `feature_columns` (string separado por comas, con default a columnas
+    típicas del dataset de ejemplo) son las variables candidatas a estar
+    codificando indirectamente `sensitive_attribute` (ej. zip_code como
+    proxy de raza/etnia). El umbral `VIF_THRESHOLD=5.0` es el estándar de
+    multicolinealidad moderada en literatura estadística. Devuelve el
+    mensaje y el `tool_result` crudo (reutilizado por
+    `_evaluate_fairness_prescription`).
+    """
     feature_columns = state.dataset_metadata.get(
         "proxy_feature_columns", "zip_code,income,credit_history_length"
     )
@@ -214,7 +239,18 @@ def _evaluate_sensitive_attribute_vif(
 def _evaluate_equalized_odds(
     state: AuditState, sensitive_attribute: str
 ) -> tuple[AgentCommunicationMessage, dict[str, Any]]:
-    """Criterio: No Discriminación."""
+    """
+    Criterio: No Discriminación, medido con la diferencia de Equalized Odds
+    (máxima brecha de TPR/FPR entre subgrupos del atributo sensible).
+
+    `true_outcome_column` es la etiqueta real (ground truth) y
+    `predicted_outcome_column` es la decisión del modelo/proceso auditado;
+    se necesitan ambas porque Equalized Odds compara, para cada subgrupo,
+    qué tan bien la predicción acierta contra la verdad -- a diferencia del
+    Disparate Impact, que solo mira la tasa de resultado favorable sin
+    contrastarla con la verdad. `EQUALIZED_ODDS_THRESHOLD=0.10` es el mismo
+    umbral usado en la literatura de Fairlearn para Demographic Parity.
+    """
     true_outcome_column = state.dataset_metadata.get("true_outcome_column", "actual_default")
     predicted_outcome_column = state.dataset_metadata.get("predicted_outcome_column", "loan_approved")
 
@@ -262,7 +298,18 @@ def _evaluate_fairness_prescription(
     vif_result: dict[str, Any],
     eo_result: dict[str, Any],
 ) -> AgentCommunicationMessage:
-    """Criterio: Reducción de Prejuicios (motor de prescripción determinista, no modifica datos)."""
+    """
+    Criterio: Reducción de Prejuicios -- motor de PRESCRIPCIÓN determinista,
+    no de medición: no recalcula ninguna métrica ni toca el dataset, solo
+    diagnostica los 3 resultados ya calculados (`di_result`, `vif_result`,
+    `eo_result`) contra las reglas normativas y arma una recomendación +
+    receta de código de mitigación cuando corresponde.
+
+    El `risk_level` de este mensaje NO se deriva de una razón
+    metric_value/threshold (no tendría sentido: la "métrica" reportada es un
+    conteo de violaciones, 0 a 3), por eso se resuelve con la tabla
+    `_PRESCRIPTION_RISK_BY_VIOLATION_COUNT` en vez de `classify_risk_level`.
+    """
     prescription = generate_fairness_prescription.invoke(
         {"di_result": di_result, "vif_result": vif_result, "eo_result": eo_result}
     )

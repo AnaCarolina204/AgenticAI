@@ -58,9 +58,17 @@ def _build_analyzer_engine() -> AnalyzerEngine:
 
 
 def _get_analyzer_engine() -> AnalyzerEngine:
-    # Cacheado a nivel de módulo: cargar el modelo de spaCy es costoso
-    # (varios segundos); no debe repetirse en cada invocación de la tool
-    # dentro del mismo proceso.
+    """
+    Devuelve el `AnalyzerEngine` singleton a nivel de módulo, construyéndolo
+    perezosamente en la primera llamada.
+
+    Cacheado a nivel de módulo: cargar el modelo de spaCy es costoso (varios
+    segundos); no debe repetirse en cada invocación de la tool dentro del
+    mismo proceso -- si `detect_pii_entities` se invoca varias veces (una
+    por auditoría), reconstruir el motor cada vez penalizaría gravemente el
+    tiempo de respuesta sin ningún beneficio, ya que el motor no tiene
+    estado por-dataset.
+    """
     global _analyzer_engine
     if _analyzer_engine is None:
         _analyzer_engine = _build_analyzer_engine()
@@ -78,6 +86,15 @@ def detect_pii_entities(dataset_reference: str, text_columns: list[str]) -> dict
     dataset con al menos 1 entidad PII detectada en cualquiera de
     `text_columns` -- no un conteo crudo, para que sea comparable entre
     datasets de distinto tamaño y compatible con `classify_risk_level`.
+
+    Se analiza celda por celda (no la columna completa concatenada) para
+    poder atribuir cada fila individualmente a `rows_with_pii` -- analizar
+    en bloque perdería la trazabilidad de qué fila específica contiene PII.
+
+    Retorna, además de `metric_value`, `rows_with_pii`/`rows_scanned`
+    (para reconstruir el porcentaje en la descripción del hallazgo) y
+    `entities_by_column` (conteo de cada tipo de entidad PII por columna,
+    para que el hallazgo pueda detallar qué campo es el más problemático).
     """
     df = load_dataset(dataset_reference)
     analyzer = _get_analyzer_engine()
@@ -130,6 +147,18 @@ def calculate_k_anonymity(
     grupo de equivalencia tiene tamaño < `k_threshold` es reidentificable
     con alta probabilidad al cruzar esos mismos atributos con otra fuente
     (Sweeney, 2002).
+
+    `quasi_identifiers` son las columnas que, combinadas (no individualmente),
+    podrían servir para reidentificar a alguien; `k_threshold` es el tamaño
+    mínimo de grupo aceptable (default 5, alineado con `K_ANONYMITY_THRESHOLD`
+    en privacy_agent.py).
+
+    Retorna `metric_value` (k_min, el tamaño del grupo más pequeño),
+    `violating_records`/`smallest_group_values` (para poder describir
+    concretamente qué combinación de atributos es la más vulnerable) y
+    `quasi_identifier_dtypes` (tipos de columna, reutilizados por
+    `_build_generalization_recipe` para decidir si generalizar por bins
+    numéricos o truncado de texto).
     """
     df = load_dataset(dataset_reference)
 
@@ -205,6 +234,22 @@ def _build_pii_mitigation_recipe(pii_columns: list[str]) -> str:
 
 
 def _build_generalization_recipe(quasi_identifiers: list[str], dtypes: dict[str, str]) -> str:
+    """
+    Arma un snippet de generalización de cuasi-identificadores (técnica
+    clásica para aumentar k-anonimidad: reducir la especificidad de cada
+    atributo hasta que los grupos de equivalencia crezcan por encima del
+    umbral).
+
+    Se decide la estrategia según el tipo de dato: columnas numéricas se
+    generalizan por binning (`pd.cut`, agrupando rangos de valores),
+    columnas de texto/categóricas se generalizan truncando a los primeros
+    caracteres (ej. un código postal completo -> solo su prefijo). No se
+    intenta generalizar automáticamente con un valor "correcto" de bins o
+    caracteres a truncar, porque eso depende del dominio del dato y de
+    cuánta utilidad analítica se puede sacrificar -- se deja como plantilla
+    para que un humano la calibre y la vuelva a correr contra
+    `calculate_k_anonymity` hasta confirmar que k_min >= 5.
+    """
     lines = [
         "# Estándar incumplido: GDPR Art. 5(1)(c) (minimización de datos) y Art. 25",
         "# (privacidad por diseño). Umbral basado en k-anonimidad (Sweeney, 2002),",
@@ -236,6 +281,10 @@ def generate_privacy_prescription(pii_result: dict, k_result: dict) -> dict:
     dataset -- solo evalúa los 2 hallazgos ya producidos (exposición de
     PII, k-anonimidad) contra reglas fijas y adjunta la receta de
     mitigación correspondiente para revisión y ejecución humana.
+
+    Retorna `status` ("COMPLIANT"/"REQUIRES_MITIGATION"), `violaciones`
+    (lista de reglas incumplidas con su snippet de código), y
+    `recomendacion_ejecutiva`/`code_recipe` como en `generate_fairness_prescription`.
     """
     violaciones: list[dict[str, Any]] = []
 

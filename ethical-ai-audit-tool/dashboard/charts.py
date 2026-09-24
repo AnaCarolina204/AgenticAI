@@ -34,7 +34,20 @@ _NEUTRAL_COLOR = "#9aa0a6"  # nivel de riesgo desconocido/no evaluado
 
 
 def risk_color(risk_level: str | None) -> str:
-    """Color de estado para un `risk_level`, con fallback neutro explícito."""
+    """
+    Color de estado (hex) para un `risk_level` dado.
+
+    Parámetros:
+        risk_level: nivel de riesgo tal como llega del reporte (típicamente
+            "LOW"/"MEDIUM"/"HIGH"/"CRITICAL", pero se normaliza con
+            `.upper()` por si llega en otro casing). Puede ser `None` o
+            cadena vacía si el hallazgo no tiene un riesgo asignado.
+
+    Devuelve: el hex de `RISK_COLORS` correspondiente, o `_NEUTRAL_COLOR`
+    (gris) si `risk_level` es falsy o no coincide con ninguna clave
+    conocida -- fallback explícito para que un valor inesperado nunca
+    rompa el render de un gráfico, solo lo pinte en gris neutro.
+    """
     if not risk_level:
         return _NEUTRAL_COLOR
     return RISK_COLORS.get(str(risk_level).upper(), _NEUTRAL_COLOR)
@@ -48,6 +61,13 @@ def build_risk_by_dimension_chart(risk_by_dimension: dict[str, str]) -> go.Figur
     riesgo se anota directamente sobre la barra: el color nunca es el único
     portador de la información.
     """
+    # Parámetro `risk_by_dimension`: dict {nombre_de_pilar: nivel_de_riesgo}
+    # tal como viene en `final_report["risk_by_dimension"]`. Se recorre en
+    # `PILLAR_ORDER` (orden fijo, no el orden de inserción del dict) para que
+    # el orden de las barras sea siempre el mismo entre auditorías -- si
+    # llegara un pilar desconocido no listado en `PILLAR_ORDER`, el `or`
+    # de abajo cae a las claves del dict tal cual, para no perder datos.
+    # Devuelve: una `go.Figure` de Plotly lista para `st.plotly_chart`.
     dims = [d for d in PILLAR_ORDER if d in risk_by_dimension] or list(risk_by_dimension.keys())
     levels = [str(risk_by_dimension[d]) for d in dims]
     colors = [risk_color(level) for level in levels]
@@ -86,6 +106,13 @@ def build_completeness_chart(health_matrix: pd.DataFrame) -> go.Figure:
     convención "el color siempre es un nivel de severidad, nunca una serie
     categórica arbitraria" del resto de `charts.py`.
     """
+    # Parámetro `health_matrix`: DataFrame producido por
+    # `DataCleaningAdvisor.to_health_matrix()`, con al menos las columnas
+    # "Columna" (nombre) y "Nulos_pct" (porcentaje de nulos, 0-100).
+    # Se ordena ascendente por nulos (menor a mayor) para que Plotly, al
+    # dibujar barras horizontales de abajo hacia arriba por defecto, muestre
+    # primero (abajo) la columna con más nulos/menos completitud -- así el
+    # ojo detecta rápido los peores casos. Devuelve: una `go.Figure` de Plotly.
     df = health_matrix.sort_values("Nulos_pct", ascending=True)
     completeness = 100 - df["Nulos_pct"]
 
@@ -124,6 +151,11 @@ def build_completeness_chart(health_matrix: pd.DataFrame) -> go.Figure:
 
 def findings_to_dataframe(findings: list[dict]) -> pd.DataFrame:
     """Aplana `findings` (lista de `AgentCommunicationMessage` serializados) a una tabla."""
+    # Parámetro `findings`: lista de dicts (cada uno la serialización de un
+    # `AgentCommunicationMessage`, ver `ethical_audit/agents/common.py`).
+    # Se seleccionan solo los campos relevantes para la tabla de la UI
+    # (se descartan otros como `reasoning_chain`, mostrado aparte). Devuelve:
+    # un `pd.DataFrame` con columnas en español, listo para `st.dataframe`.
     rows = []
     for f in findings:
         rows.append(
@@ -140,7 +172,19 @@ def findings_to_dataframe(findings: list[dict]) -> pd.DataFrame:
 
 
 def style_findings_table(df: pd.DataFrame):
-    """Aplica los colores de estado como fondo de celda de la columna 'Riesgo'."""
+    """
+    Aplica los colores de estado como fondo de celda de la columna 'Riesgo'.
+
+    Parámetro `df`: el DataFrame devuelto por `findings_to_dataframe`, que
+    debe tener una columna 'Riesgo' -- se reutiliza `risk_color` para que la
+    tabla use exactamente la misma paleta que los gráficos de barras, en vez
+    de que Streamlit elija colores automáticos inconsistentes con el resto
+    del dashboard.
+
+    Devuelve: un `pandas.io.formats.style.Styler` (no un DataFrame), que es
+    lo que `st.dataframe`/`st.table` esperan para render con estilos CSS
+    por celda.
+    """
 
     def _color_cell(value: str) -> str:
         return f"background-color: {risk_color(value)}; color: white; font-weight: 600;"

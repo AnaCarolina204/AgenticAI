@@ -17,14 +17,39 @@ from .common import audit_node_guard, generate_reasoning_chain
 
 logger = logging.getLogger(__name__)
 
+# Piso de completitud del linaje documental (campos de `metadata` presentes,
+# ej. fuente, fecha de recolección, responsable): por debajo de 80% se
+# considera que el linaje no es suficientemente trazable/auditable.
 METADATA_COMPLETENESS_THRESHOLD = 0.80
+# Umbral clásico de multicolinealidad SEVERA (a diferencia del VIF_THRESHOLD=5.0
+# de fairness_agent.py, que mide colinealidad del atributo sensible en
+# particular, aquí se mide colinealidad GLOBAL entre todas las features del
+# modelo -- un umbral más laxo, 10, evita falsos positivos frecuentes que
+# tendría un modelo con muchas variables correlacionadas de forma benigna).
 VIF_THRESHOLD = 10.0
+# Si las 2 características más importantes concentran más de 80% de la
+# importancia SHAP, el modelo es efectivamente una "caja negra de facto"
+# para las demás variables: decisiones dominadas por 1-2 factores son menos
+# explicables/auditables aunque el modelo en sí sea interpretable.
 SHAP_CONCENTRATION_THRESHOLD = 0.80
 
 
 @audit_node_guard(AgentRole.TRANSPARENCY_AGENT)
 def transparency_agent_node(state: AuditState) -> dict:
-    """Evalúa linaje, colinealidad global y explicabilidad SHAP."""
+    """
+    Evalúa 4 criterios de Transparencia: linaje documental (completitud de
+    metadatos), colinealidad global entre features (VIF), explicabilidad del
+    modelo (concentración de importancia SHAP) y una prescripción
+    determinista que combina los 3 hallazgos anteriores sin recalcular
+    métricas ni modificar el dataset/modelo.
+
+    `metadata` admite anidarse bajo la clave "metadata" dentro de
+    `dataset_metadata` o vivir directamente en la raíz -- se soporta ambas
+    formas para no forzar un único formato de configuración a quien arma el
+    `AuditState`. `model_reference` (puede ser None) se pasa tal cual a
+    `calculate_model_explainability`, que decide internamente si usa un
+    modelo real entrenado o un sustituto determinista cuando no hay uno.
+    """
     metadata = state.dataset_metadata.get("metadata", state.dataset_metadata)
     feature_columns = state.dataset_metadata.get("feature_columns", [])
     target_column = state.dataset_metadata.get("target_column", "loan_approved")
@@ -113,6 +138,19 @@ def _build_message(
     description: str,
     risk_text: str,
 ) -> AgentCommunicationMessage:
+    """
+    Fábrica de `AgentCommunicationMessage` compartida por los 3 criterios de
+    medición de Transparencia (linaje, VIF global, SHAP).
+
+    Se extrae como helper porque los 3 criterios comparten exactamente la
+    misma forma de mensaje (mismo `header`, mismo patrón de
+    `reasoning_chain` vía `generate_reasoning_chain`) y solo cambian nombre
+    de métrica, valor, umbral y descripción -- evita repetir la construcción
+    del mensaje 3 veces. El cuarto mensaje (prescripción) no usa este helper
+    porque su `reasoning_chain` es un caso especial (no compara
+    metric_value/threshold, sino un conteo de violaciones) y se construye
+    inline en `transparency_agent_node`.
+    """
     return AgentCommunicationMessage(
         header=header,
         ethical_dimension=EthicalDimension.TRANSPARENCY,

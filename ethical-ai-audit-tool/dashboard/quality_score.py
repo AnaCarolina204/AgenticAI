@@ -30,7 +30,23 @@ CRITICAL_COLUMN_PENALTY = 5.0
 
 
 def compute_quality_score(reports: list[ColumnHealthReport]) -> float:
-    """Calcula el puntaje de calidad global (0-100) a partir de los reportes por columna."""
+    """
+    Calcula el puntaje de calidad global (0-100) a partir de los reportes por columna.
+
+    Parámetro `reports`: lista de `ColumnHealthReport` (uno por columna del
+    dataset), tal como los produce `DataCleaningAdvisor` -- cada uno trae
+    `nulls_pct` (fracción de nulos, 0-1) y `diagnosis` (string que empieza
+    con "CRÍTICO", "ADVERTENCIA" u "OK").
+
+    Caso límite: si `reports` está vacío (ej. dataset sin columnas o
+    diagnóstico no corrido), se devuelve 0.0 en vez de dividir por cero al
+    promediar -- un dataset sin datos no puede reclamar un puntaje alto.
+
+    Devuelve: el puntaje final, siempre acotado a [0, 100] por el
+    `max(0.0, min(100.0, score))` final, incluso si la resta de
+    penalizaciones lo llevara por debajo de 0 con muchas columnas críticas.
+    Ver la fórmula completa en el docstring del módulo.
+    """
     if not reports:
         return 0.0
 

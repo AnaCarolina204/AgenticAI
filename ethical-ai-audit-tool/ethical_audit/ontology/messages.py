@@ -73,6 +73,17 @@ class AgentCommunicationMessage(BaseModel):
     @field_validator("reasoning_chain")
     @classmethod
     def _reasoning_chain_must_not_be_empty(cls, value: list[str]) -> list[str]:
+        """
+        Rechaza construir el mensaje si `reasoning_chain` llega vacío.
+
+        Se valida a nivel de Pydantic (y no solo "se espera que el agente lo
+        rellene") porque `AgentCommunicationMessage` es el contrato formal
+        entre agentes: si un worker olvida generar la cadena de razonamiento,
+        es preferible que falle aquí, de forma temprana y explícita, a que
+        el hallazgo llegue al Supervisor/reporte final sin justificación
+        auditable. `value` es la lista de pasos ya asignada al campo antes
+        de la validación; se retorna sin modificar cuando pasa el chequeo.
+        """
         if not value:
             raise ValueError(
                 "reasoning_chain no puede estar vacío: toda conclusión debe ser explicable/auditable."

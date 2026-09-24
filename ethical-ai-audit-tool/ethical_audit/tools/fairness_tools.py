@@ -49,6 +49,20 @@ def calculate_disparate_impact_ratio(
     PRÁCTICA (¿la brecha es grande?) y el p-valor mide significancia
     ESTADÍSTICA (¿la brecha es sistemática dado el tamaño de muestra, o
     podría ser azar?).
+
+    `favorable_outcome` es el valor de `outcome_column` que cuenta como
+    "resultado deseable" (ej. 1 = préstamo aprobado); sin este parámetro no
+    habría forma genérica de saber qué valor de la columna de resultado
+    representa el desenlace favorable en un dataset arbitrario.
+
+    Retorna, además de `metric_value` (el DI redondeado a 4 decimales),
+    `rate_privileged`/`rate_unprivileged` (tasas de éxito por grupo, para
+    poder mostrar de dónde sale el ratio) y `chi2_p_value` (significancia
+    estadística de la prueba de independencia).
+
+    Levanta `ValueError` si alguno de los 2 grupos tiene 0 registros: un DI
+    calculado con denominador o numerador vacío no sería un dato real, sería
+    una división indefinida disfrazada de resultado.
     """
     df = load_dataset(dataset_reference)
 
@@ -117,6 +131,26 @@ def calculate_sensitive_attribute_vif(
     del atributo sensible y se reporta el máximo como métrica (postura
     conservadora: basta con que una categoría sea altamente proxy-able para
     considerarlo un riesgo).
+
+    `feature_columns` llega como string separado por comas (no como lista)
+    porque esta función se invoca vía `.invoke(dict)` de LangChain tools, y
+    ese formato simplifica pasar la configuración desde `dataset_metadata`
+    (que también la guarda como string) sin serializar/deserializar listas.
+    El atributo sensible se codifica con `pd.get_dummies` (una columna
+    binaria por categoría, salvo la primera por `drop_first=True`, para
+    evitar colinealidad perfecta con la constante) y se añade una columna
+    constante (`add_constant`) porque `variance_inflation_factor` de
+    statsmodels lo exige para calcular VIF correctamente (sin intercepto,
+    el cálculo queda sesgado).
+
+    Retorna `metric_value` (VIF máximo entre las categorías dummy del
+    atributo sensible) y `vif_by_category` (VIF individual de cada
+    categoría, para que el hallazgo pueda señalar cuál subgrupo concreto es
+    más proxy-able).
+
+    Levanta `ValueError` si el atributo sensible no generó ninguna columna
+    dummy (ej. si es una columna numérica continua en vez de categórica),
+    porque en ese caso no hay "categorías" cuyo VIF calcular.
     """
     df = load_dataset(dataset_reference)
     feature_column_list = [c.strip() for c in feature_columns.split(",")]
@@ -175,6 +209,11 @@ def calculate_equalized_odds_difference(
     la etiqueta real y la decisión ya registradas como columnas del
     dataset: es una auditoría de decisiones HISTÓRICAS, no requiere cargar
     ni reentrenar un modelo en vivo.
+
+    Retorna `metric_value` (la mayor diferencia de TPR o FPR entre
+    subgrupos, redondeada a 4 decimales) junto con los nombres de columna
+    usados, para que el hallazgo sea reproducible sin volver a consultar
+    `dataset_metadata`.
     """
     df = load_dataset(dataset_reference)
 
@@ -271,6 +310,18 @@ def generate_fairness_prescription(
     VIF de proxy, Equalized Odds) contra umbrales normativos/estadísticos
     fijos y, si alguno se incumple, adjunta el snippet de mitigación
     correspondiente para que un humano lo revise y ejecute.
+
+    `eo_result` es opcional porque este motor de prescripción puede
+    invocarse antes de que exista un hallazgo de Equalized Odds disponible
+    (ej. si el dataset no tiene aún etiqueta real/decisión registradas); en
+    ese caso simplemente no se evalúa esa regla.
+
+    Retorna `status` ("COMPLIANT" o "REQUIRES_MITIGATION"), `violaciones`
+    (lista de dicts con la regla incumplida, el valor medido, el umbral y su
+    snippet de código específico), `recomendacion_ejecutiva` (texto para
+    humanos, citando los estándares de referencia) y `code_recipe` (la
+    concatenación de todos los snippets de mitigación, o None si no hay
+    violaciones).
     """
     violaciones: list[dict[str, Any]] = []
 

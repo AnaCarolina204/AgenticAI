@@ -23,7 +23,23 @@ SHAP_CONCENTRATION_THRESHOLD = 0.80
 
 @tool
 def check_metadata_lineage(metadata: dict) -> dict[str, Any]:
-    """Valida los campos obligatorios de procedencia y gobierno del dataset."""
+    """
+    Valida que `metadata` declare los campos obligatorios de procedencia y
+    gobierno del dataset (`_REQUIRED_METADATA_FIELDS`: fuente de datos, fecha
+    de recolección, responsable/dueño y consentimiento informado).
+
+    Estos 4 campos no son arbitrarios: son los mínimos exigidos por marcos de
+    gobernanza de datos/IA (linaje documental) para poder trazar de dónde
+    viene un dataset y bajo qué condiciones legales/éticas fue recolectado --
+    sin ellos, ninguna auditoría posterior (fairness, privacy, etc.) puede
+    considerarse plenamente responsable, porque no se sabe de dónde salieron
+    los datos ni si hubo consentimiento.
+
+    Retorna un dict con: `metric_value` (proporción de campos completos, 0-1),
+    `field_status` (dict campo -> bool de si está presente y no vacío),
+    `missing_fields`/`alerts` (lista de campos faltantes, usada tanto para
+    reportar como para decidir violaciones en la prescripción).
+    """
     field_status = {
         field: metadata.get(field) is not None and str(metadata.get(field)).strip() != ""
         for field in _REQUIRED_METADATA_FIELDS
@@ -44,7 +60,31 @@ def check_metadata_lineage(metadata: dict) -> dict[str, Any]:
 
 @tool
 def calculate_global_vif(dataset_path: str, feature_columns: list) -> dict[str, Any]:
-    """Calcula VIF para todas las características numéricas seleccionadas."""
+    """
+    Calcula el Variance Inflation Factor (VIF) de cada característica
+    numérica del modelo contra las demás, y reporta el máximo como
+    `metric_value` (a diferencia de `calculate_sensitive_attribute_vif` en
+    fairness_tools.py, que mide VIF del atributo sensible en particular,
+    aquí se mide colinealidad GLOBAL entre todas las features candidatas a
+    entrenar el modelo).
+
+    Si `feature_columns` viene vacío se usan TODAS las columnas del dataset
+    como candidatas (permite auditar sin conocer de antemano el esquema
+    exacto de features del modelo). Solo se conservan las columnas
+    numéricas -- VIF no está definido sobre variables categóricas sin
+    codificar. Los infinitos/NaN se imputan con la mediana (y 0.0 si toda
+    la columna es NaN) porque `variance_inflation_factor` no tolera valores
+    no finitos y descartar filas reduciría la muestra de forma desigual
+    entre columnas.
+
+    Si el cálculo de una columna falla (matriz singular u otro error
+    numérico de statsmodels), se le asigna VIF=inf en vez de abortar todo el
+    cálculo -- una columna problemática no debe impedir evaluar las demás.
+
+    Retorna `metric_value` (VIF máximo entre todas las features), `vif_by_feature`
+    (VIF individual de cada una) y `high_vif_features`/`alerts` (las que superan
+    `VIF_THRESHOLD=10.0`, usadas por la prescripción).
+    """
     df = load_dataset(dataset_path)
     requested_columns = feature_columns or list(df.columns)
     available_columns = [column for column in requested_columns if column in df.columns]
@@ -84,7 +124,22 @@ def calculate_global_vif(dataset_path: str, feature_columns: list) -> dict[str, 
 
 
 def _mean_absolute_shap_values(shap_values: Any) -> np.ndarray:
-    """Normaliza las formas de salida de SHAP entre versiones."""
+    """
+    Normaliza el valor de importancia SHAP promedio por feature, sin
+    importar la forma en que `shap.TreeExplainer` lo haya devuelto.
+
+    `TreeExplainer.shap_values` no tiene una forma de salida estable entre
+    versiones de la librería ni entre tipos de modelo: para clasificadores
+    binarios antiguos devuelve una LISTA de arrays (uno por clase), mientras
+    que en versiones/modelos más recientes devuelve un único array 3D
+    (muestras x features x clases). Sin esta normalización, el código que
+    llama tendría que conocer de antemano qué forma esperar según la versión
+    instalada de `shap` y el tipo de modelo -- esta función centraliza esa
+    lógica de compatibilidad en un único lugar.
+
+    Devuelve un array 1D con la importancia media absoluta por feature
+    (promediando sobre muestras y, si aplica, sobre clases).
+    """
     if isinstance(shap_values, list):
         return np.mean([np.abs(values).mean(axis=0) for values in shap_values], axis=0)
     values = np.asarray(shap_values)
@@ -97,7 +152,46 @@ def _mean_absolute_shap_values(shap_values: Any) -> np.ndarray:
 def calculate_model_explainability(
     dataset_path: str, target_column: str, model_path: Optional[str] = None
 ) -> dict[str, Any]:
-    """Calcula importancia SHAP con un modelo cargado o un Random Forest subrogado."""
+    """
+    Calcula la importancia SHAP media por feature y reporta qué tan
+    concentrada está en las 2 características más importantes.
+
+    Si `model_path` apunta a un modelo real serializado (joblib), se carga y
+    se explica ESE modelo -- es la ruta preferida, porque refleja el
+    comportamiento real del sistema auditado. Si no hay modelo (caso típico
+    en fase Pre-modelo, cuando aún no existe un artefacto entrenado), se
+    entrena un Random Forest "subrogado" (surrogate) sobre el mismo dataset
+    solo para poder calcular una señal de explicabilidad -- es una
+    aproximación, documentada explícitamente vía `model_source` en el
+    resultado, para que quien lea el hallazgo sepa si viene de un modelo
+    real o de un sustituto.
+
+    Cuando hay modelo real, las features a explicar son las que el propio
+    modelo declara en `feature_names_in_` (intersectadas con las columnas
+    presentes en el dataset, por si el dataset de auditoría no es
+    exactamente el de entrenamiento); sin modelo, se usan todas las columnas
+    numéricas del dataset distintas del target. Las filas con inf/NaN se
+    descartan (`dropna`) en vez de imputarse, porque aquí sí se dispone de
+    todo el dataset para entrenar/explicar y no hay necesidad de preservar
+    cada fila como en `calculate_global_vif`.
+
+    Se usa `shap.TreeExplainer` (no `KernelExplainer` u otros) porque tanto
+    el Random Forest subrogado como los modelos reales esperables en este
+    dominio (árboles/ensambles) son explicables de forma exacta y eficiente
+    con el explicador basado en árboles -- evita el costo computacional de
+    un explicador model-agnostic.
+
+    `SHAP_CONCENTRATION_THRESHOLD=0.80`: si las 2 features más importantes
+    concentran más de 80% de la importancia total, el modelo depende
+    excesivamente de pocas variables, lo que reduce su explicabilidad
+    práctica de cara a las demás.
+
+    Levanta `ValueError` si la columna target no existe, si no hay features
+    numéricas disponibles, o si tras limpiar el dataset no quedan filas
+    suficientes o el target no tiene al menos 2 clases (SHAP/entrenamiento
+    no tendrían sentido en esos casos) -- se decide fallar explícito en vez
+    de devolver un resultado vacío o engañoso.
+    """
     df = load_dataset(dataset_path)
     if target_column not in df.columns:
         raise ValueError(f"La columna target '{target_column}' no existe en el dataset.")
@@ -161,7 +255,22 @@ def calculate_model_explainability(
 def generate_transparency_prescription(
     lineage_result: dict, vif_result: dict, explainability_result: dict
 ) -> dict[str, Any]:
-    """Consolida alertas de transparencia y genera una receta revisable."""
+    """
+    Motor de PRESCRIPCIÓN determinista: consolida las alertas ya calculadas
+    de linaje, VIF global y explicabilidad SHAP en un único diagnóstico, sin
+    recalcular ninguna métrica ni tocar el dataset/modelo.
+
+    Si cualquiera de los 3 resultados trae `alerts` no vacío, se marca como
+    violación de esa regla; si no hay ninguna violación, el estado es
+    "COMPLIANT" y no se genera receta de código (no hay nada que mitigar).
+    Si hay al menos una violación, se arma una receta de código de referencia
+    (`code_recipe`) que un humano puede adaptar y ejecutar -- nunca se
+    ejecuta automáticamente, siguiendo el mismo principio de no-modificación
+    automática de datos usado en las demás prescripciones del sistema
+    (Fairness, Privacy). La receta cita los estándares normativos aplicables
+    (EU AI Act Art. 13, NIST AI RMF Govern/Map) para que la recomendación
+    tenga respaldo trazable, no solo criterio técnico interno.
+    """
     violations = []
     for rule, result_key, result in (
         ("metadata_lineage", "lineage_result", lineage_result),
