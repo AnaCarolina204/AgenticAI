@@ -144,6 +144,51 @@ class ReportChatAgent:
         return answer
 
 
+def ask_about_report(final_report: dict, question: str, history: list[dict]) -> str:
+    """
+    Versión SIN ESTADO de `ReportChatAgent.ask()`, pensada para una API HTTP
+    donde no hay una instancia de Python viva entre requests que mantenga el
+    historial de la conversación -- aquí es el CALLER (el frontend) quien
+    conserva `history` (una lista de `{"role": "user"|"assistant", "content":
+    str}`, el shape típico de OpenAI/frontends de chat) y la reenvía completa
+    en cada llamada.
+
+    Mismo comportamiento que `ReportChatAgent.ask`: reconstruye el
+    `SystemMessage` a partir de `_summarize_report(final_report)`, reconstruye
+    `HumanMessage`/`AIMessage` desde `history`, agrega la pregunta nueva y
+    devuelve la respuesta ya normalizada con `_extract_text`.
+
+    Lanza `RuntimeError` si no hay `GOOGLE_API_KEY` configurada -- es una
+    característica explícitamente invocada por el usuario, así que debe
+    fallar de forma clara en vez de degradarse en silencio (mismo criterio
+    que `ReportChatAgent.ask`).
+    """
+    if not is_llm_available():
+        raise RuntimeError(
+            "El chat sobre el reporte requiere GOOGLE_API_KEY configurada "
+            "en tu archivo .env (copia .env.example a .env y completa el valor)."
+        )
+
+    system_message = SystemMessage(
+        content=_SYSTEM_PROMPT_TEMPLATE.format(report_summary=_summarize_report(final_report))
+    )
+
+    reconstructed: list[BaseMessage] = []
+    for turn in history:
+        role = turn.get("role")
+        content = turn.get("content", "")
+        if role == "user":
+            reconstructed.append(HumanMessage(content=content))
+        elif role == "assistant":
+            reconstructed.append(AIMessage(content=content))
+
+    messages: list[BaseMessage] = [system_message, *reconstructed, HumanMessage(content=question)]
+
+    response = get_llm().invoke(messages)
+    answer = _extract_text(response.content) if isinstance(response, AIMessage) else str(response)
+    return answer
+
+
 _SUMMARY_SYSTEM_PROMPT = """\
 Eres el asistente conversacional de una herramienta de auditoría ética de
 IA ("Auditor, no Corrector"). Un pipeline determinista (nunca tú) acaba de
@@ -213,6 +258,78 @@ def _deterministic_report_summary(final_report: dict) -> str:
         "sobre este reporte."
     )
     return "\n".join(lines)
+
+
+_GENERAL_SYSTEM_PROMPT = """\
+Eres el asistente conversacional de una herramienta de auditoría ética de
+IA ("Auditor, no Corrector"). TODAVÍA no se ha cargado ningún dataset ni
+generado ningún reporte en esta sesión -- por eso no puedes responder
+preguntas sobre hallazgos concretos, solo explicar QUÉ es y CÓMO funciona
+la herramienta en general. Contexto que puedes usar para responder:
+
+- Evalúa 4 pilares éticos de forma determinista (sin IA generativa): Fairness
+  (Disparate Impact/regla EEOC 80%, VIF de proxies, Equalized Odds),
+  Privacidad (detección de PII con Presidio, k-anonimidad), Accountability
+  (completitud/duplicados/Great Expectations) y Transparencia (linaje de
+  datos, VIF global, explicabilidad con SHAP).
+- Antes de esa auditoría ética hay un diagnóstico de calidad de datos
+  (Nivel 1: nulos, outliers, asimetría) que también solo diagnostica y
+  sugiere, nunca limpia el dataset automáticamente.
+- Es "Auditor, no Corrector": diagnostica y prescribe recetas de mitigación
+  en texto, pero nunca modifica ni corrige el dataset o el modelo por su
+  cuenta -- las decisiones y la ejecución son siempre humanas.
+- Para usarla: el usuario adjunta un CSV en el chat (o usa el botón de
+  dataset de ejemplo), configura el mapeo de columnas (atributo sensible,
+  variable objetivo, columnas con PII, etc.) y presiona "Ejecutar
+  auditoría"; el resultado aparece como resumen en el chat y en detalle en
+  el panel derecho.
+
+Responde en español, de forma breve y clara. Si te preguntan algo que
+requiere datos concretos de un reporte (que todavía no existe), acláralo e
+invita a cargar un CSV.
+"""
+
+
+def answer_general_question(question: str) -> str:
+    """
+    Responde preguntas GENERALES sobre la herramienta (qué es, cómo
+    funciona, qué pilares evalúa) cuando el usuario escribe en el chat
+    ANTES de cargar un dataset o generar un reporte -- sin esto, cualquier
+    pregunta en ese estado recibía siempre el mismo mensaje genérico de
+    "carga un CSV primero", incluso preguntas legítimas como "¿cómo
+    funciona esta auditoría?" que sí tienen una respuesta útil sin
+    necesitar un `final_report`.
+
+    Mismo patrón de degradación que `generate_report_summary`: intenta el
+    LLM y, si no está disponible o falla, cae a una respuesta plantillada
+    -- nunca lanza, nunca deja al chat sin responder.
+    """
+    if is_llm_available():
+        try:
+            response = get_llm().invoke(
+                [
+                    SystemMessage(content=_GENERAL_SYSTEM_PROMPT),
+                    HumanMessage(content=question),
+                ]
+            )
+            text = _extract_text(response.content) if isinstance(response, AIMessage) else str(response)
+            if text and text.strip():
+                return text
+        except Exception:  # noqa: BLE001 - degradar a la respuesta plantillada, nunca romper el chat
+            logger.warning("answer_general_question: fallo invocando el LLM, se degrada a plantilla.", exc_info=True)
+
+    return (
+        "Todavía no cargaste un dataset, así que no puedo responder sobre hallazgos "
+        "concretos -- pero te cuento cómo funciona la herramienta:\n\n"
+        "Esta es una herramienta **\"Auditor, no Corrector\"**: diagnostica riesgos en "
+        "4 pilares éticos -- **fairness, privacidad, accountability y transparencia** "
+        "-- de forma determinista (sin inventar nada), y antes de eso corre un "
+        "diagnóstico de calidad de datos (nulos, outliers, asimetría). En ningún caso "
+        "modifica o \"corrige\" el dataset por su cuenta: solo sugiere y explica, las "
+        "decisiones son siempre humanas.\n\n"
+        "Para empezar, adjunta un CSV con el clip del chat (o usa el botón de dataset "
+        "de ejemplo), configura el mapeo de columnas y presiona **Ejecutar auditoría**."
+    )
 
 
 def generate_report_summary(final_report: dict) -> str:

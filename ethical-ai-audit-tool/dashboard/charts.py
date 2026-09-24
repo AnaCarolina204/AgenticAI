@@ -76,6 +76,52 @@ def build_risk_by_dimension_chart(risk_by_dimension: dict[str, str]) -> go.Figur
     return fig
 
 
+def build_completeness_chart(health_matrix: pd.DataFrame) -> go.Figure:
+    """
+    Barra horizontal de completitud (%) por columna, una barra por columna de
+    `to_health_matrix()`. Reutiliza los mismos colores de ESTADO que el resto
+    del dashboard (`RISK_COLORS`) en vez de inventar una paleta nueva: una
+    columna con completitud baja se pinta con el mismo rojo que un riesgo
+    CRITICAL, alta con el mismo verde que LOW -- consistente con la
+    convención "el color siempre es un nivel de severidad, nunca una serie
+    categórica arbitraria" del resto de `charts.py`.
+    """
+    df = health_matrix.sort_values("Nulos_pct", ascending=True)
+    completeness = 100 - df["Nulos_pct"]
+
+    def _status_color(pct_complete: float) -> str:
+        if pct_complete >= 95:
+            return RISK_COLORS["LOW"]
+        if pct_complete >= 80:
+            return RISK_COLORS["MEDIUM"]
+        if pct_complete >= 50:
+            return RISK_COLORS["HIGH"]
+        return RISK_COLORS["CRITICAL"]
+
+    colors = [_status_color(v) for v in completeness]
+
+    fig = go.Figure(
+        go.Bar(
+            x=completeness,
+            y=df["Columna"],
+            orientation="h",
+            marker_color=colors,
+            text=[f"{v:.1f}%" for v in completeness],
+            textposition="outside",
+            hovertemplate="%{y}: %{x:.1f}%% completo<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title="Completitud por columna",
+        xaxis=dict(title="% completo", range=[0, 105]),
+        yaxis=dict(title=None),
+        showlegend=False,
+        height=max(240, 32 * len(df)),
+        margin=dict(l=10, r=10, t=50, b=10),
+    )
+    return fig
+
+
 def findings_to_dataframe(findings: list[dict]) -> pd.DataFrame:
     """Aplana `findings` (lista de `AgentCommunicationMessage` serializados) a una tabla."""
     rows = []

@@ -1,0 +1,11 @@
+# Tema visual del dashboard (app.py), aproximado a los colores del mockup
+# de referencia ("Verdata"): sidebar/tarjetas en tono crema y acento verde
+# oscuro en botones/pestañas activas. Son valores aproximados (no hex
+# exactos del diseño original, que no estaban disponibles) -- decisión
+# explícita del usuario de priorizar velocidad sobre precisión pixel-perfect.
+[theme]
+primaryColor = "#1F6F4C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4EFE4"
+textColor = "#1A1A1A"
+font = "sans serif"
