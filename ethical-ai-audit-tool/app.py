@@ -316,6 +316,18 @@ def _reset_session_for_new_audit() -> None:
 
 
 def _current_session_entry_id() -> str | None:
+    """
+    Id de la entrada de `session_history` actualmente "activa" (la última
+    cargada o restaurada), o `None` si todavía no se cargó ningún dataset en
+    esta sesión.
+
+    Se guarda en `st.session_state["_current_session_entry_id"]` (con
+    prefijo `_` para señalar que es un detalle interno de bookkeeping, no
+    estado de negocio como `final_report`) en vez de recalcularse, porque
+    varias funciones (`_sync_current_session_entry`, `_load_dataframe` vía
+    `_record_session_history`) necesitan saber a qué entrada del historial
+    de la sidebar deben escribirle el snapshot más reciente.
+    """
     return st.session_state.get("_current_session_entry_id")
 
 
@@ -376,6 +388,18 @@ def _switch_to_session_entry(entry_id: str) -> None:
 
 
 def _format_loaded_at(dt: datetime) -> str:
+    """
+    Formatea la fecha/hora de carga de una entrada del historial de sesión
+    para la etiqueta del botón en la sidebar.
+
+    Parámetro `dt`: el timestamp `datetime.now()` guardado por
+    `_record_session_history` en el momento en que se cargó ese dataset.
+
+    Devuelve: "hoy HH:MM" si `dt` es de hoy (más útil para distinguir cargas
+    recientes dentro de la misma sesión de trabajo) o la fecha en formato
+    ISO ("YYYY-MM-DD") en cualquier otro caso -- no se muestra la hora para
+    fechas pasadas porque no aporta valor y ahorra espacio en el botón.
+    """
     today = datetime.now().date()
     if dt.date() == today:
         return f"hoy {dt.strftime('%H:%M')}"
@@ -383,7 +407,27 @@ def _format_loaded_at(dt: datetime) -> str:
 
 
 def _load_dataframe(path: str) -> None:
-    """Carga un CSV nuevo, corre el diagnóstico Nivel 1 y publica el resumen en el chat."""
+    """
+    Carga un CSV nuevo, corre el diagnóstico Nivel 1 y publica el resumen en el chat.
+
+    Parámetro `path`: ruta absoluta a un CSV en disco -- puede venir del
+    dataset de ejemplo (`default_dataset_path()`) o de un archivo subido por
+    el usuario y ya volcado a disco por `_save_uploaded_file`.
+
+    Efectos sobre `st.session_state` (todos deliberados, no incidentales):
+    - Resetea `final_report` y `chat_agent` a `None`: un CSV nuevo invalida
+      cualquier auditoría ética previa (que era sobre el dataset anterior) y
+      cualquier agente de chat ya inicializado con ese reporte viejo.
+    - Mide el tiempo real del diagnóstico con `time.perf_counter()` (no se
+      inventa un tiempo) para mostrarlo en el checklist de progreso del chat.
+    - Registra la entrada en el historial de sesión y publica el resumen
+      como primer mensaje del asistente, y sincroniza el snapshot navegable
+      de esta entrada para que "AUDITORÍAS RECIENTES" en la sidebar quede
+      consistente de inmediato.
+
+    No devuelve nada: todo el resultado se refleja vía `st.session_state` y
+    el historial de chat, que el loop principal de renderizado lee después.
+    """
     st.session_state["dataset_path"] = path
     df = pd.read_csv(path)
     st.session_state["df"] = df
@@ -402,6 +446,22 @@ def _load_dataframe(path: str) -> None:
 
 
 def _save_uploaded_file(uploaded_file) -> str:
+    """
+    Vuelca a disco el archivo adjuntado en el chat (`st.chat_input(...,
+    accept_file=True)`), en un directorio temporal nuevo por subida.
+
+    Parámetro `uploaded_file`: objeto tipo `UploadedFile` de Streamlit (trae
+    `.name` y `.getvalue()`); se recibe desde `chat_value.files[0]`.
+
+    Se necesita persistirlo en disco (en vez de operar sobre los bytes en
+    memoria) porque `run_audit`/`_load_dataframe` y el resto del pipeline
+    determinista trabajan con una ruta de archivo (`dataset_reference`), no
+    con un buffer -- mismo contrato que espera `pandas.read_csv` y el grafo
+    de LangGraph.
+
+    Devuelve: la ruta absoluta (string) al CSV ya guardado, para pasarla a
+    `_load_dataframe`.
+    """
     tmp_dir = Path(tempfile.mkdtemp(prefix="ethical_audit_ui_"))
     tmp_path = tmp_dir / uploaded_file.name
     tmp_path.write_bytes(uploaded_file.getvalue())
@@ -456,7 +516,13 @@ st.caption(
 col_chat, col_results = st.columns([2, 1])
 
 with col_chat:
-    # --- Mensaje de bienvenida (una sola vez, antes de cualquier dataset) ---
+    # ---- Sección: mensaje de bienvenida ----
+    # Se publica una única vez por sesión (guardia con el flag `welcomed`) y
+    # solo si todavía no hay dataset cargado (`df is None`) -- evita que
+    # reaparezca en cada `st.rerun()` posterior (Streamlit re-ejecuta todo el
+    # script en cada interacción) y evita mostrarla si el usuario ya viene
+    # de restaurar una entrada del historial de sesión (`_switch_to_session_entry`
+    # ya deja `welcomed=True`).
     if not st.session_state["welcomed"] and st.session_state["df"] is None:
         _post(
             "assistant",
@@ -470,6 +536,12 @@ with col_chat:
         )
         st.session_state["welcomed"] = True
 
+    # ---- Sección: renderizado del historial de chat ----
+    # `chat_history` es una lista de tuplas `(role, content)` (ver `_post`),
+    # NO objetos de LangChain -- se guarda así, deliberadamente simple,
+    # porque es solo para pintar la UI; el contexto real que se envía al LLM
+    # se reconstruye aparte dentro de `ReportChatAgent`. Se re-renderiza
+    # completo en cada rerun de Streamlit (no hay renderizado incremental).
     for role, content in st.session_state["chat_history"]:
         with st.chat_message(role):
             st.markdown(content)
@@ -482,6 +554,11 @@ with col_chat:
     with col_hint:
         st.caption("O adjunta tu propio CSV con el ícono de clip en el chat de abajo.")
 
+    # ---- Sección: manejo del input de chat ----
+    # Un único `st.chat_input` cumple dos roles (adjuntar CSV o preguntar en
+    # lenguaje natural) para que el chat sea el único punto de entrada de la
+    # UI ("chat-first"), en vez de tener un uploader separado y una caja de
+    # texto separada.
     chat_value = st.chat_input(
         "Adjunta un CSV o pregunta algo sobre el reporte...",
         accept_file=True,
@@ -507,12 +584,20 @@ with col_chat:
         elif text.strip():
             _post("user", text)
             final_report = st.session_state["final_report"]
+            # Rama 1: todavía no hay `final_report` -- se trata la pregunta
+            # como una consulta GENERAL sobre la herramienta (qué es, cómo
+            # funciona), vía `answer_general_question`, que no necesita
+            # ningún reporte y ya se degrada internamente sin LLM.
             if final_report is None:
                 try:
                     answer = answer_general_question(text)
                 except Exception as exc:  # noqa: BLE001 - la UI debe degradar con un mensaje legible
                     answer = f"No se pudo obtener respuesta del LLM: {exc}"
                 _post("assistant", answer)
+            # Rama 2: ya hay reporte, pero sin GOOGLE_API_KEY no se puede
+            # abrir una conversación libre sobre él (a diferencia del resumen
+            # ejecutivo, que sí tiene un fallback plantillado) -- se explica
+            # esto al usuario en vez de fallar en silencio o lanzar un error.
             elif not is_llm_available():
                 _post(
                     "assistant",
@@ -521,6 +606,10 @@ with col_chat:
                     "`.env.example` a `.env` y completa el valor). Mientras tanto, "
                     "puedes revisar el panel derecho con el detalle completo.",
                 )
+            # Rama 3: hay reporte y LLM disponible -- conversación libre real
+            # vía `ReportChatAgent`, que mantiene su propio historial interno
+            # entre preguntas (se crea una única vez por reporte, reusado
+            # entre reruns a través de `st.session_state["chat_agent"]`).
             else:
                 if st.session_state["chat_agent"] is None:
                     st.session_state["chat_agent"] = ReportChatAgent(final_report)
@@ -546,6 +635,13 @@ with col_chat:
     # Panel de configuración + ejecución (debajo del chat)
     # ------------------------------------------------------------------------
     if df is not None:
+        # ---- Sección: panel de configuración + ejecución de la auditoría ----
+        # Se muestra expandido por defecto solo mientras no haya
+        # `final_report` (una vez ejecutada la auditoría, se colapsa para no
+        # tapar los resultados que ahora viven en el panel derecho). El form
+        # completo (`st.form`) agrupa todos los `selectbox`/`multiselect` de
+        # mapeo de columnas para que el grafo de auditoría no se dispare en
+        # cada cambio de widget, solo al presionar "Ejecutar auditoría".
         with st.expander("Configurar variables de la auditoría ética", expanded=st.session_state["final_report"] is None):
             columns = list(df.columns)
             demo_meta = default_metadata()
@@ -747,6 +843,10 @@ with col_results:
 
         health_matrix = DataCleaningAdvisor().to_health_matrix(quality_reports)
 
+        # ---- Sub-sección: pestaña "Resumen" ----
+        # Vista agregada de Nivel 1 (calidad): puntaje único, conteos
+        # globales y completitud -- pensada para una lectura de 5 segundos
+        # antes de entrar al detalle de las otras pestañas.
         with tab_resumen:
             score = compute_quality_score(quality_reports)
             st.metric("Puntaje de calidad", f"{score:.0f} / 100")
@@ -773,10 +873,16 @@ with col_results:
             # -- esa validación no existe en `DataCleaningAdvisor`.
             st.metric("Columnas con sugerencias de limpieza", flagged_cols)
 
+        # ---- Sub-sección: pestaña "Columnas" ----
+        # Detalle crudo por columna (`health_matrix`, de
+        # `DataCleaningAdvisor.to_health_matrix`) más su gráfico de
+        # completitud -- para quien quiera inspeccionar columna por columna,
+        # no solo el agregado de "Resumen".
         with tab_columnas:
             st.dataframe(health_matrix, use_container_width=True)
             st.plotly_chart(build_completeness_chart(health_matrix), use_container_width=True)
 
+        # ---- Sub-sección: pestaña "Hallazgos" (calidad, Nivel 1) ----
         with tab_hallazgos:
             # Top hallazgos de CALIDAD (Nivel 1) -- severidad derivada de la
             # misma lógica que ya usa `DataCleaningAdvisor` (CRÍTICO en
@@ -816,6 +922,14 @@ with col_results:
             else:
                 st.info("No se detectaron problemas de calidad relevantes.")
 
+        # ---- Sub-sección: pestaña "Auditoría ética" (Nivel 2) ----
+        # Muestra el `final_report` completo: badge de riesgo global,
+        # errores por agente (si los hubo), gráfico de riesgo por pilar y el
+        # detalle expandible de cada hallazgo (razonamiento + remediación).
+        # Se muestra un `st.info` en vez del contenido si todavía no se
+        # ejecutó la auditoría ética (`final_report is None`) -- Nivel 1
+        # (calidad) puede haberse corrido sin que Nivel 2 (ética) lo haya
+        # sido todavía.
         with tab_etica:
             if final_report is None:
                 st.info("Aún no se ha ejecutado la auditoría ética (Nivel 2). Configúrala en el panel de chat.")

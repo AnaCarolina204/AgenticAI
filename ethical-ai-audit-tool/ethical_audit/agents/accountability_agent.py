@@ -17,6 +17,10 @@ from .common import audit_node_guard, generate_reasoning_chain
 
 logger = logging.getLogger(__name__)
 
+# Tasa máxima de nulos/duplicados tolerada antes de considerar el dataset
+# deficiente en gobierno de datos. 5% es un umbral conservador consistente
+# con el usado para PII (`PII_EXPOSURE_THRESHOLD` en privacy_agent.py):
+# basta un indicio moderado de descuido documental para señalarlo.
 COMPLETENESS_THRESHOLD = 0.05
 INTEGRITY_THRESHOLD = 0.05
 # Piso de éxito exigido a la suite de Great Expectations (contrato de
@@ -27,7 +31,20 @@ GE_SUCCESS_RATE_THRESHOLD = 0.95
 
 @audit_node_guard(AgentRole.ACCOUNTABILITY_AGENT)
 def accountability_agent_node(state: AuditState) -> dict:
-    """Evalúa completitud, integridad y prescribe mitigaciones deterministas."""
+    """
+    Evalúa 4 criterios de Responsabilidad (Accountability): completitud de
+    datos, integridad (duplicados/consistencia), cumplimiento de un contrato
+    de esquema declarado (Great Expectations) y una prescripción determinista
+    que combina las alertas de completitud e integridad -- esta última NO
+    recalcula métricas ni modifica el dataset, solo diagnostica y prescribe.
+
+    A diferencia de Fairness/Privacy/Transparency, aquí el riesgo de cada
+    criterio se calcula inline en este mismo nodo (no en funciones
+    `_evaluate_*` separadas) porque las 4 evaluaciones son más cortas y
+    comparten un único `header`/lista de mensajes; se mantiene igual la
+    invariante de reportar cada criterio como un `AgentCommunicationMessage`
+    independiente, acumulados vía el reducer `operator.add` de `messages`.
+    """
     completeness = check_data_completeness.invoke({"dataset_path": state.dataset_reference})
     integrity = check_data_integrity.invoke({"dataset_path": state.dataset_reference})
     expected_columns = state.dataset_metadata.get("expected_columns")

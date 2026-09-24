@@ -22,7 +22,17 @@ GE_COLUMN_NOT_NULL_MOSTLY = 0.95
 @tool
 def check_data_completeness(dataset_path: str) -> dict[str, Any]:
     """
-    Calcula el porcentaje de nulos por columna y alerta por encima del 5 %.
+    Calcula el porcentaje de nulos por columna y alerta cuando alguna
+    columna supera 5% de valores faltantes.
+
+    `metric_value` se define como `1.0 - max_missing_rate` (completitud del
+    PEOR caso, no un promedio) porque el riesgo de gobierno de datos lo
+    marca la columna más deficiente: promediar diluiría una columna crítica
+    con muchos nulos entre otras columnas completas, ocultando el problema.
+
+    Retorna `missing_rates` (tasa de nulos por columna, para diagnóstico
+    detallado) y `alerts` (columnas que superan el umbral de 5%, reutilizado
+    por `generate_accountability_prescription`).
     """
     df = load_dataset(dataset_path)
     missing_rates = df.isna().mean().round(4).to_dict()
@@ -56,7 +66,30 @@ def check_data_completeness(dataset_path: str) -> dict[str, Any]:
 
 @tool
 def check_data_integrity(dataset_path: str) -> dict[str, Any]:
-    """Valida duplicados, tipos mezclados, infinitos y nulos críticos."""
+    """
+    Valida 4 dimensiones de integridad del dataset: filas duplicadas (>5%
+    del total), columnas con tipos de dato mezclados (ej. strings y números
+    en la misma columna, síntoma típico de errores de carga/exportación),
+    valores infinitos en columnas numéricas y columnas con al menos un nulo
+    ("crítico" en el sentido de reportarse aquí sin importar la tasa, a
+    diferencia de `check_data_completeness` que solo alerta por encima de un
+    umbral -- aquí basta con que exista para listarla como hallazgo de
+    integridad, aunque no necesariamente dispare una alerta formal).
+
+    Los tipos mezclados se detectan inspeccionando el tipo de Python real de
+    cada valor no nulo (`type(value).__name__`), no el dtype declarado de
+    pandas -- una columna `object` de pandas puede contener silenciosamente
+    strings e ints mezclados sin que el dtype lo refleje.
+
+    `metric_value` es la tasa de duplicados (no un score agregado de las 4
+    dimensiones) porque es la única de las 4 que tiene naturaleza de
+    proporción comparable con `classify_risk_level`; las otras 3 se reportan
+    como alertas cualitativas adicionales.
+
+    Retorna `duplicate_rate`/`mixed_type_columns`/`infinite_counts`/
+    `null_critical_columns` con el detalle de cada dimensión, y `alerts`
+    (solo las que superan su regla) para la prescripción.
+    """
     df = load_dataset(dataset_path)
 
     duplicate_rows = int(df.duplicated().sum())
@@ -130,6 +163,27 @@ def run_expectation_suite(
     calculan tasas crudas con pandas), esta herramienta expresa el chequeo
     como una SUITE DECLARATIVA de expectativas -- el estándar de la industria
     para trazabilidad de contratos de datos (data contracts / data lineage).
+
+    `expected_columns` (opcional) es el esquema declarado en
+    `dataset_metadata`; si no se provee, se usan las columnas presentes en
+    el propio dataset como "esperadas" (degrada a validar solo no-nulidad y
+    unicidad, sin poder detectar columnas FALTANTES respecto a un contrato
+    externo).
+
+    Se usa `ge.from_pandas(df)` (API legada de Great Expectations, no el
+    flujo moderno basado en `Validator`/`Checkpoint`) porque para este caso
+    de uso -- una validación puntual sobre un DataFrame ya en memoria, sin
+    necesidad de persistir contexto de datos ni checkpoints reutilizables --
+    es la forma más directa y sin dependencias de configuración adicionales
+    (un `DataContext` completo sería sobre-ingeniería para este alcance).
+
+    Retorna `metric_value` (tasa de éxito de expectativas, 0-1) y
+    `failed_expectations` (detalle de cada expectativa incumplida, con su
+    tipo, argumentos y valor observado, para que el hallazgo sea accionable).
+
+    Levanta `RuntimeError` si `great_expectations` no está instalado --  se
+    trata como un problema de entorno, no de datos, así que no se degrada
+    silenciosamente a un resultado parcial.
     """
     try:
         import great_expectations as ge
@@ -181,7 +235,19 @@ def run_expectation_suite(
 def generate_accountability_prescription(
     completeness_result: dict, integrity_result: dict
 ) -> dict[str, Any]:
-    """Genera una receta ejecutable cuando hay fallas de calidad o integridad."""
+    """
+    Motor de PRESCRIPCIÓN determinista: combina las alertas ya calculadas de
+    `check_data_completeness` y `check_data_integrity` (no vuelve a
+    ejecutar Great Expectations) y arma una receta ejecutable de imputación
+    de nulos + eliminación de duplicados, sin modificar el dataset real --
+    la receta queda para revisión y ejecución humana.
+
+    Retorna `status` ("COMPLIANT"/"REQUIRES_MITIGATION"), `violations`
+    (unión de alertas de completitud e integridad) y `code_recipe` (snippet
+    único, a diferencia de Fairness/Privacy que arman un snippet por regla
+    incumplida, porque aquí la remediación de imputar+deduplicar es la misma
+    receta sin importar cuántas/cuáles columnas fallaron).
+    """
     completeness_alerts = completeness_result.get("alerts", [])
     integrity_alerts = integrity_result.get("alerts", [])
     failures = completeness_alerts + integrity_alerts

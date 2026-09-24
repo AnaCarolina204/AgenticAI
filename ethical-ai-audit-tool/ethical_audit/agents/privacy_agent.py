@@ -71,7 +71,19 @@ def privacy_agent_node(state: AuditState) -> dict:
 
 
 def _evaluate_pii_detection(state: AuditState) -> tuple[AgentCommunicationMessage, dict[str, Any]]:
-    """Criterio: PII_Detection."""
+    """
+    Criterio: PII_Detection -- exposición de información personal identificable
+    sin enmascarar, detectada con Presidio (modelo `es_core_news_lg`).
+
+    `text_columns` (default a columnas típicas de identidad) son las
+    columnas de texto libre que se escanean en busca de entidades PII
+    (nombres, correos, teléfonos, documentos de identidad). El umbral
+    `PII_EXPOSURE_THRESHOLD=0.05` proviene del PoC original del proyecto:
+    más de 5% de filas con PII detectada ya se considera indicio relevante
+    de exposición, dado que en un dataset bien anonimizado ese porcentaje
+    debería ser prácticamente cero. Devuelve el mensaje y el `tool_result`
+    crudo, reutilizado por `_evaluate_privacy_prescription`.
+    """
     text_columns = state.dataset_metadata.get(
         "pii_text_columns", ["full_name", "email", "phone", "document_id"]
     )
@@ -115,7 +127,17 @@ def _evaluate_pii_detection(state: AuditState) -> tuple[AgentCommunicationMessag
 
 
 def _evaluate_k_anonymity(state: AuditState) -> tuple[AgentCommunicationMessage, dict[str, Any]]:
-    """Criterio: k_Anonymity."""
+    """
+    Criterio: k_Anonymity -- riesgo de reidentificación por cruce de
+    cuasi-identificadores (Sweeney, 2002).
+
+    `quasi_identifiers` (default a atributos demográficos típicos) son las
+    columnas que, combinadas, podrían identificar a un individuo aunque
+    ninguna por separado sea PII directa (ej. edad + género + código postal).
+    `K_ANONYMITY_THRESHOLD=5.0` es el mínimo tamaño de grupo de equivalencia
+    aceptado en la literatura de k-anonimidad. Devuelve el mensaje y el
+    `tool_result` crudo, reutilizado por `_evaluate_privacy_prescription`.
+    """
     quasi_identifiers = state.dataset_metadata.get("quasi_identifiers", ["age", "gender", "zip_code"])
 
     tool_result = calculate_k_anonymity.invoke(
@@ -169,7 +191,20 @@ def _evaluate_k_anonymity(state: AuditState) -> tuple[AgentCommunicationMessage,
 def _evaluate_privacy_prescription(
     state: AuditState, pii_result: dict[str, Any], k_result: dict[str, Any]
 ) -> AgentCommunicationMessage:
-    """Criterio: Privacy_Prescription (motor determinista, no modifica datos)."""
+    """
+    Criterio: Privacy_Prescription -- motor de PRESCRIPCIÓN determinista, no
+    de medición: no reanonimiza ni modifica el dataset, solo diagnostica
+    `pii_result` y `k_result` contra las 2 reglas normativas y arma una
+    recomendación + receta de mitigación cuando corresponde.
+
+    El riesgo se resuelve con la tabla `_PRESCRIPTION_RISK_BY_VIOLATION_COUNT`
+    (no con `classify_risk_level`, que exige una razón metric_value/threshold
+    y aquí el insumo es un conteo de violaciones 0-2). A diferencia de
+    Fairness (3 reglas, escala gradual), con solo 2 reglas posibles ya la
+    primera violación se clasifica HIGH: una sola violación de privacidad
+    implica exposición real de datos personales o riesgo de reidentificación
+    concreto, no un indicio estadístico parcial.
+    """
     prescription = generate_privacy_prescription.invoke({"pii_result": pii_result, "k_result": k_result})
 
     violation_count = len(prescription["violaciones"])

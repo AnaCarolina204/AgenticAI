@@ -1,6 +1,20 @@
 import { Fragment, useState } from "react";
 import RiskBadge from "./RiskBadge";
 
+/**
+ * SummaryTab — pestaña "Resumen" del panel de resultados: muestra un
+ * resumen ejecutivo del diagnóstico de calidad de datos (no de la auditoría
+ * ética en sí) mediante un puntaje global y cuatro tarjetas (filas,
+ * columnas, completitud, duplicados).
+ *
+ * Prop:
+ * - quality: la respuesta cruda de GET/POST /api/quality/:datasetId (ver
+ *   api/client.js -> getQuality). Se leen múltiples nombres de campo
+ *   alternativos (`quality_score`/`score`, `row_count`/`n_rows`, etc.)
+ *   porque el backend ha usado distintas convenciones de nombres entre
+ *   versiones/endpoints; en vez de forzar una migración de datos, la UI
+ *   tolera ambas formas con `??`.
+ */
 function SummaryTab({ quality }) {
   if (!quality) return <p className="empty-hint">Carga un dataset para ver el resumen.</p>;
   const score = quality.quality_score ?? quality.score ?? 0;
@@ -44,6 +58,17 @@ function SummaryTab({ quality }) {
   );
 }
 
+/**
+ * ColumnsTab — pestaña "Columnas": tabla + gráfico de barras con el detalle
+ * de calidad por columna (tipo de dato, porcentaje de nulos, completitud).
+ * Es el nivel de detalle "por columna" que complementa el resumen agregado
+ * de SummaryTab.
+ *
+ * Prop:
+ * - columns: arreglo de objetos de diagnóstico por columna (uno por
+ *   columna del dataset), tal como los entrega quality.columns /
+ *   quality.column_quality desde el backend.
+ */
 function ColumnsTab({ columns }) {
   if (!columns || columns.length === 0)
     return <p className="empty-hint">Sin datos de columnas.</p>;
@@ -92,6 +117,17 @@ function ColumnsTab({ columns }) {
   );
 }
 
+// Deriva una severidad de CALIDAD DE DATOS (LOW/MEDIUM/HIGH/CRITICAL) para
+// una columna a partir de su porcentaje de nulos y su cantidad de outliers
+// (sumando los detectados por IQR y por z-score). Esta es una clasificación
+// puramente del lado del frontend, calculada solo para poder pintar un
+// RiskBadge en la pestaña de Hallazgos de calidad de datos — es un concepto
+// DISTINTO del "nivel de riesgo" que calcula el motor ético del backend
+// (equidad/privacidad/accountability/transparencia) y que se muestra en
+// AuditTab; ambos comparten la misma paleta de colores (vía RiskBadge) solo
+// por consistencia visual, no porque sean la misma métrica.
+// Los umbrales (30%/10% de nulos, 20/10 outliers) son heurísticos, elegidos
+// para resaltar visualmente los problemas de calidad más severos primero.
 function severityFromColumn(c) {
   const nullsPct = c.nulls_pct ?? 0;
   const outliers = (c.outliers_iqr_count ?? 0) + (c.outliers_zscore_count ?? 0);
@@ -101,6 +137,16 @@ function severityFromColumn(c) {
   return "LOW";
 }
 
+/**
+ * FindingsTab — pestaña "Hallazgos": lista solo las columnas cuyo
+ * diagnóstico de calidad NO fue "OK", mostrando la justificación del
+ * problema y una severidad calculada localmente (ver severityFromColumn).
+ * Es un resumen "solo lo que importa" derivado del mismo detalle de columnas
+ * que usa ColumnsTab, filtrado a lo accionable.
+ *
+ * Prop:
+ * - columns: mismo arreglo de diagnóstico por columna que ColumnsTab.
+ */
 function FindingsTab({ columns }) {
   const rows = (columns || [])
     .filter((c) => c.diagnosis && c.diagnosis !== "OK")
@@ -136,13 +182,40 @@ function FindingsTab({ columns }) {
   );
 }
 
+/**
+ * AuditTab — pestaña "Auditoría ética": es la vista principal del INFORME
+ * final que produce el motor de auditoría del backend (distinto del
+ * diagnóstico de calidad de datos que muestran las otras tres pestañas).
+ * Muestra el riesgo general, el riesgo desglosado por cada dimensión ética
+ * (equidad, privacidad, accountability, transparencia) y la tabla de
+ * hallazgos individuales, cada uno expandible para ver su descripción,
+ * cadena de razonamiento y receta de remediación sugerida.
+ *
+ * Prop:
+ * - finalReport: el objeto devuelto por runAudit (ver api/client.js), o
+ *   null si la auditoría todavía no se ha ejecutado — en ese caso se
+ *   muestra un mensaje de espera en vez de una tabla vacía.
+ */
 function AuditTab({ finalReport }) {
+  // Índice del hallazgo actualmente expandido (o null si ninguno). Es
+  // estado puramente de presentación: se resetea implícitamente cada vez
+  // que este componente se desmonta/remonta (p.ej. al cambiar de sesión en
+  // el sidebar), lo cual es el comportamiento deseado — no tendría sentido
+  // recordar qué fila estaba expandida en un informe distinto.
   const [expandedFinding, setExpandedFinding] = useState(null);
   if (!finalReport)
     return <p className="empty-hint">Ejecuta una auditoría ética para ver resultados aquí.</p>;
 
+  // El backend ha usado nombres de campo distintos entre versiones para el
+  // riesgo general y el desglose por dimensión; se toleran ambas formas
+  // (`overall_risk_level`/`risk_level`, `risk_by_dimension`/`dimensions`)
+  // para no acoplar la UI a un único contrato exacto.
   const overallRisk = finalReport.overall_risk_level || finalReport.risk_level;
   const dimensionsRaw = finalReport.risk_by_dimension || finalReport.dimensions || {};
+  // El desglose por dimensión puede venir como arreglo de objetos o como un
+  // objeto plano { nombreDimension: nivel }; se normalizan ambas formas a
+  // un mismo arreglo [{ name, level }] para poder mapearlo de forma uniforme
+  // al renderizar.
   const dimensions = Array.isArray(dimensionsRaw)
     ? dimensionsRaw.map((d) => ({ name: d.name || d.dimension, level: d.risk_level || d.level }))
     : Object.entries(dimensionsRaw).map(([name, level]) => ({ name, level }));
@@ -178,6 +251,10 @@ function AuditTab({ finalReport }) {
         <tbody>
           {findings.map((f, i) => (
             <Fragment key={i}>
+              {/* Clic en la fila alterna su detalle expandido; usar el
+                  índice `i` como toggle (en vez de un id estable del
+                  hallazgo) es suficiente aquí porque `findings` no se
+                  reordena ni filtra dinámicamente dentro de esta vista. */}
               <tr
                 className="finding-row"
                 onClick={() => setExpandedFinding(expandedFinding === i ? null : i)}
@@ -227,8 +304,29 @@ function AuditTab({ finalReport }) {
 
 const TABS = ["Resumen", "Columnas", "Hallazgos", "Auditoría ética"];
 
+/**
+ * ResultsPanel — panel lateral derecho, persistente durante toda la sesión,
+ * que muestra en detalle lo que el chat central solo resume en lenguaje
+ * natural. Mientras ChatPanel narra la conversación (subida, diagnóstico,
+ * configuración, resumen, preguntas), ResultsPanel ofrece la vista de datos
+ * "cruda" en pestañas para quien quiera profundizar: calidad de datos
+ * (Resumen, Columnas, Hallazgos) y el informe de auditoría ética en sí
+ * (Auditoría ética).
+ *
+ * Props:
+ * - filename / isDemo: identifican el dataset activo en el encabezado del
+ *   panel (y si es el dataset de ejemplo, para mostrar una etiqueta).
+ * - quality: resultado del diagnóstico de calidad (getQuality), consumido
+ *   por las tres primeras pestañas.
+ * - finalReport: resultado de la auditoría ética (runAudit), consumido por
+ *   la pestaña "Auditoría ética"; puede ser null si aún no se ha ejecutado.
+ */
 export default function ResultsPanel({ filename, isDemo, quality, finalReport }) {
   const [activeTab, setActiveTab] = useState("Resumen");
+  // Tolerancia al mismo tipo de variación de nombres de campo que en las
+  // subfunciones de arriba: distintas versiones/endpoints del backend han
+  // usado `columns` o `column_quality` para el mismo arreglo de diagnóstico
+  // por columna.
   const columns = quality?.columns || quality?.column_quality || [];
 
   return (

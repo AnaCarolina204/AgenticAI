@@ -39,9 +39,26 @@ def run_audit(dataset_reference: str, dataset_metadata: dict) -> dict:
 
 
 def default_metadata() -> dict:
-    """Metadatos de la auditoría de demo, para prellenar el formulario de mapeo de columnas."""
+    """
+    Metadatos de la auditoría de demo, para prellenar el formulario de mapeo de columnas.
+
+    Delega en `DEFAULT_CONFIG.to_dataset_metadata()` (definido en
+    `config/audit_config.py`) para no duplicar aquí los nombres de columnas
+    del dataset de ejemplo -- si ese dataset cambia, solo hay que tocar la
+    configuración, no este módulo de UI. Se usa para que la UI arranque con
+    valores sensatos (atributo sensible, variable objetivo, columnas PII,
+    etc.) que el usuario puede luego ajustar o sobrescribir con su propio CSV.
+    """
     return DEFAULT_CONFIG.to_dataset_metadata()
 
 
 def default_dataset_path() -> str:
+    """
+    Ruta absoluta al CSV de ejemplo incluido en el repositorio.
+
+    Se resuelve contra `REPO_ROOT` (no contra el directorio de trabajo
+    actual) porque Streamlit puede lanzarse desde cualquier carpeta -- así
+    el botón "usar dataset de ejemplo" de la UI funciona sin importar desde
+    dónde se ejecutó `streamlit run app.py`.
+    """
     return str(REPO_ROOT / DEFAULT_CONFIG.dataset_path)

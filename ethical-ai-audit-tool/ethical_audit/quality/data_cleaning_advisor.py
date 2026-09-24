@@ -122,6 +122,25 @@ class DataCleaningAdvisor:
     # ------------------------------------------------------------------ #
 
     def _analyze_column(self, df: pd.DataFrame, column: str) -> ColumnHealthReport:
+        """
+        Ejecuta el pipeline de diagnóstico completo (Fase 1: profiling
+        estadístico -> Fase 2: motor de reglas de sugerencia) para UNA sola
+        columna y ensambla el `ColumnHealthReport` final.
+
+        Las estadísticas de forma (asimetría/curtosis) y los conteos de
+        outliers solo se calculan si la columna es numérica Y tiene al menos
+        3 valores no nulos con desviación estándar > 0 -- `stats.skew`/
+        `stats.zscore` no están bien definidos (o son triviales/indefinidos)
+        con menos datos o varianza nula, así que se dejan como `None`/0 en
+        vez de forzar un cálculo sin sentido estadístico.
+
+        El campo `diagnosis` del reporte solo refleja el caso de nulos
+        críticos (columna candidata a eliminación); en cualquier otro caso
+        se reporta "OK" porque el diagnóstico detallado (qué imputar, qué
+        hacer con outliers) ya vive en `imputation_suggestion`/
+        `outlier_suggestion`/`justification` -- no tendría sentido
+        duplicarlo en un único campo de texto libre.
+        """
         series = df[column]
         nulls_pct = float(series.isna().mean())
         cardinality_ratio = float(series.nunique(dropna=True) / len(series)) if len(series) else 0.0
