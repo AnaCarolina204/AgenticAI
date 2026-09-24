@@ -53,3 +53,12 @@ plotly>=5.24
 
 # --- Pruebas ---------------------------------------------------------------
 pytest>=8.0
+
+# --- API web (FastAPI, opcional) --------------------------------------------
+# Backend HTTP adicional (backend/) sobre el mismo final_report que ya
+# consumen app.py (Streamlit) y ethical_audit/main.py (CLI) -- pensado para
+# ser consumido por un frontend React independiente, no reemplaza a la app
+# de Streamlit ni depende de ella.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
