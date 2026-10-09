@@ -11,6 +11,34 @@ from ..ontology.state import AuditState
 logger = logging.getLogger(__name__)
 
 
+class MissingAuditVariable(ValueError):
+    """Falta una variable que la auditoría necesita y que NO tiene valor por defecto a propósito."""
+
+
+def require_metadata(metadata: dict, key: str, *aliases: str):
+    """
+    Lee una variable de auditoría o falla con un mensaje accionable.
+
+    No hay valores por defecto: antes, lo que faltaba se rellenaba en silencio con los nombres del
+    dataset de crédito de demo (`gender`, `loan_approved`, ...), lo que en un dataset nuevo auditaba
+    la columna equivocada o fallaba sin explicar por qué. `audit_node_guard` registra este error en
+    `error_log` sin tumbar a los demás agentes.
+    """
+    for name in (key, *aliases):
+        value = metadata.get(name)
+        if value is not None and value != "" and value != []:
+            return value
+    raise MissingAuditVariable(
+        f"Falta la variable de auditoría '{key}' en dataset_metadata: declárala en el AuditSpec "
+        "(no existe valor por defecto a propósito)."
+    )
+
+
+def not_evaluated(role: AgentRole, criterion: str, reason: str) -> str:
+    """Entrada de `error_log` para un criterio que no se pudo evaluar con los datos declarados."""
+    return f"[{role.value}] NO_EVALUADO {criterion}: {reason}"
+
+
 def audit_node_guard(
     role: AgentRole,
 ) -> Callable[[Callable[[AuditState], dict]], Callable[[AuditState], dict]]:

@@ -98,6 +98,11 @@ def accountability_agent_node(state: AuditState) -> dict:
                 threshold=1.0 - COMPLETENESS_THRESHOLD,
                 risk_level=completeness_risk.value,
             ),
+            evidence={
+                "columns_scanned": completeness.get("columns_scanned"), "rows_scanned": completeness.get("rows_scanned"),
+                "missing_rates": {c: r for c, r in completeness.get("missing_rates", {}).items() if r > 0},
+                "worst_column_missing_rate": missing_rate,
+            },
         ),
         AgentCommunicationMessage(
             header=header,
@@ -117,6 +122,11 @@ def accountability_agent_node(state: AuditState) -> dict:
                 threshold=INTEGRITY_THRESHOLD,
                 risk_level=integrity_risk.value,
             ),
+            evidence={
+                "duplicate_rows": integrity.get("duplicate_rows"), "duplicate_rate": integrity["duplicate_rate"],
+                "rows_scanned": completeness.get("rows_scanned"),
+                "problem_columns": [str(a) for a in integrity.get("alerts", [])][:5],
+            },
         ),
         AgentCommunicationMessage(
             header=header,
@@ -138,6 +148,13 @@ def accountability_agent_node(state: AuditState) -> dict:
                 threshold=GE_SUCCESS_RATE_THRESHOLD,
                 risk_level=ge_risk.value,
             ),
+            evidence={
+                "evaluated": ge_suite["evaluated_expectations"], "successful": ge_suite["successful_expectations"],
+                "failed": [
+                    {"type": f.get("expectation_type"), "column": (f.get("kwargs") or {}).get("column")}
+                    for f in ge_suite["failed_expectations"]
+                ][:5],
+            },
         ),
         AgentCommunicationMessage(
             header=header,
@@ -154,6 +171,7 @@ def accountability_agent_node(state: AuditState) -> dict:
                 f"4. Estado de mitigación: {prescription['status']}.",
             ],
             remediation_recipe=prescription["code_recipe"],
+            evidence={"violations": [v.get("rule", str(v)) if isinstance(v, dict) else str(v) for v in prescription["violations"]]},
         ),
     ]
 

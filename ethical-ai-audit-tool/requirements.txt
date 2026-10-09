@@ -44,6 +44,12 @@ great-expectations>=0.18,<1.0
 langchain-google-genai>=2.0
 python-dotenv>=1.0
 
+# --- Base de conocimiento normativa (RAG del Agente de Contexto) -------------
+# Índice vectorial persistente (base_de_conocimiento/.chroma/) sobre las
+# normativas, con embeddings de Gemini. OPCIONAL: sin esta dependencia o sin
+# GOOGLE_API_KEY el agente usa un respaldo léxico local (scikit-learn).
+chromadb>=1.0
+
 # --- Interfaz de usuario (dashboard) ----------------------------------------
 # Dashboard visual (app.py) sobre el mismo final_report que ya consumen
 # ethical_audit/main.py (CLI) y chat_with_report.py -- no reemplaza a

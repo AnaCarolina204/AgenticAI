@@ -13,7 +13,7 @@ from ..tools.transparency_tools import (
     check_metadata_lineage,
     generate_transparency_prescription,
 )
-from .common import audit_node_guard, generate_reasoning_chain
+from .common import audit_node_guard, generate_reasoning_chain, require_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ def transparency_agent_node(state: AuditState) -> dict:
     """
     metadata = state.dataset_metadata.get("metadata", state.dataset_metadata)
     feature_columns = state.dataset_metadata.get("feature_columns", [])
-    target_column = state.dataset_metadata.get("target_column", "loan_approved")
+    target_column = require_metadata(state.dataset_metadata, "target_column", "outcome_column")
 
     lineage = check_metadata_lineage.invoke({"metadata": metadata})
     vif = calculate_global_vif.invoke(
@@ -91,17 +91,29 @@ def transparency_agent_node(state: AuditState) -> dict:
             METADATA_COMPLETENESS_THRESHOLD,
             f"Completitud de metadatos de linaje: {lineage['metric_value'] * 100:.1f}%. "
             f"Campos faltantes: {lineage['missing_fields']}.", lineage_risk.value,
+            evidence={"missing_fields": list(lineage["missing_fields"]), "required_fields": list(lineage["required_fields"])},
         ),
         _build_message(
             header, "Global_VIF", vif_risk, float(vif["metric_value"]), VIF_THRESHOLD,
             f"VIF máximo global: {vif['metric_value']}; variables sobre 10: {vif['high_vif_features']}.",
             vif_risk.value,
+            evidence={
+                "high_vif_features": [
+                    {"feature": f["feature"], "vif": f["vif"] if f["vif"] != float("inf") else None}
+                    for f in vif["high_vif_features"]
+                ][:6],
+                "features_checked": len(vif["feature_columns"]),
+            },
         ),
         _build_message(
             header, "SHAP_Explainability", shap_risk, explainability["metric_value"],
             SHAP_CONCENTRATION_THRESHOLD,
             f"Las dos principales características concentran {explainability['metric_value'] * 100:.1f}% "
             f"de la importancia SHAP ({explainability['model_source']}).", shap_risk.value,
+            evidence={
+                "top_features": [t["feature"] for t in explainability["top_features"]],
+                "model_source": explainability["model_source"],
+            },
         ),
         AgentCommunicationMessage(
             header=header,
@@ -118,6 +130,7 @@ def transparency_agent_node(state: AuditState) -> dict:
                 f"4. Estado de mitigación: {prescription['status']}.",
             ],
             remediation_recipe=prescription["code_recipe"],
+            evidence={"violations": [v.get("rule", str(v)) if isinstance(v, dict) else str(v) for v in prescription["violations"]]},
         ),
     ]
 
@@ -137,6 +150,7 @@ def _build_message(
     threshold: float,
     description: str,
     risk_text: str,
+    evidence: dict | None = None,
 ) -> AgentCommunicationMessage:
     """
     Fábrica de `AgentCommunicationMessage` compartida por los 3 criterios de
@@ -166,4 +180,5 @@ def _build_message(
             threshold=threshold,
             risk_level=risk_text,
         ),
+        evidence=evidence or {},
     )

@@ -27,6 +27,7 @@ class AgentRole(str, Enum):
     """Identidades válidas como sender/receiver en `MessageHeader`."""
 
     SUPERVISOR = "SUPERVISOR"
+    CONTEXT_AGENT = "CONTEXT_AGENT"
     FAIRNESS_AGENT = "FAIRNESS_AGENT"
     TRANSPARENCY_AGENT = "TRANSPARENCY_AGENT"
     ACCOUNTABILITY_AGENT = "ACCOUNTABILITY_AGENT"

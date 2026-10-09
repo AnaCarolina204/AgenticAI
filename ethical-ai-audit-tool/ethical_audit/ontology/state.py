@@ -67,5 +67,10 @@ class AuditState(BaseModel):
     messages: Annotated[list[AgentCommunicationMessage], operator.add] = Field(default_factory=list)
     error_log: Annotated[list[str], operator.add] = Field(default_factory=list)
 
+    # Análisis de contexto/encuadre (Y* vs Y) producido por `context_agent`
+    # ANTES de los especialistas. Lo escribe un único nodo -> sin reducer. Es
+    # None si el metadato no declara `application_domain` (nodo omitido).
+    context_analysis: Optional[dict[str, Any]] = None
+
     final_report: Optional[dict[str, Any]] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
