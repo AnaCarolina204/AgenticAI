@@ -5,3 +5,16 @@ venv/
 .env
 node_modules/
 dist/
+.chroma/
+
+# Normas con licencia (IEEE / ISO): no se redistribuyen en el repositorio.
+# Quedan en la máquina local; la herramienta las usa si están presentes.
+ethical-ai-audit-tool/base_de_conocimiento/normativas/7000-2021.pdf
+ethical-ai-audit-tool/base_de_conocimiento/normativas/ISO-IEC-TR-24027-2021.pdf
+ethical-ai-audit-tool/base_de_conocimiento/normativas/texto_limpio/7000-2021.md
+ethical-ai-audit-tool/base_de_conocimiento/normativas/texto_limpio/ISO-IEC-TR-24027-2021.md
+ethical-ai-audit-tool/base_de_conocimiento/IEEE_7000_2021.md
+ethical-ai-audit-tool/base_de_conocimiento/ISO_24027_Sintesis.md
+
+# Archivos de bloqueo temporales de LibreOffice
+.~lock.*
