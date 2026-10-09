@@ -5,6 +5,7 @@ import logging
 import math
 from typing import Any
 
+from ..common.data_loading import load_dataset
 from ..common.risk_classification import classify_risk_level
 from ..ontology.enums import AgentRole, EthicalDimension, RiskLevel
 from ..ontology.messages import AgentCommunicationMessage, MessageHeader
@@ -14,8 +15,9 @@ from ..tools.fairness_tools import (
     calculate_equalized_odds_difference,
     calculate_sensitive_attribute_vif,
     generate_fairness_prescription,
+    resolve_comparison_groups,
 )
-from .common import audit_node_guard, generate_reasoning_chain
+from .common import audit_node_guard, generate_reasoning_chain, not_evaluated, require_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -84,14 +86,24 @@ def fairness_agent_node(state: AuditState) -> dict:
     se acumulan en el estado sin pisarse entre sí ni con los mensajes de los
     otros 3 agentes que corren en paralelo en el mismo superstep.
     """
-    sensitive_attribute = state.dataset_metadata.get("sensitive_attribute", "gender")
+    sensitive_attribute = require_metadata(state.dataset_metadata, "sensitive_attribute")
 
     di_message, di_result = _evaluate_disparate_impact(state, sensitive_attribute)
     vif_message, vif_result = _evaluate_sensitive_attribute_vif(state, sensitive_attribute)
-    eo_message, eo_result = _evaluate_equalized_odds(state, sensitive_attribute)
+    notes: list[str] = []
+    eo_message = eo_result = None
+    if state.dataset_metadata.get("true_outcome_column") and state.dataset_metadata.get("predicted_outcome_column"):
+        eo_message, eo_result = _evaluate_equalized_odds(state, sensitive_attribute)
+    else:
+        notes.append(
+            not_evaluated(
+                AgentRole.FAIRNESS_AGENT, "equalized_odds_difference",
+                "requiere true_outcome_column (verdad) y predicted_outcome_column (decisión del modelo).",
+            )
+        )
     prescription_message = _evaluate_fairness_prescription(state, di_result, vif_result, eo_result)
 
-    findings = [di_message, vif_message, eo_message, prescription_message]
+    findings = [m for m in (di_message, vif_message, eo_message, prescription_message) if m is not None]
 
     for message in findings:
         logger.info(
@@ -99,10 +111,10 @@ def fairness_agent_node(state: AuditState) -> dict:
             message.metric_name, message.risk_level.value, message.metric_value,
         )
 
-    return {
-        "messages": findings,
-        "completed_dimensions": [EthicalDimension.FAIRNESS],
-    }
+    update: dict = {"messages": findings, "completed_dimensions": [EthicalDimension.FAIRNESS]}
+    if notes:
+        update["error_log"] = notes
+    return update
 
 
 def _evaluate_disparate_impact(
@@ -123,10 +135,14 @@ def _evaluate_disparate_impact(
     necesita este último (además de los de VIF y Equalized Odds) para decidir
     si prescribe una receta de mitigación.
     """
-    outcome_column = state.dataset_metadata.get("outcome_column", "loan_approved")
-    favorable_outcome = state.dataset_metadata.get("favorable_outcome", 1)
-    privileged_group = state.dataset_metadata.get("privileged_group", "M")
-    unprivileged_group = state.dataset_metadata.get("unprivileged_group", "F")
+    metadata = state.dataset_metadata
+    outcome_column = require_metadata(metadata, "outcome_column", "target_column")
+    favorable_outcome = require_metadata(metadata, "favorable_outcome")
+    groups = resolve_comparison_groups(
+        load_dataset(state.dataset_reference), sensitive_attribute, outcome_column, favorable_outcome,
+        metadata.get("privileged_group"), metadata.get("unprivileged_group"),
+    )
+    privileged_group, unprivileged_group = groups["privileged_group"], groups["unprivileged_group"]
 
     tool_result = calculate_disparate_impact_ratio.invoke(
         {
@@ -159,6 +175,10 @@ def _evaluate_disparate_impact(
         f"nivel de riesgo: {risk_level.value}.",
         f"5. Prueba de independencia chi-cuadrado (scipy): p-valor={tool_result['chi2_p_value']} "
         f"entre '{sensitive_attribute}' y '{outcome_column}'.",
+        "6. Grupos "
+        + ("elegidos automáticamente (referencia = mayor tasa favorable, desprotegido = menor tasa)"
+           if groups["auto_resolved"] else "declarados por el auditor")
+        + f". Tasa favorable de todos los grupos: {groups['rates_by_group']}.",
     ]
 
     message = AgentCommunicationMessage(
@@ -176,6 +196,13 @@ def _evaluate_disparate_impact(
             f"tasa={tool_result['rate_privileged']})."
         ),
         reasoning_chain=reasoning_chain,
+        evidence={
+            "sensitive_attribute": sensitive_attribute, "outcome_column": outcome_column,
+            "favorable_outcome": favorable_outcome, "privileged_group": privileged_group,
+            "unprivileged_group": unprivileged_group, "rate_privileged": tool_result["rate_privileged"],
+            "rate_unprivileged": tool_result["rate_unprivileged"], "rates_by_group": groups["rates_by_group"],
+            "auto_groups": groups["auto_resolved"], "chi2_p_value": tool_result["chi2_p_value"],
+        },
     )
     return message, tool_result
 
@@ -195,9 +222,12 @@ def _evaluate_sensitive_attribute_vif(
     mensaje y el `tool_result` crudo (reutilizado por
     `_evaluate_fairness_prescription`).
     """
-    feature_columns = state.dataset_metadata.get(
-        "proxy_feature_columns", "zip_code,income,credit_history_length"
-    )
+    proxies = state.dataset_metadata.get("proxy_feature_columns") or [
+        c for c in state.dataset_metadata.get("feature_columns", []) if c != sensitive_attribute
+    ]
+    if isinstance(proxies, (list, tuple)):
+        proxies = ",".join(proxies)
+    feature_columns = require_metadata({"proxy_feature_columns": proxies}, "proxy_feature_columns")
 
     tool_result = calculate_sensitive_attribute_vif.invoke(
         {
@@ -232,6 +262,10 @@ def _evaluate_sensitive_attribute_vif(
             f"{tool_result['feature_columns']} -- posibles columnas proxy: {tool_result['vif_by_category']}."
         ),
         reasoning_chain=reasoning_chain,
+        evidence={
+            "sensitive_attribute": sensitive_attribute, "feature_columns": tool_result["feature_columns"],
+            "vif_by_category": tool_result["vif_by_category"],
+        },
     )
     return message, tool_result
 
@@ -251,8 +285,8 @@ def _evaluate_equalized_odds(
     contrastarla con la verdad. `EQUALIZED_ODDS_THRESHOLD=0.10` es el mismo
     umbral usado en la literatura de Fairlearn para Demographic Parity.
     """
-    true_outcome_column = state.dataset_metadata.get("true_outcome_column", "actual_default")
-    predicted_outcome_column = state.dataset_metadata.get("predicted_outcome_column", "loan_approved")
+    true_outcome_column = require_metadata(state.dataset_metadata, "true_outcome_column")
+    predicted_outcome_column = require_metadata(state.dataset_metadata, "predicted_outcome_column")
 
     tool_result = calculate_equalized_odds_difference.invoke(
         {
@@ -288,6 +322,10 @@ def _evaluate_equalized_odds(
             f"(verdad='{true_outcome_column}', decisión='{predicted_outcome_column}')."
         ),
         reasoning_chain=reasoning_chain,
+        evidence={
+            "sensitive_attribute": sensitive_attribute, "true_outcome_column": true_outcome_column,
+            "predicted_outcome_column": predicted_outcome_column,
+        },
     )
     return message, tool_result
 
@@ -311,7 +349,7 @@ def _evaluate_fairness_prescription(
     `_PRESCRIPTION_RISK_BY_VIOLATION_COUNT` en vez de `classify_risk_level`.
     """
     prescription = generate_fairness_prescription.invoke(
-        {"di_result": di_result, "vif_result": vif_result, "eo_result": eo_result}
+        {"di_result": di_result, "vif_result": vif_result, "eo_result": eo_result}  # None si no se evaluó
     )
 
     violation_count = len(prescription["violaciones"])
@@ -341,4 +379,8 @@ def _evaluate_fairness_prescription(
         description=prescription["recomendacion_ejecutiva"],
         reasoning_chain=reasoning_chain,
         remediation_recipe=prescription["code_recipe"],
+        evidence={
+            "violations": [v["regla"] for v in prescription["violaciones"]],
+            "checks_evaluated": 3 if eo_result is not None else 2,
+        },
     )

@@ -13,7 +13,7 @@ from ..tools.privacy_tools import (
     detect_pii_entities,
     generate_privacy_prescription,
 )
-from .common import audit_node_guard, generate_reasoning_chain
+from .common import audit_node_guard, generate_reasoning_chain, not_evaluated, require_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -52,11 +52,31 @@ def privacy_agent_node(state: AuditState) -> dict:
     se acumulan en el estado sin pisarse entre sí ni con los mensajes de los
     otros 3 agentes que corren en paralelo en el mismo superstep.
     """
-    pii_message, pii_result = _evaluate_pii_detection(state)
-    k_anonymity_message, k_result = _evaluate_k_anonymity(state)
-    prescription_message = _evaluate_privacy_prescription(state, pii_result, k_result)
+    metadata = state.dataset_metadata
+    notes: list[str] = []
+    pii_message = pii_result = k_anonymity_message = k_result = None
 
-    findings = [pii_message, k_anonymity_message, prescription_message]
+    if metadata.get("pii_text_columns"):
+        pii_message, pii_result = _evaluate_pii_detection(state)
+    else:
+        notes.append(not_evaluated(AgentRole.PRIVACY_AGENT, "pii_detection", "no se declaró pii_text_columns."))
+    if metadata.get("quasi_identifiers"):
+        k_anonymity_message, k_result = _evaluate_k_anonymity(state)
+    else:
+        notes.append(not_evaluated(AgentRole.PRIVACY_AGENT, "k_anonymity", "no se declaró quasi_identifiers."))
+
+    if pii_result is None and k_result is None:
+        # Sin ningún insumo no hay nada que diagnosticar: no se marca la dimensión como evaluada.
+        return {"error_log": notes}
+
+    # La prescripción exige ambos resultados: el criterio omitido se sustituye por uno neutro (sin hallazgo).
+    prescription_message = _evaluate_privacy_prescription(
+        state,
+        pii_result or {"metric_value": 0.0, "entities_by_column": {}},
+        k_result or {"metric_value": float("inf"), "quasi_identifiers": [], "quasi_identifier_dtypes": {}},
+    )
+
+    findings = [m for m in (pii_message, k_anonymity_message, prescription_message) if m is not None]
 
     for message in findings:
         logger.info(
@@ -64,10 +84,10 @@ def privacy_agent_node(state: AuditState) -> dict:
             message.metric_name, message.risk_level.value, message.metric_value,
         )
 
-    return {
-        "messages": findings,
-        "completed_dimensions": [EthicalDimension.PRIVACY],
-    }
+    update: dict = {"messages": findings, "completed_dimensions": [EthicalDimension.PRIVACY]}
+    if notes:
+        update["error_log"] = notes
+    return update
 
 
 def _evaluate_pii_detection(state: AuditState) -> tuple[AgentCommunicationMessage, dict[str, Any]]:
@@ -84,9 +104,7 @@ def _evaluate_pii_detection(state: AuditState) -> tuple[AgentCommunicationMessag
     debería ser prácticamente cero. Devuelve el mensaje y el `tool_result`
     crudo, reutilizado por `_evaluate_privacy_prescription`.
     """
-    text_columns = state.dataset_metadata.get(
-        "pii_text_columns", ["full_name", "email", "phone", "document_id"]
-    )
+    text_columns = require_metadata(state.dataset_metadata, "pii_text_columns")
 
     tool_result = detect_pii_entities.invoke(
         {"dataset_reference": state.dataset_reference, "text_columns": text_columns}
@@ -122,6 +140,11 @@ def _evaluate_pii_detection(state: AuditState) -> tuple[AgentCommunicationMessag
             f"{text_columns} ({tool_result['total_entities_detected']} entidades en total)."
         ),
         reasoning_chain=reasoning_chain,
+        evidence={
+            "text_columns": list(text_columns), "rows_scanned": tool_result["rows_scanned"],
+            "rows_with_pii": tool_result["rows_with_pii"],
+            "entities_by_column": tool_result["entities_by_column"],
+        },
     )
     return message, tool_result
 
@@ -138,7 +161,7 @@ def _evaluate_k_anonymity(state: AuditState) -> tuple[AgentCommunicationMessage,
     aceptado en la literatura de k-anonimidad. Devuelve el mensaje y el
     `tool_result` crudo, reutilizado por `_evaluate_privacy_prescription`.
     """
-    quasi_identifiers = state.dataset_metadata.get("quasi_identifiers", ["age", "gender", "zip_code"])
+    quasi_identifiers = require_metadata(state.dataset_metadata, "quasi_identifiers")
 
     tool_result = calculate_k_anonymity.invoke(
         {
@@ -184,6 +207,11 @@ def _evaluate_k_anonymity(state: AuditState) -> tuple[AgentCommunicationMessage,
             f"k={tool_result['k_threshold']}."
         ),
         reasoning_chain=reasoning_chain,
+        evidence={
+            "quasi_identifiers": list(quasi_identifiers), "k_threshold": tool_result["k_threshold"],
+            "total_records": tool_result["total_records"], "violating_records": tool_result["violating_records"],
+            "equivalence_class_count": tool_result["equivalence_class_count"],
+        },
     )
     return message, tool_result
 
@@ -233,4 +261,9 @@ def _evaluate_privacy_prescription(
         description=prescription["recomendacion_ejecutiva"],
         reasoning_chain=reasoning_chain,
         remediation_recipe=prescription["code_recipe"],
+        evidence={
+            "violations": [v["regla"] for v in prescription["violaciones"]],
+            "checks_evaluated": int(bool(pii_result["entities_by_column"] or pii_result["metric_value"]))
+            + int(k_result["metric_value"] != float("inf")),
+        },
     )

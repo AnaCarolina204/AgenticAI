@@ -52,6 +52,23 @@ class AuditConfig(BaseModel):
     dataset_owner: str = "Ethical AI Audit Team"
     informed_consent: bool = True
 
+    # --- Contexto y formulación del problema (Agente de Contexto) --------
+    application_domain: str = Field(
+        default="credit",
+        description="Clave de dominio de la base de conocimiento (credit, employment, health, justice, ...).",
+    )
+    intended_objective: str = Field(
+        default="Estimar la capacidad real de pago del solicitante de crédito.",
+        description="Y*: el concepto real que el negocio quiere decidir/predecir.",
+    )
+    target_description: str = Field(
+        default="Decisión histórica de aprobación del préstamo (1=aprobado).",
+        description="Qué representa Y (la columna objetivo) tal como quedó registrada.",
+    )
+    organizational_values: list[str] = Field(
+        default_factory=lambda: ["No discriminación por género", "Decisiones explicables al solicitante"],
+    )
+
     # --- Variables del dominio del dataset -------------------------------
     sensitive_attribute: str = "gender"
     outcome_column: str = "loan_approved"
@@ -127,6 +144,10 @@ class AuditConfig(BaseModel):
             "collection_date": self.collection_date,
             "dataset_owner": self.dataset_owner,
             "informed_consent": self.informed_consent,
+            "application_domain": self.application_domain,
+            "intended_objective": self.intended_objective,
+            "target_description": self.target_description,
+            "organizational_values": list(self.organizational_values),
             "sensitive_attribute": self.sensitive_attribute,
             "outcome_column": self.outcome_column,
             "target_column": self.target_column,

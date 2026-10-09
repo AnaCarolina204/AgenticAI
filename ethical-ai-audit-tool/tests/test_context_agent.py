@@ -1,0 +1,315 @@
+"""Tests del Agente de Contexto basado en normativas. Herméticos: sin API de Gemini ni normativas en disco."""
+from __future__ import annotations
+
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from ethical_audit.agents.context_agent import context_agent_node
+from ethical_audit.agents.supervisor import consolidate_results_node
+from ethical_audit.context.analyzer import analyze_problem_context, build_baseline_analysis
+from ethical_audit.context.grounding import build_grounding
+from ethical_audit.context.schema import NormCitation, ProblemContextAnalysis, ProblemContextInput
+from ethical_audit.knowledge.chunking import NormChunk
+from ethical_audit.knowledge.retriever import RetrievedChunk
+from ethical_audit.ontology.enums import RiskLevel
+from ethical_audit.ontology.state import AuditState
+
+ANNEX_5B = NormChunk(
+    "AIACT-ANNEX-III-5b", "EU_AI_ACT", "primary", "ReglamentoIAUE.md", "ANEXO III, pto. 5(b)",
+    "b) Sistemas de IA destinados a ser utilizados para evaluar la solvencia de personas físicas o establecer "
+    "su calificación crediticia, salvo los sistemas de IA utilizados al objeto de detectar fraudes financieros",
+)
+ISO_FRAMING = NormChunk(
+    "ISO_24027-SYN-08-framing", "ISO_24027", "synthesis", "ISO_24027_Sintesis.md", "3.1 Sesgo de Encuadre",
+    "[LIT] Descalce entre el constructo teórico Y* y la variable registrada Y.",
+)
+ANNEX_6D = NormChunk(
+    "AIACT-ANNEX-III-6d", "EU_AI_ACT", "primary", "ReglamentoIAUE.md", "ANEXO III, pto. 6(d)",
+    "d) Sistemas de IA para evaluar el riesgo de que una persona física cometa un delito o reincida",
+)
+CORPUS = {c.chunk_id: c for c in (ANNEX_5B, ANNEX_6D, ISO_FRAMING)}
+
+
+class StubRetriever:
+    backend = "stub"
+
+    def retrieve(self, query, k=4, standards=None):
+        return [RetrievedChunk(ISO_FRAMING, 0.9)] if standards and "ISO_24027" in standards else []
+
+
+@pytest.fixture(autouse=True)
+def hermetic_corpus(monkeypatch):
+    monkeypatch.setattr("ethical_audit.context.grounding.get_chunk", CORPUS.get)
+    monkeypatch.setattr("ethical_audit.context.analyzer.get_retriever", lambda: StubRetriever())
+
+
+def _credit_inputs(**overrides) -> ProblemContextInput:
+    base = dict(
+        application_domain="credit",
+        intended_objective="Estimar la capacidad real de pago.",
+        target_column="loan_approved",
+        target_description="Decisión histórica de aprobación del préstamo.",
+        sensitive_attribute="gender",
+        proxy_feature_columns=["zip_code", "income"],
+        quasi_identifiers=["age", "gender", "zip_code"],
+    )
+    base.update(overrides)
+    return ProblemContextInput(**base)
+
+
+def _llm_result(risk: RiskLevel, framing: bool, cited: list[str]) -> ProblemContextAnalysis:
+    return ProblemContextAnalysis(
+        framing_bias_detected=framing,
+        risk_level=risk,
+        framing_bias_explanation="Explicación LLM.",
+        affected_dimensions=["equidad"],
+        domain_compliance_notes=["Nota LLM."],
+        instructions_for_data_profiler=["Instrucción LLM."],
+        chain_of_thought_summary="Resumen LLM.",
+        citations=[NormCitation(chunk_id=c, supports="sustenta la conclusión") for c in cited],
+    )
+
+
+def _mock_llm(result: ProblemContextAnalysis):
+    structured = MagicMock()
+    structured.invoke.return_value = result
+    llm = MagicMock()
+    llm.with_structured_output.return_value = structured
+    return llm
+
+
+# --- Piso determinista respaldado por la norma --------------------------------------------------
+
+def test_baseline_floor_is_grounded_in_annex_iii_text_and_cited():
+    inputs = _credit_inputs()
+    analysis = build_baseline_analysis(inputs, build_grounding(inputs, StubRetriever()))
+
+    assert analysis.risk_level == RiskLevel.HIGH
+    assert [c.chunk_id for c in analysis.citations] == ["AIACT-ANNEX-III-5b"]
+    assert any("EU_AI_ACT | ANEXO III, pto. 5(b)" in n and "solvencia" in n for n in analysis.domain_compliance_notes)
+    assert analysis.framing_bias_detected is True
+    assert any("'gender'" in i and "loan_approved" in i for i in analysis.instructions_for_data_profiler)
+
+
+def test_baseline_flags_unverified_floor_when_norms_are_missing(monkeypatch):
+    monkeypatch.setattr("ethical_audit.context.grounding.get_chunk", lambda _id: None)
+    inputs = _credit_inputs()
+    analysis = build_baseline_analysis(inputs, build_grounding(inputs, None))
+
+    assert analysis.risk_level == RiskLevel.HIGH
+    assert analysis.citations == []
+    assert any("NO verificado" in n for n in analysis.domain_compliance_notes)
+
+
+def test_justice_floor_is_high_not_critical():
+    # El Reglamento no tiene nivel CRITICAL: solo el LLM, con cita, puede subir a CRITICAL.
+    inputs = _credit_inputs(application_domain="justice", target_column="rearrested", target_description="Nuevo arresto")
+    analysis = build_baseline_analysis(inputs, build_grounding(inputs, StubRetriever()))
+
+    assert analysis.risk_level == RiskLevel.HIGH
+    assert analysis.framing_bias_detected is True
+
+
+def test_unknown_domain_defaults_to_medium_with_note():
+    inputs = _credit_inputs(application_domain="logistics", target_column="x", target_description="")
+    analysis = build_baseline_analysis(inputs, build_grounding(inputs, StubRetriever()))
+
+    assert analysis.risk_level == RiskLevel.MEDIUM
+    assert analysis.framing_bias_detected is False
+    assert any("no catalogado" in n for n in analysis.domain_compliance_notes)
+
+
+# --- Decisión del LLM: solo con citas válidas -----------------------------------------------------
+
+def test_without_llm_result_is_deterministic_and_grounded(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    analysis, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "deterministic_baseline"
+    assert analysis["grounding"]["status"] == "grounded"
+    assert analysis["grounding"]["llm_status"] == "unavailable"
+    assert analysis["grounding"]["risk_floor_evidence"] == ["AIACT-ANNEX-III-5b"]
+
+
+def test_llm_answer_without_valid_citations_is_rejected(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    hallucinated = _llm_result(RiskLevel.CRITICAL, True, ["AIACT-ART-999"])
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(hallucinated)):
+        analysis, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "deterministic_baseline"
+    assert analysis["risk_level"] == "HIGH"  # el CRITICAL sin respaldo no se acepta
+    assert analysis["grounding"]["llm_status"] == "rejected_no_valid_citations"
+    assert analysis["grounding"]["rejected_citations"] == ["AIACT-ART-999"]
+
+
+def test_llm_with_no_citations_at_all_is_rejected(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(_llm_result(RiskLevel.HIGH, True, []))):
+        _, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "deterministic_baseline"
+
+
+def test_llm_cannot_lower_floor_or_undetect_antipattern_and_citations_are_kept(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    result = _llm_result(RiskLevel.LOW, False, ["ISO_24027-SYN-08-framing"])
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(result)):
+        analysis, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "llm+normativas"
+    assert analysis["risk_level"] == "HIGH"
+    assert analysis["framing_bias_detected"] is True
+    assert {c["chunk_id"] for c in analysis["grounding"]["citations"]} == {"AIACT-ANNEX-III-5b", "ISO_24027-SYN-08-framing"}
+    assert analysis["grounding"]["status"] == "grounded"
+    assert analysis["grounding"]["llm_status"] == "accepted"
+    assert "Instrucción LLM." in analysis["instructions_for_data_profiler"]
+
+
+def test_citation_ids_returned_with_brackets_or_quotes_are_accepted(monkeypatch):
+    # Gemini devuelve el id tal como se le muestra en el prompt ("[id]").
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    result = _llm_result(RiskLevel.HIGH, True, ["[AIACT-ANNEX-III-5b]", " `ISO_24027-SYN-08-framing` "])
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(result)):
+        analysis, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "llm+normativas"
+    assert analysis["grounding"]["rejected_citations"] == []
+    assert analysis["grounding"]["status"] == "grounded"
+
+
+def test_llm_can_raise_risk_when_cited(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    result = _llm_result(RiskLevel.CRITICAL, True, ["ISO_24027-SYN-08-framing"])
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(result)):
+        analysis, _ = analyze_problem_context(_credit_inputs())
+
+    assert analysis["risk_level"] == "CRITICAL"
+
+
+def test_partially_hallucinated_citations_mark_status_partial(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    result = _llm_result(RiskLevel.HIGH, True, ["ISO_24027-SYN-08-framing", "NIST-FAKE"])
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(result)):
+        analysis, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "llm+normativas"
+    assert analysis["grounding"]["status"] == "partial"
+    assert analysis["grounding"]["rejected_citations"] == ["NIST-FAKE"]
+
+
+def test_llm_failure_degrades_to_baseline(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    llm = MagicMock()
+    llm.with_structured_output.side_effect = RuntimeError("boom")
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=llm):
+        analysis, source = analyze_problem_context(_credit_inputs())
+
+    assert source == "deterministic_baseline"
+    assert analysis["grounding"]["llm_status"] == "error"
+
+
+def test_retrieval_failure_falls_back_to_local_retriever(monkeypatch):
+    class Broken:
+        backend = "broken"
+
+        def retrieve(self, *a, **k):
+            raise RuntimeError("cuota")
+
+    monkeypatch.setattr("ethical_audit.context.grounding.fallback_retriever", lambda: StubRetriever())
+    bundle = build_grounding(_credit_inputs(), Broken())
+
+    assert bundle.backend == "stub"
+    assert "ISO_24027-SYN-08-framing" in bundle.passages
+
+
+# --- Nodo y reporte --------------------------------------------------------------------------------
+
+def test_node_is_skipped_without_application_domain():
+    state = AuditState(dataset_reference="x.csv", dataset_metadata={"sensitive_attribute": "gender"})
+
+    assert context_agent_node(state) == {}
+
+
+def test_node_stops_listing_every_missing_context_variable_instead_of_using_empty_text():
+    state = AuditState(dataset_reference="x.csv", dataset_metadata={"application_domain": "credit", "sensitive_attribute": None})
+
+    result = context_agent_node(state)
+
+    assert "context_analysis" not in result
+    message = result["error_log"][0]
+    assert "intended_objective" in message and "target_column" in message and "target_description" in message
+
+
+def test_node_rejects_declared_columns_that_do_not_exist_in_the_dataset(tmp_path):
+    csv = tmp_path / "d.csv"
+    csv.write_text("a,b,c\n1,2,3\n", encoding="utf-8")
+    state = AuditState(
+        dataset_reference=str(csv),
+        dataset_metadata={
+            "application_domain": "credit", "intended_objective": "x", "target_description": "y",
+            "target_column": "a", "sensitive_attribute": "genero", "proxy_feature_columns": "b,zzz",
+        },
+    )
+
+    message = context_agent_node(state)["error_log"][0]
+
+    assert "'genero' declarada en sensitive_attribute" in message and "'zzz' declarada en proxy_feature_columns" in message
+    assert "'b'" not in message and "'a'" not in message  # las que sí existen no se reportan
+
+
+def test_none_values_are_not_turned_into_the_text_none(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    state = AuditState(
+        dataset_reference="x.csv",
+        dataset_metadata={
+            "application_domain": "credit", "intended_objective": "Capacidad de pago", "target_column": "loan_approved",
+            "target_description": "Decisión histórica", "sensitive_attribute": None,
+        },
+    )
+
+    inputs_seen = {}
+    real = context_agent_node.__wrapped__.__globals__["analyze_problem_context"]
+
+    def spy(inputs, *a, **k):
+        inputs_seen["sensitive"] = inputs.sensitive_attribute
+        return real(inputs, *a, **k)
+
+    monkeypatch.setattr("ethical_audit.agents.context_agent.analyze_problem_context", spy)
+    context_agent_node(state)
+
+    assert inputs_seen["sensitive"] == ""
+
+
+def test_node_writes_grounded_context_and_consolidator_exposes_it(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    state = AuditState(
+        dataset_reference="x.csv",
+        dataset_metadata={
+            "application_domain": "credit",
+            "intended_objective": "Capacidad de pago",
+            "target_column": "loan_approved",
+            "target_description": "Decisión histórica de aprobación",
+            "sensitive_attribute": "gender",
+            "proxy_feature_columns": "zip_code,income",
+            "quasi_identifiers": ["age", "zip_code"],
+        },
+    )
+
+    update = context_agent_node(state)
+    assert update["context_analysis"]["analysis_source"] == "deterministic_baseline"
+    assert update["context_analysis"]["grounding"]["status"] == "grounded"
+
+    report = consolidate_results_node(state.model_copy(update=update))["final_report"]
+    assert report["context"]["framing_bias_detected"] is True
+    assert report["overall_risk_level"] == "HIGH"
+    assert report["risk_by_dimension"] == {}

@@ -88,6 +88,12 @@ def consolidate_results_node(state: AuditState) -> dict:
     manuales para esperar a los 4 agentes.
     """
     overall_risk = _determine_overall_risk(state.messages)
+    context = state.context_analysis
+    if context is not None:
+        # El riesgo del dominio/encuadre también puede invalidar la auditoría.
+        context_risk = RiskLevel(context["risk_level"])
+        if _RISK_ORDER[context_risk] > _RISK_ORDER[overall_risk]:
+            overall_risk = context_risk
     risk_by_dimension = _group_risk_by_dimension(state.messages)
 
     report = {
@@ -101,9 +107,15 @@ def consolidate_results_node(state: AuditState) -> dict:
         "dimensions_evaluated": [d.value for d in state.completed_dimensions],
         "overall_risk_level": overall_risk.value,
         "risk_by_dimension": risk_by_dimension,
+        "context": context,
         "findings": [m.model_dump(mode="json") for m in state.messages],
         "errors": list(state.error_log),
     }
+
+    # Versión en palabras simples (determinista, a partir de las cifras reales de los hallazgos).
+    from ..explain import build_plain_report
+
+    report["plain_language"] = build_plain_report(report)
 
     logger.info(
         "CONSOLIDATOR: audit_id=%s riesgo_global=%s hallazgos=%d errores=%d",

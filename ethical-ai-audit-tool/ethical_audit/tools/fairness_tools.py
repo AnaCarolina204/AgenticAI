@@ -22,6 +22,40 @@ from ..common.data_loading import load_dataset
 logger = logging.getLogger(__name__)
 
 
+def resolve_comparison_groups(
+    df: pd.DataFrame,
+    sensitive_attribute: str,
+    outcome_column: str,
+    favorable_outcome: Any,
+    privileged_group: Any = None,
+    unprivileged_group: Any = None,
+) -> dict[str, Any]:
+    """
+    Resuelve qué par de grupos compara el Disparate Impact, SIN exigir que el auditor los declare.
+
+    Práctica de la regla del 80% (EEOC): cada grupo se compara contra el de MAYOR tasa de resultado
+    favorable. Si no se declaran, se toma el par más desfavorable: referencia = grupo de mayor tasa,
+    desprotegido = grupo de menor tasa. Sirve para atributos con 2 o más grupos. Lo declarado por el
+    auditor tiene prioridad; si solo declara uno, el otro se completa con ese mismo criterio.
+    Devuelve también las tasas de TODOS los grupos para que el hallazgo las muestre.
+    """
+    rates = (df[outcome_column] == favorable_outcome).groupby(df[sensitive_attribute]).mean().sort_values(ascending=False)
+    if len(rates) < 2:
+        raise ValueError(f"'{sensitive_attribute}' tiene un solo grupo: no hay con quién comparar.")
+    auto = privileged_group is None or unprivileged_group is None
+    if privileged_group is None:
+        pool = rates if unprivileged_group is None else rates.drop(index=unprivileged_group)
+        privileged_group = pool.index[0]
+    if unprivileged_group is None:
+        unprivileged_group = rates.drop(index=privileged_group).index[-1]
+    return {
+        "privileged_group": privileged_group,
+        "unprivileged_group": unprivileged_group,
+        "auto_resolved": auto,
+        "rates_by_group": {str(g): round(float(r), 4) for g, r in rates.items()},
+    }
+
+
 @tool
 def calculate_disparate_impact_ratio(
     dataset_reference: str,

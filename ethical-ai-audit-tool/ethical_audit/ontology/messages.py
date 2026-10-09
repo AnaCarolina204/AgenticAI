@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -69,6 +69,11 @@ class AgentCommunicationMessage(BaseModel):
     # aceptarlo silenciosamente. Los hallazgos de medición (no prescriptivos)
     # simplemente lo dejan en `None`.
     remediation_recipe: Optional[str] = None
+
+    # Cifras de fondo del hallazgo (tasas por grupo, columnas afectadas, ...), JSON-serializables. Es lo que
+    # permite explicar el hallazgo en palabras simples sin re-parsear `description`: la capa de explicación
+    # (`ethical_audit/explain/`) traduce `metric_name` + `evidence` a lenguaje llano, de forma determinista.
+    evidence: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("reasoning_chain")
     @classmethod
