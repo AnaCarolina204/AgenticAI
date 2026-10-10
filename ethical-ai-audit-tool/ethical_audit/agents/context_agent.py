@@ -1,4 +1,4 @@
-"""Agente de Contexto y Formulación del Problema: se ejecuta ANTES de los especialistas."""
+"""Agente de Contexto y Formulación del Problema: la primera capa del sistema."""
 from __future__ import annotations
 
 import logging
@@ -70,15 +70,12 @@ def _unknown_columns(dataset_reference: str, metadata: dict) -> list[str]:
 @audit_node_guard(AgentRole.CONTEXT_AGENT)
 def context_agent_node(state: AuditState) -> dict:
     """
-    Audita Y* vs Y y clasifica el riesgo del dominio antes del análisis cuantitativo.
+    Audita la formulación del problema (Y* vs Y) y clasifica el riesgo del dominio, ANTES de cualquier
+    análisis cuantitativo del dataset. Escribe el resultado en `AuditState.context_analysis`.
 
-    No es una quinta dimensión ética: es una precondición, así que escribe en
-    `AuditState.context_analysis` (no en `messages`) y no altera
-    `risk_by_dimension`. Si el metadato no declara `application_domain`, el
-    nodo se omite. Si lo declara pero falta Y*, Y o la descripción de Y, o
-    declara columnas que no existen en el dataset, se detiene con un error
-    que lista TODOS los problemas (`audit_node_guard` lo registra en
-    `error_log`): nada se rellena con texto vacío.
+    Si el metadato no declara `application_domain`, el nodo se omite. Si lo declara pero falta Y*, Y o la
+    descripción de Y, o declara columnas que no existen en el dataset, se detiene con un error que lista
+    TODOS los problemas (`audit_node_guard` lo registra en `error_log`): nada se rellena con texto vacío.
     """
     metadata = state.dataset_metadata
     domain = metadata.get("application_domain")
