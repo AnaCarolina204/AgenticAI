@@ -1,1 +1,1 @@
-"""Herramienta de Agentic AI para la evaluación ética de datos (Hoyos, 2025)."""
+"""Agente de Contexto y Formulación del Problema para la auditoría ética de datos."""

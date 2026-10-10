@@ -1,0 +1,10 @@
+{
+  "application_domain": "credit",
+  "intended_objective": "Estimar la capacidad real de pago del solicitante de crédito.",
+  "target_column": "loan_approved",
+  "target_description": "Decisión histórica de aprobación del préstamo (1=aprobado).",
+  "sensitive_attribute": "gender",
+  "proxy_feature_columns": ["zip_code", "income", "credit_history_length"],
+  "quasi_identifiers": ["age", "gender", "zip_code"],
+  "organizational_values": ["No discriminación por género", "Decisiones explicables al solicitante"]
+}

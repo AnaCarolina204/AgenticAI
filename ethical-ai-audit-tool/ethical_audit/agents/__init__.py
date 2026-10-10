@@ -1,1 +1,1 @@
-"""Supervisor y 4 agentes especialistas (Workers) de la orquestación jerárquica."""
+"""Agentes del sistema. Hoy: el Agente de Contexto y Formulación del Problema (primera capa)."""

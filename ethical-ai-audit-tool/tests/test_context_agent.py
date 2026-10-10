@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from ethical_audit.agents.context_agent import context_agent_node
-from ethical_audit.agents.supervisor import consolidate_results_node
+from ethical_audit.graph.build_graph import build_context_graph
 from ethical_audit.context.analyzer import analyze_problem_context, build_baseline_analysis
 from ethical_audit.context.grounding import build_grounding
 from ethical_audit.context.schema import NormCitation, ProblemContextAnalysis, ProblemContextInput
@@ -290,7 +290,7 @@ def test_none_values_are_not_turned_into_the_text_none(monkeypatch):
     assert inputs_seen["sensitive"] == ""
 
 
-def test_node_writes_grounded_context_and_consolidator_exposes_it(monkeypatch):
+def test_node_writes_grounded_context_with_plain_language(monkeypatch):
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     state = AuditState(
         dataset_reference="x.csv",
@@ -309,7 +309,22 @@ def test_node_writes_grounded_context_and_consolidator_exposes_it(monkeypatch):
     assert update["context_analysis"]["analysis_source"] == "deterministic_baseline"
     assert update["context_analysis"]["grounding"]["status"] == "grounded"
 
-    report = consolidate_results_node(state.model_copy(update=update))["final_report"]
-    assert report["context"]["framing_bias_detected"] is True
-    assert report["overall_risk_level"] == "HIGH"
-    assert report["risk_by_dimension"] == {}
+    plain = update["context_analysis"]["plain_language"]
+    assert plain["points"][0].startswith("Lo que se quiere decidir: «Capacidad de pago»")
+    assert "no son lo mismo" in plain["points"][2]
+    assert plain["norms"] and "ALTO RIESGO" in plain["norms"][0]
+
+
+def test_single_node_graph_runs_the_context_agent_and_reports_errors(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    graph = build_context_graph()
+    metadata = {
+        "application_domain": "credit", "intended_objective": "Capacidad de pago", "target_column": "loan_approved",
+        "target_description": "Decisión histórica", "sensitive_attribute": "gender",
+    }
+
+    ok = graph.invoke({"dataset_reference": "x.csv", "dataset_metadata": metadata})
+    broken = graph.invoke({"dataset_reference": "x.csv", "dataset_metadata": {"application_domain": "credit"}})
+
+    assert ok["context_analysis"]["risk_level"] == "HIGH" and ok["error_log"] == []
+    assert broken.get("context_analysis") is None and "intended_objective" in broken["error_log"][0]

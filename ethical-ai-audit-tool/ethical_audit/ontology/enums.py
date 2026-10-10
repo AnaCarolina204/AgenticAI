@@ -1,16 +1,7 @@
-"""Vocabulario cerrado (Enums) compartido por toda la ontología de comunicación."""
+"""Vocabulario cerrado (Enums) compartido por el agente de contexto."""
 from __future__ import annotations
 
 from enum import Enum
-
-
-class EthicalDimension(str, Enum):
-    """Las 4 dimensiones del marco de Hoyos (2025)."""
-
-    FAIRNESS = "FAIRNESS"
-    TRANSPARENCY = "TRANSPARENCY"
-    ACCOUNTABILITY = "ACCOUNTABILITY"
-    PRIVACY = "PRIVACY"
 
 
 class RiskLevel(str, Enum):
@@ -24,18 +15,13 @@ class RiskLevel(str, Enum):
 
 
 class AgentRole(str, Enum):
-    """Identidades válidas como sender/receiver en `MessageHeader`."""
+    """Identidad del agente (se usa en los registros de error de `audit_node_guard`)."""
 
-    SUPERVISOR = "SUPERVISOR"
     CONTEXT_AGENT = "CONTEXT_AGENT"
-    FAIRNESS_AGENT = "FAIRNESS_AGENT"
-    TRANSPARENCY_AGENT = "TRANSPARENCY_AGENT"
-    ACCOUNTABILITY_AGENT = "ACCOUNTABILITY_AGENT"
-    PRIVACY_AGENT = "PRIVACY_AGENT"
 
 
 class AuditStatus(str, Enum):
-    """Ciclo de vida de una ejecución de auditoría (`AuditState.status`)."""
+    """Ciclo de vida de una ejecución (`AuditState.status`)."""
 
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"

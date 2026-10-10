@@ -1,4 +1,4 @@
-"""Perfilado de datasets: propone el mapeo de columnas de una auditoría a partir del propio CSV."""
-from .profiler import is_id_column, propose_spec
+"""Perfilado de datasets: propone las variables de entrada del agente de contexto a partir del CSV."""
+from .profiler import is_id_column, propose_context
 
-__all__ = ["is_id_column", "propose_spec"]
+__all__ = ["is_id_column", "propose_context"]

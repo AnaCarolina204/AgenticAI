@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from ..ontology.enums import RiskLevel
 
 # Vocabulario de `affected_dimensions` en español, tal como lo exige el
-# prompt del agente; se mapea a `EthicalDimension` solo si un consumidor lo
+# prompt del agente; se mapea a otro vocabulario solo si un consumidor lo
 # necesita (el contexto no es una dimensión más, ver `AuditState.context_analysis`).
 HoyosDimension = Literal["equidad", "transparencia", "responsabilidad", "privacidad"]
 
