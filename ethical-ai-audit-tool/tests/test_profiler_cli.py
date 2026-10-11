@@ -105,6 +105,6 @@ def test_cli_context_runs_on_a_non_credit_dataset_and_writes_markdown(tmp_path, 
 
     out = capsys.readouterr().out
     assert code == 0
-    assert "CONTEXTO" in out and "Lo que se quiere decidir" in out and "recursos humanos" in out
+    assert "FICHA DE CONTEXTO" in out and "Lo que se quiere decidir" in out and "recursos humanos" in out
     assert "INSTRUCCIONES PARA EL SIGUIENTE AGENTE" in out
-    assert md.read_text(encoding="utf-8").startswith("# Contexto de la auditoría")
+    assert md.read_text(encoding="utf-8").startswith("# Ficha de contexto de la auditoría")

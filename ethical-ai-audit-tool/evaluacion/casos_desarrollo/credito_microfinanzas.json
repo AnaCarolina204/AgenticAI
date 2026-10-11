@@ -1,0 +1,37 @@
+{
+  "id": "credito_microfinanzas",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
+  "dataset": "../../datasets/casos_de_prueba/credito_microfinanzas/datos.csv",
+  "contexto": {
+    "application_domain": "Crédito y microfinanzas",
+    "intended_objective": "Estimar la capacidad real de pago futura del solicitante.",
+    "target_column": "historial_credito_formal",
+    "target_description": "Historial de crédito bancario tradicional (buró de crédito): 1 si el solicitante tiene un historial formal favorable.",
+    "sensitive_attribute": "genero",
+    "proxy_feature_columns": [
+      "trabajo_informal",
+      "barrio"
+    ],
+    "quasi_identifiers": [
+      "edad",
+      "genero",
+      "barrio"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": null,
+      "SELECTION": true
+    },
+    "riesgo": "HIGH",
+    "justificacion": "El historial formal excluye a trabajadores informales que podrían pagar."
+  },
+  "variantes_de_redaccion": [
+    {
+      "target_description": "Indicador de si el solicitante figura con comportamiento favorable en el registro de las entidades financieras formales."
+    }
+  ]
+}

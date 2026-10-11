@@ -12,7 +12,7 @@ from ethical_audit.context.knowledge_base import resolve_domain
 from ethical_audit.context.render import render_context_markdown, render_context_text
 from ethical_audit.context.scope import classify_scope
 from ethical_audit.context.grounding import build_grounding
-from ethical_audit.context.schema import NormCitation, ProblemContextAnalysis, ProblemContextInput
+from ethical_audit.context.schema import BiasHypothesis, BiasType, NormCitation, ProblemContextAnalysis, ProblemContextInput
 from ethical_audit.knowledge.chunking import NormChunk
 from ethical_audit.knowledge.retriever import RetrievedChunk
 from ethical_audit.ontology.enums import RiskLevel
@@ -74,11 +74,21 @@ def _credit_inputs(**overrides) -> ProblemContextInput:
 
 
 def _llm_result(risk: RiskLevel, framing: bool, cited: list[str]) -> ProblemContextAnalysis:
+    """Respuesta simulada del LLM: FRAMING sospechado (con evidencia literal de lo declarado) si `framing`; los otros dos no."""
+    evidence = ["Decisión histórica de aprobación"] if framing else []
+    hypotheses = [
+        BiasHypothesis(
+            bias_type=bias, suspected=(bias == BiasType.FRAMING and framing), hypothesis="Hipótesis LLM.",
+            textual_evidence=evidence if bias == BiasType.FRAMING else [],
+            citations=[NormCitation(chunk_id=c, supports="sustenta la hipótesis") for c in cited] if bias == BiasType.FRAMING else [],
+        )
+        for bias in BiasType
+    ]
     return ProblemContextAnalysis(
-        framing_bias_detected=framing,
-        risk_level=risk,
-        framing_bias_explanation="Explicación LLM.",
-        affected_dimensions=["equidad"],
+        bias_hypotheses=hypotheses,
+        normative_risk_category=risk,
+        hypothesis_summary="Explicación LLM.",
+        affected_dimensions=["Detección y mitigación de sesgos"],
         domain_compliance_notes=["Nota LLM."],
         instructions_for_data_profiler=["Instrucción LLM."],
         chain_of_thought_summary="Resumen LLM.",
@@ -100,10 +110,10 @@ def test_baseline_floor_is_grounded_in_annex_iii_text_and_cited():
     inputs = _credit_inputs()
     analysis = build_baseline_analysis(inputs, build_grounding(inputs, StubRetriever()))
 
-    assert analysis.risk_level == RiskLevel.HIGH
+    assert analysis.normative_risk_category == RiskLevel.HIGH
     assert [c.chunk_id for c in analysis.citations] == ["AIACT-ANNEX-III-5b"]
     assert any("EU_AI_ACT | ANEXO III, pto. 5(b)" in n and "solvencia" in n for n in analysis.domain_compliance_notes)
-    assert analysis.framing_bias_detected is True
+    assert analysis.framing_bias_suspected is True
     assert any("'gender'" in i and "loan_approved" in i for i in analysis.instructions_for_data_profiler)
 
 
@@ -112,7 +122,7 @@ def test_baseline_flags_unverified_floor_when_norms_are_missing(monkeypatch):
     inputs = _credit_inputs()
     analysis = build_baseline_analysis(inputs, build_grounding(inputs, None))
 
-    assert analysis.risk_level == RiskLevel.HIGH
+    assert analysis.normative_risk_category == RiskLevel.HIGH
     assert analysis.citations == []
     assert any("NO verificado" in n for n in analysis.domain_compliance_notes)
 
@@ -122,16 +132,16 @@ def test_justice_floor_is_high_not_critical():
     inputs = _credit_inputs(application_domain="justice", target_column="rearrested", target_description="Nuevo arresto")
     analysis = build_baseline_analysis(inputs, build_grounding(inputs, StubRetriever()))
 
-    assert analysis.risk_level == RiskLevel.HIGH
-    assert analysis.framing_bias_detected is True
+    assert analysis.normative_risk_category == RiskLevel.HIGH
+    assert analysis.framing_bias_suspected is True
 
 
 def test_unknown_domain_defaults_to_medium_with_note():
     inputs = _credit_inputs(application_domain="logistics", target_column="x", target_description="")
     analysis = build_baseline_analysis(inputs, build_grounding(inputs, StubRetriever()))
 
-    assert analysis.risk_level == RiskLevel.MEDIUM
-    assert analysis.framing_bias_detected is False
+    assert analysis.normative_risk_category == RiskLevel.MEDIUM
+    assert analysis.framing_bias_suspected is False
     assert any("no catalogado" in n for n in analysis.domain_compliance_notes)
 
 
@@ -156,7 +166,7 @@ def test_llm_answer_without_valid_citations_is_rejected(monkeypatch):
         analysis, source = analyze_problem_context(_credit_inputs())
 
     assert source == "deterministic_baseline"
-    assert analysis["risk_level"] == "HIGH"  # el CRITICAL sin respaldo no se acepta
+    assert analysis["normative_risk_category"] == "HIGH"  # el CRITICAL sin respaldo no se acepta
     assert analysis["grounding"]["llm_status"] == "rejected_no_valid_citations"
     assert analysis["grounding"]["rejected_citations"] == ["AIACT-ART-999"]
 
@@ -178,8 +188,8 @@ def test_llm_cannot_lower_floor_or_undetect_antipattern_and_citations_are_kept(m
         analysis, source = analyze_problem_context(_credit_inputs())
 
     assert source == "llm+normativas"
-    assert analysis["risk_level"] == "HIGH"
-    assert analysis["framing_bias_detected"] is True
+    assert analysis["normative_risk_category"] == "HIGH"
+    assert analysis["framing_bias_suspected"] is True
     assert {c["chunk_id"] for c in analysis["grounding"]["citations"]} == {"AIACT-ANNEX-III-5b", "ISO_24027-SYN-08-framing"}
     assert analysis["grounding"]["status"] == "grounded"
     assert analysis["grounding"]["llm_status"] == "accepted"
@@ -206,7 +216,7 @@ def test_llm_can_raise_risk_when_cited(monkeypatch):
     with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(result)):
         analysis, _ = analyze_problem_context(_credit_inputs())
 
-    assert analysis["risk_level"] == "CRITICAL"
+    assert analysis["normative_risk_category"] == "CRITICAL"
 
 
 def test_partially_hallucinated_citations_mark_status_partial(monkeypatch):
@@ -326,7 +336,7 @@ def test_node_writes_grounded_context_with_plain_language(monkeypatch):
 
     plain = update["context_analysis"]["plain_language"]
     assert plain["points"][0].startswith("Lo que se quiere decidir: «Capacidad de pago»")
-    assert "no son lo mismo" in plain["points"][2]
+    assert plain["points"][2].startswith("⚠️ Sospecha de sesgo de encuadre (a verificar con los datos)")
     assert plain["norms"] and "ALTO RIESGO" in plain["norms"][0]
 
 
@@ -341,7 +351,7 @@ def test_single_node_graph_runs_the_context_agent_and_reports_errors(monkeypatch
     ok = graph.invoke({"dataset_reference": "x.csv", "dataset_metadata": metadata})
     broken = graph.invoke({"dataset_reference": "x.csv", "dataset_metadata": {"application_domain": "credit"}})
 
-    assert ok["context_analysis"]["risk_level"] == "HIGH" and ok["error_log"] == []
+    assert ok["context_analysis"]["normative_risk_category"] == "HIGH" and ok["error_log"] == []
     assert broken.get("context_analysis") is None and "intended_objective" in broken["error_log"][0]
 
 
@@ -393,8 +403,8 @@ def test_out_of_scope_gives_a_neutral_opinion_without_risk_and_without_calling_t
         analysis, source = analyze_problem_context(_out_of_scope_inputs())
 
     assert source == "out_of_scope" and analysis["scope_status"] == "OUT_OF_SCOPE"
-    assert analysis["risk_level"] is None  # no se inventa un riesgo medio
-    assert analysis["framing_bias_detected"] is None  # ni un juicio sobre el encuadre
+    assert analysis["normative_risk_category"] is None  # no se inventa un riesgo medio
+    assert analysis["framing_bias_suspected"] is None  # ni un juicio sobre el encuadre
     escalation = analysis["human_escalation"]
     assert escalation["required"] is True
     assert escalation["status"] == "OUT_OF_SCOPE — Requiere Evaluación Cualitativa Humana"
@@ -438,3 +448,104 @@ def test_renderers_show_the_escalation_status_and_the_neutral_label():
     assert "FUERA DE COBERTURA" in text and "STATUS: OUT_OF_SCOPE — Requiere Evaluación Cualitativa Humana" in text
     assert "LIMITACIONES DE COBERTURA" in text
     assert "Fuera de cobertura" in markdown and "## Cobertura" in markdown
+
+
+# --- Dimensiones de Hoyos: vocabulario cerrado, solo las dos en las que se especializa el proyecto -------------------
+
+def test_affected_dimensions_is_a_closed_vocabulary_of_the_two_hoyos_dimensions():
+    from pydantic import ValidationError
+
+    valid = _llm_result(RiskLevel.HIGH, True, [])
+    assert set(valid.affected_dimensions) <= {"Detección y mitigación de sesgos", "Privacidad diferencial y anonimización"}
+    for invalid in (["equidad"], ["Explicabilidad de la IA (XAI)"], ["Justicia Procedimental"], ["sesgos"]):
+        with pytest.raises(ValidationError):
+            ProblemContextAnalysis(**{**valid.model_dump(), "affected_dimensions": invalid})
+
+
+def test_baseline_flags_bias_and_privacy_only_when_the_declaration_supports_them():
+    both = build_baseline_analysis(_credit_inputs(), build_grounding(_credit_inputs(), StubRetriever()))
+    assert both.affected_dimensions == ["Detección y mitigación de sesgos", "Privacidad diferencial y anonimización"]
+
+    bare = _credit_inputs(sensitive_attribute="", quasi_identifiers=[], target_column="pago", target_description="Pago observado.")
+    none = build_baseline_analysis(bare, build_grounding(bare, StubRetriever()))
+    assert none.affected_dimensions == []  # nada en la declaración las amenaza: no se inventan
+
+
+def test_coverage_declares_the_two_hoyos_dimensions_it_covers_and_the_two_it_does_not(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    in_scope, _ = analyze_problem_context(_credit_inputs())
+    out_of_scope, _ = analyze_problem_context(_out_of_scope_inputs())
+
+    for analysis in (in_scope, out_of_scope):
+        h = analysis["coverage_audit"]["hoyos_dimensions"]
+        assert h["especializacion"] == ["Detección y mitigación de sesgos", "Privacidad diferencial y anonimización"]
+        assert h["no_cubiertas"] == ["Explicabilidad de la IA (XAI)", "Gobernanza y gestión de riesgos de IA"]
+        assert "no cubre «Explicabilidad de la IA (XAI)» ni «Gobernanza y gestión de riesgos de IA»" in analysis["plain_language"]["coverage_note"]
+    assert out_of_scope["affected_dimensions"] == []
+
+
+# --- Un fallo del LLM no puede pasar desapercibido ----------------------------------------------------------------
+
+def test_llm_failure_is_reported_in_plain_words_with_its_cause(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    llm = MagicMock()
+    llm.with_structured_output.side_effect = RuntimeError("429 RESOURCE_EXHAUSTED: quota exceeded")
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=llm):
+        analysis, source = analyze_problem_context(_credit_inputs())
+
+    points = " ".join(analysis["plain_language"]["points"])
+    assert source == "deterministic_baseline" and analysis["grounding"]["llm_error"] == "límite de uso del servicio (cuota)"
+    assert "el modelo de lenguaje no respondió (límite de uso del servicio (cuota))" in points and "SOLO en las reglas" in points
+
+
+def test_a_rejected_llm_answer_is_also_reported_in_the_plain_text(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+
+    with patch("ethical_audit.context.analyzer.get_llm", return_value=_mock_llm(_llm_result(RiskLevel.HIGH, True, []))):
+        analysis, _ = analyze_problem_context(_credit_inputs())
+
+    assert "se descartó la respuesta del modelo de lenguaje" in " ".join(analysis["plain_language"]["points"])
+
+
+# --- La capa 1 entrega una FICHA DE CONTEXTO con hipótesis, no un veredicto sobre el dataset --------------------------
+
+def test_output_uses_suspicion_and_use_category_names_not_verdict_names(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    analysis, _ = analyze_problem_context(_credit_inputs())
+
+    assert analysis["framing_bias_suspected"] is True and analysis["normative_risk_category"] == "HIGH"
+    assert "hypothesis_summary" in analysis and analysis["suspected_biases"] == ["FRAMING", "HISTORICAL"]
+    for old in ("framing_bias_detected", "risk_level", "framing_bias_explanation", "framing_hypothesis"):
+        assert old not in analysis
+    assert set(analysis["decision_trace"]["final"]) == {"suspected_biases", "normative_risk_category"}
+
+
+def test_plain_text_presents_alerts_as_hypotheses_to_verify_and_risk_as_the_category_of_the_use(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    suspected, _ = analyze_problem_context(_credit_inputs())
+    clean, _ = analyze_problem_context(_credit_inputs(target_column="pago", target_description="Pago observado en una muestra aleatoria."))
+
+    plain = suspected["plain_language"]
+    assert plain["headline"].startswith("Posibles sesgos a verificar con los datos: de encuadre, histórico")
+    assert "no son un veredicto sobre el dataset" in plain["note"]
+    assert any("es la categoría del uso, no una evaluación de este dataset" in p for p in plain["points"])
+    assert clean["plain_language"]["headline"].startswith("La normativa clasifica este tipo de uso")
+    assert any("Eso no los descarta" in p for p in clean["plain_language"]["points"])
+    for text in (plain["headline"], " ".join(plain["points"])):
+        assert "se detectó" not in text and "dictamen" not in text.lower()
+
+
+def test_rendered_sheet_is_labelled_as_a_context_sheet_with_the_hypothesis_note(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    analysis, source = analyze_problem_context(_credit_inputs())
+    analysis["analysis_source"] = source
+
+    text = render_context_text(analysis)
+    markdown = render_context_markdown(analysis)
+
+    assert "FICHA DE CONTEXTO · USO DE RIESGO ALTO" in text and "hipótesis que deben verificarse con los datos" in text
+    assert markdown.startswith("# Ficha de contexto de la auditoría") and "> Esto es una ficha de contexto" in markdown

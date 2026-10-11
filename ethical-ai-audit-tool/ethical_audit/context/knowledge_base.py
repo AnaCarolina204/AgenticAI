@@ -35,21 +35,24 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "El código postal y el historial crediticio corto suelen actuar como proxies de origen "
             "étnico, género o edad (discriminación indirecta).",
         ],
-        "framing_antipatterns": [
+        "antipatterns": [
             {
                 "keywords": ["historial", "history", "buro", "bureau", "puntaje crediticio", "credit score"],
                 "plain": "Se usa el historial de crédito bancario como si midiera la capacidad de pago, pero quien nunca tuvo acceso al sistema financiero formal (por ejemplo, trabajadores informales) no tiene historial aunque pueda pagar.",
+                "bias_types": ["FRAMING", "SELECTION"],
                 "issue": "Y se basa en el historial crediticio formal: excluye a quien no tiene historial bancario (trabajadores informales, jóvenes) aunque pueda pagar (Y*).",
             },
             {
                 "keywords": ["approv", "aprob", "granted", "accepted"],
                 "plain": 'Lo registrado es si el banco aprobó el crédito en el pasado, no si la persona podía realmente pagar. Si antes se decidió con prejuicios, el sistema los repite.',
+                "bias_types": ["FRAMING", "HISTORICAL"],
                 "issue": "Y es una DECISIÓN histórica, no la capacidad de pago real (Y*): replica el criterio "
                 "(y los sesgos) de quien decidió antes.",
             },
             {
                 "keywords": ["default", "mora", "impago"],
                 "plain": 'El impago solo se conoce de quienes recibieron crédito; de los rechazados no sabemos si habrían pagado. Eso puede subestimar a grupos que históricamente fueron excluidos.',
+                "bias_types": ["SELECTION"],
                 "issue": "Y observa el impago solo en créditos otorgados (selective labels): ignora a los "
                 "rechazados y puede subestimar a grupos históricamente excluidos.",
             },
@@ -67,20 +70,23 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "Medir 'desempeño' con horas conectadas, antigüedad o ausencias penaliza a quien tiene "
             "responsabilidades de cuidado o discapacidad.",
         ],
-        "framing_antipatterns": [
+        "antipatterns": [
             {
                 "keywords": ["palabras clave", "palabra clave", "keyword", "curricul", "perfiles contratad", "coincid", "match"],
                 "plain": "Se mide qué tanto se parece el candidato a lo que ya existe (palabras clave del CV, perfiles de quienes fueron contratados antes) y no si podrá hacer bien el trabajo; eso favorece a quien ya se parece a los contratados del pasado.",
+                "bias_types": ["FRAMING", "HISTORICAL"],
                 "issue": "Y mide parecido con lo ya existente (palabras clave del CV, perfiles contratados antes) y no la aptitud real para el cargo (Y*).",
             },
             {
                 "keywords": ["hired", "contrat", "promot", "ascend"],
                 "plain": 'Lo registrado es a quién se contrató antes, no quién era el mejor candidato.',
+                "bias_types": ["FRAMING", "HISTORICAL"],
                 "issue": "Y es una decisión de contratación/promoción pasada, no la aptitud real (Y*).",
             },
             {
                 "keywords": ["hours", "horas", "connect", "tenure", "antig", "attendance", "asistencia"],
                 "plain": 'Se usa el tiempo conectado o la presencia como si midiera el desempeño; eso castiga a quien tiene responsabilidades de cuidado, una discapacidad u otras condiciones.',
+                "bias_types": ["FRAMING"],
                 "issue": "Y mide presencia o tiempo conectado como sustituto de desempeño (Y*): proxy que "
                 "penaliza desproporcionadamente a grupos protegidos.",
             },
@@ -96,10 +102,11 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "Obermeyer et al. (Science, 2019): un algoritmo usó el COSTO sanitario como proxy de la "
             "NECESIDAD de salud y subestimó sistemáticamente a pacientes negros.",
         ],
-        "framing_antipatterns": [
+        "antipatterns": [
             {
                 "keywords": ["cost", "costo", "gasto", "spend", "charges"],
                 "plain": 'Se usa el gasto en salud como si midiera la necesidad de atención, pero quien tiene menos acceso gasta menos aunque esté igual de enfermo.',
+                "bias_types": ["FRAMING"],
                 "issue": "Y es gasto sanitario como sustituto de necesidad clínica (Y*): refleja desigualdad "
                 "de acceso, no gravedad.",
             },
@@ -115,10 +122,11 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "COMPAS (ProPublica, 2016): reincidencia medida por nuevo ARRESTO, que refleja intensidad "
             "policial por barrio, no conducta delictiva.",
         ],
-        "framing_antipatterns": [
+        "antipatterns": [
             {
                 "keywords": ["arrest", "arresto", "detenc", "recidiv", "reoffend", "reincid"],
                 "plain": 'Se usa el arresto como si midiera haber cometido un delito, pero donde hay más vigilancia hay más arrestos aunque no haya más delitos.',
+                "bias_types": ["FRAMING", "HISTORICAL"],
                 "issue": "Y es un arresto/detención como sustituto de comisión de delito (Y*): mide vigilancia "
                 "diferencial, no conducta.",
             },
@@ -134,15 +142,17 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "Calificación algorítmica de exámenes en Reino Unido (2020): ajustaba notas según el desempeño "
             "histórico del centro, perjudicando a estudiantes de centros desfavorecidos.",
         ],
-        "framing_antipatterns": [
+        "antipatterns": [
             {
                 "keywords": ["puntaje", "estandariz", "standardized", "test score", "icfes", "prueba"],
                 "plain": "Se usa el puntaje en pruebas estandarizadas como si midiera el mérito y el potencial, pero ese puntaje también refleja la calidad de la educación a la que cada persona tuvo acceso.",
+                "bias_types": ["FRAMING", "HISTORICAL"],
                 "issue": "Y es un puntaje en pruebas estandarizadas, que refleja el acceso a educación de calidad y no solo el mérito ni el potencial (Y*).",
             },
             {
                 "keywords": ["school", "escuela", "colegio"],
                 "plain": 'El resultado depende de cómo le fue históricamente a la escuela y no solo del mérito de cada estudiante.',
+                "bias_types": ["HISTORICAL"],
                 "issue": "Y o sus insumos dependen del historial del centro, no del mérito individual (Y*).",
             },
         ],
@@ -157,10 +167,11 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "Sistemas de detección de fraude en prestaciones han señalado desproporcionadamente a "
             "grupos vulnerables cuando 'fraude detectado' se usa como etiqueta.",
         ],
-        "framing_antipatterns": [
+        "antipatterns": [
             {
                 "keywords": ["fraud", "fraude", "flag", "audit"],
                 "plain": 'Se usa «caso investigado» como si midiera fraude real, pero donde más se inspecciona más casos aparecen aunque no haya más fraude.',
+                "bias_types": ["FRAMING", "SELECTION"],
                 "issue": "Y es 'caso investigado/marcado' como sustituto de infracción real (Y*): refleja "
                 "dónde se inspeccionó más, no dónde hay más fraude.",
             },
@@ -180,7 +191,7 @@ def _area(label: str, ids: list[str], plain: str, note: str) -> dict[str, Any]:
         "norm_plain": _AI_ACT + plain,
         "scope_note": note,
         "historical_risks": [],
-        "framing_antipatterns": [],
+        "antipatterns": [],
     }
 
 
@@ -232,7 +243,7 @@ _DEFAULT_ENTRY: dict[str, Any] = {
     "norm_plain": None,
     "scope_note": "Dominio fuera de la base de conocimiento: clasificar manualmente contra el Anexo III del Reglamento (UE) 2024/1689.",
     "historical_risks": [],
-    "framing_antipatterns": [],
+    "antipatterns": [],
 }
 
 
@@ -304,6 +315,6 @@ def render_knowledge_base(domain: str) -> str:
     ]
     if entry["historical_risks"]:
         lines += ["Riesgos históricos:", *(f"- {r}" for r in entry["historical_risks"])]
-    if entry["framing_antipatterns"]:
-        lines += ["Antipatrones Y* vs Y:", *(f"- {a['issue']}" for a in entry["framing_antipatterns"])]
+    if entry["antipatterns"]:
+        lines += ["Antipatrones Y* vs Y:", *(f"- {a['issue']}" for a in entry["antipatterns"])]
     return "\n".join(lines)

@@ -13,14 +13,24 @@ from __future__ import annotations
 
 import re
 import subprocess
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
 NORMATIVAS_DIR = Path(__file__).resolve().parent.parent / "base_de_conocimiento" / "normativas"
 OUTPUT_DIR = NORMATIVAS_DIR / "texto_limpio"
 
+# Documentos cuyo nombre de archivo es largo: se guardan con un nombre corto y estable.
+HOYOS_STEM = "TRABAJO DE GRADO SANTIAGO HOYOS GÓMEZ 2025-1 v2"
+OUTPUT_NAMES = {HOYOS_STEM: "HOYOS_2025"}
+
 # Líneas completas que son ruido de maquetación, por documento.
 _NOISE_PATTERNS: dict[str, list[str]] = {
+    HOYOS_STEM: [
+        r"Evaluación ética y criterios de selección para la gestión de datos en proyectos",
+        r"de Inteligencia Artificial en educación",
+        r"\d{1,3}",  # número de página
+    ],
     "NIST.AI.100-1": [r"NIST AI 100-1", r"AI RMF 1\.0", r"Page \d+", r"Continued on next page"],
     "ReglamentoIAUE": [
         r"ELI: http://data\.europa\.eu/eli/reg/2024/1689/oj",
@@ -46,6 +56,8 @@ _NOISE_PATTERNS: dict[str, list[str]] = {
 # IEEE Xplore estampa en cada página un pie de licencia (con el nombre de la
 # institución licenciataria) entremezclado con el número de página.
 _PRE_CLEAN: dict[str, list[tuple[str, str]]] = {
+    # Se descarta lo anterior al resumen (portada, dedicatoria y agradecimientos personales): no aportan contenido.
+    HOYOS_STEM: [(r"(?s)\A.*?(?=Resumen\nEste trabajo de grado presenta)", "")],
     "7000-2021": [
         (
             r"(?:\n\d{1,3}\n)?[ \t\n]*© 2021Downloaded\nIEEE\. All rights\nreserved\.\n"
@@ -57,6 +69,11 @@ _PRE_CLEAN: dict[str, list[tuple[str, str]]] = {
 }
 
 _METADATA: dict[str, dict[str, str]] = {
+    HOYOS_STEM: {
+        "title": "Hoyos Gómez, S. (2025). Evaluación ética y criterios de selección para la gestión de datos en proyectos de IA en educación. Trabajo de grado, Universidad Nacional de Colombia (Manizales)",
+        "language": "es",
+        "note": "Trabajo de grado (revisión sistemática de literatura): es un documento ACADÉMICO, no una norma. Sus cuatro dimensiones son detección y mitigación de sesgos, explicabilidad, privacidad diferencial y anonimización, y gobernanza y gestión de riesgos de IA.",
+    },
     "7000-2021": {
         "title": "IEEE Std 7000-2021: Model Process for Addressing Ethical Concerns during System Design",
         "language": "en",
@@ -81,7 +98,7 @@ _METADATA: dict[str, dict[str, str]] = {
 }
 
 # Marcador de párrafo/lista que pdftotext deja solo en su línea ("1.", "a)", "—").
-_LONE_MARKER = re.compile(r"^(\(?[0-9]{1,3}[\).]?|\(?[a-z]{1,3}\)|—|–|•)$")
+_LONE_MARKER = re.compile(r"^(\(?[0-9]{1,3}[\).]?|\(?[a-z]{1,3}\)|—|–|•|●)$")
 # Línea que inicia un bloque nuevo y por tanto no debe unirse a la anterior.
 _BLOCK_START = re.compile(
     r"^(#{1,4} |\(?[0-9]{1,3}[\).] |\(?[a-z]{1,3}\) |[—–•] |CAPÍTULO |SECCIÓN |ANEXO |Artículo \d+|"
@@ -176,7 +193,7 @@ def _reflow(lines: list[str], stem: str = "") -> str:
 
 
 def clean_pdf(pdf: Path) -> Path:
-    stem = pdf.stem
+    stem = unicodedata.normalize("NFC", pdf.stem)
     meta = _METADATA.get(stem, {"title": stem, "language": "", "note": ""})
     raw = _pdftotext(pdf)
     for pattern, replacement in _PRE_CLEAN.get(stem, []):
@@ -194,7 +211,7 @@ def clean_pdf(pdf: Path) -> Path:
         "---\n\n"
     )
     OUTPUT_DIR.mkdir(exist_ok=True)
-    out = OUTPUT_DIR / f"{stem}.md"
+    out = OUTPUT_DIR / f"{OUTPUT_NAMES.get(stem, stem)}.md"
     out.write_text(front_matter + body + "\n", encoding="utf-8")
     return out
 

@@ -6,13 +6,13 @@ from typing import Any
 
 _ICONS = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠", "CRITICAL": "🔴", "OUT_OF_SCOPE": "⚪"}
 _RISK_LABELS = {
-    "LOW": "Riesgo bajo", "MEDIUM": "Riesgo medio", "HIGH": "Riesgo alto", "CRITICAL": "Riesgo crítico",
+    "LOW": "Uso de riesgo bajo", "MEDIUM": "Uso de riesgo medio", "HIGH": "Uso de riesgo alto", "CRITICAL": "Uso de riesgo crítico",
     "OUT_OF_SCOPE": "Fuera de cobertura",
 }
 
 
 def _risk_key(analysis: dict[str, Any]) -> str:
-    return analysis["risk_level"] or "OUT_OF_SCOPE"
+    return analysis["normative_risk_category"] or "OUT_OF_SCOPE"
 
 
 def _wrap(prefix: str, text: str, width: int = 100) -> str:
@@ -23,7 +23,10 @@ def render_context_text(analysis: dict[str, Any], technical: bool = False) -> st
     plain = analysis["plain_language"]
     grounding = analysis["grounding"]
     risk = _risk_key(analysis)
-    out = [f"{_ICONS[risk]} CONTEXTO: {_RISK_LABELS[risk].upper()}", textwrap.fill(plain["headline"], 100), ""]
+    out = [f"{_ICONS[risk]} FICHA DE CONTEXTO · {_RISK_LABELS[risk].upper()}", textwrap.fill(plain["headline"], 100)]
+    if plain.get("note"):
+        out.append(textwrap.fill(plain["note"], 100))
+    out.append("")
     out += [_wrap("  • ", p) for p in plain["points"]]
     out += ["", "QUÉ DICE LA NORMATIVA", *[_wrap("  • ", n) for n in plain["norms"]]]
     if plain["what_to_check"]:
@@ -51,10 +54,11 @@ def render_context_markdown(analysis: dict[str, Any]) -> str:
     grounding = analysis["grounding"]
     risk = _risk_key(analysis)
     out = [
-        "# Contexto de la auditoría",
+        "# Ficha de contexto de la auditoría",
         "",
         f"**{_ICONS[risk]} {_RISK_LABELS[risk]}.** {plain['headline']}",
         "",
+        *([f"> {plain['note']}", ""] if plain.get("note") else []),
         f"## {plain['title']}",
         "",
         *[f"- {p}" for p in plain["points"]],
@@ -71,6 +75,6 @@ def render_context_markdown(analysis: dict[str, Any]) -> str:
     if analysis.get("human_escalation", {}).get("required"):
         out += [f"> **STATUS: {analysis['human_escalation']['status']}**", ""]
     out += ["## Normas citadas", ""]
-    out += [f"- **{c['standard']} — {c['clause']}** ({'texto de la norma' if c['kind'] == 'primary' else 'síntesis propia'}): {c['supports']}" for c in grounding["citations"]]
+    out += [f"- **{c['standard']} — {c['clause']}** ({ {'primary': 'texto de la norma', 'academic': 'documento académico'}.get(c['kind'], 'síntesis propia') }): {c['supports']}" for c in grounding["citations"]]
     out += ["", f"<sub>Fundamentación: {grounding['status']} · recuperación: {grounding['retrieval_backend']} · LLM: {grounding['llm_status']}</sub>", ""]
     return "\n".join(out)

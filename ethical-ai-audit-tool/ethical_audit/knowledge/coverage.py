@@ -17,6 +17,7 @@ STANDARD_LABELS = {
     "NIST_AI_RMF": "NIST AI RMF 1.0",
     "IEEE_7000": "IEEE Std 7000-2021",
     "ISO_24027": "ISO/IEC TR 24027:2021",
+    "HOYOS_2025": "Trabajo de grado de Hoyos (2025), UNAL (documento académico, no norma)",
 }
 
 # Normas que el proyecto aún NO ha incorporado y que un revisor podría esperar. Se declaran para que su
@@ -44,14 +45,15 @@ def coverage_snapshot() -> dict[str, Any]:
     """Normas disponibles en disco (con nº de pasajes y notas) y normas esperadas que faltan."""
     counts: dict[str, dict[str, int]] = {}
     for chunk in corpus().values():
-        entry = counts.setdefault(chunk.standard, {"primary": 0, "synthesis": 0})
+        entry = counts.setdefault(chunk.standard, {"primary": 0, "synthesis": 0, "academic": 0})
         entry[chunk.kind] += 1
     available = [
         {
             "standard": std,
             "label": STANDARD_LABELS.get(std, std),
-            "primary_passages": c["primary"],
+            "primary_passages": c["primary"] + c["academic"],  # texto original del documento (norma o tesis)
             "synthesis_passages": c["synthesis"],
+            "document_type": "academic" if c["academic"] else "norm",
             "note": _source_note(std) if std in PRIMARY_SOURCES else "",
         }
         for std, c in sorted(counts.items())
@@ -59,6 +61,6 @@ def coverage_snapshot() -> dict[str, Any]:
     missing = [
         {"standard": std, "label": STANDARD_LABELS.get(std, std)}
         for std in PRIMARY_SOURCES
-        if counts.get(std, {}).get("primary", 0) == 0
+        if counts.get(std, {}).get("primary", 0) + counts.get(std, {}).get("academic", 0) == 0
     ]
     return {"available": available, "missing_from_disk": missing, "not_yet_indexed": list(NOT_YET_INDEXED)}

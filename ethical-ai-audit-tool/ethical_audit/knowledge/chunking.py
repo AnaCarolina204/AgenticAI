@@ -22,9 +22,11 @@ PRIMARY_SOURCES: dict[str, tuple[str, str]] = {
     "NIST_AI_RMF": ("NIST.AI.100-1.md", "numbered"),
     "IEEE_7000": ("7000-2021.md", "numbered"),
     "ISO_24027": ("ISO-IEC-TR-24027-2021.md", "numbered"),
+    # Documento ACADÉMICO (revisión de literatura), no una norma: se rotula como tal ante el LLM.
+    "HOYOS_2025": ("HOYOS_2025.md", "academic"),
 }
 # Nº máximo de cláusula de nivel superior por norma (IEEE 7000: 1-11; NIST AI RMF: 1-6; ISO 24027: 1-8).
-_MAX_TOP_CLAUSE = {"NIST_AI_RMF": 6, "IEEE_7000": 11, "ISO_24027": 8}
+_MAX_TOP_CLAUSE = {"NIST_AI_RMF": 6, "IEEE_7000": 11, "ISO_24027": 8, "HOYOS_2025": 4}
 SYNTHESIS_SOURCES: dict[str, str] = {
     "IEEE_7000": "IEEE_7000_2021.md",
     "ISO_24027": "ISO_24027_Sintesis.md",
@@ -220,11 +222,16 @@ def chunk_ai_act(path: Path) -> list[NormChunk]:
 _NUMBERED_CLAUSE = re.compile(r"^((?:Annex|Appendix)\s+[A-Z]\b|\d{1,2}(?:\.\d{1,2}){0,3}(?=\.?\s+[A-Z]))")
 
 
-def chunk_numbered(path: Path, standard: str, skip_preamble: bool = False, max_top: int = 12) -> list[NormChunk]:
-    """Normas en inglés con cláusulas numeradas (NIST, IEEE, ISO): agrupa párrafos bajo la última cláusula vista."""
+def chunk_numbered(
+    path: Path, standard: str, skip_preamble: bool = False, max_top: int = 12, kind: str = "primary",
+    title_in_label: bool = False,
+) -> list[NormChunk]:
+    """Documentos con secciones numeradas (NIST, IEEE, ISO, tesis): agrupa párrafos bajo la última sección vista.
+    `title_in_label` añade el comienzo del encabezado a la etiqueta (útil cuando las secciones solo se distinguen por título)."""
     body = _strip_front_matter(path.read_text(encoding="utf-8"))
     chunks: list[NormChunk] = []
     clause = "Preámbulo"
+    heading = ""
     blocks: list[str] = []
     counter = 0
 
@@ -232,7 +239,8 @@ def chunk_numbered(path: Path, standard: str, skip_preamble: bool = False, max_t
         nonlocal blocks, counter
         if blocks and not (skip_preamble and clause == "Preámbulo"):
             counter += 1
-            _emit(chunks, standard, "primary", path.name, f"{standard}-{counter:03d}-{_slug(clause)}", f"cláusula {clause}", blocks)
+            label = f"sección {clause}{(': ' + heading) if heading else ''}" if title_in_label else f"cláusula {clause}"
+            _emit(chunks, standard, kind, path.name, f"{standard}-{counter:03d}-{_slug(clause + ' ' + heading)}", label, blocks)
         blocks = []
 
     for paragraph in re.split(r"\n\s*\n", body):
@@ -247,6 +255,10 @@ def chunk_numbered(path: Path, standard: str, skip_preamble: bool = False, max_t
             if is_annex or (len(text.split()) > 3 and int(label.split(".")[0]) <= max_top):
                 flush()
                 clause = label
+                if title_in_label:
+                    # El encabezado termina donde empieza la primera oración del cuerpo (palabra con mayúscula).
+                    first = re.split(r"(?<=[A-Za-zá-ú0-9\)])\s+(?=[A-ZÁÉÍÓÚ][a-zá-ú])", text[len(m.group(0)):].lstrip(". "), maxsplit=1)[0]
+                    heading = first[:70].rsplit(" ", 1)[0] if len(first) > 70 else first
         blocks.append(text)
     flush()
     return chunks
@@ -264,7 +276,8 @@ def load_all_chunks(knowledge_dir: Path = KNOWLEDGE_DIR) -> list[NormChunk]:
             chunks += chunk_ai_act(path)
         else:
             chunks += chunk_numbered(
-                path, standard, skip_preamble=(standard == "IEEE_7000"), max_top=_MAX_TOP_CLAUSE[standard]
+                path, standard, skip_preamble=(standard == "IEEE_7000"), max_top=_MAX_TOP_CLAUSE[standard],
+                kind="academic" if mode == "academic" else "primary", title_in_label=(mode == "academic"),
             )
     for standard, filename in SYNTHESIS_SOURCES.items():
         path = knowledge_dir / filename

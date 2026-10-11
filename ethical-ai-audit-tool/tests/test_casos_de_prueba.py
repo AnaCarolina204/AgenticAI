@@ -34,8 +34,8 @@ def test_case_matches_its_documented_expectation(case, monkeypatch):
     analysis, expected = _run(case, monkeypatch)
 
     assert analysis["scope_status"] == expected["scope"], expected["por_que"]
-    assert analysis["risk_level"] == expected["risk"], expected["por_que"]
-    assert analysis["framing_bias_detected"] == expected["framing_bias"], expected["por_que"]
+    assert analysis["normative_risk_category"] == expected["risk"], expected["por_que"]
+    assert analysis["framing_bias_suspected"] == expected["framing_bias"], expected["por_que"]
 
 
 def test_there_are_in_scope_cases_with_and_without_framing_bias_and_one_out_of_scope():
@@ -45,4 +45,4 @@ def test_there_are_in_scope_cases_with_and_without_framing_bias_and_one_out_of_s
 def test_the_control_case_is_high_risk_by_use_but_not_flagged_for_framing(monkeypatch):
     analysis, _ = _run("credito_pago_observado", monkeypatch)
 
-    assert analysis["risk_level"] == "HIGH" and analysis["framing_bias_detected"] is False
+    assert analysis["normative_risk_category"] == "HIGH" and analysis["framing_bias_suspected"] is False

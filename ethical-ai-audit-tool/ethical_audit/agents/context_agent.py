@@ -106,6 +106,6 @@ def context_agent_node(state: AuditState) -> dict:
 
     logger.info(
         "CONTEXT_AGENT: dominio=%s riesgo=%s framing_bias=%s fuente=%s",
-        domain, analysis["risk_level"], analysis["framing_bias_detected"], source,
+        domain, analysis["normative_risk_category"], analysis["framing_bias_suspected"], source,
     )
     return {"context_analysis": analysis}

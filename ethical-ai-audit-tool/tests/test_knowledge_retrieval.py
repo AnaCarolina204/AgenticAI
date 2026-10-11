@@ -219,3 +219,34 @@ def test_chroma_reuses_embeddings_from_the_legacy_index_layout(fake_index):
 
     assert _embedded_count() == 0  # todo se reaprovechó
     assert "norms_gemini_embedding_001_deadbeef" not in {c.name for c in chromadb.PersistentClient(path=str(fake_index.CHROMA_DIR)).list_collections()}
+
+
+# --- Fuente académica (trabajo de grado): se rotula como documento académico, no como norma ---------------------
+
+def test_academic_document_is_chunked_with_titled_sections_and_kind_academic(tmp_path):
+    from ethical_audit.knowledge.chunking import chunk_numbered
+
+    path = tmp_path / "HOYOS_2025.md"
+    body = " ".join(["detalle"] * 40)
+    path.write_text(f"1. Dimensión: detección y mitigación de sesgos Esta dimensión busca {body}\n\n2. Dimensión: Explicabilidad de la IA Esta dimensión {body}\n", encoding="utf-8")
+
+    chunks = chunk_numbered(path, "HOYOS_2025", max_top=4, kind="academic", title_in_label=True)
+
+    assert [c.kind for c in chunks] == ["academic", "academic"]
+    assert chunks[0].clause == "sección 1: Dimensión: detección y mitigación de sesgos"
+    assert chunks[1].clause == "sección 2: Dimensión: Explicabilidad de la IA"
+
+
+def test_academic_passages_are_labelled_so_the_llm_cannot_cite_them_as_norm():
+    from ethical_audit.context.grounding import GroundingBundle, render_passages
+    from ethical_audit.knowledge.chunking import NormChunk
+
+    bundle = GroundingBundle(risk_evidence=[
+        NormChunk("H-1", "HOYOS_2025", "academic", "h.md", "sección 1", "texto"),
+        NormChunk("E-1", "EU_AI_ACT", "primary", "e.md", "Art. 1", "texto"),
+    ])
+
+    rendered = render_passages(bundle)
+
+    assert "DOCUMENTO ACADÉMICO (revisión de literatura: respalda criterios, NO es norma)" in rendered
+    assert "NORMA (texto de la norma)" in rendered

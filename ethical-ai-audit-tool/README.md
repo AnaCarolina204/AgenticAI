@@ -31,16 +31,58 @@ Ejemplo incluido: `datasets/credit_scoring_sample_v1.csv` + `datasets/credit_sco
 el agente se detiene (código 2) y lista TODOS los problemas. El perfilador (`ethical_audit/profiling/`) es
 heurístico (nombres de columna es/en + información mutua) y su propuesta se revisa siempre.
 
-## Qué produce
+## Qué produce: una ficha de contexto, no un veredicto
 
-`context_analysis` (JSON) con: `scope_status`, `framing_bias_detected`, `risk_level`, `affected_dimensions`,
-`domain_compliance_notes`, `instructions_for_data_profiler`, `grounding`, `coverage_audit`,
-`human_escalation` y `plain_language`.
+La capa 1 **comprende el contexto** del dataset y **plantea hipótesis**; no emite un veredicto sobre los datos. Esa
+verificación corresponde a las capas siguientes, que usarán los datos.
 
-**Explicable, en palabras simples** (`plain_language`): qué se quiere decidir frente a qué se registró, por
-qué no es lo mismo, el nivel de riesgo del uso, qué dice la normativa y qué conviene comprobar en los datos.
-Se arma de forma determinista (sin LLM), así que el mismo dato produce siempre el mismo texto.
-`--technical` añade las citas, la fundamentación y las instrucciones para el siguiente agente.
+`context_analysis` (JSON), con estos nombres a propósito:
+
+| Campo | Qué es | Qué NO es |
+|---|---|---|
+| `bias_hypotheses` | **Una hipótesis por cada tipo de sesgo** (siempre los tres, evaluados de forma independiente): `suspected`, `hypothesis`, `textual_evidence` (fragmentos literales de lo declarado) y `citations` normativas | Una detección confirmada |
+| `suspected_biases` | Lista de tipos sospechados (`FRAMING`, `HISTORICAL`, `SELECTION`); siempre **derivada** de `bias_hypotheses` | Un veredicto sobre el dataset |
+| `framing_bias_suspected` | Booleano de compatibilidad: `FRAMING` ∈ `suspected_biases` | — |
+| `normative_risk_category` | **Categoría normativa del tipo de uso** (p. ej. alto riesgo según el Anexo III) | Una evaluación del riesgo de este dataset |
+| `affected_dimensions` | Dimensiones de Hoyos en las que se *especializa* el proyecto y que la sospecha amenazaría | — |
+| `instructions_for_data_profiler` | Qué comprobar en los datos para verificar o descartar cada sospecha (etiquetadas `[FRAMING]`, `[HISTORICAL]`, `[SELECTION]`) | — |
+| `scope_status`, `human_escalation`, `coverage_audit`, `grounding`, `decision_trace`, `plain_language` | Alcance, escalado humano, cobertura, citas, qué decidió cada componente y la ficha en palabras simples | — |
+
+### Los tres sesgos (decidibles sin mirar las filas del dataset)
+
+No son mutuamente excluyentes: un caso puede presentar varios, y cada uno se evalúa por separado.
+
+| Tipo | Pregunta | Definición operativa |
+|---|---|---|
+| `FRAMING` | ¿**Qué** se mide? | Descalce entre Y\* e Y: Y mide un sustituto que no equivale a Y\*, independientemente de la historia |
+| `HISTORICAL` | ¿**De dónde** viene Y? | Y mide lo real, pero su valor está contaminado por desigualdades o discriminación pasadas |
+| `SELECTION` | ¿**Para quién** existe Y? | Y solo se registra para quien superó una barrera o decisión previa (S = 1) |
+
+**Regla de evidencia textual (estricta):** el agente decide solo con lo *declarado*. Cada sospecha del modelo debe traer
+fragmentos **literales** de lo declarado, y el código verifica que aparezcan; una sospecha sin evidencia verificable, o
+sin respaldo normativo (salvo que ya la sospechen las reglas), se **descarta** y queda registrada en
+`decision_trace.llm_suspicions_dropped`. Los sesgos que requieren los datos (representación, medición, agregación) son de
+la capa siguiente; los dinámicos (bucles de retroalimentación) son trabajo futuro.
+
+**Explicable, en palabras simples** (`plain_language`): qué se quiere decidir frente a qué se registró, la sospecha
+(«a verificar con los datos»), la categoría normativa del uso, qué dice la normativa y qué conviene comprobar. Se arma
+de forma determinista (sin LLM), así que el mismo dato produce siempre el mismo texto. `--technical` añade las citas,
+la fundamentación y las instrucciones para el siguiente agente.
+
+## Especialización: dos dimensiones del marco de Hoyos (2025)
+
+El marco del trabajo de grado de Hoyos tiene cuatro dimensiones. Este proyecto se **especializa en dos**, y `affected_dimensions`
+es un vocabulario **cerrado** (Pydantic rechaza cualquier otra cadena) con sus nombres exactos:
+
+| Dimensión (Hoyos, Tabla 2) | En este proyecto | Cuándo la marca el agente |
+|---|---|---|
+| **Detección y mitigación de sesgos** | Especialización | Hay atributo protegido declarado o se detecta un antipatrón de encuadre en Y |
+| **Privacidad diferencial y anonimización** | Especialización | Se declaran cuasi-identificadores |
+| Explicabilidad de la IA (XAI) | **No cubierta** | — |
+| Gobernanza y gestión de riesgos de IA | **No cubierta** | — |
+
+Las dos no cubiertas se declaran en `coverage_audit.hoyos_dimensions` y en la nota de cobertura del informe. Si nada en la
+declaración amenaza una dimensión, la lista queda vacía: no se inventan.
 
 ## Alcance y cobertura: el agente dice cuándo NO sabe
 
@@ -51,13 +93,13 @@ apartado exacto y verificable contra el texto. El dominio se escribe en texto li
 («seguros de salud» → seguros; si encaja con más de un área, **no se adivina**).
 
 **Fuera de cobertura (`OUT_OF_SCOPE`)** = cualquier otro uso (un recomendador, publicidad, logística…) o un texto
-ambiguo. El agente **no inventa un riesgo medio**: emite un dictamen neutro (`risk_level: null`,
-`framing_bias_detected: null`, sin consultar al LLM) con
+ambiguo. El agente **no inventa un riesgo medio**: emite una ficha neutra (`normative_risk_category: null`,
+`framing_bias_suspected: null`, sin consultar al LLM) con
 `human_escalation.status = "OUT_OF_SCOPE — Requiere Evaluación Cualitativa Humana"` y adjunta los apartados del
 Anexo III más parecidos solo como *pista* para el revisor. Se probó clasificar por similitud con un umbral y **no
 separa bien** (casos legítimos puntuaban menos que casos sin relación), por eso no se usa para decidir.
 
-**`coverage_audit`** (en todo dictamen): cómo se clasificó, qué normas hay en disco (con nº de pasajes y
+**`coverage_audit`** (en toda ficha): cómo se clasificó, qué normas hay en disco (con nº de pasajes y
 advertencias, p. ej. ISO 24027 solo en vista previa), cuáles se consultaron, cuáles faltan en esta ejecución y
 cuáles aún no se incorporan (GDPR Art. 22, ISO/IEC 42001, Ley 1581 de 2012, Marco Ético de IA de Colombia), más las
 limitaciones. El informe en palabras simples lo resume en una línea.
@@ -111,6 +153,8 @@ artículo/anexo). `python scripts/clean_normativas.py` regenera el texto limpio 
 - **Indexar** (el nivel gratuito de Gemini limita los embeddings, así que es reanudable y **incremental**: cada
   pasaje guarda la huella de su texto y solo se reindexa lo nuevo o modificado):
   `python -m ethical_audit.knowledge.build_index`. El índice vive en `base_de_conocimiento/.chroma/`.
+- **Fuente académica:** el trabajo de grado de Hoyos (2025) se indexa como *documento académico*
+  (`kind: academic`): el LLM lo recibe rotulado como literatura que respalda criterios, **nunca como norma**.
 - **Normas con licencia** (IEEE 7000, ISO/IEC TR 24027) y sus síntesis (`IEEE_7000_2021.md`,
   `ISO_24027_Sintesis.md`): se usan si están en disco, pero **no están en el repositorio** (`.gitignore`).
   Sin ellas el agente cita solo el Reglamento y el NIST, sin avisar.

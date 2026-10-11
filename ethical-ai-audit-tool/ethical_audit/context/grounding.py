@@ -69,6 +69,8 @@ def _facet_queries(inputs: ProblemContextInput) -> list[tuple[str, str, list[str
          f"fairness discrimination {inputs.intended_objective}", ["IEEE_7000"], 4),
         ("risk_management",
          f"map context risks harms impacts bias fairness {entry['label']}", ["NIST_AI_RMF"], 3),
+        ("ethical_data_management",
+         f"criterios éticos gestión de datos sesgos explicabilidad privacidad gobernanza riesgos {objective}", ["HOYOS_2025"], 2),
     ]
 
 
@@ -106,9 +108,9 @@ def render_passages(bundle: GroundingBundle) -> str:
     """Pasajes para el prompt. Los de síntesis se rotulan: solo el texto con etiqueta [ISO-V]/[IEEE §] es norma."""
     blocks = []
     for chunk in bundle.all_chunks():
-        provenance = (
-            "NORMA (texto de la norma)" if chunk.kind == "primary"
-            else "SÍNTESIS PROPIA (solo lo etiquetado [ISO-V]/[IEEE §x] es norma; [LIT]/[MAPEO] NO lo es)"
-        )
+        provenance = {
+            "primary": "NORMA (texto de la norma)",
+            "academic": "DOCUMENTO ACADÉMICO (revisión de literatura: respalda criterios, NO es norma)",
+        }.get(chunk.kind, "SÍNTESIS PROPIA (solo lo etiquetado [ISO-V]/[IEEE §x] es norma; [LIT]/[MAPEO] NO lo es)")
         blocks.append(f"[{chunk.chunk_id}] {chunk.standard} | {chunk.clause} | {provenance}\n{chunk.text}")
     return "\n\n".join(blocks) if blocks else "(sin pasajes recuperados)"
