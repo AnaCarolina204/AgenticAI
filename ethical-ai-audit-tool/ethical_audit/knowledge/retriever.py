@@ -96,12 +96,22 @@ class TfidfRetriever:
         return out
 
 
+def _embedding_text(chunk: NormChunk) -> str:
+    return f"{chunk.clause}\n{chunk.text}"
+
+
+def _text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 class ChromaRetriever:
     backend = "chroma+gemini"
 
     def __init__(self, chunks: Sequence[NormChunk], build: bool = False):
-        """`build=False` (uso en auditorías): exige un índice completo y NO llama a la API de embeddings
-        para indexar (solo para la consulta). `build=True` (comando `build_index`): lo construye/reanuda."""
+        """`build=False` (uso en auditorías): exige un índice completo y actualizado y NO llama a la API de
+        embeddings para indexar (solo para la consulta). `build=True` (comando `build_index`): lo construye o
+        reanuda. Cada pasaje guarda la huella de su texto: solo se reindexa lo nuevo o modificado, de modo que
+        añadir una norma o corregir un pasaje no obliga a rehacer los embeddings (que consumen cuota)."""
         import chromadb
         from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
@@ -110,20 +120,53 @@ class ChromaRetriever:
         self._embeddings = GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
         CHROMA_DIR.mkdir(parents=True, exist_ok=True)
         self._client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-        # El nombre incluye modelo y huella: cambiar de modelo o de fuentes nunca mezcla vectores.
-        self._name = f"norms_{EMBEDDING_MODEL.split('/')[-1].replace('-', '_')}_{_fingerprint(chunks)}"
+        # Nombre estable por modelo: cambiar de modelo nunca mezcla vectores de distintos espacios.
+        self._name = f"norms_{EMBEDDING_MODEL.split('/')[-1].replace('-', '_')}"
         self._collection = self._client.get_or_create_collection(self._name, metadata={"hnsw:space": "cosine"})
-        if self._collection.count() < len(self._chunks):
+
+        pending, stale = self._diff()
+        if pending or stale:
             if not build:
                 raise IndexNotReady(
-                    f"Índice incompleto ({self._collection.count()}/{len(self._chunks)} pasajes). "
+                    f"Índice incompleto o desactualizado ({len(pending)} pasajes por indexar, {len(stale)} obsoletos). "
                     "Ejecuta: python -m ethical_audit.knowledge.build_index"
                 )
-            self._build()
-        if build:
-            for stale in {c.name for c in self._client.list_collections()} - {self._name}:
-                if stale.startswith("norms_"):
-                    self._client.delete_collection(stale)
+            pending = self._migrate_legacy(pending)
+            self._build(pending)
+            if stale:
+                self._collection.delete(ids=stale)
+
+    def _diff(self) -> tuple[list[NormChunk], list[str]]:
+        """Pasajes por indexar (nuevos o con texto distinto) e ids obsoletos (ya no están en el corpus)."""
+        stored = self._collection.get(include=["metadatas"])
+        hashes = {i: (m or {}).get("hash") for i, m in zip(stored["ids"], stored["metadatas"])}
+        pending = [c for c in self._chunks if hashes.get(c.chunk_id) != _text_hash(_embedding_text(c))]
+        stale = [i for i in hashes if i not in self._by_id]
+        return pending, stale
+
+    def _migrate_legacy(self, pending: list[NormChunk]) -> list[NormChunk]:
+        """Reaprovecha los embeddings del esquema anterior (colección con huella global en el nombre)."""
+        legacy = [c.name for c in self._client.list_collections() if c.name.startswith(self._name + "_")]
+        if not legacy:
+            return pending
+        wanted = {c.chunk_id: _text_hash(_embedding_text(c)) for c in pending}
+        reused: set[str] = set()
+        for name in legacy:
+            old = self._client.get_collection(name).get(include=["embeddings", "documents", "metadatas"])
+            ids, vectors, metas = [], [], []
+            for i, vec, doc, meta in zip(old["ids"], old["embeddings"], old["documents"], old["metadatas"]):
+                text_hash = _text_hash(f"{(meta or {}).get('clause', '')}\n{doc}")
+                if i in wanted and wanted[i] == text_hash and i not in reused:
+                    ids.append(i)
+                    vectors.append([float(x) for x in vec])
+                    metas.append({**(meta or {}), "hash": text_hash})
+                    reused.add(i)
+            if ids:
+                self._collection.upsert(ids=ids, embeddings=vectors, metadatas=metas,
+                                        documents=[self._by_id[i].text for i in ids])
+            self._client.delete_collection(name)
+        logger.info("Reutilizados %d embeddings del índice anterior.", len(reused))
+        return [c for c in pending if c.chunk_id not in reused]
 
     def _embed_with_retry(self, texts: list[str]) -> list[list[float]]:
         for attempt in range(1, _EMBED_MAX_RETRIES + 1):
@@ -138,19 +181,21 @@ class ChromaRetriever:
                 time.sleep(wait)
         raise RuntimeError("unreachable")
 
-    def _build(self) -> None:
-        """Indexación reanudable: omite los pasajes ya presentes y pacea las llamadas a la API."""
-        present = set(self._collection.get(include=[])["ids"])
-        pending = [c for c in self._chunks if c.chunk_id not in present]
+    def _build(self, pending: list[NormChunk]) -> None:
+        """Indexación reanudable: solo lo pendiente, paceando las llamadas a la API."""
         logger.info("Indexando %d pasajes pendientes (de %d).", len(pending), len(self._chunks))
         for start in range(0, len(pending), _EMBED_BATCH):
             batch = pending[start : start + _EMBED_BATCH]
-            vectors = self._embed_with_retry([f"{c.clause}\n{c.text}" for c in batch])
+            texts = [_embedding_text(c) for c in batch]
+            vectors = self._embed_with_retry(texts)
             self._collection.upsert(
                 ids=[c.chunk_id for c in batch],
                 embeddings=vectors,
                 documents=[c.text for c in batch],
-                metadatas=[{"standard": c.standard, "kind": c.kind, "clause": c.clause} for c in batch],
+                metadatas=[
+                    {"standard": c.standard, "kind": c.kind, "clause": c.clause, "hash": _text_hash(t)}
+                    for c, t in zip(batch, texts)
+                ],
             )
             logger.info("  indexados %d/%d", min(start + _EMBED_BATCH, len(pending)), len(pending))
             if start + _EMBED_BATCH < len(pending):

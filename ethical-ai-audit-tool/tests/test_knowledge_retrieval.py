@@ -1,6 +1,8 @@
 """Tests del troceo y la recuperación de normativas, con archivos sintéticos (sin depender de las normas reales)."""
 from __future__ import annotations
 
+import pytest
+
 from ethical_audit.knowledge.chunking import chunk_ai_act, chunk_numbered, chunk_synthesis
 from ethical_audit.knowledge.retriever import TfidfRetriever
 
@@ -104,3 +106,116 @@ def test_tfidf_retriever_finds_the_exact_annex_point_and_filters_by_standard(tmp
 def _write(path, content):
     path.write_text(content, encoding="utf-8")
     return path
+
+
+# --- Apartados cortos del Anexo III ------------------------------------------------------------------
+
+def test_short_annex_iii_points_are_kept_as_citable_passages(tmp_path):
+    body = AI_ACT.replace(
+        "b) Sistemas de IA destinados a ser utilizados para evaluar la solvencia",
+        "c) Sistemas de IA destinados a ser utilizados para el reconocimiento de emociones\n\nb) Sistemas de IA destinados a ser utilizados para evaluar la solvencia",
+    )
+    path = tmp_path / "ReglamentoIAUE.md"
+    path.write_text(body, encoding="utf-8")
+
+    chunks = {c.chunk_id: c for c in chunk_ai_act(path)}
+
+    assert "reconocimiento de emociones" in chunks["AIACT-ANNEX-III-5c"].text  # ~11 palabras: antes se descartaba
+
+
+# --- Índice incremental de ChromaDB (con embeddings falsos: no gasta cuota) -------------------------------------
+
+class _FakeEmbeddings:
+    calls: list[list[str]] = []
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    @staticmethod
+    def _vec(text: str) -> list[float]:
+        import hashlib
+
+        digest = hashlib.sha256(text.encode()).digest()
+        return [b / 255 for b in digest[:8]]
+
+    def embed_documents(self, texts):
+        type(self).calls.append(list(texts))
+        return [self._vec(t) for t in texts]
+
+    def embed_query(self, text):
+        return self._vec(text)
+
+
+@pytest.fixture
+def fake_index(tmp_path, monkeypatch):
+    import langchain_google_genai
+
+    from ethical_audit.knowledge import retriever
+
+    _FakeEmbeddings.calls = []
+    monkeypatch.setattr(langchain_google_genai, "GoogleGenerativeAIEmbeddings", _FakeEmbeddings)
+    monkeypatch.setattr(retriever, "CHROMA_DIR", tmp_path / "chroma")
+    return retriever
+
+
+def _chunks(n: int, text_of=lambda i: f"texto del pasaje número {i} " * 5):
+    from ethical_audit.knowledge.chunking import NormChunk
+
+    return [NormChunk(f"X-{i}", "EU_AI_ACT", "primary", "f.md", f"Artículo {i}", text_of(i)) for i in range(n)]
+
+
+def _embedded_count() -> int:
+    return sum(len(batch) for batch in _FakeEmbeddings.calls)
+
+
+def test_chroma_requires_a_complete_index_and_only_reembeds_what_changed(fake_index):
+    IndexNotReady, Chroma = fake_index.IndexNotReady, fake_index.ChromaRetriever
+    chunks = _chunks(4)
+
+    with pytest.raises(IndexNotReady):  # sin índice no se indexa durante una auditoría
+        Chroma(chunks)
+    assert _embedded_count() == 0
+
+    Chroma(chunks, build=True)
+    assert _embedded_count() == 4
+    Chroma(chunks)  # ya completo: se abre sin llamar a la API para indexar
+    assert _embedded_count() == 4
+
+    changed = _chunks(4, lambda i: "texto NUEVO " * 6 if i == 2 else f"texto del pasaje número {i} " * 5)
+    with pytest.raises(IndexNotReady):
+        Chroma(changed)
+    Chroma(changed, build=True)
+    assert _embedded_count() == 5  # solo se reembebió el pasaje modificado
+
+
+def test_chroma_removes_passages_that_left_the_corpus_and_finds_the_right_one(fake_index):
+    Chroma = fake_index.ChromaRetriever
+    Chroma(_chunks(4), build=True)
+
+    retriever = Chroma(_chunks(3), build=True)
+
+    assert retriever._collection.count() == 3
+    hit = retriever.retrieve(f"{_chunks(3)[1].clause}\n{_chunks(3)[1].text}", k=1)[0]
+    assert hit.chunk.chunk_id == "X-1"
+
+
+def test_chroma_reuses_embeddings_from_the_legacy_index_layout(fake_index):
+    import chromadb
+
+    from ethical_audit.knowledge.retriever import CHROMA_DIR as _unused  # noqa: F401  (se parchea en el fixture)
+
+    chunks = _chunks(3)
+    legacy = chromadb.PersistentClient(path=str(fake_index.CHROMA_DIR)).get_or_create_collection(
+        "norms_gemini_embedding_001_deadbeef", metadata={"hnsw:space": "cosine"}
+    )
+    legacy.upsert(
+        ids=[c.chunk_id for c in chunks],
+        embeddings=[_FakeEmbeddings._vec(f"{c.clause}\n{c.text}") for c in chunks],
+        documents=[c.text for c in chunks],
+        metadatas=[{"standard": c.standard, "kind": c.kind, "clause": c.clause} for c in chunks],
+    )
+
+    fake_index.ChromaRetriever(chunks, build=True)
+
+    assert _embedded_count() == 0  # todo se reaprovechó
+    assert "norms_gemini_embedding_001_deadbeef" not in {c.name for c in chromadb.PersistentClient(path=str(fake_index.CHROMA_DIR)).list_collections()}

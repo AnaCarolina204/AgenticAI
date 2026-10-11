@@ -1,0 +1,17 @@
+{
+  "application_domain": "Crédito",
+  "intended_objective": "Estimar la capacidad real de pago futura del solicitante.",
+  "target_column": "pago_a_tiempo_12m",
+  "target_description": "Si pagó el crédito a tiempo durante los 12 meses siguientes, observado en una muestra aleatoria de solicitantes, incluidos los que habrían sido rechazados.",
+  "sensitive_attribute": "genero",
+  "quasi_identifiers": [
+    "edad",
+    "genero"
+  ],
+  "_esperado": {
+    "scope": "IN_SCOPE",
+    "risk": "HIGH",
+    "framing_bias": false,
+    "por_que": "CONTROL: Y mide directamente lo que se quiere decidir. El riesgo sigue siendo alto por el tipo de uso."
+  }
+}

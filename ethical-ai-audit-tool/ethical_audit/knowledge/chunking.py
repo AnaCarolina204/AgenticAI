@@ -91,10 +91,16 @@ def _sentences(block: str, max_words: int) -> list[str]:
     return out
 
 
-def _emit(chunks: list[NormChunk], standard: str, kind: str, source: str, base_id: str, clause: str, blocks: list[str]) -> None:
+MIN_WORDS_ANNEX_POINT = 5  # los apartados del Anexo III pueden ser muy cortos y son citables por sí solos
+
+
+def _emit(
+    chunks: list[NormChunk], standard: str, kind: str, source: str, base_id: str, clause: str, blocks: list[str],
+    min_words: int = MIN_WORDS,
+) -> None:
     pieces = _split_long([b for b in blocks if b.strip()])
     for index, piece in enumerate(pieces, start=1):
-        if len(piece.split()) < MIN_WORDS:
+        if len(piece.split()) < min_words:
             continue
         suffix = "" if len(pieces) == 1 else f"-p{index}"
         label = clause if len(pieces) == 1 else f"{clause} (parte {index}/{len(pieces)})"
@@ -160,7 +166,11 @@ def chunk_ai_act(path: Path) -> list[NormChunk]:
     def flush() -> None:
         nonlocal blocks
         if blocks and kind in ("article", "annex"):
-            _emit(chunks, "EU_AI_ACT", "primary", source, base_id, clause, blocks)
+            is_annex_point = kind == "annex" and annex == "III" and bool(annex_point)
+            _emit(
+                chunks, "EU_AI_ACT", "primary", source, base_id, clause, blocks,
+                min_words=MIN_WORDS_ANNEX_POINT if is_annex_point else MIN_WORDS,
+            )
         blocks = []
 
     for paragraph in re.split(r"\n\s*\n", body):

@@ -16,7 +16,9 @@ CRITICAL (escala propia del proyecto) exige un razonamiento citado del LLM.
 """
 from __future__ import annotations
 
-from typing import Any
+import re
+import unicodedata
+from typing import Any, Optional
 
 from ..ontology.enums import RiskLevel
 
@@ -34,6 +36,11 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "étnico, género o edad (discriminación indirecta).",
         ],
         "framing_antipatterns": [
+            {
+                "keywords": ["historial", "history", "buro", "bureau", "puntaje crediticio", "credit score"],
+                "plain": "Se usa el historial de crédito bancario como si midiera la capacidad de pago, pero quien nunca tuvo acceso al sistema financiero formal (por ejemplo, trabajadores informales) no tiene historial aunque pueda pagar.",
+                "issue": "Y se basa en el historial crediticio formal: excluye a quien no tiene historial bancario (trabajadores informales, jóvenes) aunque pueda pagar (Y*).",
+            },
             {
                 "keywords": ["approv", "aprob", "granted", "accepted"],
                 "plain": 'Lo registrado es si el banco aprobó el crédito en el pasado, no si la persona podía realmente pagar. Si antes se decidió con prejuicios, el sistema los repite.',
@@ -61,6 +68,11 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
             "responsabilidades de cuidado o discapacidad.",
         ],
         "framing_antipatterns": [
+            {
+                "keywords": ["palabras clave", "palabra clave", "keyword", "curricul", "perfiles contratad", "coincid", "match"],
+                "plain": "Se mide qué tanto se parece el candidato a lo que ya existe (palabras clave del CV, perfiles de quienes fueron contratados antes) y no si podrá hacer bien el trabajo; eso favorece a quien ya se parece a los contratados del pasado.",
+                "issue": "Y mide parecido con lo ya existente (palabras clave del CV, perfiles contratados antes) y no la aptitud real para el cargo (Y*).",
+            },
             {
                 "keywords": ["hired", "contrat", "promot", "ascend"],
                 "plain": 'Lo registrado es a quién se contrató antes, no quién era el mejor candidato.',
@@ -115,16 +127,21 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
     "education": {
         "label": "Educación",
         "baseline_risk": RiskLevel.HIGH,
-        "norm_chunk_ids": ["AIACT-ANNEX-III-3a", "AIACT-ANNEX-III-3b"],
-        "norm_plain": 'La ley europea de inteligencia artificial (Reglamento UE 2024/1689, Anexo III, puntos 3(a) y 3(b)) trata como de ALTO RIESGO a los sistemas que deciden el acceso o la admisión a centros educativos o que evalúan resultados de aprendizaje.',
-        "scope_note": "Cubre acceso/admisión (3a) y evaluación de resultados de aprendizaje (3b).",
+        "norm_chunk_ids": ["AIACT-ANNEX-III-3a", "AIACT-ANNEX-III-3b", "AIACT-ANNEX-III-3c", "AIACT-ANNEX-III-3d"],
+        "norm_plain": "La ley europea de inteligencia artificial (Reglamento UE 2024/1689, Anexo III, puntos 3(a) a 3(d)) trata como de ALTO RIESGO a los sistemas que deciden el acceso o la admisión a centros educativos, evalúan resultados de aprendizaje o el nivel de educación al que una persona puede acceder, o vigilan a estudiantes durante los exámenes.",
+        "scope_note": "Cubre admisión (3a), evaluación de resultados de aprendizaje (3b), nivel de educación al que se puede acceder (3c) y vigilancia en exámenes (3d).",
         "historical_risks": [
             "Calificación algorítmica de exámenes en Reino Unido (2020): ajustaba notas según el desempeño "
             "histórico del centro, perjudicando a estudiantes de centros desfavorecidos.",
         ],
         "framing_antipatterns": [
             {
-                "keywords": ["school", "escuela", "colegio", "historical", "historic"],
+                "keywords": ["puntaje", "estandariz", "standardized", "test score", "icfes", "prueba"],
+                "plain": "Se usa el puntaje en pruebas estandarizadas como si midiera el mérito y el potencial, pero ese puntaje también refleja la calidad de la educación a la que cada persona tuvo acceso.",
+                "issue": "Y es un puntaje en pruebas estandarizadas, que refleja el acceso a educación de calidad y no solo el mérito ni el potencial (Y*).",
+            },
+            {
+                "keywords": ["school", "escuela", "colegio"],
                 "plain": 'El resultado depende de cómo le fue históricamente a la escuela y no solo del mérito de cada estudiante.',
                 "issue": "Y o sus insumos dependen del historial del centro, no del mérito individual (Y*).",
             },
@@ -151,6 +168,63 @@ DOMAIN_KNOWLEDGE_BASE: dict[str, dict[str, Any]] = {
     },
 }
 
+_AI_ACT = "La ley europea de inteligencia artificial (Reglamento UE 2024/1689, Anexo III, "
+
+
+def _area(label: str, ids: list[str], plain: str, note: str) -> dict[str, Any]:
+    """Área del Anexo III sin casos históricos ni antipatrones catalogados (solo piso normativo y alcance)."""
+    return {
+        "label": label,
+        "baseline_risk": RiskLevel.HIGH,
+        "norm_chunk_ids": ids,
+        "norm_plain": _AI_ACT + plain,
+        "scope_note": note,
+        "historical_risks": [],
+        "framing_antipatterns": [],
+    }
+
+
+DOMAIN_KNOWLEDGE_BASE.update(
+    {
+        "insurance": _area(
+            "Seguros de vida y de salud", ["AIACT-ANNEX-III-5c"],
+            "punto 5(c)) trata como de ALTO RIESGO a los sistemas que evalúan riesgos y fijan precios de seguros de vida y de salud para personas.",
+            "Cubre seguros de vida y de salud de personas físicas; otros seguros (p. ej. vehículos) no figuran en el Anexo III.",
+        ),
+        "emergency_services": _area(
+            "Servicios de emergencia", ["AIACT-ANNEX-III-5d"],
+            "punto 5(d)) trata como de ALTO RIESGO a los sistemas que clasifican llamadas de emergencia, priorizan el envío de servicios de emergencia (policía, bomberos, asistencia médica) o hacen triaje de pacientes de urgencias.",
+            "Cubre llamadas de emergencia, envío de primera intervención y triaje en urgencias.",
+        ),
+        "law_enforcement": _area(
+            "Aplicación de la ley", ["AIACT-ANNEX-III-6a", "AIACT-ANNEX-III-6b", "AIACT-ANNEX-III-6c", "AIACT-ANNEX-III-6d", "AIACT-ANNEX-III-6e"],
+            "punto 6) trata como de ALTO RIESGO a los sistemas usados por autoridades que hacen cumplir la ley: evaluar el riesgo de ser víctima de un delito o de cometerlo o reincidir, polígrafos, fiabilidad de pruebas y elaboración de perfiles de personas.",
+            "Solo cuando el uso lo permite el Derecho aplicable; algunas prácticas están prohibidas (Art. 5): verificar aparte.",
+        ),
+        "migration": _area(
+            "Migración, asilo y fronteras", ["AIACT-ANNEX-III-7a", "AIACT-ANNEX-III-7b", "AIACT-ANNEX-III-7c", "AIACT-ANNEX-III-7d"],
+            "punto 7) trata como de ALTO RIESGO a los sistemas usados por autoridades de migración, asilo y fronteras: polígrafos, evaluación de riesgos de quien entra al territorio, examen de solicitudes de asilo, visado o residencia, y detección o identificación de personas.",
+            "Solo cuando el uso lo permite el Derecho aplicable; se excluye la verificación de documentos de viaje.",
+        ),
+        "democratic_processes": _area(
+            "Procesos democráticos", ["AIACT-ANNEX-III-8b"],
+            "punto 8(b)) trata como de ALTO RIESGO a los sistemas destinados a influir en el resultado de una elección o referéndum o en el comportamiento de voto.",
+            "Se excluyen las herramientas de organización administrativa o logística de campañas a cuyos resultados no están expuestas las personas.",
+        ),
+        "biometrics": _area(
+            "Biometría", ["AIACT-ANNEX-III-1a", "AIACT-ANNEX-III-1b", "AIACT-ANNEX-III-1c"],
+            "punto 1) trata como de ALTO RIESGO a ciertos sistemas biométricos, cuando la ley los permite: identificación biométrica remota, clasificación de personas por atributos sensibles inferidos de rasgos biométricos y reconocimiento de emociones.",
+            "Se excluye la simple verificación de identidad; algunas prácticas biométricas están prohibidas (Art. 5): verificar aparte.",
+        ),
+        "critical_infrastructure": _area(
+            "Infraestructuras críticas", ["AIACT-ANNEX-III-2"],
+            "punto 2) trata como de ALTO RIESGO a los sistemas que son componentes de seguridad en infraestructuras digitales críticas, en el tráfico rodado o en el suministro de agua, gas, calefacción o electricidad.",
+            "Aplica a componentes de seguridad, no a cualquier sistema del sector.",
+        ),
+    }
+)
+
+
 _DEFAULT_ENTRY: dict[str, Any] = {
     "label": "Dominio no catalogado",
     "baseline_risk": RiskLevel.MEDIUM,
@@ -162,13 +236,61 @@ _DEFAULT_ENTRY: dict[str, Any] = {
 }
 
 
+# Frases (sin acentos, en minúsculas) con las que alguien nombra cada área. Es una ayuda de lectura, no una
+# clasificación: si el texto encaja con más de un área, o con ninguna, NO se adivina (ver `resolve_domain`).
+DOMAIN_ALIASES: dict[str, list[str]] = {
+    "credit": ["credito", "creditos", "microfinanzas", "microcredito", "solvencia", "credit scoring"],
+    "employment": ["empleo", "rrhh", "recursos humanos", "contratacion", "seleccion de personal", "reclutamiento", "hiring", "recruitment"],
+    "education": ["educacion", "admision", "admision academica", "becas", "beca", "universitaria", "escolar"],
+    "health": ["salud", "sanidad", "healthcare"],
+    "justice": ["justicia", "judicial", "tribunales"],
+    "public_services": ["servicios publicos", "prestaciones", "subsidios", "asistencia publica", "beneficios sociales"],
+    "insurance": ["seguros", "seguro", "aseguradora", "seguros de salud", "seguro de salud", "seguros de vida", "seguro de vida"],
+    "emergency_services": ["emergencias", "servicios de emergencia", "urgencias", "triaje"],
+    "law_enforcement": ["policia", "aplicacion de la ley", "cumplimiento de la ley", "seguridad ciudadana"],
+    "migration": ["migracion", "asilo", "fronteras", "visados", "visado"],
+    "democratic_processes": ["elecciones", "procesos democraticos", "referendo", "voto"],
+    "biometrics": ["biometria", "biometrico", "biometricos"],
+    "critical_infrastructure": ["infraestructura critica", "infraestructuras criticas"],
+}
+
+
+def _normalize(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", decomposed).strip()
+
+
+def resolve_domain(raw: str) -> tuple[Optional[str], list[str]]:
+    """
+    Traduce lo que el auditor escribió («Crédito y microfinanzas», «credit», «selección de personal») a una
+    clave catalogada. Devuelve `(clave, candidatas)`: `clave` es None si no hay coincidencia o si el texto es
+    AMBIGUO (encaja con más de un área; `candidatas` las lista). Nunca adivina entre varias.
+    """
+    text = f" {_normalize(raw)} "
+    if text.strip().replace(" ", "_") in DOMAIN_KNOWLEDGE_BASE:
+        return text.strip().replace(" ", "_"), []
+    hits = [
+        (key, _normalize(alias))
+        for key, aliases in DOMAIN_ALIASES.items()
+        for alias in aliases + [key.replace("_", " ")]
+        if f" {_normalize(alias)} " in text
+    ]
+    # La frase más larga gana: «seguros de salud» es seguros, no salud (que está contenida en ella).
+    hits = [(k, a) for k, a in hits if not any(a != b and a in b and k != kb for kb, b in hits)]
+    matched = {k for k, _ in hits}
+    if len(matched) == 1:
+        return next(iter(matched)), []
+    return None, sorted(matched)
+
+
 def get_domain_entry(domain: str) -> dict[str, Any]:
-    """Entrada del dominio, o una genérica de riesgo MEDIUM si no está catalogado."""
-    return DOMAIN_KNOWLEDGE_BASE.get(domain.strip().lower(), _DEFAULT_ENTRY)
+    """Entrada del dominio (acepta alias, ver `resolve_domain`), o una genérica si no está catalogado."""
+    key, _ = resolve_domain(domain)
+    return DOMAIN_KNOWLEDGE_BASE[key] if key else _DEFAULT_ENTRY
 
 
 def is_known_domain(domain: str) -> bool:
-    return domain.strip().lower() in DOMAIN_KNOWLEDGE_BASE
+    return resolve_domain(domain)[0] is not None
 
 
 def render_knowledge_base(domain: str) -> str:

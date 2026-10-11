@@ -8,6 +8,9 @@ import pytest
 from ethical_audit.agents.context_agent import context_agent_node
 from ethical_audit.graph.build_graph import build_context_graph
 from ethical_audit.context.analyzer import analyze_problem_context, build_baseline_analysis
+from ethical_audit.context.knowledge_base import resolve_domain
+from ethical_audit.context.render import render_context_markdown, render_context_text
+from ethical_audit.context.scope import classify_scope
 from ethical_audit.context.grounding import build_grounding
 from ethical_audit.context.schema import NormCitation, ProblemContextAnalysis, ProblemContextInput
 from ethical_audit.knowledge.chunking import NormChunk
@@ -38,8 +41,20 @@ class StubRetriever:
         return [RetrievedChunk(ISO_FRAMING, 0.9)] if standards and "ISO_24027" in standards else []
 
 
+SNAPSHOT = {
+    "available": [
+        {"standard": "EU_AI_ACT", "label": "Reglamento (UE) 2024/1689 (EU AI Act)", "primary_passages": 5, "synthesis_passages": 0, "note": ""},
+        {"standard": "ISO_24027", "label": "ISO/IEC TR 24027:2021", "primary_passages": 2, "synthesis_passages": 3,
+         "note": "ADVERTENCIA: el PDF fuente es solo una vista previa."},
+    ],
+    "missing_from_disk": [{"standard": "IEEE_7000", "label": "IEEE Std 7000-2021"}],
+    "not_yet_indexed": ["GDPR, Art. 22", "ISO/IEC 42001"],
+}
+
+
 @pytest.fixture(autouse=True)
 def hermetic_corpus(monkeypatch):
+    monkeypatch.setattr("ethical_audit.context.analyzer.coverage_snapshot", lambda: SNAPSHOT)
     monkeypatch.setattr("ethical_audit.context.grounding.get_chunk", CORPUS.get)
     monkeypatch.setattr("ethical_audit.context.analyzer.get_retriever", lambda: StubRetriever())
 
@@ -328,3 +343,98 @@ def test_single_node_graph_runs_the_context_agent_and_reports_errors(monkeypatch
 
     assert ok["context_analysis"]["risk_level"] == "HIGH" and ok["error_log"] == []
     assert broken.get("context_analysis") is None and "intended_objective" in broken["error_log"][0]
+
+
+# --- Alcance: dentro / fuera de cobertura -----------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Crédito y Microfinanzas", "credit"),
+        ("Selección de Personal y Contratación", "employment"),
+        ("Admisión académica o becas", "education"),
+        ("seguros de salud", "insurance"),  # la frase más larga gana sobre «salud»
+        ("salud", "health"),
+        ("employment", "employment"),
+        ("public_services", "public_services"),
+    ],
+)
+def test_domain_aliases_resolve_to_catalogued_areas(text, expected):
+    assert resolve_domain(text) == (expected, [])
+
+
+def test_ambiguous_and_unknown_domains_are_never_guessed():
+    assert resolve_domain("crédito y seguros") == (None, ["credit", "insurance"])
+    assert resolve_domain("logística de última milla") == (None, [])
+
+
+def test_scope_decision_catalogued_vs_uncatalogued_vs_ambiguous():
+    assert classify_scope(_credit_inputs(application_domain="Crédito")).status == "IN_SCOPE"
+    out = classify_scope(_credit_inputs(application_domain="Sistema de recomendación de contenido"))
+    assert out.status == "OUT_OF_SCOPE" and out.basis == "uncatalogued_domain" and out.domain_key is None
+    amb = classify_scope(_credit_inputs(application_domain="crédito y seguros"))
+    assert amb.status == "OUT_OF_SCOPE" and amb.basis == "ambiguous_domain" and amb.candidate_areas == ["credit", "insurance"]
+
+
+def _out_of_scope_inputs() -> ProblemContextInput:
+    return _credit_inputs(
+        application_domain="Sistema de recomendación de contenido", target_column="clic",
+        intended_objective="Recomendar contenido relevante.", target_description="Clic en la recomendación.",
+    )
+
+
+def test_out_of_scope_gives_a_neutral_opinion_without_risk_and_without_calling_the_llm(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+
+    def boom(*a, **k):
+        raise AssertionError("el LLM no debe consultarse fuera de cobertura")
+
+    with patch("ethical_audit.context.analyzer.get_llm", side_effect=boom):
+        analysis, source = analyze_problem_context(_out_of_scope_inputs())
+
+    assert source == "out_of_scope" and analysis["scope_status"] == "OUT_OF_SCOPE"
+    assert analysis["risk_level"] is None  # no se inventa un riesgo medio
+    assert analysis["framing_bias_detected"] is None  # ni un juicio sobre el encuadre
+    escalation = analysis["human_escalation"]
+    assert escalation["required"] is True
+    assert escalation["status"] == "OUT_OF_SCOPE — Requiere Evaluación Cualitativa Humana"
+    assert analysis["grounding"]["llm_status"] == "skipped_out_of_scope"
+    assert "Fuera de cobertura" in analysis["plain_language"]["headline"]
+
+
+def test_out_of_scope_declares_coverage_and_attaches_annex_hints_only_as_hints():
+    analysis, _ = analyze_problem_context(_out_of_scope_inputs())
+
+    audit = analysis["coverage_audit"]
+    assert audit["scope_status"] == "OUT_OF_SCOPE" and audit["classification_basis"] == "uncatalogued_domain"
+    assert audit["norms_missing_from_disk"] == [{"standard": "IEEE_7000", "label": "IEEE Std 7000-2021"}]
+    assert "ISO/IEC 42001" in audit["norms_not_yet_indexed"]
+    assert any("vista previa" in limitation for limitation in audit["limitations"])
+    assert "NO es una clasificación" in " ".join(analysis["plain_language"]["norms"]) or analysis["plain_language"]["norms"]
+
+
+def test_in_scope_result_also_declares_what_it_relied_on_and_what_was_missing(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    analysis, _ = analyze_problem_context(_credit_inputs())
+
+    audit = analysis["coverage_audit"]
+    assert analysis["scope_status"] == "IN_SCOPE" and analysis["human_escalation"] == {"required": False}
+    assert audit["classification_basis"] == "catalogued_domain" and audit["domain_resolved_as"] == "credit"
+    assert audit["annex_iii_points"] == ["ANEXO III, pto. 5(b)"]
+    assert "EU_AI_ACT" in audit["norms_consulted"]
+    note = analysis["plain_language"]["coverage_note"]
+    assert "No estaban disponibles en esta ejecución: IEEE Std 7000-2021" in note
+    assert "Aún no incorporadas" in note and "GDPR" in note
+
+
+def test_renderers_show_the_escalation_status_and_the_neutral_label():
+    analysis, source = analyze_problem_context(_out_of_scope_inputs())
+    analysis["analysis_source"] = source
+
+    text = render_context_text(analysis, technical=True)
+    markdown = render_context_markdown(analysis)
+
+    assert "FUERA DE COBERTURA" in text and "STATUS: OUT_OF_SCOPE — Requiere Evaluación Cualitativa Humana" in text
+    assert "LIMITACIONES DE COBERTURA" in text
+    assert "Fuera de cobertura" in markdown and "## Cobertura" in markdown

@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Optional
 
+from ..knowledge.coverage import coverage_snapshot
 from ..knowledge.retriever import Retriever, get_retriever
 from ..llm.client import get_llm, is_llm_available
 from ..ontology.enums import RiskLevel
@@ -19,6 +20,7 @@ from .grounding import GroundingBundle, build_grounding, excerpt, render_passage
 from .knowledge_base import get_domain_entry, is_known_domain, render_knowledge_base
 from .prompt import CONTEXT_AGENT_SYSTEM_PROMPT, build_context_user_prompt
 from .schema import NormCitation, ProblemContextAnalysis, ProblemContextInput
+from .scope import ESCALATION_STATUS, IN_SCOPE, OUT_OF_SCOPE, ScopeDecision, classify_scope
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +88,7 @@ def build_plain_context(inputs: ProblemContextInput, analysis: dict[str, Any], b
     cited = len(grounding.get("citations", []))
     status = grounding.get("status")
     if status == "grounded":
-        points.append(f"Esta evaluación se apoya en {cited} pasajes de las normativas, que quedan citados en el informe técnico.")
+        points.append(f"Esta evaluación se apoya en {cited} pasaje{'' if cited == 1 else 's'} de las normativas, que quedan citados en el informe técnico.")
     else:
         points.append("Atención: esta evaluación NO pudo apoyarse del todo en las normativas; trátala como orientativa y revísala con un especialista.")
 
@@ -283,14 +285,130 @@ def _grounding_report(
     }
 
 
+def _coverage_audit(decision: ScopeDecision, bundle: Optional[GroundingBundle]) -> dict[str, Any]:
+    """Qué normas hay, cuáles se consultaron y cuáles NO pueden respaldar esta decisión."""
+    snapshot = coverage_snapshot()
+    consulted = sorted({c.standard for c in bundle.all_chunks()}) if bundle else (
+        ["EU_AI_ACT"] if decision.suggested_annex_points else []
+    )
+    limitations = [
+        "El agente solo clasifica el riesgo de los usos que caen en las áreas de alto riesgo del Anexo III del Reglamento (UE) 2024/1689; fuera de ellas no asigna un nivel de riesgo.",
+        "La cobertura normativa es el Reglamento de la UE y marcos internacionales (NIST, IEEE, ISO); no incluye normas locales o sectoriales.",
+        "La validación de citas comprueba que el pasaje exista entre los recuperados, no que respalde la afirmación.",
+    ]
+    limitations += [f"{a['label']}: {a['note']}" for a in snapshot["available"] if a["note"].upper().startswith("ADVERTENCIA")]
+    limitations += [f"No disponible en disco: {m['label']}." for m in snapshot["missing_from_disk"]]
+    return {
+        "scope_status": decision.status,
+        "classification_basis": decision.basis,
+        "domain_resolved_as": decision.domain_key,
+        "annex_iii_points": [c.clause for c in (bundle.risk_evidence if bundle else [])],
+        "norms_available": snapshot["available"],
+        "norms_consulted": consulted,
+        "norms_missing_from_disk": snapshot["missing_from_disk"],
+        "norms_not_yet_indexed": snapshot["not_yet_indexed"],
+        "limitations": limitations,
+    }
+
+
+def _coverage_note(audit: dict[str, Any]) -> str:
+    """Una línea en palabras simples sobre en qué normas se apoyó el dictamen y cuáles faltan."""
+    labels = {a["standard"]: a["label"] for a in audit["norms_available"]}
+    consulted = ", ".join(labels.get(s, s) for s in audit["norms_consulted"]) or "ninguna"
+    missing = [m["label"] for m in audit["norms_missing_from_disk"]]
+    text = f"Normas consultadas: {consulted}."
+    warnings = [
+        f"{a['label']}: {a['note'].split(':', 1)[1].strip()}"
+        for a in audit["norms_available"]
+        if a["standard"] in audit["norms_consulted"] and a["note"].upper().startswith("ADVERTENCIA")
+    ]
+    if warnings:
+        text += " Advertencia: " + " ".join(warnings)
+    if missing:
+        text += f" No estaban disponibles en esta ejecución: {', '.join(missing)}."
+    text += " Aún no incorporadas: " + "; ".join(audit["norms_not_yet_indexed"]) + "."
+    return text
+
+
+def _attach_scope(result: dict[str, Any], decision: ScopeDecision, bundle: GroundingBundle) -> dict[str, Any]:
+    audit = _coverage_audit(decision, bundle)
+    result["scope_status"] = IN_SCOPE
+    result["human_escalation"] = {"required": False}
+    result["coverage_audit"] = audit
+    result["plain_language"]["coverage_note"] = _coverage_note(audit)
+    return result
+
+
+def _out_of_scope_result(inputs: ProblemContextInput, decision: ScopeDecision) -> dict[str, Any]:
+    """Dictamen NEUTRO: sin nivel de riesgo, sin juicio sobre el encuadre y sin llamar al LLM."""
+    audit = _coverage_audit(decision, None)
+    hints = [f"{h['clause']} (similitud {h['similarity']})" for h in decision.suggested_annex_points]
+    y, goal = inputs.target_column, inputs.intended_objective
+    checks = []
+    if inputs.sensitive_attribute:
+        checks.append(f"Comparar qué porcentaje de cada grupo de «{inputs.sensitive_attribute}» recibe el resultado favorable en «{y}».")
+    checks.append("Describir el uso con más precisión (o elegir uno de los dominios catalogados) y volver a ejecutar, o evaluarlo con una persona especialista.")
+    plain = {
+        "title": "El agente no puede clasificar este caso",
+        "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+        "points": [
+            decision.reason,
+            "Por eso no se asigna un nivel de riesgo: no se quiere dar una falsa tranquilidad ni una falsa alarma.",
+            f"Lo que se quiere decidir: «{goal}»",
+            f"Lo que realmente está registrado en la columna «{y}»: {inputs.target_description or '(sin descripción)'}",
+            "No se evaluó si lo registrado refleja lo que se quiere decidir: en este caso requiere criterio humano.",
+        ],
+        "norms": (
+            ["Apartados del Anexo III parecidos (solo como pista para quien revise; NO es una clasificación): " + "; ".join(hints) + "."]
+            if hints else ["No se encontró ningún apartado del Anexo III parecido."]
+        ),
+        "what_to_check": checks,
+        "coverage_note": _coverage_note(audit),
+    }
+    return {
+        "scope_status": OUT_OF_SCOPE,
+        "framing_bias_detected": None,
+        "risk_level": None,
+        "framing_bias_explanation": "No evaluado: el uso está fuera de la cobertura del agente.",
+        "affected_dimensions": [],
+        "domain_compliance_notes": [decision.reason],
+        "instructions_for_data_profiler": _profiler_instructions(inputs, []),
+        "chain_of_thought_summary": f"Fuera de cobertura ({decision.basis}): no se asigna riesgo ni se consulta al LLM; se escala a revisión humana.",
+        "citations": [],
+        "human_escalation": {
+            "required": True,
+            "status": ESCALATION_STATUS,
+            "reason": decision.reason,
+            "candidate_areas": decision.candidate_areas,
+            "suggested_annex_iii_points": decision.suggested_annex_points,
+        },
+        "coverage_audit": audit,
+        "grounding": {
+            "status": "not_applicable", "llm_status": "skipped_out_of_scope", "retrieval_backend": "none",
+            "risk_floor_evidence": [], "citations": [], "rejected_citations": [], "retrieved_passages": [],
+        },
+        "plain_language": plain,
+    }
+
+
 def analyze_problem_context(
     inputs: ProblemContextInput, retriever: Optional[Retriever] = None
 ) -> tuple[dict[str, Any], str]:
     """
-    Devuelve `(análisis, fuente)` con fuente `'llm+normativas'` o `'deterministic_baseline'`. El análisis
-    incluye `grounding` (citas verificadas, pasajes recuperados y estado). Nunca lanza por fallos del LLM
-    ni de la recuperación: degrada al resultado determinista y lo registra.
+    Devuelve `(análisis, fuente)`. Primero decide el ALCANCE: si el uso no está en una de las áreas catalogadas
+    del Anexo III, emite un dictamen neutro `OUT_OF_SCOPE` (fuente `'out_of_scope'`) sin riesgo ni LLM. Si lo
+    está, fuente `'llm+normativas'` o `'deterministic_baseline'`, con `grounding` (citas verificadas, pasajes
+    recuperados y estado) y `coverage_audit`. Nunca lanza por fallos del LLM ni de la recuperación.
     """
+    decision = classify_scope(inputs)
+    if decision.status == OUT_OF_SCOPE:
+        return _out_of_scope_result(inputs, decision), "out_of_scope"
+    return _analyze_in_scope(inputs, retriever, decision)
+
+
+def _analyze_in_scope(
+    inputs: ProblemContextInput, retriever: Optional[Retriever], decision: ScopeDecision
+) -> tuple[dict[str, Any], str]:
     retriever = retriever if retriever is not None else get_retriever()
     bundle = build_grounding(inputs, retriever)
     baseline = build_baseline_analysis(inputs, bundle)
@@ -300,7 +418,7 @@ def analyze_problem_context(
         result = baseline.model_dump(mode="json")
         result["grounding"] = _grounding_report(inputs, bundle, baseline.citations, rejected or [], llm_status)
         result["plain_language"] = build_plain_context(inputs, result, bundle)
-        return result, "deterministic_baseline"
+        return _attach_scope(result, decision, bundle), "deterministic_baseline"
 
     if not is_llm_available():
         return deterministic("unavailable")
@@ -352,4 +470,4 @@ def analyze_problem_context(
     result = merged.model_dump(mode="json")
     result["grounding"] = _grounding_report(inputs, bundle, all_citations, rejected, "accepted")
     result["plain_language"] = build_plain_context(inputs, result, bundle)
-    return result, "llm+normativas"
+    return _attach_scope(result, decision, bundle), "llm+normativas"
