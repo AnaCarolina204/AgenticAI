@@ -14,11 +14,12 @@ import warnings
 from datetime import datetime
 from pathlib import Path
 
+from ..nucleo import rutas
 from .casos import load_cases
 from .informe import render_summary
 from .ejecutor import CONFIGS, compute_metrics, evaluate_case, run_metadata
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = rutas.RAIZ
 
 
 def main(argv: list[str] | None = None) -> int:

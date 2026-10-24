@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .nucleo import rutas
 from .capa1_contexto.presentacion import render_context_markdown, render_context_text
 from .interfaz.perfilado import propose_context
 
@@ -133,7 +134,7 @@ def _cmd_chat(args: argparse.Namespace) -> int:
             print(json.dumps(session.show(), indent=2, ensure_ascii=False))
             continue
         print("\nAsistente > " + agent.turn(text))
-    target = args.guardar or f"auditorias/chat-{datetime.now():%Y%m%d-%H%M%S}.json"
+    target = args.guardar or str(rutas.AUDITORIAS / f"chat-{datetime.now():%Y%m%d-%H%M%S}.json")
     print(f"\nConversación y declaraciones guardadas en {session.save(target, agent.transcript, _DEFAULT_MODEL)}")
     return 0
 

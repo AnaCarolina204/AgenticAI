@@ -34,6 +34,7 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
+from ..nucleo import rutas
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 try:  # `.env` es opcional; el proyecto ya usa python-dotenv en auditoria_etica/llm/client.py
@@ -49,8 +50,8 @@ logger = logging.getLogger(__name__)
 # Configuración
 # ---------------------------------------------------------------------------------------------
 
-BASE_CONOCIMIENTO_DIR = Path(__file__).resolve().parent.parent.parent / "base_de_conocimiento"
-PERSIST_DIR = Path("./indice_vectorial")
+BASE_CONOCIMIENTO_DIR = rutas.BASE_CONOCIMIENTO
+PERSIST_DIR = rutas.INDICE_VECTORIAL
 EMBEDDING_MODEL = "models/gemini-embedding-001"
 # El nombre de la colección lleva el modelo: vectores de modelos distintos nunca se mezclan.
 COLECCION = "capa1_gemini_embedding_001"

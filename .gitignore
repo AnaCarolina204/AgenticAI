@@ -11,29 +11,29 @@ vector_db/
 
 # Normas con licencia (IEEE / ISO): no se redistribuyen en el repositorio.
 # Quedan en la máquina local; la herramienta las usa si están presentes.
-ethical-ai-audit-tool/base_de_conocimiento/normativas/7000-2021.pdf
-ethical-ai-audit-tool/base_de_conocimiento/normativas/ISO-IEC-TR-24027-2021.pdf
-ethical-ai-audit-tool/base_de_conocimiento/normativas/texto_limpio/7000-2021.md
-ethical-ai-audit-tool/base_de_conocimiento/normativas/texto_limpio/ISO-IEC-TR-24027-2021.md
-ethical-ai-audit-tool/base_de_conocimiento/IEEE_7000_2021.md
-ethical-ai-audit-tool/base_de_conocimiento/ISO_24027_Sintesis.md
+ethical-ai-audit-tool/datos/base_de_conocimiento/normativas/7000-2021.pdf
+ethical-ai-audit-tool/datos/base_de_conocimiento/normativas/ISO-IEC-TR-24027-2021.pdf
+ethical-ai-audit-tool/datos/base_de_conocimiento/normativas/texto_limpio/7000-2021.md
+ethical-ai-audit-tool/datos/base_de_conocimiento/normativas/texto_limpio/ISO-IEC-TR-24027-2021.md
+ethical-ai-audit-tool/datos/base_de_conocimiento/IEEE_7000_2021.md
+ethical-ai-audit-tool/datos/base_de_conocimiento/ISO_24027_Sintesis.md
 
 # Archivos de bloqueo temporales de LibreOffice
 .~lock.*
 
 # Trabajo de grado de Hoyos (2025): documento académico con derechos de autor; no se sube hasta confirmar que es público.
-ethical-ai-audit-tool/base_de_conocimiento/normativas/TRABAJO DE GRADO SANTIAGO HOYOS GÓMEZ 2025-1 v2.pdf
-ethical-ai-audit-tool/base_de_conocimiento/normativas/texto_limpio/HOYOS_2025.md
+ethical-ai-audit-tool/datos/base_de_conocimiento/normativas/TRABAJO DE GRADO SANTIAGO HOYOS GÓMEZ 2025-1 v2.pdf
+ethical-ai-audit-tool/datos/base_de_conocimiento/normativas/texto_limpio/HOYOS_2025.md
 
 # Apuntes personales de la tesis (bóveda de Obsidian): no se publican.
 apuntes_tesis
 
 # Conversaciones y auditorías guardadas (pueden contener datos o declaraciones sensibles).
-ethical-ai-audit-tool/auditorias/
+ethical-ai-audit-tool/datos/auditorias_guardadas/
 
 # Datos de terceros (COMPAS de ProPublica, Adult de UCI, UCBAdmissions de R): no se redistribuyen hasta verificar sus licencias.
 # Se reconstruyen con scripts/descargar_publicadas.py y scripts/preparar_adult.py / preparar_publicadas.py.
 ethical-ai-audit-tool/evaluacion/fuentes/
-ethical-ai-audit-tool/datos/adult.csv
-ethical-ai-audit-tool/datos/compas.csv
-ethical-ai-audit-tool/datos/berkeley_1973.csv
+ethical-ai-audit-tool/datos/conjuntos/adult.csv
+ethical-ai-audit-tool/datos/conjuntos/compas.csv
+ethical-ai-audit-tool/datos/conjuntos/berkeley_1973.csv

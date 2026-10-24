@@ -1,4 +1,4 @@
-"""Convierte los PDFs de `base_de_conocimiento/normativas/` en Markdown limpio.
+"""Convierte los PDFs de `datos/base_de_conocimiento/normativas/` en Markdown limpio.
 
 Los originales no se modifican. La salida va a `normativas/texto_limpio/*.md`,
 pensada para que un agente (o un índice de búsqueda) lea texto continuo en
@@ -7,7 +7,7 @@ marcas de agua, puntos guía del índice, guiones de fin de línea y saltos de
 línea dentro de un mismo párrafo.
 
 Uso (requiere `pdftotext`, de poppler-utils):
-    python herramientas/clean_normativas.py
+    python backend/herramientas/clean_normativas.py
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-NORMATIVAS_DIR = Path(__file__).resolve().parent.parent / "base_de_conocimiento" / "normativas"
+NORMATIVAS_DIR = Path(__file__).resolve().parents[2] / "datos" / "base_de_conocimiento" / "normativas"
 OUTPUT_DIR = NORMATIVAS_DIR / "texto_limpio"
 
 # Documentos cuyo nombre de archivo es largo: se guardan con un nombre corto y estable.

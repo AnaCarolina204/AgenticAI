@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "herramientas"))
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "backend" / "herramientas"))
 pytestmark = pytest.mark.skipif(not (ROOT / "evaluacion/fuentes/compas").exists(), reason="datos públicos no descargados")
 
 

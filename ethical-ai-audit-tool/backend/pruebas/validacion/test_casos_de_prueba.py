@@ -13,7 +13,7 @@ import pytest
 from auditoria_etica.grafo.construir_grafo import build_context_graph
 from auditoria_etica.capa1_contexto.conocimiento.recuperador import corpus
 
-CASES_DIR = Path(__file__).resolve().parents[2] / "datos" / "casos_de_prueba"
+CASES_DIR = Path(__file__).resolve().parents[3] / "datos" / "conjuntos" / "casos_de_prueba"
 CASES = sorted(p.name for p in CASES_DIR.iterdir() if p.is_dir()) if CASES_DIR.exists() else []
 
 pytestmark = pytest.mark.skipif(not CASES or not corpus(), reason="faltan los casos de prueba o las normativas en disco")

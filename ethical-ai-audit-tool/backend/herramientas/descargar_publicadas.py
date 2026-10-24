@@ -3,15 +3,15 @@
   · COMPAS (ProPublica):  https://github.com/propublica/compas-analysis  (compas-scores-two-years.csv, 7 214 filas)
   · UCBAdmissions (R):    https://vincentarelbundock.github.io/Rdatasets/  (24 celdas; 4 526 solicitantes)
 
-Después ejecuta `python herramientas/preparar_publicadas.py`. Adult sale de `pruebas/datos_de_prueba/adult.zip` con `python herramientas/preparar_adult.py`.
-Uso:  python herramientas/descargar_publicadas.py
+Después ejecuta `python backend/herramientas/preparar_publicadas.py`. Adult sale de `backend/pruebas/datos_de_prueba/adult.zip` con `python backend/herramientas/preparar_adult.py`.
+Uso:  python backend/herramientas/descargar_publicadas.py
 """
 from __future__ import annotations
 
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FUENTES = {
     ROOT / "evaluacion/fuentes/compas/compas-scores-two-years.csv": "https://raw.githubusercontent.com/propublica/compas-analysis/master/compas-scores-two-years.csv",
     ROOT / "evaluacion/fuentes/berkeley/UCBAdmissions.csv": "https://vincentarelbundock.github.io/Rdatasets/csv/datasets/UCBAdmissions.csv",

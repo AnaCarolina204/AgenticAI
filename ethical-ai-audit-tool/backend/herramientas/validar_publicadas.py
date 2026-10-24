@@ -3,7 +3,7 @@
 Los criterios de aceptación están fijados en `evaluacion/validacion_publicada/criterios.md` y NO se leen desde aquí:
 las tolerancias de abajo se copiaron de ese archivo antes de ejecutar.
 
-Uso:  python herramientas/validar_publicadas.py            # escribe evaluacion/validacion_publicada/resultados.json
+Uso:  python backend/herramientas/validar_publicadas.py            # escribe evaluacion/validacion_publicada/resultados.json
 """
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend"))
 from auditoria_etica.capa2_verificacion.sesgos.condicionada.verificador import check_conditional_disparity  # noqa: E402
 from auditoria_etica.capa2_verificacion.sesgos.disparidad.verificador import check_disparity  # noqa: E402
 from auditoria_etica.capa2_verificacion.sesgos.disparidad_errores.verificador import check_error_disparity  # noqa: E402

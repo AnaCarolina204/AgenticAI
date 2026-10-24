@@ -59,7 +59,7 @@ export default function Start({ onOpen }) {
       <section className="card stack">
         <h2 style={{ fontSize: 22 }}>Elige un dataset</h2>
         {datasets === null && <p className="muted">Cargando…</p>}
-        {datasets?.length === 0 && <p className="muted">No hay archivos CSV en la carpeta datos/. Sube uno.</p>}
+        {datasets?.length === 0 && <p className="muted">No hay archivos CSV en la carpeta datos/conjuntos/. Sube uno.</p>}
         <ul className="dataset-list">
           {datasets?.map((d) => (
             <li key={d.name} className="dataset-item">
@@ -75,7 +75,7 @@ export default function Start({ onOpen }) {
         <div className="row foot-row">
           <input ref={fileInput} type="file" accept=".csv" onChange={upload} hidden aria-label="Subir un archivo CSV" />
           <button type="button" className="btn ghost" onClick={() => fileInput.current?.click()}>Subir un CSV</button>
-          <span className="muted small">El archivo se queda en tu equipo (carpeta auditorias/subidas).</span>
+          <span className="muted small">El archivo se queda en tu equipo (carpeta datos/auditorias_guardadas/subidas).</span>
         </div>
       </section>
     </main>

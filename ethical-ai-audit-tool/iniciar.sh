@@ -4,10 +4,11 @@
 #       ./iniciar.sh --build    (la recompila antes; requiere Node)
 set -e
 cd "$(dirname "$0")"
+export PYTHONPATH="$PWD/backend${PYTHONPATH:+:$PYTHONPATH}"
 
-if [ "$1" = "--build" ] || [ ! -f interfaz_web/dist/index.html ]; then
+if [ "$1" = "--build" ] || [ ! -f frontend/dist/index.html ]; then
   echo "Compilando la interfaz..."
-  (cd interfaz_web && npm install --no-audit --no-fund --loglevel=error && npm run build --silent)
+  (cd frontend && npm install --no-audit --no-fund --loglevel=error && npm run build --silent)
 fi
 
 if ss -ltn 2>/dev/null | grep -q ":8000 "; then

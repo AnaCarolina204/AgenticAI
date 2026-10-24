@@ -18,13 +18,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from ...nucleo import rutas
 from ..chat.agente import ChatAgent, greeting_text
 from ..chat.sesion import FIELDS, ChatSession
 
-ROOT = Path(__file__).resolve().parents[3]
-DATASETS_DIR = ROOT / "datos"
-UPLOADS_DIR = ROOT / "auditorias" / "subidas"
-WEB_DIST = ROOT / "interfaz_web" / "dist"
+ROOT = rutas.RAIZ
+DATASETS_DIR = rutas.CONJUNTOS
+UPLOADS_DIR = rutas.AUDITORIAS / "subidas"
+WEB_DIST = rutas.FRONTEND_DIST
 CONFIRM_TIMEOUT_S = 600
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
@@ -73,7 +74,7 @@ class WebSession:
 
     def persist(self) -> None:
         transcript = [{"rol": "persona" if m["role"] == "user" else "asistente", "texto": m["text"]} for m in self.messages]
-        self.chat.save(ROOT / "auditorias" / f"web-{self.id}.json", transcript)
+        self.chat.save(ROOT / "datos" / "auditorias_guardadas" / f"web-{self.id}.json", transcript)
 
 
 SESSIONS: dict[str, WebSession] = {}

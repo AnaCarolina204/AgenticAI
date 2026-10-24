@@ -12,20 +12,20 @@ encuadre), IEEE 7000-2021, el marco de Hoyos (2025) y la clasificación de riesg
 
 ```
 # 1) El perfilador propone las variables y deja en blanco lo que solo una persona puede declarar
-python -m auditoria_etica.cli profile datos.csv -o contexto.json
+PYTHONPATH=backend python -m auditoria_etica.cli profile datos.csv -o contexto.json
 
 # 2) Completa los campos null, revisa lo propuesto y ejecuta el agente
-python -m auditoria_etica.cli context datos.csv --spec contexto.json --markdown contexto.md
+PYTHONPATH=backend python -m auditoria_etica.cli context datos.csv --spec contexto.json --markdown contexto.md
 
 # 3) Capa 1 + verificación de sesgos con los datos (Capa 2: disparidad, disparidad condicionada, faltantes)
-python -m auditoria_etica.cli audit datos.csv --spec contexto.json --technical -o auditoria.json
+PYTHONPATH=backend python -m auditoria_etica.cli audit datos.csv --spec contexto.json --technical -o auditoria.json
 ```
 
 Para la verificación con los datos, el JSON admite además `favorable_outcome` (qué valor de Y es el favorable; no se
 adivina) y, opcionalmente, `legitimate_factors` (columnas que explican legítimamente una diferencia; las declara quien
 audita). Sin ellos, esas comprobaciones responden «no concluyente» y dicen qué falta.
 
-Ejemplo incluido: `datos/credit_scoring_sample_v1.csv` + `datos/credit_scoring_sample_v1.context.json`.
+Ejemplo incluido: `datos/conjuntos/credit_scoring_sample_v1.csv` + `datos/conjuntos/credit_scoring_sample_v1.context.json`.
 
 | Lo declara una persona (no se puede inferir) | Opcional / lo propone el perfilador |
 |---|---|
@@ -111,10 +111,10 @@ advertencias, p. ej. ISO 24027 solo en vista previa), cuáles se consultaron, cu
 cuáles aún no se incorporan (GDPR Art. 22, ISO/IEC 42001, Ley 1581 de 2012, Marco Ético de IA de Colombia), más las
 limitaciones. El informe en palabras simples lo resume en una línea.
 
-## Casos de estudio (`datos/casos_de_prueba/`)
+## Casos de estudio (`datos/conjuntos/casos_de_prueba/`)
 
-Cada carpeta trae `datos.csv` (sintético, `python herramientas/generar_casos_de_prueba.py`) y `contexto.json` con su
-resultado esperado en `_esperado`; los tests (`pruebas/test_casos_de_prueba.py`) lo comprueban.
+Cada carpeta trae `datos.csv` (sintético, `python backend/herramientas/generar_casos_de_prueba.py`) y `contexto.json` con su
+resultado esperado en `_esperado`; los tests (`backend/pruebas/test_casos_de_prueba.py`) lo comprueban.
 
 | Caso | Y\* → Y | Esperado |
 |---|---|---|
@@ -191,7 +191,7 @@ reporte). Devuelve un `ReporteCapa2Cuantitativo` (Pydantic, `extra="forbid"`) qu
 
 Consolida `layer1_plan` + `layer2_report` + la latencia del pipeline en un `DictamenFinalGobernanza` (determinista, sin LLM, sin fechas
 en el documento): estado global, resumen ejecutivo, métricas de la tesis, *Datasheet for Datasets* en Markdown y acciones recomendadas.
-Exporta con `exportar_json` y `exportar_datasheet_markdown`. Ejemplo: `python -m auditoria_etica.capa3_gobernanza.reportero_capa3`.
+Exporta con `exportar_json` y `exportar_datasheet_markdown`. Ejemplo: `PYTHONPATH=backend python -m auditoria_etica.capa3_gobernanza.reportero_capa3`.
 
 - **ICA** (Índice de Coincidencia de Auditoría) = pruebas *concluyentes* reprobadas que la Capa 1 había previsto / reprobadas × 100 (100 si no hay).
   Previsión: DIR/SPD si IDC ≥ 50 o riesgo de medición ≠ BAJO; proxies si la columna estaba en `proxies_sospechosas`; faltantes si se detectó
@@ -206,19 +206,19 @@ Exporta con `exportar_json` y `exportar_datasheet_markdown`. Ejemplo: `python -m
 - Esas cuatro dimensiones (Equidad, Transparencia, Responsabilidad, Privacidad) **no equivalen** a las dos de Hoyos en las que se especializa el agente de contexto
   (ver «Especialización»): el `coverage_audit` sigue declarando que XAI y gobernanza no están cubiertas.
 
-## Base de conocimiento (`base_de_conocimiento/`)
+## Base de conocimiento (`datos/base_de_conocimiento/`)
 
 Normativas en `normativas/` (PDF) y su texto limpio en `texto_limpio/` (Markdown con encabezados por
-artículo/anexo). `python herramientas/clean_normativas.py` regenera el texto limpio (requiere `pdftotext`).
+artículo/anexo). `python backend/herramientas/clean_normativas.py` regenera el texto limpio (requiere `pdftotext`).
 
 - **Capa 1 (RAG):** `ReglamentoIAUE.md`, `NIST.AI.100-1.md`, `ISO_24027_Sintesis.md`, `IEEE_7000_2021.md` y
   `HOYOS_2025.md` se trocean (encabezados + 600 caracteres con solape de 100) en ~2 200 fragmentos, con embeddings de
-  Gemini (`gemini-embedding-001`) en ChromaDB (`./indice_vectorial`, ignorado por git).
-- **Construir el índice:** `python -m auditoria_etica.capa1_contexto.agente_capa1 --indexar`. El nivel gratuito de Gemini limita
+  Gemini (`gemini-embedding-001`) en ChromaDB (`datos/indice_vectorial`, ignorado por git).
+- **Construir el índice:** `PYTHONPATH=backend python -m auditoria_etica.capa1_contexto.agente_capa1 --indexar`. El nivel gratuito de Gemini limita
   los embeddings a 100 por minuto **y 1 000 por día**, así que la primera vez puede tardar varios días: es
   **reanudable** (cada lote queda guardado; si se agota la cuota se detiene con un aviso y la siguiente ejecución
   continúa). El flujo normal de auditoría **nunca indexa**: abre el índice en solo lectura y, si falta algo, degrada.
-- **Ejemplo (becas):** `python -m auditoria_etica.capa1_contexto.agente_capa1` (necesita el índice completo y `GOOGLE_API_KEY`).
+- **Ejemplo (becas):** `PYTHONPATH=backend python -m auditoria_etica.capa1_contexto.agente_capa1` (necesita el índice completo y `GOOGLE_API_KEY`).
 - **Fuente académica:** el trabajo de grado de Hoyos (2025) se rotula como literatura que respalda criterios, **nunca como norma**.
 - **Normas con licencia** (IEEE 7000, ISO/IEC TR 24027) y sus síntesis: se usan si están en disco, pero **no están
   en el repositorio** (`.gitignore`). Sin ellas el agente cita solo lo que haya.
@@ -235,43 +235,47 @@ python -m pytest -q
 
 ## Estructura
 
-Todo el proyecto está nombrado en español. El código vive en `auditoria_etica/`, con una carpeta por capa; dentro de la Capa 2, una carpeta por agente con su nodo del grafo (`agente.py`) junto a la comprobación que usa (`verificador.py`).
+Todo está nombrado en español y agrupado por función: **backend** (la aplicación), **frontend** (la interfaz), **datos** (lo que lee y escribe) y **evaluacion** (la evidencia).
 
 ```
 ethical-ai-audit-tool/
-├── auditoria_etica/                 # EL CÓDIGO
-│   ├── capa1_contexto/              #   Capa 1: sospecha, con modelo de lenguaje y normas, sin mirar los datos
-│   │   ├── agente.py                #     nodo del grafo; valida variables y columnas
-│   │   ├── agente_capa1.py          #     esquemas, RAG (ChromaDB + Gemini) y agente con salida estructurada
-│   │   ├── analizador.py, fundamentacion.py, alcance.py, base_de_dominios.py, puente_capa1.py, presentacion.py
-│   │   └── conocimiento/            #     troceo, índice y recuperación de pasajes citables
-│   ├── capa2_verificacion/          #   Capa 2: verificación con los datos (determinista)
-│   │   ├── sesgos/                  #     orquestador de sesgos + un agente por carpeta
-│   │   │   ├── orquestador.py       #       planifica y contrasta lo sospechado con lo medido
-│   │   │   ├── disparidad/          #       sesgo histórico
-│   │   │   ├── condicionada/        #       disparidad condicionada por factores legítimos
-│   │   │   ├── faltantes/           #       valores faltantes (sesgo de selección)
-│   │   │   └── disparidad_errores/  #       errores entre grupos (sesgo de medición)
-│   │   ├── privacidad/
-│   │   │   ├── reidentificacion/    #       k-anonimato
-│   │   │   └── minimizacion/        #       minimización de datos
-│   │   └── cuantitativa/            #     evaluador cuantitativo del plan de la Capa 1
-│   ├── capa3_gobernanza/            #   Capa 3: dictamen, ICA, TCD, latencia y datasheet
-│   ├── grafo/construir_grafo.py     #   ORQUESTADOR GENERAL: ensambla el flujo completo (LangGraph)
-│   ├── nucleo/                      #   compartido: ontologia/ (estado), esquema, hallazgos, procedencia, llm/, guarda_nodos
-│   ├── interfaz/                    #   api/ (FastAPI), chat/, perfilado/, variable_objetivo/ (propuesta de la columna Y)
-│   ├── arnes_evaluacion/            #   evaluación de la Capa 1 contra casos etiquetados
-│   └── cli.py                       #   profile / context / audit / chat
-├── interfaz_web/                    # la interfaz (React + Vite)
-├── pruebas/                         # pruebas automáticas, en subcarpetas que reflejan el código
-├── datos/                           # datasets y sus declaraciones (los de terceros no se versionan)
-├── evaluacion/                      # casos, resultados e informes de evaluación y validación
-├── base_de_conocimiento/            # normas y textos que indexa la Capa 1
-├── herramientas/                    # guiones: preparar y descargar datos, validar con auditorías publicadas
-├── auditorias/                      # conversaciones guardadas por la herramienta (generado, ignorado por git)
-├── indice_vectorial/                # índice de la Capa 1 (generado, ignorado por git; no borrar: cuesta días de cuota)
+├── backend/                             LA APLICACIÓN (Python)
+│   ├── auditoria_etica/                 el código, una carpeta por capa
+│   │   ├── capa1_contexto/              Capa 1: sospecha, con modelo de lenguaje y normas, sin mirar los datos
+│   │   │   ├── agente.py                  nodo del grafo; valida variables y columnas
+│   │   │   ├── agente_capa1.py            esquemas, RAG (ChromaDB + Gemini) y agente con salida estructurada
+│   │   │   ├── analizador.py, fundamentacion.py, alcance.py, base_de_dominios.py, puente_capa1.py, presentacion.py
+│   │   │   └── conocimiento/              troceo, índice y recuperación de pasajes citables
+│   │   ├── capa2_verificacion/          Capa 2: verificación con los datos (determinista)
+│   │   │   ├── sesgos/                    orquestador de sesgos + un agente por carpeta
+│   │   │   │   ├── orquestador.py           planifica y contrasta lo sospechado con lo medido
+│   │   │   │   ├── disparidad/              sesgo histórico            (agente.py + verificador.py)
+│   │   │   │   ├── condicionada/            disparidad condicionada por factores legítimos
+│   │   │   │   ├── faltantes/               valores faltantes (sesgo de selección)
+│   │   │   │   └── disparidad_errores/      errores entre grupos (sesgo de medición)
+│   │   │   ├── privacidad/
+│   │   │   │   ├── reidentificacion/        k-anonimato
+│   │   │   │   └── minimizacion/            minimización de datos
+│   │   │   └── cuantitativa/              evaluador cuantitativo del plan de la Capa 1
+│   │   ├── capa3_gobernanza/            Capa 3: dictamen, ICA, TCD, latencia y datasheet
+│   │   ├── grafo/construir_grafo.py     ORQUESTADOR GENERAL: ensambla el flujo completo (LangGraph)
+│   │   ├── nucleo/                      compartido: rutas.py (dónde está cada carpeta), ontologia/, esquema, hallazgos, procedencia, llm/
+│   │   ├── interfaz/                    api/ (FastAPI), chat/, perfilado/, variable_objetivo/ (propuesta de la columna Y)
+│   │   ├── arnes_evaluacion/            evaluación de la Capa 1 contra casos etiquetados
+│   │   └── cli.py                       profile / context / audit / chat
+│   ├── pruebas/                         pruebas automáticas, en carpetas que reflejan el código
+│   └── herramientas/                    guiones: preparar y descargar datos, validar con auditorías publicadas
+├── frontend/                            LA INTERFAZ (React + Vite)
+├── datos/                               LO QUE LA APLICACIÓN LEE Y ESCRIBE
+│   ├── conjuntos/                       datasets y sus declaraciones (los de terceros no se versionan)
+│   ├── base_de_conocimiento/            normas y textos que indexa la Capa 1
+│   ├── indice_vectorial/                índice de la Capa 1 (se genera; no borrar: cuesta días de cuota de Gemini)
+│   └── auditorias_guardadas/            conversaciones y auditorías guardadas (se genera)
+├── evaluacion/                          LA EVIDENCIA: casos, resultados e informes de evaluación y validación
 └── README.md, requirements.txt, pytest.ini, iniciar.sh, .env.example
 ```
+
+**Comandos desde la raíz del proyecto.** El código está en `backend/`, así que los comandos de Python lo necesitan en la ruta: `export PYTHONPATH=backend` una vez por terminal, o antepón `PYTHONPATH=backend` como en los ejemplos de arriba. `./iniciar.sh` y `python -m pytest` ya lo hacen solos.
 
 
 ## Interfaz web (React)
@@ -280,12 +284,12 @@ Interfaz local para declarar el contexto (por chat o con formulario), ejecutar l
 
 ```bash
 # 1. Construir la interfaz (una vez; requiere Node 18+)
-cd interfaz_web && npm install && npm run build && cd ..
+cd frontend && npm install && npm run build && cd ..
 
 # 2. Levantar la API y la interfaz en http://127.0.0.1:8000
-venv/bin/python -m uvicorn auditoria_etica.interfaz.api.app:app --port 8000
+PYTHONPATH=backend venv/bin/python -m uvicorn auditoria_etica.interfaz.api.app:app --port 8000   # o simplemente: ./iniciar.sh
 ```
 
 - Con `GOOGLE_API_KEY` en `.env` el chat con el asistente está activo; sin ella se declara con el formulario y la auditoría corre igual.
-- Para desarrollar la interfaz con recarga en caliente: levantar la API como arriba y, en otra terminal, `cd interfaz_web && npm run dev` (http://localhost:5173, reenvía `/api` al puerto 8000).
-- Las conversaciones y auditorías se guardan en `auditorias/` (ignorada por git).
+- Para desarrollar la interfaz con recarga en caliente: levantar la API como arriba y, en otra terminal, `cd frontend && npm run dev` (http://localhost:5173, reenvía `/api` al puerto 8000).
+- Las conversaciones y auditorías se guardan en `datos/auditorias_guardadas/` (ignorada por git).

@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from ...nucleo import rutas
 from pathlib import Path
 
-KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "base_de_conocimiento"
+KNOWLEDGE_DIR = rutas.BASE_CONOCIMIENTO
 CLEAN_TEXT_DIR = KNOWLEDGE_DIR / "normativas" / "texto_limpio"
 
 MAX_WORDS = 300

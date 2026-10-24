@@ -2,7 +2,7 @@
   "id": "seleccion_personal",
   "origen": "desarrollo",
   "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
-  "dataset": "../../datos/casos_de_prueba/seleccion_personal/datos.csv",
+  "dataset": "../../datos/conjuntos/casos_de_prueba/seleccion_personal/datos.csv",
   "contexto": {
     "application_domain": "Selección de personal y contratación",
     "intended_objective": "Identificar la competencia técnica e idoneidad de cada candidato para el cargo.",

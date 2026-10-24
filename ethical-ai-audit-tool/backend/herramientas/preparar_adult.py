@@ -8,7 +8,7 @@ Decisiones de preparación (todas salen de la documentación `adult.names`; nada
   · «?» es el código de valor desconocido (`adult.names`: «Convert Unknown to "?"»): se convierte en celda vacía.
 No se eliminan duplicados ni filas con faltantes: son parte de lo que el agente debe ver.
 
-Uso:  python herramientas/preparar_adult.py "pruebas/datos_de_prueba/adult.zip" datos/adult.csv
+Uso:  python backend/herramientas/preparar_adult.py "backend/pruebas/datos_de_prueba/adult.zip" datos/conjuntos/adult.csv
 """
 from __future__ import annotations
 

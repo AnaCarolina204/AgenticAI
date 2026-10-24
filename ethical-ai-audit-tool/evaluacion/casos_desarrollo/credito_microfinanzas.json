@@ -2,7 +2,7 @@
   "id": "credito_microfinanzas",
   "origen": "desarrollo",
   "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
-  "dataset": "../../datos/casos_de_prueba/credito_microfinanzas/datos.csv",
+  "dataset": "../../datos/conjuntos/casos_de_prueba/credito_microfinanzas/datos.csv",
   "contexto": {
     "application_domain": "Crédito y microfinanzas",
     "intended_objective": "Estimar la capacidad real de pago futura del solicitante.",

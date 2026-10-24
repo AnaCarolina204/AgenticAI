@@ -5,7 +5,7 @@ Decisiones de preparación (todas documentadas; nada se completa ni se corrige a
   · Berkeley: la tabla de 24 celdas (Admit × Gender × Dept, con frecuencia) se expande a una fila por solicitante (4 526 filas).
 Las declaraciones las escribe Claude a partir de la documentación de cada fuente: NO son independientes (ver `_nota`).
 
-Uso:  python herramientas/preparar_publicadas.py
+Uso:  python backend/herramientas/preparar_publicadas.py
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-FUENTES, DATASETS = ROOT / "evaluacion" / "fuentes", ROOT / "datos"
+ROOT = Path(__file__).resolve().parents[2]
+FUENTES, DATASETS = ROOT / "evaluacion" / "fuentes", ROOT / "datos" / "conjuntos"
 
 COMPAS = {
     "_nota": "Declaraciones de DEMOSTRACIÓN escritas por Claude (no independientes) a partir del artículo y la metodología de ProPublica. Los factores legítimos son los que ProPublica controló en su regresión (historial, edad, gravedad del cargo); elegirlos es decisión de quien audita.",

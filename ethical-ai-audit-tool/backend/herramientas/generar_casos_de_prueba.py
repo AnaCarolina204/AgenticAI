@@ -1,11 +1,11 @@
-"""Genera los casos de prueba del agente de contexto en `datos/casos_de_prueba/`.
+"""Genera los casos de prueba del agente de contexto en `datos/conjuntos/casos_de_prueba/`.
 
 Cada caso es una carpeta con `datos.csv` (sintético, reproducible) y `contexto.json` (las variables que declara
 el auditor). `_esperado` documenta lo que el agente DEBERÍA concluir; los tests lo comprueban.
 
 Los datos solo sirven para que las columnas declaradas existan: el agente de contexto no analiza sus valores.
 
-    python herramientas/generar_casos_de_prueba.py
+    python backend/herramientas/generar_casos_de_prueba.py
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-OUT = Path(__file__).resolve().parent.parent / "datos" / "casos_de_prueba"
+OUT = Path(__file__).resolve().parents[2] / "datos" / "conjuntos" / "casos_de_prueba"
 N = 200
 
 
