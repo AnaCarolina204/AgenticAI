@@ -1,0 +1,516 @@
+[
+  {
+    "caso": "COMPAS — muestra filtrada de ProPublica (6 172 filas)",
+    "filas": 6172,
+    "filas_dos_grupos": 5278,
+    "criterios": [
+      {
+        "criterio": "filas tras filtros = 6172",
+        "obtenido": 6172,
+        "esperado": 6172,
+        "cumple": true
+      },
+      {
+        "criterio": "African-American: FPR del verificador = cálculo directo",
+        "obtenido": 42.3382,
+        "esperado": 42.33817701453104,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "African-American: FNR del verificador = cálculo directo",
+        "obtenido": 28.4768,
+        "esperado": 28.47682119205298,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "African-American: FPR vs ProPublica (criterio original, premisa errónea: ver enmienda 1)",
+        "obtenido": 42.3382,
+        "esperado": 44.85,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": false,
+        "criterio_original": true
+      },
+      {
+        "criterio": "African-American: FNR vs ProPublica (criterio original, premisa errónea: ver enmienda 1)",
+        "obtenido": 28.4768,
+        "esperado": 27.99,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": true,
+        "criterio_original": true
+      },
+      {
+        "criterio": "Caucasian: FPR del verificador = cálculo directo",
+        "obtenido": 22.0141,
+        "esperado": 22.014051522248245,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "Caucasian: FNR del verificador = cálculo directo",
+        "obtenido": 49.635,
+        "esperado": 49.63503649635037,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "Caucasian: FPR vs ProPublica (criterio original, premisa errónea: ver enmienda 1)",
+        "obtenido": 22.0141,
+        "esperado": 23.45,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": false,
+        "criterio_original": true
+      },
+      {
+        "criterio": "Caucasian: FNR vs ProPublica (criterio original, premisa errónea: ver enmienda 1)",
+        "obtenido": 49.635,
+        "esperado": 47.72,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": false,
+        "criterio_original": true
+      },
+      {
+        "criterio": "estado del hallazgo de errores = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "tasa de riesgo alto, African-American (verificador de disparidad vs cálculo directo)",
+        "obtenido": 57.6063,
+        "esperado": 57.60629921259842,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "tasa de riesgo alto, Caucasian (verificador de disparidad vs cálculo directo)",
+        "obtenido": 33.0956,
+        "esperado": 33.09557774607703,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      }
+    ],
+    "error_disparity": {
+      "status": "SUPPORTED",
+      "summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «African-American» en 57,7 % y a «Caucasian» en 78,0 % (razón 0,74, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «African-American» en 28,5 % y a «Caucasian» en 49,6 % (razón 0,57, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba.",
+      "equal_opportunity": {
+        "name": "tpr",
+        "measurable": true,
+        "group_lowest": "African-American",
+        "group_highest": "Caucasian",
+        "rate_lowest": 0.5766,
+        "rate_highest": 0.7799,
+        "ratio_lowest_over_highest": 0.7394,
+        "difference": 0.2032,
+        "test": "chi-cuadrado de independencia",
+        "p_value": 5.0368070078469045e-30,
+        "flagged": true,
+        "groups_compared": 2,
+        "test_reliable": true,
+        "assumptions": {
+          "ok": true,
+          "share_cells_below_5": 0.0,
+          "min_expected": 423.028
+        },
+        "groups_excluded": [],
+        "reference_origin": "mayor_tasa",
+        "reference_group": "Caucasian",
+        "reference_rate": 0.7799,
+        "comparisons": [
+          {
+            "group": "African-American",
+            "n": 1514,
+            "rate": 0.5766,
+            "ratio_vs_reference": 0.7394,
+            "p_value": 5.0368070078469045e-30,
+            "alpha_corrected": 0.05,
+            "flagged": true
+          }
+        ]
+      },
+      "false_positive_comparison": {
+        "name": "fpr",
+        "measurable": true,
+        "group_lowest": "African-American",
+        "group_highest": "Caucasian",
+        "rate_lowest": 0.2848,
+        "rate_highest": 0.4964,
+        "ratio_lowest_over_highest": 0.5737,
+        "difference": 0.2116,
+        "test": "chi-cuadrado de independencia",
+        "p_value": 3.4036139157446927e-25,
+        "flagged": true,
+        "groups_compared": 2,
+        "test_reliable": true,
+        "assumptions": {
+          "ok": true,
+          "share_cells_below_5": 0.0,
+          "min_expected": 291.656
+        },
+        "groups_excluded": [],
+        "reference_origin": "mayor_tasa",
+        "reference_group": "Caucasian",
+        "reference_rate": 0.4964,
+        "comparisons": [
+          {
+            "group": "African-American",
+            "n": 1661,
+            "rate": 0.2848,
+            "ratio_vs_reference": 0.5737,
+            "p_value": 3.4036139157446927e-25,
+            "alpha_corrected": 0.05,
+            "flagged": true
+          }
+        ]
+      },
+      "limits": [
+        "Compara la decisión registrada con el resultado real declarado; una diferencia de errores no prueba por qué ocurre (el sesgo de medición es una explicación posible, no la única).",
+        "El umbral de 0.8 aplicado a las tasas de error es una extensión de la regla de los cuatro quintos (criterio del autor); las definiciones de Mehrabi piden igualdad, no umbral.",
+        "Si el resultado real solo se observa para quienes recibieron la decisión favorable (etiquetas selectivas, Lakkaraju et al., 2017), las tasas están sesgadas y esta comprobación no es fiable.",
+        "Hay que declarar qué valor del resultado real es el positivo; el sistema no lo adivina.",
+        "El veredicto compara el grupo de menor tasa con el de mayor; además se muestra cada grupo frente a un grupo de referencia (el de mayor tasa, o el que declare quien audita). Los p de esos pares no están corregidos por comparaciones múltiples.",
+        "La proporción del resultado real positivo es distinta entre grupos (60,9 % en «Caucasian», 47,7 % en «African-American»). En ese caso, una decisión con el mismo valor predictivo en todos los grupos no puede tener tasas de error iguales (Chouldechova, 2017, ec. 2.4): una diferencia de errores es esperable aunque la decisión sea «justa» en el sentido de calibración, y no debe leerse sola como prueba de sesgo de medición."
+      ]
+    },
+    "disparity_riesgo_alto": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Caucasian» recibe el resultado favorable en 33,1 % de los casos y «African-American» en 57,6 %; la razón entre ambos es 0,57, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación."
+    }
+  },
+  {
+    "caso": "COMPAS — archivo completo (7 214 filas, origen de las tasas publicadas)",
+    "filas": 7214,
+    "filas_dos_grupos": 6150,
+    "criterios": [
+      {
+        "criterio": "filas del archivo = 7214",
+        "obtenido": 7214,
+        "esperado": 7214,
+        "cumple": true
+      },
+      {
+        "criterio": "African-American: FPR del verificador = cálculo directo",
+        "obtenido": 44.8468,
+        "esperado": 44.84679665738162,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "African-American: FNR del verificador = cálculo directo",
+        "obtenido": 27.9853,
+        "esperado": 27.985270910047344,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "African-American: FPR vs ProPublica",
+        "obtenido": 44.8468,
+        "esperado": 44.85,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "African-American: FNR vs ProPublica",
+        "obtenido": 27.9853,
+        "esperado": 27.99,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "Caucasian: FPR del verificador = cálculo directo",
+        "obtenido": 23.4543,
+        "esperado": 23.454301075268816,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "Caucasian: FNR del verificador = cálculo directo",
+        "obtenido": 47.7226,
+        "esperado": 47.72256728778468,
+        "tolerancia": 0.01,
+        "unidad": "pp",
+        "cumple": "True"
+      },
+      {
+        "criterio": "Caucasian: FPR vs ProPublica",
+        "obtenido": 23.4543,
+        "esperado": 23.45,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "Caucasian: FNR vs ProPublica",
+        "obtenido": 47.7226,
+        "esperado": 47.72,
+        "tolerancia": 0.5,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "estado del hallazgo de errores = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "tasa de riesgo alto, African-American (verificador de disparidad vs cálculo directo)",
+        "obtenido": 58.8203,
+        "esperado": 58.82034632034632,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "tasa de riesgo alto, Caucasian (verificador de disparidad vs cálculo directo)",
+        "obtenido": 34.8003,
+        "esperado": 34.800325998370006,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      }
+    ],
+    "error_disparity": {
+      "status": "SUPPORTED",
+      "summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «African-American» en 55,1 % y a «Caucasian» en 76,5 % (razón 0,72, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «African-American» en 28,0 % y a «Caucasian» en 47,7 % (razón 0,59, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba.",
+      "equal_opportunity": {
+        "name": "tpr",
+        "measurable": true,
+        "group_lowest": "African-American",
+        "group_highest": "Caucasian",
+        "rate_lowest": 0.5515,
+        "rate_highest": 0.7655,
+        "ratio_lowest_over_highest": 0.7205,
+        "difference": 0.2139,
+        "test": "chi-cuadrado de independencia",
+        "p_value": 2.1134897389137696e-37,
+        "flagged": true,
+        "groups_compared": 2,
+        "test_reliable": true,
+        "assumptions": {
+          "ok": true,
+          "share_cells_below_5": 0.0,
+          "min_expected": 523.044
+        },
+        "groups_excluded": [],
+        "reference_origin": "mayor_tasa",
+        "reference_group": "Caucasian",
+        "reference_rate": 0.7655,
+        "comparisons": [
+          {
+            "group": "African-American",
+            "n": 1795,
+            "rate": 0.5515,
+            "ratio_vs_reference": 0.7205,
+            "p_value": 2.1134897389137696e-37,
+            "alpha_corrected": 0.05,
+            "flagged": true
+          }
+        ]
+      },
+      "false_positive_comparison": {
+        "name": "fpr",
+        "measurable": true,
+        "group_lowest": "African-American",
+        "group_highest": "Caucasian",
+        "rate_lowest": 0.2799,
+        "rate_highest": 0.4772,
+        "ratio_lowest_over_highest": 0.5864,
+        "difference": 0.1974,
+        "test": "chi-cuadrado de independencia",
+        "p_value": 8.788817209443911e-26,
+        "flagged": true,
+        "groups_compared": 2,
+        "test_reliable": true,
+        "assumptions": {
+          "ok": true,
+          "share_cells_below_5": 0.0,
+          "min_expected": 334.579
+        },
+        "groups_excluded": [],
+        "reference_origin": "mayor_tasa",
+        "reference_group": "Caucasian",
+        "reference_rate": 0.4772,
+        "comparisons": [
+          {
+            "group": "African-American",
+            "n": 1901,
+            "rate": 0.2799,
+            "ratio_vs_reference": 0.5864,
+            "p_value": 8.788817209443911e-26,
+            "alpha_corrected": 0.05,
+            "flagged": true
+          }
+        ]
+      },
+      "limits": [
+        "Compara la decisión registrada con el resultado real declarado; una diferencia de errores no prueba por qué ocurre (el sesgo de medición es una explicación posible, no la única).",
+        "El umbral de 0.8 aplicado a las tasas de error es una extensión de la regla de los cuatro quintos (criterio del autor); las definiciones de Mehrabi piden igualdad, no umbral.",
+        "Si el resultado real solo se observa para quienes recibieron la decisión favorable (etiquetas selectivas, Lakkaraju et al., 2017), las tasas están sesgadas y esta comprobación no es fiable.",
+        "Hay que declarar qué valor del resultado real es el positivo; el sistema no lo adivina.",
+        "El veredicto compara el grupo de menor tasa con el de mayor; además se muestra cada grupo frente a un grupo de referencia (el de mayor tasa, o el que declare quien audita). Los p de esos pares no están corregidos por comparaciones múltiples.",
+        "La proporción del resultado real positivo es distinta entre grupos (60,6 % en «Caucasian», 48,6 % en «African-American»). En ese caso, una decisión con el mismo valor predictivo en todos los grupos no puede tener tasas de error iguales (Chouldechova, 2017, ec. 2.4): una diferencia de errores es esperable aunque la decisión sea «justa» en el sentido de calibración, y no debe leerse sola como prueba de sesgo de medición."
+      ]
+    },
+    "disparity_riesgo_alto": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Caucasian» recibe el resultado favorable en 34,8 % de los casos y «African-American» en 58,8 %; la razón entre ambos es 0,59, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación."
+    }
+  },
+  {
+    "caso": "Berkeley 1973 (Bickel et al. 1975; UCBAdmissions)",
+    "filas": 4526,
+    "criterios": [
+      {
+        "criterio": "hombres: tasa de admisión 44,5 %",
+        "obtenido": 44.5188,
+        "esperado": 44.5,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres: tasa de admisión 30,4 %",
+        "obtenido": 30.3542,
+        "esperado": 30.4,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "razón mujeres/hombres sin condicionar ≈ 0,68",
+        "obtenido": 0.6818,
+        "esperado": 0.68,
+        "tolerancia": 0.01,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "razón del verificador = cálculo independiente",
+        "obtenido": 0.6818,
+        "esperado": 0.6818298435630683,
+        "tolerancia": 0.01,
+        "unidad": "",
+        "cumple": "True"
+      },
+      {
+        "criterio": "disparidad sin condicionar = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "condicionada por Dept = NOT_SUPPORTED",
+        "obtenido": "NOT_SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "razón estandarizada ≥ 0,8",
+        "obtenido": 1.0513,
+        "esperado": ">= 0.8",
+        "cumple": true
+      },
+      {
+        "criterio": "coeficiente de mujer (log-odds, ajustado por Dept): verificador vs scikit-learn",
+        "obtenido": 0.0999,
+        "esperado": 0.10042456028946817,
+        "tolerancia": 0.01,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "odds ratio común de Mantel–Haenszel (mujer vs hombre) vs odds ratio ajustado del verificador",
+        "obtenido": 1.1053,
+        "esperado": 1.105,
+        "tolerancia": 0.05,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "razón estandarizada del verificador vs estandarización directa (criterio original, ver enmienda 2)",
+        "obtenido": 1.0513,
+        "esperado": 1.1100819833513953,
+        "tolerancia": 0.05,
+        "unidad": "",
+        "cumple": false,
+        "criterio_original": true
+      }
+    ],
+    "disparity": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Female» recibe el resultado favorable en 30,4 % de los casos y «Male» en 44,5 %; la razón entre ambos es 0,68, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación."
+    },
+    "mantel_haenszel_or_mujer_vs_hombre": 1.1053,
+    "estandarizacion_directa_independiente": {
+      "Female": 0.43,
+      "Male": 0.3873,
+      "razon": 1.1101
+    },
+    "conditional_disparity": {
+      "status": "NOT_SUPPORTED",
+      "summary": "Tras controlar por los factores declarados, la brecha se reduce: con el mismo perfil en Dept, el grupo «Female» tendría el resultado favorable en 40,0 % frente a 38,0 % del grupo «Male» (razón 1,05), por encima del umbral convencional de 0,8. Al controlar por los factores declarados la brecha original desaparece e incluso se invierte (el grupo «Female» queda igual o por encima). Atención: si alguno de esos factores es a su vez consecuencia de la discriminación, controlar por él puede ocultarla.",
+      "standardized_rates": {
+        "rate_lowest_group": 0.3997,
+        "rate_lowest_group_ci95": [
+          0.377,
+          0.4213
+        ],
+        "rate_highest_group": 0.3802,
+        "rate_highest_group_ci95": [
+          0.3632,
+          0.3978
+        ],
+        "ratio": 1.0513,
+        "ratio_ci95": [
+          0.9698,
+          1.1295
+        ],
+        "difference_highest_minus_lowest": -0.0195,
+        "difference_ci95": [
+          -0.048,
+          0.0115
+        ]
+      },
+      "unadjusted": {
+        "odds_ratio": 0.5432,
+        "odds_ratio_ci95": [
+          0.4792,
+          0.6156
+        ],
+        "log_odds": -0.6104,
+        "p_value": 1.2633548826135367e-21
+      },
+      "adjusted": {
+        "odds_ratio": 1.105,
+        "odds_ratio_ci95": [
+          0.9431,
+          1.2948
+        ],
+        "log_odds": 0.0999,
+        "p_value": 0.21671681194533887
+      },
+      "fit_method": "máxima verosimilitud"
+    },
+    "contraste_sin_declarar_factores": {
+      "status": "INCONCLUSIVE",
+      "reason": "no se declararon factores legítimos (`legitimate_factors`). Cuáles son legítimos es una decisión de quien audita; no se eligen por cuenta propia."
+    }
+  }
+]

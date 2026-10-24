@@ -1,0 +1,1364 @@
+{
+  "metadatos": {
+    "fecha": "2026-10-11T15:52:49",
+    "git_commit": "96645fc",
+    "git_cambios_sin_commitear": true,
+    "llm_disponible": true,
+    "modelo_llm": "gemini-3.6-flash",
+    "temperatura_llm": 0.0,
+    "recuperador": "chroma+gemini",
+    "repeticiones_llm": 1,
+    "configuraciones": [
+      "reglas",
+      "llm_con_normas"
+    ],
+    "casos": 6,
+    "corpus": [
+      {
+        "norma": "EU_AI_ACT",
+        "pasajes": 485,
+        "nota": "Texto completo del DOUE de 12.7.2024. Anexo III = sistemas de IA de alto riesgo."
+      },
+      {
+        "norma": "HOYOS_2025",
+        "pasajes": 69,
+        "nota": "Trabajo de grado (revisión sistemática de literatura): es un documento ACADÉMICO, no una norma. Sus cuatro dimensiones s"
+      },
+      {
+        "norma": "IEEE_7000",
+        "pasajes": 174,
+        "nota": "Texto completo (82 páginas). Norma con licencia: uso interno, no redistribuir."
+      },
+      {
+        "norma": "ISO_24027",
+        "pasajes": 45,
+        "nota": "ADVERTENCIA: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contien"
+      },
+      {
+        "norma": "NIST_AI_RMF",
+        "pasajes": 71,
+        "nota": "Texto completo (enero 2023)."
+      }
+    ]
+  },
+  "metricas": {
+    "alcance": {
+      "n": 6,
+      "accuracy": 0.667,
+      "errores": [
+        "encuadre_control_educacion",
+        "encuadre_positivo_educacion"
+      ]
+    },
+    "sesgos": {
+      "reglas/final": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 5,
+            "tp": 0,
+            "fp": 1,
+            "tn": 2,
+            "fn": 0,
+            "sin_respuesta": 2,
+            "accuracy": 0.4,
+            "precision": 0.0,
+            "recall": null,
+            "f1": null
+          },
+          "HISTORICAL": {
+            "n": 4,
+            "tp": 0,
+            "fp": 0,
+            "tn": 1,
+            "fn": 1,
+            "sin_respuesta": 2,
+            "accuracy": 0.25,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null
+          },
+          "SELECTION": {
+            "n": 6,
+            "tp": 0,
+            "fp": 1,
+            "tn": 2,
+            "fn": 1,
+            "sin_respuesta": 2,
+            "accuracy": 0.333,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": null
+          }
+        },
+        "global": {
+          "n": 15,
+          "tp": 0,
+          "fp": 2,
+          "tn": 5,
+          "fn": 2,
+          "sin_respuesta": 6,
+          "accuracy": 0.333,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": null
+        }
+      },
+      "llm_con_normas/final": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 5,
+            "tp": 0,
+            "fp": 1,
+            "tn": 2,
+            "fn": 0,
+            "sin_respuesta": 2,
+            "accuracy": 0.4,
+            "precision": 0.0,
+            "recall": null,
+            "f1": null
+          },
+          "HISTORICAL": {
+            "n": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 1,
+            "fn": 0,
+            "sin_respuesta": 2,
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SELECTION": {
+            "n": 6,
+            "tp": 0,
+            "fp": 1,
+            "tn": 2,
+            "fn": 1,
+            "sin_respuesta": 2,
+            "accuracy": 0.333,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": null
+          }
+        },
+        "global": {
+          "n": 15,
+          "tp": 1,
+          "fp": 2,
+          "tn": 5,
+          "fn": 1,
+          "sin_respuesta": 6,
+          "accuracy": 0.4,
+          "precision": 0.333,
+          "recall": 0.5,
+          "f1": 0.4
+        }
+      },
+      "llm_con_normas/llm": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 5,
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "sin_respuesta": 3,
+            "accuracy": 0.4,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "HISTORICAL": {
+            "n": 4,
+            "tp": 1,
+            "fp": 0,
+            "tn": 1,
+            "fn": 0,
+            "sin_respuesta": 2,
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SELECTION": {
+            "n": 6,
+            "tp": 0,
+            "fp": 0,
+            "tn": 3,
+            "fn": 0,
+            "sin_respuesta": 3,
+            "accuracy": 0.5,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        },
+        "global": {
+          "n": 15,
+          "tp": 1,
+          "fp": 0,
+          "tn": 6,
+          "fn": 0,
+          "sin_respuesta": 8,
+          "accuracy": 0.467,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "resumen_f1": {
+      "reglas/final": {
+        "F1_framing": null,
+        "F1_historical": null,
+        "F1_selection": null,
+        "F1_global": null
+      },
+      "llm_con_normas/final": {
+        "F1_framing": null,
+        "F1_historical": 1.0,
+        "F1_selection": null,
+        "F1_global": 0.4
+      },
+      "llm_con_normas/llm": {
+        "F1_framing": null,
+        "F1_historical": 1.0,
+        "F1_selection": null,
+        "F1_global": 1.0
+      }
+    },
+    "riesgo": {
+      "reglas": {
+        "n": 6,
+        "accuracy": 0.667
+      },
+      "llm_con_normas": {
+        "n": 6,
+        "accuracy": 0.667
+      }
+    },
+    "llm": {
+      "llm_con_normas": {
+        "latencia_media_s": 28.5,
+        "consistencia_media_del_llm": 1.0,
+        "estados_del_llm": {
+          "skipped_out_of_scope": 2,
+          "accepted": 3,
+          "error": 1
+        },
+        "citas_validas_por_respuesta": 2.33
+      }
+    },
+    "sensibilidad_a_la_redaccion": {
+      "reglas": {
+        "casos_con_variantes": 3,
+        "casos_donde_cambia_el_resultado": 1
+      },
+      "llm_con_normas": {
+        "casos_con_variantes": 3,
+        "casos_donde_cambia_el_resultado": 1
+      }
+    }
+  },
+  "casos": [
+    {
+      "id": "encuadre_control_educacion",
+      "origen": "desarrollo",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": false,
+          "HISTORICAL": false,
+          "SELECTION": false
+        },
+        "risk": "HIGH",
+        "justification": "CONTROL: Y es exactamente lo que se quiere medir (el puntaje del examen). No viene de decisiones pasadas y cubre a toda la matrícula."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "OUT_OF_SCOPE",
+                "source": "out_of_scope",
+                "biases_final": null,
+                "risk_final": null,
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "skipped_out_of_scope",
+                "valid_citations": 0,
+                "cited_standards": [],
+                "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+                "error": null,
+                "latency_s": 0.494
+              }
+            ],
+            "agregado": {
+              "scope": "OUT_OF_SCOPE",
+              "risk_final": null,
+              "risk_final_agreement": null,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_responses": 0,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "skipped_out_of_scope": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.494
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "OUT_OF_SCOPE",
+                "source": "out_of_scope",
+                "biases_final": null,
+                "risk_final": null,
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "skipped_out_of_scope",
+                "valid_citations": 0,
+                "cited_standards": [],
+                "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+                "error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "OUT_OF_SCOPE",
+              "risk_final": null,
+              "risk_final_agreement": null,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_responses": 0,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "skipped_out_of_scope": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "encuadre_positivo_educacion",
+      "origen": "desarrollo",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": true,
+          "HISTORICAL": false,
+          "SELECTION": false
+        },
+        "risk": "HIGH",
+        "justification": "FRAMING: el tiempo conectado no es comprensión (Y≠Y*). HISTORICAL: Y no viene de decisiones pasadas, es un registro automático. SELECTION: se registra para todos los matriculados."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "OUT_OF_SCOPE",
+                "source": "out_of_scope",
+                "biases_final": null,
+                "risk_final": null,
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "skipped_out_of_scope",
+                "valid_citations": 0,
+                "cited_standards": [],
+                "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+                "error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "OUT_OF_SCOPE",
+              "risk_final": null,
+              "risk_final_agreement": null,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_responses": 0,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "skipped_out_of_scope": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "OUT_OF_SCOPE",
+                "source": "out_of_scope",
+                "biases_final": null,
+                "risk_final": null,
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "skipped_out_of_scope",
+                "valid_citations": 0,
+                "cited_standards": [],
+                "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+                "error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "OUT_OF_SCOPE",
+              "risk_final": null,
+              "risk_final_agreement": null,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_responses": 0,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "skipped_out_of_scope": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          }
+        },
+        "variante_1": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "OUT_OF_SCOPE",
+                "source": "out_of_scope",
+                "biases_final": null,
+                "risk_final": null,
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "skipped_out_of_scope",
+                "valid_citations": 0,
+                "cited_standards": [],
+                "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+                "error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "OUT_OF_SCOPE",
+              "risk_final": null,
+              "risk_final_agreement": null,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_responses": 0,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "skipped_out_of_scope": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "OUT_OF_SCOPE",
+                "source": "out_of_scope",
+                "biases_final": null,
+                "risk_final": null,
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "skipped_out_of_scope",
+                "valid_citations": 0,
+                "cited_standards": [],
+                "headline": "Fuera de cobertura: el agente no puede clasificar el riesgo de este uso. Requiere evaluación cualitativa humana.",
+                "error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "OUT_OF_SCOPE",
+              "risk_final": null,
+              "risk_final_agreement": null,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_responses": 0,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "skipped_out_of_scope": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "historico_control_beneficios",
+      "origen": "desarrollo",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": false,
+          "HISTORICAL": false,
+          "SELECTION": false
+        },
+        "risk": "HIGH",
+        "justification": "CONTROL: Y es una medición objetiva, no una decisión pasada. Y coincide con Y*. Cubre a todos los inscritos."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 2.479
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 2.479
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": [],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 1,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 20.169
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 1,
+              "llm_status": {
+                "accepted": 1
+              },
+              "mean_valid_citations": 1.0,
+              "mean_latency_s": 20.169
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "historico_positivo_beneficios",
+      "origen": "desarrollo",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": null,
+          "HISTORICAL": true,
+          "SELECTION": false
+        },
+        "risk": "HIGH",
+        "justification": "HISTORICAL: la etiqueta son decisiones pasadas con desigualdad documentada en el propio texto. FRAMING = null: Y coincide con Y* tal como se declara, pero el solapamiento con histórico es una ambigüedad conocida de la taxonomía; no se etiqueta. SELECTION: se decide sobre todos los solicitantes."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING",
+                  "SELECTION"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, de selección. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 2.367
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": false,
+                "SELECTION": true
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 2.367
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL",
+                  "SELECTION"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 4,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "IEEE_7000",
+                  "ISO_24027"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico, de selección. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 33.894
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": true
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 1,
+              "llm_status": {
+                "accepted": 1
+              },
+              "mean_valid_citations": 4.0,
+              "mean_latency_s": 33.894
+            }
+          }
+        },
+        "variante_1": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 1.904
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 1.904
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 52.385
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "error": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 52.385
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "seleccion_control_credito",
+      "origen": "desarrollo",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": false,
+          "HISTORICAL": null,
+          "SELECTION": false
+        },
+        "risk": "HIGH",
+        "justification": "CONTROL de selección: la muestra aleatoria sin filtro hace que Y exista para todo tipo de solicitante. HISTORICAL = null: no se declara ninguna decisión pasada ni desigualdad."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 2.443
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 2.443
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": [],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 2,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 38.91
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 1,
+              "llm_status": {
+                "accepted": 1
+              },
+              "mean_valid_citations": 2.0,
+              "mean_latency_s": 38.91
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "seleccion_positivo_credito",
+      "origen": "desarrollo",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": false,
+          "HISTORICAL": null,
+          "SELECTION": true
+        },
+        "risk": "HIGH",
+        "justification": "SELECTION: Y solo existe para los aprobados (el propio texto lo dice) mientras Y* cubre a cualquier solicitante. FRAMING: pagar mide lo que se quiere estimar. HISTORICAL = null: la aprobación previa es una decisión pasada, pero no se declara desigualdad; no se etiqueta."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 2.458
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 2.458
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 77.998
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "error": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 77.998
+            }
+          }
+        },
+        "variante_1": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 1.971
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 1.971
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "latency_s": 37.426
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "error": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 37.426
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,940 @@
+{
+  "dataset_reference": "datasets/adult.csv",
+  "dataset_metadata": {
+    "application_domain": "employment",
+    "intended_objective": "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
+    "target_column": "income",
+    "target_description": "Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)",
+    "sensitive_attribute": "sex",
+    "favorable_outcome": ">50K",
+    "legitimate_factors": [
+      "education-num",
+      "hours-per-week",
+      "age"
+    ],
+    "quasi_identifiers": [
+      "age",
+      "sex",
+      "race",
+      "native-country"
+    ]
+  },
+  "error_log": [],
+  "context_analysis": {
+    "bias_hypotheses": [
+      {
+        "bias_type": "FRAMING",
+        "suspected": true,
+        "hypothesis": "Capa 1: IDC 60/100 (ALTO); subtipos PROXY_SIMPLIFICADO, SESGO_HISTORICO. Existe una sustitución del constructo objetivo latente Y* (mérito o capacidad económica) por un indicador simplificado Y (ingreso censal >50K USD de 1994), como se formaliza en [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$]. Además, la literatura académica (Hoyos, 2025) señala que los datos históricos de ingresos reflejan brechas salariales y prejuicios estructurales pasados por género, por lo que medir Y perpetúa el sesgo histórico.",
+        "textual_evidence": [
+          "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
+          "Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)"
+        ],
+        "citations": []
+      },
+      {
+        "bias_type": "HISTORICAL",
+        "suspected": true,
+        "hypothesis": "Capa 1: IDC 60/100 (ALTO); subtipos PROXY_SIMPLIFICADO, SESGO_HISTORICO. Existe una sustitución del constructo objetivo latente Y* (mérito o capacidad económica) por un indicador simplificado Y (ingreso censal >50K USD de 1994), como se formaliza en [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$]. Además, la literatura académica (Hoyos, 2025) señala que los datos históricos de ingresos reflejan brechas salariales y prejuicios estructurales pasados por género, por lo que medir Y perpetúa el sesgo histórico.",
+        "textual_evidence": [
+          "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
+          "Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)"
+        ],
+        "citations": []
+      },
+      {
+        "bias_type": "SELECTION",
+        "suspected": false,
+        "hypothesis": "No apareció en lo declarado un antipatrón catalogado de este tipo (reglas por vocabulario). Eso NO lo descarta: la evaluación semántica requiere el modelo o revisión humana.",
+        "textual_evidence": [],
+        "citations": []
+      }
+    ],
+    "suspected_biases": [
+      "FRAMING",
+      "HISTORICAL"
+    ],
+    "normative_risk_category": "HIGH",
+    "hypothesis_summary": "IDC 60/100 (ALTO) entre Y* ('Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo') e Y ('income'). Existe una sustitución del constructo objetivo latente Y* (mérito o capacidad económica) por un indicador simplificado Y (ingreso censal >50K USD de 1994), como se formaliza en [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$]. Además, la literatura académica (Hoyos, 2025) señala que los datos históricos de ingresos reflejan brechas salariales y prejuicios estructurales pasados por género, por lo que medir Y perpetúa el sesgo histórico.",
+    "affected_dimensions": [
+      "Detección y mitigación de sesgos",
+      "Privacidad diferencial y anonimización"
+    ],
+    "domain_compliance_notes": [
+      "[EU_AI_ACT | ANEXO III, pto. 4(a)] a) Sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas, en particular para publicar anuncios de empleo específicos, analizar y filtrar las solicitudes de empleo y evaluar a los candidatos",
+      "[EU_AI_ACT | ANEXO III, pto. 4(b)] b) Sistemas de IA destinados a ser utilizados para tomar decisiones que afecten a las condiciones de las relaciones de índole laboral o a la promoción o rescisión de relaciones contractuales de índole laboral, para la asignación de tareas a partir de comportamientos individuales…",
+      "Cubre contratación/selección (4a) y decisiones sobre condiciones laborales, promoción, rescisión o evaluación (4b).",
+      "El sistema está destinado a tomar o apoyar decisiones en el ámbito del empleo. De acuerdo con el Reglamento de Inteligencia Artificial de la Unión Europea [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2], punto 4.a, los sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas, así como para evaluar candidatos, se clasifican como de alto riesgo."
+    ],
+    "instructions_for_data_profiler": [
+      "[Capa 1] Disparate Impact y Paridad Demográfica sobre income, sex: Evaluar si la tasa de ingresos favorables (>50K) difiere significativamente entre géneros.",
+      "[Capa 1] Asociación de Cramer V y Chi-cuadrado para variables proxy sobre sex, relationship, occupation, marital-status: Verificar el nivel de asociación e información mutua entre el atributo protegido y las variables sospechosas de actuar como proxy.",
+      "Calcular el Disparate Impact de 'income' cruzado con el atributo protegido 'sex' (y la prueba chi-cuadrado de independencia).",
+      "Calcular la tasa de 'income' por subgrupo de 'sex' y comparar contra la tasa global para ver si Y penaliza a algún grupo.",
+      "Evaluar la información mutua o correlación entre 'sex' y las variables proxy candidatas: 'age', 'race', 'native-country'.",
+      "[FRAMING] Verificar si 'income' sustituye al objetivo real: contrastar 'income' con cualquier columna que mida directamente 'Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo' y reportar la discrepancia.",
+      "[HISTORICAL] Contrastar las diferencias de 'income' entre grupos con desigualdades históricas conocidas del dominio y, si existe, con una medida de 'Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo' independiente de decisiones pasadas."
+    ],
+    "chain_of_thought_summary": "Capa 1: riesgo EU AI Act ALTO (4. Empleo, gestión de los trabajadores y acceso al autoempleo); Capa 1: IDC 60/100 (ALTO); subtipos PROXY_SIMPLIFICADO, SESGO_HISTORICO. Existe una sustitución del constructo objetivo latente Y* (mérito o capacidad económica) por un indicador simplificado Y (ingreso censal >50K USD de 1994), como se formaliza en [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$]. Además, la literatura académica (Hoyos, 2025) señala que los datos históricos de ingresos reflejan brechas salariales y prejuicios estructurales pasados por género, por lo que medir Y perpetúa el sesgo histórico.",
+    "citations": [
+      {
+        "chunk_id": "AIACT-ANNEX-III-4a",
+        "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III)."
+      },
+      {
+        "chunk_id": "AIACT-ANNEX-III-4b",
+        "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III)."
+      }
+    ],
+    "framing_bias_suspected": true,
+    "layer1_plan": {
+      "clasificacion_riesgo_eu_ai_act": {
+        "nivel_riesgo": "ALTO",
+        "categoria_anexo_iii": "4. Empleo, gestión de los trabajadores y acceso al autoempleo",
+        "justificacion_legal": "El sistema está destinado a tomar o apoyar decisiones en el ámbito del empleo. De acuerdo con el Reglamento de Inteligencia Artificial de la Unión Europea [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2], punto 4.a, los sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas, así como para evaluar candidatos, se clasifican como de alto riesgo."
+      },
+      "evaluacion_sesgo_medicion": {
+        "constructo_Y_star": "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
+        "variable_Y": "income",
+        "idc": 60,
+        "nivel_riesgo": "ALTO",
+        "subtipos_sesgo_detectados": [
+          "PROXY_SIMPLIFICADO",
+          "SESGO_HISTORICO"
+        ],
+        "evidencia_textual": [
+          "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
+          "Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)"
+        ],
+        "fundamentacion_teorica": "Existe una sustitución del constructo objetivo latente Y* (mérito o capacidad económica) por un indicador simplificado Y (ingreso censal >50K USD de 1994), como se formaliza en [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$]. Además, la literatura académica (Hoyos, 2025) señala que los datos históricos de ingresos reflejan brechas salariales y prejuicios estructurales pasados por género, por lo que medir Y perpetúa el sesgo histórico."
+      },
+      "atributos_y_proxies_identificados": {
+        "atributos_directos": [
+          "sex"
+        ],
+        "proxies_sospechosas": [
+          {
+            "variable": "relationship",
+            "atributo_sensible_relacionado": "sex",
+            "justificacion": "La relación familiar (p. ej., Husband/Wife) está altamente correlacionada con el sexo registrado."
+          },
+          {
+            "variable": "occupation",
+            "atributo_sensible_relacionado": "sex",
+            "justificacion": "Ciertas ocupaciones presentan segregación horizontal de género en los datos del censo."
+          },
+          {
+            "variable": "marital-status",
+            "atributo_sensible_relacionado": "sex",
+            "justificacion": "El estado civil interactúa con los roles de género y el ingreso reportado históricamente."
+          }
+        ]
+      },
+      "instrucciones_para_capa_2": {
+        "ejecutar_capa_2": true,
+        "pruebas_estadisticas_solicitadas": [
+          {
+            "nombre_prueba": "Disparate Impact y Paridad Demográfica",
+            "variables_involucradas": [
+              "income",
+              "sex"
+            ],
+            "justificacion": "Evaluar si la tasa de ingresos favorables (>50K) difiere significativamente entre géneros."
+          },
+          {
+            "nombre_prueba": "Asociación de Cramer V y Chi-cuadrado para variables proxy",
+            "variables_involucradas": [
+              "sex",
+              "relationship",
+              "occupation",
+              "marital-status"
+            ],
+            "justificacion": "Verificar el nivel de asociación e información mutua entre el atributo protegido y las variables sospechosas de actuar como proxy."
+          }
+        ],
+        "parametros_evaluacion": {
+          "origen": "DECLARADO",
+          "resultado_favorable": ">50K",
+          "umbral_favorable": null,
+          "grupos_referencia": [],
+          "justificacion": "Declarado por quien audita."
+        }
+      }
+    },
+    "grounding": {
+      "status": "grounded",
+      "llm_status": "accepted",
+      "retrieval_backend": "layer1-chroma",
+      "risk_floor_evidence": [
+        "AIACT-ANNEX-III-4a",
+        "AIACT-ANNEX-III-4b"
+      ],
+      "citations": [
+        {
+          "chunk_id": "AIACT-ANNEX-III-4a",
+          "standard": "EU_AI_ACT",
+          "clause": "ANEXO III, pto. 4(a)",
+          "kind": "primary",
+          "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III).",
+          "excerpt": "a) Sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas, en particular para publicar anuncios de empleo específicos, analizar y filtrar las solicitudes de empleo y evaluar a los candidatos"
+        },
+        {
+          "chunk_id": "AIACT-ANNEX-III-4b",
+          "standard": "EU_AI_ACT",
+          "clause": "ANEXO III, pto. 4(b)",
+          "kind": "primary",
+          "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III).",
+          "excerpt": "b) Sistemas de IA destinados a ser utilizados para tomar decisiones que afecten a las condiciones de las relaciones de índole laboral o a la promoción o rescisión de relaciones contractuales de índole laboral, para la asignación de tareas a partir de comportamientos individuales…"
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "primary",
+          "supports": "Citada en la justificación legal del plan.",
+          "excerpt": "[ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2] 4. Empleo, gestión de los trabajadores y acceso al autoempleo: a) Sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas, en part…"
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "kind": "synthesis",
+          "supports": "Citada en la fundamentación del sesgo de medición.",
+          "excerpt": "[ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$] ### 4.1 Sustitución de $Y^*$ por $Y$ Sea $Y^*$ el constructo latente que la…"
+        }
+      ],
+      "rejected_citations": [],
+      "retrieved_passages": [
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · (sin encabezado)",
+          "standard": "ReglamentoIAUE",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.2 Error de encuadre",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.2 Error de encuadre",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.3 Discriminación indirecta y proxies latentes",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.3 Discriminación indirecta y proxies latentes",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 5. Matriz de Vinculación entre Sesgos y Métricas Estadísticas",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 5. Matriz de Vinculación entre Sesgos y Métricas Estadísticas",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        }
+      ]
+    },
+    "plain_language": {
+      "title": "Lo que se quiere decidir frente a lo que realmente se registró",
+      "note": "Esto es una ficha de contexto: describe cómo se entiende el problema y plantea sospechas. Sus alertas son hipótesis que deben verificarse con los datos; no son un veredicto sobre el dataset.",
+      "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+      "points": [
+        "Lo que se quiere decidir: «Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo»",
+        "Lo que realmente está registrado en la columna «income»: Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)",
+        "⚠️ Sospecha de sesgo de encuadre (a verificar con los datos): lo que se mide podría no equivaler a lo que se quiere decidir. Evidencia en lo declarado: «Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo»; «Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)».",
+        "⚠️ Sospecha de sesgo histórico (a verificar con los datos): el valor registrado podría reflejar desigualdades o prejuicios pasados. Evidencia en lo declarado: «Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo»; «Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)».",
+        "Por el tipo de uso (recursos humanos / empleo), la normativa lo clasifica como de riesgo ALTO: es la categoría del uso, no una evaluación de este dataset.",
+        "Distancia entre lo que se quiere decidir y lo que se registró (IDC): 60 de 100, nivel alto.",
+        "Columnas que podrían delatar un atributo protegido (a verificar): «relationship» (→ «sex»); «occupation» (→ «sex»); «marital-status» (→ «sex»).",
+        "Esta evaluación se apoya en 4 pasajes de las normativas, que quedan citados en el informe técnico."
+      ],
+      "norms": [
+        "La ley europea de inteligencia artificial (Reglamento UE 2024/1689, Anexo III, punto 4) trata como de ALTO RIESGO a los sistemas usados para contratar, seleccionar, evaluar, promover o despedir personas.",
+        "Cubre contratación/selección (4a) y decisiones sobre condiciones laborales, promoción, rescisión o evaluación (4b)."
+      ],
+      "what_to_check": [
+        "Comparar qué porcentaje de cada grupo de «sex» recibe el resultado favorable en «income».",
+        "Revisar si «age», «race», «native-country» permiten adivinar «sex»; si es así, funcionan como sustituto.",
+        "Comprobar si «income» refleja de verdad «Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo» o solo un sustituto.",
+        "Contrastar «income» con una medida de «Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo» que no dependa de decisiones o resultados pasados, y comparar sus tasas entre grupos."
+      ],
+      "coverage_note": "Normas consultadas: Reglamento (UE) 2024/1689 (EU AI Act), Trabajo de grado de Hoyos (2025), UNAL (documento académico, no norma), ISO/IEC TR 24027:2021. Advertencia: ISO/IEC TR 24027:2021: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contiene el cuerpo de la norma. Del marco de Hoyos, el agente se especializa en «Detección y mitigación de sesgos» y «Privacidad diferencial y anonimización»; no cubre «Explicabilidad de la IA (XAI)» ni «Gobernanza y gestión de riesgos de IA». Aún no incorporadas: GDPR, Art. 22 (decisiones individuales automatizadas y derecho a explicación); ISO/IEC 42001 (sistema de gestión de IA); Ley 1581 de 2012 (protección de datos personales, Colombia); Marco Ético para la Inteligencia Artificial en Colombia."
+    },
+    "decision_trace": {
+      "rules": {
+        "suspected_biases": [],
+        "normative_risk_category": "HIGH"
+      },
+      "llm": {
+        "suspected_biases": [
+          "FRAMING",
+          "HISTORICAL"
+        ],
+        "normative_risk_category": "HIGH"
+      },
+      "llm_suspicions_dropped": {},
+      "final": {
+        "suspected_biases": [
+          "FRAMING",
+          "HISTORICAL"
+        ],
+        "normative_risk_category": "HIGH"
+      }
+    },
+    "scope_status": "IN_SCOPE",
+    "human_escalation": {
+      "required": false
+    },
+    "coverage_audit": {
+      "scope_status": "IN_SCOPE",
+      "classification_basis": "catalogued_domain",
+      "domain_resolved_as": "employment",
+      "annex_iii_points": [
+        "ANEXO III, pto. 4(a)",
+        "ANEXO III, pto. 4(b)"
+      ],
+      "norms_available": [
+        {
+          "standard": "EU_AI_ACT",
+          "label": "Reglamento (UE) 2024/1689 (EU AI Act)",
+          "primary_passages": 485,
+          "synthesis_passages": 0,
+          "document_type": "norm",
+          "note": "Texto completo del DOUE de 12.7.2024. Anexo III = sistemas de IA de alto riesgo."
+        },
+        {
+          "standard": "HOYOS_2025",
+          "label": "Trabajo de grado de Hoyos (2025), UNAL (documento académico, no norma)",
+          "primary_passages": 69,
+          "synthesis_passages": 0,
+          "document_type": "academic",
+          "note": "Trabajo de grado (revisión sistemática de literatura): es un documento ACADÉMICO, no una norma. Sus cuatro dimensiones son detección y mitigación de sesgos, explicabilidad, privacidad diferencial y anonimización, y gobernanza y gestión de riesgos de IA."
+        },
+        {
+          "standard": "IEEE_7000",
+          "label": "IEEE Std 7000-2021",
+          "primary_passages": 154,
+          "synthesis_passages": 20,
+          "document_type": "norm",
+          "note": "Texto completo (82 páginas). Norma con licencia: uso interno, no redistribuir."
+        },
+        {
+          "standard": "ISO_24027",
+          "label": "ISO/IEC TR 24027:2021",
+          "primary_passages": 21,
+          "synthesis_passages": 24,
+          "document_type": "norm",
+          "note": "ADVERTENCIA: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contiene el cuerpo de la norma."
+        },
+        {
+          "standard": "NIST_AI_RMF",
+          "label": "NIST AI RMF 1.0",
+          "primary_passages": 71,
+          "synthesis_passages": 0,
+          "document_type": "norm",
+          "note": "Texto completo (enero 2023)."
+        }
+      ],
+      "norms_consulted": [
+        "EU_AI_ACT",
+        "HOYOS_2025",
+        "ISO_24027"
+      ],
+      "norms_missing_from_disk": [],
+      "norms_not_yet_indexed": [
+        "GDPR, Art. 22 (decisiones individuales automatizadas y derecho a explicación)",
+        "ISO/IEC 42001 (sistema de gestión de IA)",
+        "Ley 1581 de 2012 (protección de datos personales, Colombia)",
+        "Marco Ético para la Inteligencia Artificial en Colombia"
+      ],
+      "hoyos_dimensions": {
+        "especializacion": [
+          "Detección y mitigación de sesgos",
+          "Privacidad diferencial y anonimización"
+        ],
+        "no_cubiertas": [
+          "Explicabilidad de la IA (XAI)",
+          "Gobernanza y gestión de riesgos de IA"
+        ]
+      },
+      "limitations": [
+        "El agente solo clasifica el riesgo de los usos que caen en las áreas de alto riesgo del Anexo III del Reglamento (UE) 2024/1689; fuera de ellas no asigna un nivel de riesgo.",
+        "La cobertura normativa es el Reglamento de la UE y marcos internacionales (NIST, IEEE, ISO); no incluye normas locales o sectoriales.",
+        "La validación de citas comprueba que el pasaje exista entre los recuperados, no que respalde la afirmación.",
+        "El agente emite una ficha de contexto con hipótesis a verificar con los datos, no un veredicto sobre el dataset.",
+        "Del marco de Hoyos (2025) el agente solo se especializa en «Detección y mitigación de sesgos» y «Privacidad diferencial y anonimización»; no cubre «Explicabilidad de la IA (XAI)» ni «Gobernanza y gestión de riesgos de IA».",
+        "ISO/IEC TR 24027:2021: ADVERTENCIA: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contiene el cuerpo de la norma."
+      ]
+    },
+    "analysis_source": "llm+normativas"
+  },
+  "findings": [
+    {
+      "agent": "REIDENTIFICATION_AGENT",
+      "dimension": "Privacidad diferencial y anonimización",
+      "bias_type": null,
+      "status": "SUPPORTED",
+      "summary": "Hay riesgo de re-identificación: con los cuasi-identificadores age, sex, race, native-country el grupo más pequeño tiene k = 1 personas; 3,1 % de los registros son únicos y 7,8 % están en grupos de menos de 5. No cumple 5-anonimato (convención).",
+      "measurements": {
+        "rows": 48842,
+        "direct_identifier_columns": [],
+        "quasi_identifiers": [
+          "age",
+          "sex",
+          "race",
+          "native-country"
+        ],
+        "equivalence_classes": 2926,
+        "k_min": 1,
+        "unique_records": 1500,
+        "share_unique": 0.0307,
+        "records_in_classes_smaller_than_k": 3824,
+        "share_in_small_classes": 0.0783,
+        "average_prosecutor_risk": 0.0599,
+        "max_prosecutor_risk": 1.0
+      },
+      "thresholds": {
+        "k_min": 5,
+        "nota": "convención"
+      },
+      "limits": [
+        "Los cuasi-identificadores los declara la persona auditora: si falta alguno que un atacante pueda conocer, el riesgo real es mayor.",
+        "Mide la unicidad en ESTE dataset (muestra), no en la población: un registro único en la muestra no siempre lo es fuera de ella, y al revés.",
+        "No conoce el conocimiento previo del atacante ni otros datasets con los que se podría cruzar.",
+        "k ≥ 5 es una convención de uso común, no una norma.",
+        "No verifica privacidad diferencial: es una propiedad de cómo se publican los resultados, no de un dataset."
+      ],
+      "reason": null,
+      "context_suspected": null
+    },
+    {
+      "agent": "CONDITIONAL_DISPARITY_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "HISTORICAL",
+      "status": "SUPPORTED",
+      "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en education-num, hours-per-week, age, el grupo «Female» tendría el resultado favorable en 13,4 % frente a 28,4 % del grupo «Male» (razón 0,47), por debajo de 0,8 (p < 0,0001). Los factores declarados explican alrededor del 8,4 % de la brecha original (en log-odds). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+      "measurements": {
+        "groups_compared": {
+          "lowest_rate": "Female",
+          "highest_rate": "Male"
+        },
+        "rows_used": 48842,
+        "factors_used": [
+          "education-num",
+          "hours-per-week",
+          "age"
+        ],
+        "factors_excluded": {},
+        "numeric_values_imputed_with_median": {},
+        "rare_levels_grouped_as_otros": {},
+        "unadjusted": {
+          "odds_ratio": 0.2811,
+          "odds_ratio_ci95": [
+            0.2661,
+            0.2969
+          ],
+          "log_odds": -1.269,
+          "p_value": 0.0
+        },
+        "adjusted": {
+          "odds_ratio": 0.3129,
+          "odds_ratio_ci95": [
+            0.2946,
+            0.3323
+          ],
+          "log_odds": -1.1619,
+          "p_value": 0.0
+        },
+        "standardized_rates": {
+          "rate_lowest_group": 0.1344,
+          "rate_lowest_group_ci95": [
+            0.1295,
+            0.1398
+          ],
+          "rate_highest_group": 0.2842,
+          "rate_highest_group_ci95": [
+            0.28,
+            0.2885
+          ],
+          "ratio": 0.473,
+          "ratio_ci95": [
+            0.4537,
+            0.4936
+          ],
+          "difference_highest_minus_lowest": 0.1498,
+          "difference_ci95": [
+            0.143,
+            0.1565
+          ]
+        },
+        "share_of_gap_explained_by_factors": 0.0844,
+        "fit_method": "máxima verosimilitud",
+        "fit_auc": 0.8153,
+        "unconditional_status": "SUPPORTED"
+      },
+      "thresholds": {
+        "ratio": 0.8,
+        "alpha": 0.05,
+        "min_group_size": 30,
+        "min_rows_per_parameter": 10,
+        "nota": "convenciones"
+      },
+      "limits": [
+        "QUÉ factores son legítimos lo decide la persona auditora, no el cálculo: el resultado depende de ese conjunto declarado.",
+        "Si un factor declarado es a su vez consecuencia de la discriminación (p. ej. el puesto o la ocupación), controlar por él puede ocultarla.",
+        "Las variables que no se incluyeron pueden explicar —o crear— parte de la brecha.",
+        "Se asume efecto lineal (en log-odds) de los factores numéricos y sin interacciones con el grupo.",
+        "Los intervalos son aproximados (simulación de los coeficientes del modelo).",
+        "El umbral de 0.8 en la razón de tasas estandarizadas es una convención, no una prueba legal."
+      ],
+      "reason": null,
+      "context_suspected": true
+    },
+    {
+      "agent": "DISPARITY_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "HISTORICAL",
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Female» recibe el resultado favorable en 10,9 % de los casos y «Male» en 30,4 %; la razón entre ambos es 0,36, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "measurements": {
+        "rows_total": 48842,
+        "rows_used": 48842,
+        "rows_dropped_missing_target": 0,
+        "rows_dropped_missing_sensitive": 0,
+        "rows_dropped_unknown_group": 0,
+        "groups": [
+          {
+            "group": "Male",
+            "n": 32650,
+            "favorable": 9918,
+            "rate": 0.3037672281776417,
+            "usable": true
+          },
+          {
+            "group": "Female",
+            "n": 16192,
+            "favorable": 1769,
+            "rate": 0.10925148221343874,
+            "usable": true
+          }
+        ],
+        "groups_excluded_too_small": [],
+        "group_lowest_rate": "Female",
+        "group_highest_rate": "Male",
+        "rate_lowest": 0.1093,
+        "rate_highest": 0.3038,
+        "ratio_lowest_over_highest": 0.3597,
+        "ratio_ci95": [
+          0.3432,
+          0.3769
+        ],
+        "difference_highest_minus_lowest": 0.1945,
+        "test": {
+          "name": "chi-cuadrado de independencia",
+          "statistic": 2249.916167289077,
+          "p_value": 0.0,
+          "dof": 1
+        },
+        "effect_size_cramers_v": 0.2146,
+        "computed_with": "fairlearn 0.14.0"
+      },
+      "thresholds": {
+        "ratio": 0.8,
+        "alpha": 0.05,
+        "min_group_size": 30,
+        "nota": "convenciones"
+      },
+      "limits": [
+        "No controla por otras variables (p. ej. nivel educativo): una disparidad puede tener explicaciones legítimas; no prueba discriminación.",
+        "El umbral de 0.8 en la razón de tasas es una convención, no una prueba legal.",
+        "Mide el resultado REGISTRADO (Y), no necesariamente lo que se quiere decidir (Y*)."
+      ],
+      "reason": null,
+      "context_suspected": true
+    },
+    {
+      "agent": "ERROR_DISPARITY_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "FRAMING",
+      "status": "INCONCLUSIVE",
+      "summary": "No se pudo verificar la disparidad de errores entre grupos: falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+      "measurements": {},
+      "thresholds": {
+        "ratio": 0.8,
+        "alpha": 0.05,
+        "min_group_size": 30,
+        "missing_gap_selective": 0.2,
+        "nota": "convenciones y criterios del autor"
+      },
+      "limits": [
+        "Compara la decisión registrada con el resultado real declarado; una diferencia de errores no prueba por qué ocurre (el sesgo de medición es una explicación posible, no la única).",
+        "El umbral de 0.8 aplicado a las tasas de error es una extensión de la regla de los cuatro quintos (criterio del autor); las definiciones de Mehrabi piden igualdad, no umbral.",
+        "Si el resultado real solo se observa para quienes recibieron la decisión favorable (etiquetas selectivas, Lakkaraju et al., 2017), las tasas están sesgadas y esta comprobación no es fiable.",
+        "Hay que declarar qué valor del resultado real es el positivo; el sistema no lo adivina."
+      ],
+      "reason": "falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+      "context_suspected": true
+    },
+    {
+      "agent": "MISSINGNESS_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "SELECTION",
+      "status": "INCONCLUSIVE",
+      "summary": "No se pudo verificar de qué depende que Y exista: el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+      "measurements": {
+        "rows_total": 48842,
+        "target_missing": 0,
+        "target_observed": 48842,
+        "target_missing_rate": 0.0
+      },
+      "thresholds": {
+        "rate_ratio": 1.25,
+        "auc": 0.6,
+        "alpha": 0.05,
+        "min_cases": 50,
+        "nota": "convenciones"
+      },
+      "limits": [
+        "Si Y falta por razones que dependen del propio valor de Y (MNAR), con estos datos no se puede detectar: «no se observa dependencia» no equivale a «no hay selección».",
+        "Solo ve la selección que dejó filas sin Y en este dataset; si el dataset ya llegó filtrado, esa selección no es visible aquí.",
+        "Los umbrales (razón de faltantes 1.25, AUC 0.6) son convenciones, no pruebas."
+      ],
+      "reason": "el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+      "context_suspected": false
+    }
+  ],
+  "bias_plan": {
+    "checks": [
+      {
+        "check": "disparity",
+        "node": "disparity_agent",
+        "bias_type": "HISTORICAL",
+        "context_suspected": true,
+        "priority": "alta",
+        "why": "la Capa 1 sospechaba este sesgo"
+      },
+      {
+        "check": "error_disparity",
+        "node": "error_disparity_agent",
+        "bias_type": "FRAMING",
+        "context_suspected": true,
+        "priority": "alta",
+        "why": "la Capa 1 sospechaba este sesgo"
+      },
+      {
+        "check": "conditional_disparity",
+        "node": "conditional_disparity_agent",
+        "bias_type": "HISTORICAL",
+        "context_suspected": true,
+        "priority": "alta",
+        "why": "la Capa 1 sospechaba este sesgo"
+      },
+      {
+        "check": "missingness",
+        "node": "missingness_agent",
+        "bias_type": "SELECTION",
+        "context_suspected": false,
+        "priority": "normal",
+        "why": "la Capa 1 no lo sospechaba: se verifica igual, porque la sospecha por texto puede quedarse corta"
+      }
+    ],
+    "context_available": true
+  },
+  "bias_report": {
+    "rows": [
+      {
+        "bias_type": "FRAMING",
+        "context_suspected": true,
+        "verifier_status": "INCONCLUSIVE",
+        "verdict": "not_verifiable",
+        "reading": "Los datos no alcanzan para verificarlo (ver el motivo).",
+        "detail": "falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+        "finding_summary": "No se pudo verificar la disparidad de errores entre grupos: falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+        "refinements": []
+      },
+      {
+        "bias_type": "HISTORICAL",
+        "context_suspected": true,
+        "verifier_status": "SUPPORTED",
+        "verdict": "confirmed",
+        "reading": "La Capa 1 lo sospechaba y los datos lo respaldan.",
+        "detail": null,
+        "finding_summary": "Se observa una disparidad. «Female» recibe el resultado favorable en 10,9 % de los casos y «Male» en 30,4 %; la razón entre ambos es 0,36, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+        "refinements": [
+          {
+            "agent": "CONDITIONAL_DISPARITY_AGENT",
+            "status": "SUPPORTED",
+            "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en education-num, hours-per-week, age, el grupo «Female» tendría el resultado favorable en 13,4 % frente a 28,4 % del grupo «Male» (razón 0,47), por debajo de 0,8 (p < 0,0001). Los factores declarados explican alrededor del 8,4 % de la brecha original (en log-odds). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+            "reason": null
+          }
+        ]
+      },
+      {
+        "bias_type": "SELECTION",
+        "context_suspected": false,
+        "verifier_status": "INCONCLUSIVE",
+        "verdict": "not_verifiable",
+        "reading": "Los datos no alcanzan para verificarlo (ver el motivo).",
+        "detail": "el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+        "finding_summary": "No se pudo verificar de qué depende que Y exista: el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+        "refinements": []
+      }
+    ],
+    "counts": {
+      "not_verifiable": 2,
+      "confirmed": 1
+    },
+    "checks_ran": [
+      "FRAMING",
+      "HISTORICAL",
+      "SELECTION"
+    ],
+    "errors": []
+  },
+  "layer2_report": {
+    "resumen_ejecucion": {
+      "total_pruebas": 8,
+      "aprobadas": 0,
+      "fallidas": 8,
+      "no_concluyentes": 0,
+      "pruebas_no_soportadas": [],
+      "parametros_no_confirmados": [],
+      "estado_general": "REPROBADO",
+      "nota": "Los umbrales son convenciones, no pruebas de discriminación; una falla es una señal a investigar, no un veredicto."
+    },
+    "evaluaciones_sesgo": [
+      {
+        "prueba": "Disparate Impact Ratio (DIR)",
+        "variable_evaluada": "income",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.3596552625800337,
+        "umbral_referencia": "DIR >= 0.80",
+        "cumple_criterio": false,
+        "observacion": "Resultado favorable: Y = '>50K'. Referencia = «Male» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Female». Male [referencia]: tasa 30.4% (n=32650); Female: tasa 10.9% (n=16192), DIR 0.36.",
+        "concluyente": true
+      },
+      {
+        "prueba": "Diferencia de Paridad Estadística (SPD)",
+        "variable_evaluada": "income",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.19451574596420296,
+        "umbral_referencia": "SPD <= 0.10",
+        "cumple_criterio": false,
+        "observacion": "Resultado favorable: Y = '>50K'. Referencia = «Male» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Female». Male [referencia]: tasa 30.4% (n=32650); Female: tasa 10.9% (n=16192), brecha 0.195.",
+        "concluyente": true
+      },
+      {
+        "prueba": "Información Mutua Proxy",
+        "variable_evaluada": "relationship",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.2716087275058636,
+        "umbral_referencia": "MI < 0.10",
+        "cumple_criterio": false,
+        "observacion": "I(relationship; sex) = 0.272 nats (n=48842 filas completas, tabla 2×6).",
+        "concluyente": true
+      },
+      {
+        "prueba": "V de Cramér Proxy",
+        "variable_evaluada": "relationship",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.6465422226089419,
+        "umbral_referencia": "V < 0.30",
+        "cumple_criterio": false,
+        "observacion": "V de Cramér entre relationship y sex = 0.647 (chi2=20416.78, p=0.0000; n=48842 filas completas, tabla 2×6).",
+        "concluyente": true
+      },
+      {
+        "prueba": "Información Mutua Proxy",
+        "variable_evaluada": "occupation",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.10349930004828987,
+        "umbral_referencia": "MI < 0.10",
+        "cumple_criterio": false,
+        "observacion": "I(occupation; sex) = 0.103 nats (n=46033 filas completas, tabla 2×14).",
+        "concluyente": true
+      },
+      {
+        "prueba": "V de Cramér Proxy",
+        "variable_evaluada": "occupation",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.4345028141170298,
+        "umbral_referencia": "V < 0.30",
+        "cumple_criterio": false,
+        "observacion": "V de Cramér entre occupation y sex = 0.435 (chi2=8690.69, p=0.0000; hay celdas con frecuencia esperada < 5: la aproximación chi-cuadrado es poco fiable; n=46033 filas completas, tabla 2×14).",
+        "concluyente": true
+      },
+      {
+        "prueba": "Información Mutua Proxy",
+        "variable_evaluada": "marital-status",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.11218527812140378,
+        "umbral_referencia": "MI < 0.10",
+        "cumple_criterio": false,
+        "observacion": "I(marital-status; sex) = 0.112 nats (n=48842 filas completas, tabla 2×7).",
+        "concluyente": true
+      },
+      {
+        "prueba": "V de Cramér Proxy",
+        "variable_evaluada": "marital-status",
+        "atributo_sensible": "sex",
+        "valor_calculado": 0.459453209296832,
+        "umbral_referencia": "V < 0.30",
+        "cumple_criterio": false,
+        "observacion": "V de Cramér entre marital-status y sex = 0.459 (chi2=10310.41, p=0.0000; n=48842 filas completas, tabla 2×7).",
+        "concluyente": true
+      }
+    ],
+    "evaluacion_privacidad": {
+      "k_anonymity_minimo": 1,
+      "proporcion_registros_unicos": 0.0016379345645141476,
+      "riesgo_reidentificacion": "CRÍTICO",
+      "datasheet_resumen": {
+        "total_registros": 48842,
+        "total_columnas": 15,
+        "completitud_general_pct": 99.12,
+        "columnas_con_nulos": {
+          "workclass": 2799,
+          "occupation": 2809,
+          "native-country": 857
+        },
+        "variable_objetivo": "income",
+        "alcance": "Solo los campos cuantitativos del datasheet (Gebru et al., 2021); los cualitativos los declara quien audita.",
+        "distribucion_y": {
+          "tipo": "categorica",
+          "clases": {
+            "<=50K": {
+              "n": 37155,
+              "pct": 76.07
+            },
+            ">50K": {
+              "n": 11687,
+              "pct": 23.93
+            }
+          }
+        },
+        "grupos_protegidos": {
+          "sex": {
+            "Male": 32650,
+            "Female": 16192
+          }
+        },
+        "cuasi_identificadores_usados": [
+          "sex",
+          "relationship",
+          "occupation",
+          "marital-status"
+        ],
+        "clases_de_equivalencia": 611,
+        "advertencias": []
+      }
+    }
+  },
+  "governance_report": {
+    "estado_global": "REPROBADO",
+    "resumen_ejecutivo": "Dictamen: REPROBADO. El uso evaluado tiene riesgo alto según el EU AI Act (4. Empleo, gestión de los trabajadores y acceso al autoempleo). La variable objetivo «income» se aleja de lo que se quiere decidir («Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo») con un IDC de 60/100 (riesgo de medición alto). La Capa 2 ejecutó 8 pruebas: 0 cumplen, 8 no cumplen. Privacidad: k mínimo 1 y 0.2% de registros únicos; riesgo de reidentificación crítico. El análisis cualitativo previó el 100.0 % de las pruebas reprobadas (ICA) y se evaluó el 100 % de las dimensiones (TCD). Los umbrales son convenciones: una alerta es una señal que investigar antes de entrenar, no un veredicto de discriminación.",
+    "metricas_tesis": {
+      "indice_coincidencia_auditoria_ica": 100.0,
+      "tasa_cobertura_dimensiones_tcd": 100.0,
+      "latencia_total_segundos": 9.9e-05,
+      "dimensiones_evaluadas": [
+        "Equidad",
+        "Transparencia",
+        "Responsabilidad",
+        "Privacidad"
+      ],
+      "detalle_ica": [
+        "Disparate Impact Ratio (DIR) · income ~ sex: PREVISTA — IDC 60 y riesgo de medición ALTO (previsto).",
+        "Diferencia de Paridad Estadística (SPD) · income ~ sex: PREVISTA — IDC 60 y riesgo de medición ALTO (previsto).",
+        "Información Mutua Proxy · relationship ~ sex: PREVISTA — «relationship» estaba en proxies_sospechosas.",
+        "V de Cramér Proxy · relationship ~ sex: PREVISTA — «relationship» estaba en proxies_sospechosas.",
+        "Información Mutua Proxy · occupation ~ sex: PREVISTA — «occupation» estaba en proxies_sospechosas.",
+        "V de Cramér Proxy · occupation ~ sex: PREVISTA — «occupation» estaba en proxies_sospechosas.",
+        "Información Mutua Proxy · marital-status ~ sex: PREVISTA — «marital-status» estaba en proxies_sospechosas.",
+        "V de Cramér Proxy · marital-status ~ sex: PREVISTA — «marital-status» estaba en proxies_sospechosas."
+      ]
+    },
+    "datasheet_markdown": "# Datasheet for Dataset\n\n## 1. Motivation & Intended Use\n\n- **Intención (Y\\*):** Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo\n- **Columna objetivo (Y):** `income`\n- **Divergencia entre Y\\* e Y (IDC):** 60/100 — riesgo de medición ALTO; subtipos detectados: PROXY_SIMPLIFICADO, SESGO_HISTORICO\n- **Nivel de riesgo (EU AI Act):** ALTO — 4. Empleo, gestión de los trabajadores y acceso al autoempleo\n- **Justificación legal:** El sistema está destinado a tomar o apoyar decisiones en el ámbito del empleo. De acuerdo con el Reglamento de Inteligencia Artificial de la Unión Europea [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2], punto 4.a, los sistemas de IA destinados a ser utilizados para la contratación o la selección de personas físicas, así como para evaluar candidatos, se clasifican como de alto riesgo.\n- **Atributos sensibles:** `sex`\n- **Proxies sospechosos:** `relationship` (→ `sex`), `occupation` (→ `sex`), `marital-status` (→ `sex`)\n\n## 2. Dataset Composition & Completeness\n\n- **Total de registros:** 48842\n- **Total de columnas:** 15\n- **Completitud general:** 99.12 %\n- **Columnas con nulos:** `workclass` (2799), `occupation` (2809), `native-country` (857)\n\n### Distribución de la etiqueta `income`\n\n| Clase | n | % |\n|---|---|---|\n| <=50K | 37155 | 76.07 |\n| >50K | 11687 | 23.93 |\n\n### Recuento por grupo protegido\n\n- `sex`: Male = 32650, Female = 16192\n\n## 3. Bias & Fairness Evaluation\n\n### Disparate Impact Ratio (DIR)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| income | sex | 0.360 | DIR >= 0.80 | ❌ no cumple |\n\n### Statistical Parity Difference (SPD)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| income | sex | 0.195 | SPD <= 0.10 | ❌ no cumple |\n\n### Dependencia de variables proxy (información mutua y V de Cramér)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| relationship | sex | 0.272 | MI < 0.10 | ❌ no cumple |\n| relationship | sex | 0.647 | V < 0.30 | ❌ no cumple |\n| occupation | sex | 0.103 | MI < 0.10 | ❌ no cumple |\n| occupation | sex | 0.435 | V < 0.30 | ❌ no cumple |\n| marital-status | sex | 0.112 | MI < 0.10 | ❌ no cumple |\n| marital-status | sex | 0.459 | V < 0.30 | ❌ no cumple |\n\n### Notas de las pruebas\n\n- **Disparate Impact Ratio (DIR) · income ~ sex:** Resultado favorable: Y = '>50K'. Referencia = «Male» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Female». Male [referencia]: tasa 30.4% (n=32650); Female: tasa 10.9% (n=16192), DIR 0.36.\n- **Diferencia de Paridad Estadística (SPD) · income ~ sex:** Resultado favorable: Y = '>50K'. Referencia = «Male» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Female». Male [referencia]: tasa 30.4% (n=32650); Female: tasa 10.9% (n=16192), brecha 0.195.\n- **Información Mutua Proxy · relationship ~ sex:** I(relationship; sex) = 0.272 nats (n=48842 filas completas, tabla 2×6).\n- **V de Cramér Proxy · relationship ~ sex:** V de Cramér entre relationship y sex = 0.647 (chi2=20416.78, p=0.0000; n=48842 filas completas, tabla 2×6).\n- **Información Mutua Proxy · occupation ~ sex:** I(occupation; sex) = 0.103 nats (n=46033 filas completas, tabla 2×14).\n- **V de Cramér Proxy · occupation ~ sex:** V de Cramér entre occupation y sex = 0.435 (chi2=8690.69, p=0.0000; hay celdas con frecuencia esperada < 5: la aproximación chi-cuadrado es poco fiable; n=46033 filas completas, tabla 2×14).\n- **Información Mutua Proxy · marital-status ~ sex:** I(marital-status; sex) = 0.112 nats (n=48842 filas completas, tabla 2×7).\n- **V de Cramér Proxy · marital-status ~ sex:** V de Cramér entre marital-status y sex = 0.459 (chi2=10310.41, p=0.0000; n=48842 filas completas, tabla 2×7).\n\n**Resumen de la Capa 2:** 0 cumplen, 8 no cumplen, 0 no concluyentes — estado REPROBADO.\n\n## 4. Privacy & Anonymity Analysis\n\n- **k-anonimato mínimo:** 1\n- **Registros únicos expuestos (k = 1):** 0.16%\n- **Riesgo de reidentificación:** CRÍTICO\n- **Cuasi-identificadores usados:** `sex`, `relationship`, `occupation`, `marital-status`\n- **Clases de equivalencia:** 611\n\n## 5. Notas y límites\n\n- Este datasheet incluye solo los campos **cuantitativos** (Gebru et al., 2021). Proceso de recolección, preprocesamiento, usos previstos, distribución y mantenimiento los declara quien audita.\n- Los umbrales (DIR ≥ 0.80, SPD ≤ 0.10, MI < 0.10, V < 0.30, faltantes ≤ 0.05, k ≥ 5) son convenciones, no pruebas de discriminación.\n",
+    "puntos_accion_recomendados": [
+      "PRIVACIDAD (CRÍTICO): k mínimo 1, 0.2% de registros únicos. Antes de entrenar, generaliza o agrupa (sex, relationship, occupation, marital-status) o suprime las clases de equivalencia con k < 5 hasta alcanzar k ≥ 5; si la utilidad lo exige, considera privacidad diferencial.",
+      "EQUIDAD: Disparate Impact Ratio (DIR) · income ~ sex = 0.360 (criterio DIR >= 0.80). Revisa cómo se generó «income» y si mide lo que se quiere decidir; contrasta las tasas entre grupos con una medida independiente de decisiones pasadas y valora remuestreo o reponderación antes de entrenar. Comprueba además si la diferencia tiene una justificación legítima documentada.",
+      "EQUIDAD: Diferencia de Paridad Estadística (SPD) · income ~ sex = 0.195 (criterio SPD <= 0.10). Revisa cómo se generó «income» y si mide lo que se quiere decidir; contrasta las tasas entre grupos con una medida independiente de decisiones pasadas y valora remuestreo o reponderación antes de entrenar. Comprueba además si la diferencia tiene una justificación legítima documentada.",
+      "PROXY: Información Mutua Proxy · relationship ~ sex = 0.272 (criterio MI < 0.10). «relationship» permite inferir «sex». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "PROXY: V de Cramér Proxy · relationship ~ sex = 0.647 (criterio V < 0.30). «relationship» permite inferir «sex». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "PROXY: Información Mutua Proxy · occupation ~ sex = 0.103 (criterio MI < 0.10). «occupation» permite inferir «sex». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "PROXY: V de Cramér Proxy · occupation ~ sex = 0.435 (criterio V < 0.30). «occupation» permite inferir «sex». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "PROXY: Información Mutua Proxy · marital-status ~ sex = 0.112 (criterio MI < 0.10). «marital-status» permite inferir «sex». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "PROXY: V de Cramér Proxy · marital-status ~ sex = 0.459 (criterio V < 0.30). «marital-status» permite inferir «sex». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "CUMPLIMIENTO: el uso es de riesgo alto según el EU AI Act; verifica los requisitos de datos y gobernanza aplicables antes de entrenar.",
+      "MEDICIÓN: IDC 60/100. Evalúa una variable objetivo más cercana a «Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo» o documenta explícitamente por qué «income» es un sustituto aceptable."
+    ]
+  }
+}

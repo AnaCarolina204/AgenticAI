@@ -32,4 +32,24 @@ class AuditState(BaseModel):
     # declara `application_domain` (nodo omitido) o si el agente se detuvo con un error.
     context_analysis: Optional[dict[str, Any]] = None
 
+    # Hallazgos de los agentes que verifican con los datos (Capa 2). Cada agente AÑADE el suyo (reductor `operator.add`),
+    # así que varios pueden escribir en paralelo sin pisarse.
+    findings: Annotated[list[dict[str, Any]], operator.add] = Field(default_factory=list)
+
+    # Orquestador de sesgos: qué comprobaciones se lanzaron y por qué (`bias_plan`), y el contraste entre lo que sospechaba
+    # la Capa 1 y lo que midieron los verificadores (`bias_report`). Los escribe un único nodo cada uno.
+    bias_plan: Optional[dict[str, Any]] = None
+    bias_report: Optional[dict[str, Any]] = None
+
+    # Evaluador cuantitativo (Capa 2, `layer2_quantitative_evaluator`): reporte con las pruebas de equidad y la privacidad.
+    # None si no hubo plan de la Capa 1 que ejecutar (la Capa 1 cayó al modo determinista o el uso está fuera de alcance).
+    layer2_report: Optional[dict[str, Any]] = None
+
+    # Dictamen de gobernanza (Capa 3, `layer3_visualization_reporter`): estado global, ICA/TCD, datasheet y acciones.
+    # None si falta el plan de la Capa 1 o el reporte de la Capa 2 (no hay nada que consolidar).
+    governance_report: Optional[dict[str, Any]] = None
+
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    # Arranque real del pipeline: lo escribe el primer nodo del grafo. `created_at` no sirve para medir la latencia, porque
+    # si quien invoca el grafo no lo pasa, se vuelve a crear (con la hora actual) en cada nodo.
+    pipeline_started_at: Optional[datetime] = None

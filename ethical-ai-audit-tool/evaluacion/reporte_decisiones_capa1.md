@@ -51,7 +51,7 @@ los valores**.
    **histórico** (Y refleja decisiones o desigualdades pasadas) y **de selección** (Y solo se observa en quien fue
    seleccionado). Los que requieren datos (representación/muestreo, agregación, evaluación) quedan para capas
    siguientes y se declaran fuera de alcance. Medición y bucles de retroalimentación: trabajo futuro.
-   *Nota:* «sesgo de encuadre» no es un término de la ISO 24027; proviene de Selbst et al. (2019, «framing trap»).
+   *Nota:* «sesgo de encuadre» no es un término de la ISO 24027. **Corrección (2026-10-16):** leído Selbst et al. (2019), su «framing trap» (no modelar todo el sistema sobre el que se aplica el criterio) NO es lo que aquí se llama encuadre; lo que aquí se mide corresponde al *measurement bias* (proxy de un constructo) de Suresh y Guttag (2021, §3.3).
 5. **Evaluación como estudio de ablación:** (A) solo reglas, (B) LLM sin normativas, (C) LLM con RAG; se registra
    tanto el resultado final (reglas + LLM) como el juicio del LLM *antes* de fusionarlo, porque el LLM no puede
    quitar lo que detectan las reglas (OR) y el resultado final no aísla su aporte. N=5 repeticiones, variantes de

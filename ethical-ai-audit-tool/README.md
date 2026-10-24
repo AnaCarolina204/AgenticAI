@@ -16,7 +16,14 @@ python -m ethical_audit.cli profile datos.csv -o contexto.json
 
 # 2) Completa los campos null, revisa lo propuesto y ejecuta el agente
 python -m ethical_audit.cli context datos.csv --spec contexto.json --markdown contexto.md
+
+# 3) Capa 1 + verificación de sesgos con los datos (Capa 2: disparidad, disparidad condicionada, faltantes)
+python -m ethical_audit.cli audit datos.csv --spec contexto.json --technical -o auditoria.json
 ```
+
+Para la verificación con los datos, el JSON admite además `favorable_outcome` (qué valor de Y es el favorable; no se
+adivina) y, opcionalmente, `legitimate_factors` (columnas que explican legítimamente una diferencia; las declara quien
+audita). Sin ellos, esas comprobaciones responden «no concluyente» y dicen qué falta.
 
 Ejemplo incluido: `datasets/credit_scoring_sample_v1.csv` + `datasets/credit_scoring_sample_v1.context.json`.
 
@@ -117,47 +124,105 @@ resultado esperado en `_esperado`; los tests (`tests/test_casos_de_prueba.py`) l
 | `credito_pago_observado` | **control**: capacidad de pago → pago observado en muestra aleatoria | IN_SCOPE · alto · **sin** sesgo de encuadre |
 | `recomendador_contenido` | recomendar lo que interesa → clic | **OUT_OF_SCOPE** · sin riesgo · revisión humana |
 
-## Cómo decide: basado en las normativas (RAG)
+## Cómo decide: Capa 1 con RAG (`ethical_audit/layer1_context_agent.py`)
 
-El agente **decide sobre pasajes recuperados de las normativas**, no sobre conocimiento previo.
+El juicio semántico lo emite la **Capa 1**: recupera fragmentos de la base de conocimiento y devuelve un plan
+(`OutputLayer1AuditPlan`) con la clasificación de riesgo del EU AI Act, el **IDC** (Índice de Divergencia del
+Constructo, 0-100) entre Y\* e Y, los subtipos de sesgo, los atributos y proxies, y las pruebas que pide a la Capa 2.
+`context/analyzer.py` lo traduce a la ficha de contexto (las tres hipótesis de sesgo) y **aplica las garantías en
+código**, sin depender del LLM:
 
-- **Piso de riesgo respaldado por la norma.** Cada dominio apunta al apartado exacto del Anexo III del
-  Reglamento (ej. crédito → pto. 5(b)); el texto se cita. El Reglamento no tiene nivel CRITICAL: el piso
-  normativo máximo es HIGH, y solo el LLM, citando un pasaje, puede subirlo.
-- **El LLM debe citar.** Recibe los pasajes recuperados (Reglamento UE, ISO 24027, IEEE 7000, NIST) con su id
-  y está obligado a citarlos. Una respuesta **sin citas válidas se rechaza** y se conserva el resultado
-  determinista. Puede subir el riesgo, nunca bajarlo, ni "des-detectar" un antipatrón catalogado.
-- **Trazabilidad.** `grounding` indica `status` (`grounded` / `partial` / `ungrounded`), `llm_status`, el
-  backend de recuperación, las citas verificadas (con extracto) y los pasajes recuperados. La validación
-  comprueba que la cita exista entre los pasajes entregados; no verifica que respalde la afirmación.
-- **Sin LLM** (`GOOGLE_API_KEY` vacía) funciona igual con el análisis determinista.
+- **Piso de riesgo respaldado por la norma.** Cada dominio apunta al apartado exacto del Anexo III (ej. crédito →
+  pto. 5(b)); el texto se cita. El LLM puede subir el riesgo, nunca bajarlo; `NO_DETERMINABLE` no lo mueve.
+- **Jerarquía del conocimiento.** Una consulta por nivel: 1) *ley* (Reglamento UE), 2) *estándares* (NIST, ISO 24027,
+  IEEE 7000), 3) *soporte académico* (Hoyos 2025; **nunca se cita como norma**). Así la ley siempre llega al prompt.
+- **Citas verificadas.** El plan cita `[archivo · sección]`; cada cita debe corresponder a un fragmento realmente
+  entregado, y el riesgo exige citar el Reglamento. Si no, se pide una corrección (1 reintento) y, si persiste, el
+  plan se rechaza y se conserva el resultado determinista. (Se comprueba que la cita exista, no que respalde la afirmación.)
+- **Evidencia textual literal.** Una sospecha de sesgo del LLM solo cuenta si cita fragmentos *literales* de lo
+  declarado; si no, se descarta y queda en `decision_trace.llm_suspicions_dropped`. Las reglas por vocabulario nunca se "des-detectan".
+- **Alcance.** Fuera de las 13 áreas del Anexo III la ficha es neutra (`OUT_OF_SCOPE`), con escalado humano y sin llamar al LLM.
+- **Trazabilidad.** `grounding` (estado, citas con extracto, fragmentos recuperados), `decision_trace` (qué decidió cada
+  componente) y `layer1_plan` (el plan completo, con `instrucciones_para_capa_2`).
+- **Degradación.** Sin `GOOGLE_API_KEY`, con el índice sin construir, con cuota agotada o si el plan es incoherente, la
+  ficha sale del análisis determinista y lo dice (`grounding.llm_status` / `llm_error`).
 
 ### Flujo
 
 ```
-START -> context_agent -> END
+START -> context_agent -> ...
 
-context_agent: valida las variables -> recupera pasajes (4 facetas: riesgo del dominio / encuadre /
-valores->requisitos / gestión de riesgo) -> piso determinista citado -> (opcional) LLM con citas
-obligatorias -> fusión (el LLM nunca baja el riesgo) -> plain_language
+context_agent: valida las variables -> alcance (Anexo III) -> piso determinista citado
+   -> Capa 1: RAG (ley / estándares / académico) -> plan estructurado (Gemini) -> validación de coherencia, citas y evidencia
+   -> fusión (el LLM nunca baja el riesgo) -> plain_language
 ```
+
+Las pruebas que pide la Capa 1 (`instrucciones_para_capa_2`) quedan en la ficha y se muestran en las instrucciones
+para el perfilador; **la Capa 2 aún no las ejecuta automáticamente** (sus verificadores siguen planificándose con las tres hipótesis).
+
+## Capa 2 cuantitativa (`ethical_audit/layer2_quantitative_evaluator.py`)
+
+Ejecuta con los datos el plan de la Capa 1, **sin LLM** (determinista: el mismo DataFrame y el mismo plan dan siempre el mismo
+reporte). Devuelve un `ReporteCapa2Cuantitativo` (Pydantic, `extra="forbid"`) que queda en `AuditState.layer2_report`.
+
+| Prueba | Criterio (convención) |
+|---|---|
+| Disparate Impact Ratio (DIR) | `P(Y=1\|grupo) / P(Y=1\|referencia) >= 0.80` |
+| Diferencia de paridad estadística (SPD) | `\|P(Y=1\|grupo) - P(Y=1\|referencia)\| <= 0.10` |
+| Información mutua proxy-atributo | `I(X; A) < 0.10` nats |
+| V de Cramér proxy-atributo | `V < 0.30` (Cohen; la especificación no fija umbral) |
+| Disparidad de faltantes en Y | `\|P(nulo\|grupo) - P(nulo\|referencia)\| <= 0.05` |
+| k-anonimato (atributos sensibles + proxies) | k=1 CRÍTICO; k<5 ALTO; k<10 MEDIO; si no, BAJO; sin cuasi-identificadores: `NO_EVALUABLE` |
+
+- **Grupo de referencia:** el declarado; si no, el de **mayor tasa favorable** (el de menor tasa de nulos en faltantes) entre los
+  grupos con n ≥ 30. La moda enmascara la disparidad cuando el grupo más frecuente es el desfavorecido.
+- **Qué es «favorable»:** `Y=1` solo se asume en columnas 0/1 o True/False. Para otra `Y` se declara `favorable_outcome` o
+  `favorable_threshold` (y, si se quiere, `reference_groups`) en el metadato. La Capa 1 los copia al plan **por código** con origen
+  `DECLARADO`. Si no se declaran, el LLM puede *proponerlos* (`PROPUESTO_POR_LLM`, con justificación): la Capa 2 los usa, los marca en cada
+  observación, los lista en `parametros_no_confirmados` y el estado general **no puede ser APROBADO**. Sin definición, DIR y SPD son
+  **no concluyentes** (`concluyente=false`, `valor_calculado=null`): ni aprueban ni reprueban.
+- **Estado general:** `REPROBADO` (alguna falla) · `INCOMPLETO` (algo no concluyente, no soportado o no confirmado) · `APROBADO` · `SIN_PRUEBAS`.
+- Los nombres de prueba de la Capa 1 son texto libre: se traducen por palabras clave; lo que no se reconoce va a `pruebas_no_soportadas`.
+- **En el grafo** es el nodo `quantitative_evaluator` (en paralelo con los verificadores existentes, que siguen corriendo). Solo se ejecuta si la
+  Capa 1 produjo un plan; si cayó al modo determinista o el uso está fuera de alcance, se omite.
+- La ficha técnica (datasheet, Gebru et al. 2021) incluye solo los campos **cuantitativos**; los cualitativos los declara quien audita.
+
+## Capa 3: dictamen de gobernanza (`ethical_audit/layer3_visualization_reporter.py`)
+
+Consolida `layer1_plan` + `layer2_report` + la latencia del pipeline en un `DictamenFinalGobernanza` (determinista, sin LLM, sin fechas
+en el documento): estado global, resumen ejecutivo, métricas de la tesis, *Datasheet for Datasets* en Markdown y acciones recomendadas.
+Exporta con `exportar_json` y `exportar_datasheet_markdown`. Ejemplo: `python -m ethical_audit.layer3_visualization_reporter`.
+
+- **ICA** (Índice de Coincidencia de Auditoría) = pruebas *concluyentes* reprobadas que la Capa 1 había previsto / reprobadas × 100 (100 si no hay).
+  Previsión: DIR/SPD si IDC ≥ 50 o riesgo de medición ≠ BAJO; proxies si la columna estaba en `proxies_sospechosas`; faltantes si se detectó
+  `MEDICION_DIFERENCIAL` o `RUI_ETIQUETA`. Una prueba no concluyente **no** es una reprobación (la Capa 2 le pone `cumple_criterio=false`).
+- **TCD** (Tasa de Cobertura de Dimensiones) = dimensiones *realmente evaluadas* / 4 × 100: Equidad (≥1 prueba concluyente), Privacidad (k-anonimato evaluado),
+  Transparencia (Y\*, Y y fundamentación definidos) y Responsabilidad (clasificación legal determinada + pruebas instruidas).
+- **Estado global:** el más grave entre la Capa 2 (REPROBADO / INCOMPLETO / SIN_PRUEBAS), la privacidad (CRÍTICO → REPROBADO; ALTO o no evaluable → alertas) y la
+  clasificación legal (NO_DETERMINABLE → alertas). Nunca es APROBADO con k = 1.
+- **En el grafo** es el nodo `governance_reporter`, el último: espera a las tres ramas paralelas (verificadores de sesgo, privacidad y
+  evaluador cuantitativo) y escribe `AuditState.governance_report`. La latencia es el tiempo desde que se creó el estado (`created_at`,
+  al arrancar `invoke`) hasta que el nodo empieza. Se omite si falta el plan de la Capa 1 o el `layer2_report` (Capa 1 en modo determinista).
+- Esas cuatro dimensiones (Equidad, Transparencia, Responsabilidad, Privacidad) **no equivalen** a las dos de Hoyos en las que se especializa el agente de contexto
+  (ver «Especialización»): el `coverage_audit` sigue declarando que XAI y gobernanza no están cubiertas.
 
 ## Base de conocimiento (`base_de_conocimiento/`)
 
 Normativas en `normativas/` (PDF) y su texto limpio en `texto_limpio/` (Markdown con encabezados por
 artículo/anexo). `python scripts/clean_normativas.py` regenera el texto limpio (requiere `pdftotext`).
 
-- **Recuperación:** ChromaDB con embeddings de Gemini (`gemini-embedding-001`, búsqueda semántica
-  multilingüe). Sin clave, sin índice completo o si falla, usa TF-IDF local (determinista);
-  `NORMS_RETRIEVER=tfidf` lo fuerza. Un índice parcial nunca se usa.
-- **Indexar** (el nivel gratuito de Gemini limita los embeddings, así que es reanudable y **incremental**: cada
-  pasaje guarda la huella de su texto y solo se reindexa lo nuevo o modificado):
-  `python -m ethical_audit.knowledge.build_index`. El índice vive en `base_de_conocimiento/.chroma/`.
-- **Fuente académica:** el trabajo de grado de Hoyos (2025) se indexa como *documento académico*
-  (`kind: academic`): el LLM lo recibe rotulado como literatura que respalda criterios, **nunca como norma**.
-- **Normas con licencia** (IEEE 7000, ISO/IEC TR 24027) y sus síntesis (`IEEE_7000_2021.md`,
-  `ISO_24027_Sintesis.md`): se usan si están en disco, pero **no están en el repositorio** (`.gitignore`).
-  Sin ellas el agente cita solo el Reglamento y el NIST, sin avisar.
+- **Capa 1 (RAG):** `ReglamentoIAUE.md`, `NIST.AI.100-1.md`, `ISO_24027_Sintesis.md`, `IEEE_7000_2021.md` y
+  `HOYOS_2025.md` se trocean (encabezados + 600 caracteres con solape de 100) en ~2 200 fragmentos, con embeddings de
+  Gemini (`gemini-embedding-001`) en ChromaDB (`./vector_db`, ignorado por git).
+- **Construir el índice:** `python -m ethical_audit.layer1_context_agent --indexar`. El nivel gratuito de Gemini limita
+  los embeddings a 100 por minuto **y 1 000 por día**, así que la primera vez puede tardar varios días: es
+  **reanudable** (cada lote queda guardado; si se agota la cuota se detiene con un aviso y la siguiente ejecución
+  continúa). El flujo normal de auditoría **nunca indexa**: abre el índice en solo lectura y, si falta algo, degrada.
+- **Ejemplo (becas):** `python -m ethical_audit.layer1_context_agent` (necesita el índice completo y `GOOGLE_API_KEY`).
+- **Fuente académica:** el trabajo de grado de Hoyos (2025) se rotula como literatura que respalda criterios, **nunca como norma**.
+- **Normas con licencia** (IEEE 7000, ISO/IEC TR 24027) y sus síntesis: se usan si están en disco, pero **no están
+  en el repositorio** (`.gitignore`). Sin ellas el agente cita solo lo que haya.
+- El índice anterior (`.chroma/`, `ethical_audit/knowledge/`) lo sigue usando la propuesta de variable objetivo (`target/`).
 
 ## Instalación y pruebas
 
@@ -173,11 +238,29 @@ python -m pytest -q
 ```
 ethical_audit/
 ├── agents/context_agent.py     # el nodo; valida variables y columnas
-├── context/                    # analyzer, scope (alcance), grounding (RAG), knowledge_base (áreas y antipatrones), prompt, render
-├── knowledge/                  # troceo, recuperador (Chroma / TF-IDF), build_index, coverage (qué normas hay)
+├── layer1_context_agent.py     # Capa 1: esquemas, RAG (ChromaDB + Gemini) y agente con salida estructurada
+├── context/                    # analyzer (garantías y fusión), layer1_bridge, scope (alcance), grounding (piso del Anexo III), knowledge_base, render
+├── knowledge/                  # índice anterior (lo usa target/), coverage (qué normas hay)
 ├── profiling/                  # perfilador de datasets
 ├── ontology/                   # RiskLevel, AuditState
 ├── llm/client.py               # cliente Gemini (opcional)
 ├── graph/build_graph.py        # START -> context_agent -> END
 └── cli.py                      # profile / context
 ```
+
+
+## Interfaz web (React)
+
+Interfaz local para declarar el contexto (por chat o con formulario), ejecutar la auditoría y ver el informe con la procedencia de cada umbral.
+
+```bash
+# 1. Construir la interfaz (una vez; requiere Node 18+)
+cd web && npm install && npm run build && cd ..
+
+# 2. Levantar la API y la interfaz en http://127.0.0.1:8000
+venv/bin/python -m uvicorn ethical_audit.api.app:app --port 8000
+```
+
+- Con `GOOGLE_API_KEY` en `.env` el chat con el asistente está activo; sin ella se declara con el formulario y la auditoría corre igual.
+- Para desarrollar la interfaz con recarga en caliente: levantar la API como arriba y, en otra terminal, `cd web && npm run dev` (http://localhost:5173, reenvía `/api` al puerto 8000).
+- Las conversaciones y auditorías se guardan en `auditorias/` (ignorada por git).

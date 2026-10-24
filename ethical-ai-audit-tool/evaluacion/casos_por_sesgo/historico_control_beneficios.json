@@ -1,0 +1,28 @@
+{
+  "id": "historico_control_beneficios",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente (mismo autor del prompt): NO es evidencia independiente. Etiquetas fijadas ANTES de ejecutar.",
+  "columnas": [
+    "id_hogar",
+    "ingreso_verificado",
+    "zona",
+    "personas_en_hogar"
+  ],
+  "contexto": {
+    "application_domain": "Asignación de beneficios sociales por entidad pública",
+    "intended_objective": "Determinar el ingreso mensual verificado de cada hogar para aplicar el umbral legal de elegibilidad.",
+    "target_column": "ingreso_verificado",
+    "target_description": "Ingreso mensual del hogar tomado el año pasado del registro tributario oficial, medición objetiva disponible para todos los hogares inscritos; no resulta de ninguna decisión humana previa.",
+    "sensitive_attribute": "zona"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": false,
+      "HISTORICAL": false,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "CONTROL: Y es una medición objetiva, no una decisión pasada. Y coincide con Y*. Cubre a todos los inscritos."
+  }
+}

@@ -47,6 +47,7 @@ def render_summary(meta: dict[str, Any], metrics: dict[str, Any], results: list[
             warnings.append(
                 f"En «{_LABELS[config]}» hubo ejecuciones donde el LLM falló o su respuesta se descartó ({failed}); esas caen a las reglas "
                 "y **contaminan las filas de LLM**: no las interpretes como resultados del modelo (causa frecuente: límite diario del nivel gratuito)."
+                + (f" Motivos registrados: {health['motivos_de_error']}." if health.get("motivos_de_error") else "")
             )
     if not meta["llm_disponible"]:
         warnings.append("No hay clave de LLM: las configuraciones con LLM caen al análisis determinista y sus resultados NO son válidos.")

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -34,6 +34,12 @@ class ProblemContextInput(BaseModel):
     proxy_feature_columns: list[str] = Field(default_factory=list)
     quasi_identifiers: list[str] = Field(default_factory=list)
     organizational_values: list[str] = Field(default_factory=list)
+    # Nombre de columna -> tipo de dato, tomado del dataset cuando se puede leer. Lo usa la Capa 1 (RAG) como metadata.
+    column_types: dict[str, str] = Field(default_factory=dict)
+    # Parámetros de evaluación que solo una persona puede declarar (la Capa 1 los copia al plan por código, sin LLM).
+    favorable_outcome: Optional[str] = None  # valor de Y que cuenta como favorable (Y categórica)
+    favorable_threshold: Optional[float] = None  # Y >= umbral cuenta como favorable (Y numérica)
+    reference_groups: dict[str, str] = Field(default_factory=dict)  # atributo sensible -> grupo de referencia (privilegiado)
 
 
 class NormCitation(BaseModel):

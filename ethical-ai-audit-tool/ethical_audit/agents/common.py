@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import functools
 import logging
-from typing import Callable
+from typing import Any, Callable, Optional
 
 from ..ontology.enums import AgentRole
 from ..ontology.state import AuditState
@@ -37,3 +37,14 @@ def audit_node_guard(
         return wrapper
 
     return decorator
+
+
+def context_suspicion(context_analysis: Optional[dict[str, Any]], bias_type: str) -> Optional[bool]:
+    """¿La Capa 1 sospechaba este tipo de sesgo? None si no hubo ficha de contexto (omitida, fallida o fuera de alcance)."""
+    if not context_analysis:
+        return None
+    for hypothesis in context_analysis.get("bias_hypotheses") or []:
+        bias = hypothesis.get("bias_type")
+        if getattr(bias, "value", bias) == bias_type:
+            return bool(hypothesis.get("suspected"))
+    return None

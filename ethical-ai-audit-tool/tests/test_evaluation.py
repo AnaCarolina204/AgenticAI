@@ -12,6 +12,7 @@ from ethical_audit.evaluation.cases import load_case
 from ethical_audit.evaluation.metrics import binary_report, cohen_kappa, majority
 from ethical_audit.evaluation.runner import compute_metrics, evaluate_case
 from ethical_audit.ontology.enums import RiskLevel
+from tests.fakes_layer1 import FakeAgent, make_plan
 
 
 # --- Métricas -----------------------------------------------------------------------------------------------
@@ -88,62 +89,30 @@ def _inputs() -> ProblemContextInput:
     )
 
 
-class _Retriever:
-    backend = "stub"
-
-    def __init__(self):
-        self.calls = 0
-
-    def retrieve(self, query, k=4, standards=None):
-        self.calls += 1
-        return []
-
-
-def _llm_answer(framing: bool, cited: list[str]) -> MagicMock:
-    evidence = ["Decisión histórica de aprobación"] if framing else []
-    result = ProblemContextAnalysis(
-        bias_hypotheses=[
-            BiasHypothesis(
-                bias_type=bias, suspected=(bias == BiasType.FRAMING and framing), hypothesis="x",
-                textual_evidence=evidence if bias == BiasType.FRAMING else [],
-                citations=[NormCitation(chunk_id=c, supports="s") for c in cited] if bias == BiasType.FRAMING else [],
-            )
-            for bias in BiasType
-        ],
-        normative_risk_category=RiskLevel.HIGH, hypothesis_summary="x", affected_dimensions=["Detección y mitigación de sesgos"],
-        domain_compliance_notes=[], instructions_for_data_profiler=[], chain_of_thought_summary="x",
-        citations=[NormCitation(chunk_id=c, supports="s") for c in cited],
-    )
-    structured = MagicMock()
-    structured.invoke.return_value = result
-    llm = MagicMock()
-    llm.with_structured_output.return_value = structured
-    return llm
-
-
 def test_use_llm_false_never_calls_the_llm_even_when_a_key_exists(monkeypatch):
     monkeypatch.setenv("GOOGLE_API_KEY", "fake")
-    with patch("ethical_audit.context.analyzer.get_llm", side_effect=AssertionError("no debe llamarse")):
-        analysis, source = analyze_problem_context(_inputs(), _Retriever(), use_llm=False)
+    with patch("ethical_audit.context.analyzer.ContextAgentLayer1", side_effect=AssertionError("no debe construirse")):
+        analysis, source = analyze_problem_context(_inputs(), use_llm=False)
 
     assert source == "deterministic_baseline" and analysis["decision_trace"]["llm"] is None
 
 
-def test_use_norms_false_does_not_retrieve_and_accepts_an_uncited_answer(monkeypatch):
+def test_use_norms_false_builds_the_agent_without_rag_and_accepts_an_uncited_answer(monkeypatch):
     monkeypatch.setenv("GOOGLE_API_KEY", "fake")
-    retriever = _Retriever()
+    agent = FakeAgent(make_plan(), citas=[])
 
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm_answer(False, [])):
-        analysis, source = analyze_problem_context(_inputs(), retriever, use_llm=True, use_norms=False, require_citations=False)
+    with patch("ethical_audit.context.analyzer.ContextAgentLayer1", return_value=agent) as build:
+        analysis, source = analyze_problem_context(_inputs(), use_llm=True, use_norms=False, require_citations=False)
 
-    assert retriever.calls == 0 and source == "llm+normativas"
-    assert analysis["grounding"]["llm_status"] == "accepted"
+    build.assert_called_once_with(usar_rag=False)
+    assert source == "llm+normativas" and analysis["grounding"]["llm_status"] == "accepted"
+    assert analysis["grounding"]["retrieval_backend"] == "none"
 
 
 def test_with_norms_an_uncited_answer_is_still_rejected(monkeypatch):
     monkeypatch.setenv("GOOGLE_API_KEY", "fake")
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm_answer(False, [])):
-        analysis, source = analyze_problem_context(_inputs(), _Retriever())
+
+    analysis, source = analyze_problem_context(_inputs(), agent=FakeAgent(make_plan(), citas=[]))
 
     assert source == "deterministic_baseline" and analysis["grounding"]["llm_status"] == "rejected_no_valid_citations"
 
@@ -152,8 +121,7 @@ def test_decision_trace_separates_what_the_rules_and_the_llm_decided(monkeypatch
     monkeypatch.setenv("GOOGLE_API_KEY", "fake")
     # Las reglas detectan el antipatrón («aprobación» como etiqueta: encuadre e histórico); el LLM dice que NO hay sesgo:
     # el resultado final conserva lo de las reglas (el LLM no lo quita).
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm_answer(False, [])):
-        analysis, _ = analyze_problem_context(_inputs(), _Retriever(), use_llm=True, use_norms=False, require_citations=False)
+    analysis, _ = analyze_problem_context(_inputs(), use_llm=True, use_norms=False, require_citations=False, agent=FakeAgent(make_plan(), citas=[]))
 
     trace = analysis["decision_trace"]
     assert trace["rules"]["suspected_biases"] == ["FRAMING", "HISTORICAL"]
@@ -193,7 +161,7 @@ def test_harness_end_to_end_with_rules_only_measures_scope_framing_and_wording_s
         assert errors == []
         cases.append(case)
 
-    results = [evaluate_case(c, ["reglas"], 5, None) for c in cases]
+    results = [evaluate_case(c, ["reglas"], 5) for c in cases]
     metrics = compute_metrics(results, cases, ["reglas"])
 
     assert metrics["alcance"]["accuracy"] == 1.0
@@ -236,3 +204,27 @@ def test_summary_warns_when_llm_runs_failed_and_fell_back_to_the_rules():
     summary = render_summary(meta, metrics, [], {})
 
     assert "contaminan las filas de LLM" in summary and "'error': 4" in summary
+
+
+def test_llm_failure_reason_is_recorded_and_reported(monkeypatch):
+    from ethical_audit.evaluation.report import render_summary
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "fake")
+    analysis, _ = analyze_problem_context(_inputs(), agent=FakeAgent(error=RuntimeError("503 UNAVAILABLE: el modelo está saturado")))
+
+    assert analysis["grounding"]["llm_status"] == "error"
+    assert analysis["grounding"]["llm_error"] == "RuntimeError"
+    assert "RuntimeError: 503 UNAVAILABLE" in analysis["grounding"]["llm_error_detail"]
+
+    from ethical_audit.evaluation.runner import _summarize_run
+    assert "503 UNAVAILABLE" in _summarize_run(analysis, "deterministic_baseline")["llm_error"]
+
+    meta = {"fecha": "x", "git_commit": "abc", "git_cambios_sin_commitear": False, "llm_disponible": True, "modelo_llm": "m",
+            "temperatura_llm": 0.0, "recuperador": "r", "repeticiones_llm": 1, "configuraciones": ["llm_con_normas"], "casos": 1, "corpus": []}
+    metrics = {
+        "alcance": {"n": 0, "accuracy": None, "errores": []}, "sesgos": {}, "resumen_f1": {}, "riesgo": {},
+        "llm": {"llm_con_normas": {"consistencia_media_del_llm": None, "estados_del_llm": {"error": 1}, "motivos_de_error": {"RuntimeError: 503": 1},
+                                   "citas_validas_por_respuesta": None, "latencia_media_s": 1.0}},
+        "sensibilidad_a_la_redaccion": {"llm_con_normas": {"casos_con_variantes": 0, "casos_donde_cambia_el_resultado": 0}},
+    }
+    assert "Motivos registrados: {'RuntimeError: 503': 1}" in render_summary(meta, metrics, [], {})

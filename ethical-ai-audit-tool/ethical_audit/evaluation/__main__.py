@@ -14,7 +14,6 @@ import warnings
 from datetime import datetime
 from pathlib import Path
 
-from ..knowledge.retriever import get_retriever
 from .cases import load_cases
 from .report import render_summary
 from .runner import CONFIGS, compute_metrics, evaluate_case, run_metadata
@@ -49,11 +48,10 @@ def main(argv: list[str] | None = None) -> int:
         print("No hay casos válidos que evaluar.", file=sys.stderr)
         return 2
 
-    retriever = get_retriever()
     results = []
     for i, case in enumerate(cases, start=1):
         print(f"[{i}/{len(cases)}] {case.case_id}", flush=True)
-        results.append(evaluate_case(case, configs, args.repeticiones, retriever))
+        results.append(evaluate_case(case, configs, args.repeticiones))
 
     meta = run_metadata(args.repeticiones, configs, len(cases))
     metrics = compute_metrics(results, cases, configs)

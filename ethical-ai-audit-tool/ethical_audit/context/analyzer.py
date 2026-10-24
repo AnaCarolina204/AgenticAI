@@ -1,11 +1,15 @@
-"""Análisis de contexto basado en normativas: piso determinista + refinamiento opcional con LLM.
+"""Análisis de contexto basado en normativas: piso determinista + juicio de la Capa 1 (RAG + Gemini).
 
-El agente decide SOBRE pasajes recuperados de las normativas indexadas (`grounding.py`):
+Las garantías no dependen del LLM:
 - El piso de riesgo del dominio se respalda con el texto exacto del Anexo III del Reglamento (UE)
-  2024/1689 y se cita. No depende de ningún LLM.
-- Con LLM (Gemini), el modelo recibe esos pasajes y DEBE citarlos. Una respuesta sin citas válidas
-  (ids que no están entre los pasajes entregados) se RECHAZA y se conserva el resultado determinista.
-- El LLM puede subir el riesgo, nunca bajarlo, ni "des-detectar" un antipatrón catalogado.
+  2024/1689 y se cita (`grounding.py`). El LLM puede subir el riesgo, nunca bajarlo.
+- El juicio semántico lo emite la Capa 1 (`layer1_context_agent`): recupera fragmentos de las cinco fuentes
+  por jerarquía (ley, estándares, académico) y devuelve un plan con IDC, subtipos de sesgo, proxies y pruebas.
+  Sus citas `[archivo · sección]` se verifican contra los fragmentos entregados; una respuesta sin citas
+  válidas se RECHAZA y se conserva el resultado determinista.
+- Una sospecha de sesgo del LLM solo cuenta si cita lo DECLARADO de forma literal; las reglas por vocabulario
+  nunca se "des-detectan".
+- Si el uso no encaja en el Anexo III, la ficha es neutra (`OUT_OF_SCOPE`) y no se llama al LLM.
 """
 from __future__ import annotations
 
@@ -14,12 +18,12 @@ import re
 from typing import Any, Optional
 
 from ..knowledge.coverage import coverage_snapshot
-from ..knowledge.retriever import Retriever, get_retriever
-from ..llm.client import get_llm, is_llm_available
+from ..layer1_context_agent import ContextAgentLayer1, IndiceNoListo, OutputLayer1AuditPlan, PlanInconsistenteError
+from ..llm.client import is_llm_available
 from ..ontology.enums import RiskLevel
-from .grounding import GroundingBundle, build_grounding, excerpt, render_passages
-from .knowledge_base import get_domain_entry, is_known_domain, render_knowledge_base
-from .prompt import CONTEXT_AGENT_SYSTEM_PROMPT, build_context_user_prompt
+from .grounding import GroundingBundle, build_grounding, excerpt
+from .knowledge_base import get_domain_entry, is_known_domain
+from .layer1_bridge import citation_records, detected_biases, profiler_instructions, risk_from_plan, to_audit_request
 from .schema import (
     DIM_BIAS, DIM_PRIVACY, FOCUS_DIMENSIONS, NOT_COVERED_DIMENSIONS, BiasHypothesis, BiasType, NormCitation,
     ProblemContextAnalysis, ProblemContextInput,
@@ -174,6 +178,18 @@ def build_plain_context(inputs: ProblemContextInput, analysis: dict[str, Any], b
         f"Por el tipo de uso ({entry['label'].lower()}), la normativa lo clasifica como de {_RISK_IN_WORDS[risk]}: "
         "es la categoría del uso, no una evaluación de este dataset."
     )
+    plan = analysis.get("layer1_plan")
+    if plan:
+        sesgo = plan["evaluacion_sesgo_medicion"]
+        points.append(
+            f"Distancia entre lo que se quiere decidir y lo que se registró (IDC): {sesgo['idc']} de 100, nivel {sesgo['nivel_riesgo'].lower()}."
+        )
+        proxies = plan["atributos_y_proxies_identificados"]["proxies_sospechosas"]
+        if proxies:
+            points.append(
+                "Columnas que podrían delatar un atributo protegido (a verificar): "
+                + "; ".join(f"«{p['variable']}» (→ «{p['atributo_sensible_relacionado']}»)" for p in proxies) + "."
+            )
 
     grounding = analysis.get("grounding", {})
     llm_status = grounding.get("llm_status")
@@ -407,12 +423,23 @@ def _grounding_report(
     }
 
 
-def _coverage_audit(decision: ScopeDecision, bundle: Optional[GroundingBundle]) -> dict[str, Any]:
-    """Qué normas hay, cuáles se consultaron y cuáles NO pueden respaldar esta decisión."""
+# Archivo de la base de conocimiento de la Capa 1 -> clave de norma de `coverage_snapshot`.
+_STANDARD_OF_SOURCE = {
+    "ReglamentoIAUE.md": "EU_AI_ACT", "NIST.AI.100-1.md": "NIST_AI_RMF", "ISO_24027_Sintesis.md": "ISO_24027",
+    "IEEE_7000_2021.md": "IEEE_7000", "HOYOS_2025.md": "HOYOS_2025",
+}
+
+
+def _coverage_audit(
+    decision: ScopeDecision, bundle: Optional[GroundingBundle], extra_consulted: Optional[set[str]] = None
+) -> dict[str, Any]:
+    """Qué normas hay, cuáles se consultaron y cuáles NO pueden respaldar esta decisión.
+
+    `extra_consulted`: normas cuyos fragmentos recuperó y entregó la Capa 1 (además del piso del Anexo III)."""
     snapshot = coverage_snapshot()
-    consulted = sorted({c.standard for c in bundle.all_chunks()}) if bundle else (
-        ["EU_AI_ACT"] if decision.suggested_annex_points else []
-    )
+    consulted = sorted(({c.standard for c in bundle.all_chunks()} if bundle else (
+        {"EU_AI_ACT"} if decision.suggested_annex_points else set()
+    )) | (extra_consulted or set()))
     limitations = [
         "El agente solo clasifica el riesgo de los usos que caen en las áreas de alto riesgo del Anexo III del Reglamento (UE) 2024/1689; fuera de ellas no asigna un nivel de riesgo.",
         "La cobertura normativa es el Reglamento de la UE y marcos internacionales (NIST, IEEE, ISO); no incluye normas locales o sectoriales.",
@@ -461,8 +488,10 @@ def _coverage_note(audit: dict[str, Any]) -> str:
     return text
 
 
-def _attach_scope(result: dict[str, Any], decision: ScopeDecision, bundle: GroundingBundle) -> dict[str, Any]:
-    audit = _coverage_audit(decision, bundle)
+def _attach_scope(
+    result: dict[str, Any], decision: ScopeDecision, bundle: GroundingBundle, extra_consulted: Optional[set[str]] = None
+) -> dict[str, Any]:
+    audit = _coverage_audit(decision, bundle, extra_consulted)
     result["scope_status"] = IN_SCOPE
     result["human_escalation"] = {"required": False}
     result["coverage_audit"] = audit
@@ -528,40 +557,42 @@ def _out_of_scope_result(inputs: ProblemContextInput, decision: ScopeDecision) -
 
 def analyze_problem_context(
     inputs: ProblemContextInput,
-    retriever: Optional[Retriever] = None,
     *,
     use_llm: Optional[bool] = None,
     use_norms: bool = True,
     require_citations: bool = True,
+    agent: Optional[ContextAgentLayer1] = None,
 ) -> tuple[dict[str, Any], str]:
     """
     Devuelve `(análisis, fuente)`. Primero decide el ALCANCE: si el uso no está en una de las áreas catalogadas
     del Anexo III, emite una ficha neutra `OUT_OF_SCOPE` (fuente `'out_of_scope'`) sin riesgo ni LLM. Si lo
-    está, fuente `'llm+normativas'` o `'deterministic_baseline'`, con `grounding` (citas verificadas, pasajes
+    está, fuente `'llm+normativas'` o `'deterministic_baseline'`, con `grounding` (citas verificadas, fragmentos
     recuperados y estado) y `coverage_audit`. Nunca lanza por fallos del LLM ni de la recuperación.
 
     Los parámetros solo existen para EVALUAR qué aporta cada componente (ablación); el uso normal no los toca:
-    `use_llm` (None = según haya clave), `use_norms=False` no recupera pasajes ni se los da al LLM, y
-    `require_citations=False` acepta la respuesta del LLM aunque no cite pasajes.
+    `use_llm` (None = según haya clave), `use_norms=False` no recupera fragmentos ni se los da al LLM, y
+    `require_citations=False` acepta la respuesta del LLM aunque no cite fragmentos. `agent` permite inyectar
+    la Capa 1 (pruebas).
     """
     decision = classify_scope(inputs)
     if decision.status == OUT_OF_SCOPE:
         return _out_of_scope_result(inputs, decision), "out_of_scope"
-    return _analyze_in_scope(inputs, retriever, decision, use_llm, use_norms, require_citations)
+    return _analyze_in_scope(inputs, decision, use_llm, use_norms, require_citations, agent)
 
 
 def _trace(
-    rules: ProblemContextAnalysis, llm: Optional[ProblemContextAnalysis], final: dict[str, Any],
+    rules: ProblemContextAnalysis, llm: Optional[dict[str, Any]], final: dict[str, Any],
     dropped: Optional[dict[str, str]] = None,
 ) -> dict[str, Any]:
-    """Qué decidió cada componente por separado (reglas, LLM) y qué quedó al fusionarlos, por tipo de sesgo."""
-    side = lambda a: None if a is None else {  # noqa: E731
-        "suspected_biases": [b.value for b in a.suspected_biases],
-        "normative_risk_category": a.normative_risk_category.value,
-    }
+    """Qué decidió cada componente por separado (reglas, LLM) y qué quedó al fusionarlos, por tipo de sesgo.
+
+    `llm`: `{"suspected_biases": [...], "normative_risk_category": ...}` tal como lo dijo el LLM, o None."""
     return {
-        "rules": side(rules),
-        "llm": side(llm),
+        "rules": {
+            "suspected_biases": [b.value for b in rules.suspected_biases],
+            "normative_risk_category": rules.normative_risk_category.value,
+        },
+        "llm": llm,
         "llm_suspicions_dropped": dropped or {},
         "final": {"suspected_biases": final["suspected_biases"], "normative_risk_category": final["normative_risk_category"]},
     }
@@ -574,24 +605,36 @@ def _as_result(model: ProblemContextAnalysis) -> dict[str, Any]:
     return result
 
 
+def _failure_label(exc: Exception) -> str:
+    """Explicación breve (para quien lee la ficha) de por qué no se pudo usar el juicio del LLM."""
+    if isinstance(exc, IndiceNoListo):
+        return "el índice de normativas de la Capa 1 no está construido; ejecuta: python -m ethical_audit.layer1_context_agent --indexar"
+    if isinstance(exc, PlanInconsistenteError):
+        return "el modelo no produjo un plan coherente con las normativas tras reintentar"
+    code = getattr(exc, "code", None) or getattr(getattr(exc, "__cause__", None), "code", None)
+    if "RESOURCE_EXHAUSTED" in str(exc) or "429" in str(exc):
+        return "límite de uso del servicio (cuota)"
+    if isinstance(code, int) and code >= 500:  # 500/503/504: falla o saturación del servicio, no de tu consulta
+        return f"el servicio del modelo está saturado o falló temporalmente (error {code}); suele resolverse reintentando"
+    return type(exc).__name__
+
+
 def _analyze_in_scope(
-    inputs: ProblemContextInput, retriever: Optional[Retriever], decision: ScopeDecision,
-    use_llm: Optional[bool] = None, use_norms: bool = True, require_citations: bool = True,
+    inputs: ProblemContextInput, decision: ScopeDecision, use_llm: Optional[bool] = None, use_norms: bool = True,
+    require_citations: bool = True, agent: Optional[ContextAgentLayer1] = None,
 ) -> tuple[dict[str, Any], str]:
-    if use_norms:
-        retriever = retriever if retriever is not None else get_retriever()
-    else:
-        retriever = None  # ablación: sin recuperación (el piso del Anexo III sigue siendo evidencia exacta, no recuperada)
-    bundle = build_grounding(inputs, retriever)
+    # Solo el piso del Anexo III (evidencia EXACTA por id, no recuperada). El RAG semántico es el de la Capa 1.
+    bundle = build_grounding(inputs, None)
     baseline = build_baseline_analysis(inputs, bundle)
     floor = baseline.normative_risk_category
 
     def deterministic(
-        llm_status: str, rejected: Optional[list[str]] = None, llm_error: Optional[str] = None
+        llm_status: str, rejected: Optional[list[str]] = None, llm_error: Optional[str] = None, llm_error_detail: Optional[str] = None
     ) -> tuple[dict[str, Any], str]:
         result = _as_result(baseline)
         result["grounding"] = _grounding_report(inputs, bundle, baseline.citations, rejected or [], llm_status)
         result["grounding"]["llm_error"] = llm_error
+        result["grounding"]["llm_error_detail"] = llm_error_detail
         result["plain_language"] = build_plain_context(inputs, result, bundle)
         result["decision_trace"] = _trace(baseline, None, result)
         return _attach_scope(result, decision, bundle), "deterministic_baseline"
@@ -600,91 +643,101 @@ def _analyze_in_scope(
     if not llm_enabled:
         return deterministic("unavailable")
 
+    agent = agent or ContextAgentLayer1(usar_rag=use_norms)
     try:
-        structured_llm = get_llm().with_structured_output(ProblemContextAnalysis)
-        llm_result: ProblemContextAnalysis = structured_llm.invoke(
-            [
-                ("system", CONTEXT_AGENT_SYSTEM_PROMPT),
-                (
-                    "human",
-                    build_context_user_prompt(
-                        inputs_block=_render_inputs(inputs),
-                        knowledge_base_block=render_knowledge_base(inputs.application_domain),
-                        retrieved_norms_block=(
-                            render_passages(bundle) if use_norms
-                            else "(sin pasajes: en esta configuración no hay normativas disponibles; decide con tu conocimiento y deja `citations` vacío)"
-                        ),
-                        risk_floor=floor.value,
-                    ),
-                ),
-            ]
-        )
+        plan: OutputLayer1AuditPlan = agent.ejecutar_auditoria_contextual(to_audit_request(inputs))
     except Exception as exc:  # noqa: BLE001 - degradar, nunca romper la auditoría
-        logger.warning("analyze_problem_context: fallo del LLM, se usa el análisis determinista.", exc_info=True)
-        quota = "RESOURCE_EXHAUSTED" in str(exc) or "429" in str(exc)
-        return deterministic("error", llm_error="límite de uso del servicio (cuota)" if quota else type(exc).__name__)
+        logger.warning("analyze_problem_context: fallo de la Capa 1, se usa el análisis determinista.", exc_info=True)
+        detail = f"{type(exc).__name__}: {' '.join(str(exc).split())[:300]}"  # técnico: va al arnés, no al texto simple
+        return deterministic("error", llm_error=_failure_label(exc), llm_error_detail=detail)
 
-    citable = bundle.citable_ids
+    layer1_citations = citation_records(agent.ultimas_citas, excerpt)
+    invalid_citations = list(agent.ultimas_citas_invalidas)
+    if require_citations and use_norms and not layer1_citations:
+        logger.warning("analyze_problem_context: plan sin citas válidas; se rechaza (%s).", invalid_citations)
+        return deterministic("rejected_no_valid_citations", invalid_citations)
+
+    sesgo = plan.evaluacion_sesgo_medicion
     declared = _declared_text(inputs)
-
-    def split_citations(cites: list[NormCitation]) -> tuple[list[NormCitation], list[str]]:
-        normalized = [NormCitation(chunk_id=_normalize_id(c.chunk_id), supports=c.supports) for c in cites]
-        return [c for c in normalized if c.chunk_id in citable], [c.chunk_id for c in normalized if c.chunk_id not in citable]
-
-    top_valid, rejected = split_citations(llm_result.citations)
+    evidence_ok = [q for q in sesgo.evidencia_textual if _in_declared(q, declared)]
+    llm_types = detected_biases(plan)
     rules_by_type = {h.bias_type: h for h in baseline.bias_hypotheses}
+    detail = (
+        f"Capa 1: IDC {sesgo.idc}/100 ({sesgo.nivel_riesgo.value}); subtipos "
+        + ", ".join(s.value for s in sesgo.subtipos_sesgo_detectados) + ". " + sesgo.fundamentacion_teorica
+    )
     merged_hypotheses: list[BiasHypothesis] = []
-    hypothesis_citations: list[NormCitation] = []
     dropped: dict[str, str] = {}
-    for h in llm_result.bias_hypotheses:
-        valid_here, rejected_here = split_citations(h.citations)
-        rejected += rejected_here
-        hypothesis_citations += valid_here
-        rules_h = rules_by_type[h.bias_type]
-        evidence_ok = [q for q in h.textual_evidence if _in_declared(q, declared)]
-        llm_suspects = h.suspected
-        # Regla estricta de evidencia: una sospecha del modelo solo cuenta si cita lo DECLARADO (verificado
-        # literalmente) y si tiene respaldo normativo (o ya la sospechan las reglas).
+    # Citas válidas que respaldan el RAZONAMIENTO DEL SESGO (no solo la clasificación legal). El plan entero ya debe citar la ley, pero eso no
+    # basta para sostener una sospecha de sesgo: sin cita en la fundamentación, la sospecha solo del modelo no tiene respaldo normativo.
+    basis = [c for c in agent.ultimas_citas if c.get("campo") == "fundamentacion_teorica"]
+    basis_citations = [NormCitation(chunk_id=f"{c['archivo']} · {c['seccion']}", supports="Citada en la fundamentación del sesgo de medición.") for c in basis]
+    for bias in BiasType:
+        rules_h = rules_by_type[bias]
+        llm_suspects = bias in llm_types
+        # Regla estricta de evidencia: una sospecha del modelo solo cuenta si cita lo DECLARADO (verificado literalmente) y, cuando hay
+        # normas disponibles, si la fundamentación del plan cita al menos un pasaje válido (o ya la sospechan las reglas).
         if llm_suspects and not evidence_ok:
-            dropped[h.bias_type.value], llm_suspects = "sin evidencia textual verificable en lo declarado", False
-        elif llm_suspects and not valid_here and not rules_h.suspected:
-            dropped[h.bias_type.value], llm_suspects = "sin cita normativa válida", False
+            dropped[bias.value], llm_suspects = "sin evidencia textual verificable en lo declarado", False
+        elif llm_suspects and require_citations and use_norms and not basis and not rules_h.suspected:
+            dropped[bias.value], llm_suspects = "sin cita normativa válida en la fundamentación del sesgo", False
         final_suspected = rules_h.suspected or llm_suspects
         if final_suspected:
-            text = " | ".join(dict.fromkeys([*([rules_h.hypothesis] if rules_h.suspected else []), *([h.hypothesis] if llm_suspects else [])]))
+            text = " | ".join(dict.fromkeys([*([rules_h.hypothesis] if rules_h.suspected else []), *([detail] if llm_suspects else [])]))
+        elif bias.value in dropped:
+            text = f"{rules_h.hypothesis} (sospecha del modelo descartada: {dropped[bias.value]})"
         else:
-            text = h.hypothesis + (f" (sospecha del modelo descartada: {dropped[h.bias_type.value]})" if h.bias_type.value in dropped else "")
+            text = rules_h.hypothesis
         merged_hypotheses.append(
             BiasHypothesis(
-                bias_type=h.bias_type, suspected=final_suspected, hypothesis=text,
+                bias_type=bias, suspected=final_suspected, hypothesis=text,
                 textual_evidence=list(dict.fromkeys([*rules_h.textual_evidence, *(evidence_ok if llm_suspects else [])])),
-                citations=list({c.chunk_id: c for c in valid_here}.values()),
+                citations=list(basis_citations) if llm_suspects else [],
             )
         )
 
-    valid = list({c.chunk_id: c for c in [*top_valid, *hypothesis_citations]}.values())
-    rejected = list(dict.fromkeys(rejected))  # las citas inválidas pueden repetirse entre el nivel global y el de cada hipótesis
-    if not valid and require_citations:
-        logger.warning("analyze_problem_context: respuesta del LLM sin citas válidas; se rechaza (%s).", rejected)
-        return deterministic("rejected_no_valid_citations", rejected)
-
-    all_citations = list({c.chunk_id: c for c in [*baseline.citations, *valid]}.values())
     final_types = {h.bias_type.value for h in merged_hypotheses if h.suspected}
+    plan_risk = risk_from_plan(plan)
+    dimensions = list(baseline.affected_dimensions)
+    if (final_types or plan.atributos_y_proxies_identificados.atributos_directos) and DIM_BIAS not in dimensions:
+        dimensions.append(DIM_BIAS)
     merged = ProblemContextAnalysis(
         bias_hypotheses=merged_hypotheses,
-        # El LLM no puede bajar el riesgo normativo del dominio.
-        normative_risk_category=max_risk(llm_result.normative_risk_category, floor),
-        hypothesis_summary=llm_result.hypothesis_summary,
-        affected_dimensions=list(dict.fromkeys([*baseline.affected_dimensions, *llm_result.affected_dimensions])),
-        domain_compliance_notes=list(dict.fromkeys([*baseline.domain_compliance_notes, *llm_result.domain_compliance_notes])),
-        instructions_for_data_profiler=list(
-            dict.fromkeys([*llm_result.instructions_for_data_profiler, *_profiler_instructions(inputs, final_types)])
+        # El LLM no puede bajar el riesgo normativo del dominio; NO_DETERMINABLE no lo mueve.
+        normative_risk_category=max_risk(plan_risk, floor) if plan_risk else floor,
+        hypothesis_summary=(
+            f"IDC {sesgo.idc}/100 ({sesgo.nivel_riesgo.value}) entre Y* ('{inputs.intended_objective}') e Y "
+            f"('{inputs.target_column}'). {sesgo.fundamentacion_teorica}"
         ),
-        chain_of_thought_summary=llm_result.chain_of_thought_summary,
-        citations=all_citations,
+        affected_dimensions=dimensions,
+        domain_compliance_notes=list(dict.fromkeys([*baseline.domain_compliance_notes, plan.clasificacion_riesgo_eu_ai_act.justificacion_legal])),
+        instructions_for_data_profiler=list(dict.fromkeys([*profiler_instructions(plan), *_profiler_instructions(inputs, final_types)])),
+        chain_of_thought_summary=(
+            f"Capa 1: riesgo EU AI Act {plan.clasificacion_riesgo_eu_ai_act.nivel_riesgo.value}"
+            f" ({plan.clasificacion_riesgo_eu_ai_act.categoria_anexo_iii or 'sin categoría del Anexo III'}); {detail}"
+        ),
+        citations=baseline.citations,
     )
     result = _as_result(merged)
-    result["grounding"] = _grounding_report(inputs, bundle, all_citations, rejected, "accepted")
+    result["layer1_plan"] = plan.model_dump(mode="json")
+
+    report = _grounding_report(inputs, bundle, baseline.citations, invalid_citations, "accepted")
+    report["citations"] += [c for c in layer1_citations if c["chunk_id"] not in {r["chunk_id"] for r in report["citations"]}]
+    floor_missing = bool(get_domain_entry(inputs.application_domain)["norm_chunk_ids"]) and not bundle.risk_evidence
+    report["status"] = "ungrounded" if not report["citations"] else "partial" if invalid_citations or floor_missing else "grounded"
+    report["retrieval_backend"] = "layer1-chroma" if use_norms else "none"
+    report["retrieved_passages"] = [
+        {
+            "chunk_id": f"{f.archivo} · {f.seccion}", "standard": f.archivo.removesuffix(".md"), "clause": f.seccion,
+            "kind": "", "facet": f.jerarquia, "score": None,
+        }
+        for f in agent.ultima_recuperacion
+    ]
+    result["grounding"] = report
     result["plain_language"] = build_plain_context(inputs, result, bundle)
-    result["decision_trace"] = _trace(baseline, llm_result, result, dropped)
-    return _attach_scope(result, decision, bundle), "llm+normativas"
+    result["decision_trace"] = _trace(
+        baseline, {"suspected_biases": sorted(b.value for b in llm_types), "normative_risk_category": plan_risk.value if plan_risk else None},
+        result, dropped,
+    )
+    consulted = {_STANDARD_OF_SOURCE[f.archivo] for f in agent.ultima_recuperacion if f.archivo in _STANDARD_OF_SOURCE}
+    return _attach_scope(result, decision, bundle, consulted), "llm+normativas"

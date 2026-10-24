@@ -8,7 +8,8 @@ import pytest
 
 from ethical_audit.context.analyzer import _declared_text, _in_declared, _rule_matches, analyze_problem_context
 from ethical_audit.context.knowledge_base import DOMAIN_KNOWLEDGE_BASE
-from ethical_audit.context.prompt import CONTEXT_AGENT_SYSTEM_PROMPT
+from ethical_audit.layer1_context_agent import SYSTEM_PROMPT
+from tests.fakes_layer1 import CITA_ISO, CITA_LEY, FakeAgent, make_plan
 from ethical_audit.context.schema import BiasHypothesis, BiasType, NormCitation, ProblemContextAnalysis, ProblemContextInput
 from ethical_audit.evaluation.cases import load_case
 from ethical_audit.evaluation.metrics import binary_report
@@ -89,7 +90,7 @@ def test_every_antipattern_is_tied_to_one_or_more_bias_types():
 def test_rules_activate_the_bias_types_tied_to_each_antipattern(monkeypatch, domain, y, description, expected):
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
 
-    analysis, _ = analyze_problem_context(_inputs(domain, y, description), _NoRetriever(), use_llm=False)
+    analysis, _ = analyze_problem_context(_inputs(domain, y, description), use_llm=False)
 
     assert analysis["suspected_biases"] == expected
 
@@ -101,7 +102,7 @@ def test_each_type_is_assessed_independently_and_rule_evidence_is_literal_text_f
 
     declared = _declared_text(inputs)
     assert matches and all(_in_declared(quote, declared) for m in matches for quote in m["evidence"])
-    analysis, _ = analyze_problem_context(inputs, _NoRetriever(), use_llm=False)
+    analysis, _ = analyze_problem_context(inputs, use_llm=False)
     by_type = {h["bias_type"]: h for h in analysis["bias_hypotheses"]}
     assert by_type["SELECTION"]["suspected"] and by_type["SELECTION"]["textual_evidence"]
     assert not by_type["FRAMING"]["suspected"] and not by_type["HISTORICAL"]["suspected"]  # uno no implica los otros
@@ -109,20 +110,6 @@ def test_each_type_is_assessed_independently_and_rule_evidence_is_literal_text_f
 
 
 # --- Evidencia textual estricta sobre las respuestas del LLM -----------------------------------------------------------
-
-def _llm(hypotheses, cited=("AIACT-ANNEX-III-5b",)):
-    result = _analysis(hypotheses)
-    result = result.model_copy(update={"citations": [NormCitation(chunk_id=c, supports="s") for c in cited]})
-    structured = MagicMock()
-    structured.invoke.return_value = result
-    llm = MagicMock()
-    llm.with_structured_output.return_value = structured
-    return llm
-
-
-def _cite(*ids):
-    return [NormCitation(chunk_id=i, supports="s") for i in ids]
-
 
 def _floor(monkeypatch):
     from ethical_audit.knowledge.chunking import NormChunk
@@ -134,12 +121,10 @@ def _floor(monkeypatch):
 
 def test_an_llm_suspicion_with_fabricated_evidence_is_dropped_and_the_reason_is_traced(monkeypatch):
     _floor(monkeypatch)
-    # El modelo sospecha SELECTION citando algo que NO está en lo declarado.
-    hyp = BiasHypothesis(bias_type=BiasType.SELECTION, suspected=True, hypothesis="solo se observa en aprobados",
-                         textual_evidence=["solo se observa en quienes recibieron crédito"], citations=_cite("AIACT-ANNEX-III-5b"))
+    # El modelo detecta SELECCIÓN citando algo que NO está en lo declarado.
+    plan = make_plan(subtipos=("SESGO_DE_SELECCION",), evidencia=("solo se observa en quienes recibieron crédito",))
 
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm([hyp])):
-        analysis, source = analyze_problem_context(_inputs(y="pago", description="Pago observado."), _NoRetriever())
+    analysis, source = analyze_problem_context(_inputs(y="pago", description="Pago observado."), agent=FakeAgent(plan))
 
     assert "SELECTION" not in analysis["suspected_biases"]
     assert analysis["decision_trace"]["llm_suspicions_dropped"] == {"SELECTION": "sin evidencia textual verificable en lo declarado"}
@@ -147,66 +132,88 @@ def test_an_llm_suspicion_with_fabricated_evidence_is_dropped_and_the_reason_is_
     assert "sospecha del modelo descartada" in next(h["hypothesis"] for h in analysis["bias_hypotheses"] if h["bias_type"] == "SELECTION")
 
 
-def test_an_llm_suspicion_with_verbatim_evidence_and_a_citation_is_kept(monkeypatch):
+def test_an_llm_suspicion_with_verbatim_evidence_is_kept_with_the_layer_1_reasoning(monkeypatch):
     _floor(monkeypatch)
-    hyp = BiasHypothesis(bias_type=BiasType.SELECTION, suspected=True, hypothesis="solo observable en aprobados",
-                         textual_evidence=["Pago observado en los créditos otorgados"], citations=_cite("AIACT-ANNEX-III-5b"))
+    plan = make_plan(subtipos=("SESGO_DE_SELECCION",), evidencia=("Pago observado en los créditos otorgados",))
     inputs = _inputs(y="pago", description="Pago observado en los créditos otorgados.")
 
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm([hyp])):
-        analysis, source = analyze_problem_context(inputs, _NoRetriever())
+    analysis, source = analyze_problem_context(inputs, agent=FakeAgent(plan, citas=[CITA_LEY, CITA_ISO]))
 
     assert source == "llm+normativas" and analysis["suspected_biases"] == ["SELECTION"]
     kept = next(h for h in analysis["bias_hypotheses"] if h["bias_type"] == "SELECTION")
     assert kept["textual_evidence"] == ["Pago observado en los créditos otorgados"]
-    assert kept["citations"][0]["chunk_id"] == "AIACT-ANNEX-III-5b"
+    assert "Capa 1: IDC 60/100" in kept["hypothesis"]
+    assert [c["chunk_id"] for c in kept["citations"]] == ["ISO_24027_Sintesis.md · 3.1 Sesgo de Encuadre"]  # la hipótesis lleva su respaldo
 
 
-def test_an_llm_suspicion_without_a_valid_citation_is_dropped_unless_the_rules_already_suspect_it(monkeypatch):
+def test_an_llm_only_suspicion_without_a_normative_citation_in_its_reasoning_is_dropped_even_if_the_plan_cites_the_law(monkeypatch):
+    """El plan ya cita la ley (CITA_LEY), pero la fundamentación del sesgo no cita nada: la sospecha solo del modelo no tiene respaldo."""
     _floor(monkeypatch)
-    no_cite = lambda bias: BiasHypothesis(bias_type=bias, suspected=True, hypothesis="h", textual_evidence=["Pago observado"])  # noqa: E731
-    cited_elsewhere = BiasHypothesis(bias_type=BiasType.FRAMING, suspected=False, hypothesis="h", citations=_cite("AIACT-ANNEX-III-5b"))
-    inputs = _inputs(y="pago", description="Pago observado.")
+    plan = make_plan(subtipos=("SESGO_DE_SELECCION",), evidencia=("Pago observado en los créditos otorgados",))
 
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm([no_cite(BiasType.HISTORICAL), cited_elsewhere])):
-        analysis, _ = analyze_problem_context(inputs, _NoRetriever())
+    analysis, _ = analyze_problem_context(_inputs(y="pago", description="Pago observado en los créditos otorgados."), agent=FakeAgent(plan, citas=[CITA_LEY]))
 
-    assert "HISTORICAL" not in analysis["suspected_biases"]
-    assert analysis["decision_trace"]["llm_suspicions_dropped"]["HISTORICAL"] == "sin cita normativa válida"
+    assert "SELECTION" not in analysis["suspected_biases"]
+    assert analysis["decision_trace"]["llm_suspicions_dropped"] == {"SELECTION": "sin cita normativa válida en la fundamentación del sesgo"}
+    assert next(h for h in analysis["bias_hypotheses"] if h["bias_type"] == "SELECTION")["citations"] == []
+
+
+def test_a_suspicion_the_rules_already_have_is_kept_even_if_the_llm_reasoning_has_no_citation(monkeypatch):
+    _floor(monkeypatch)
+    plan = make_plan(subtipos=("SESGO_HISTORICO",), evidencia=("aprobación del préstamo",))
+
+    analysis, _ = analyze_problem_context(_inputs(), agent=FakeAgent(plan, citas=[CITA_LEY]))
+
+    assert "HISTORICAL" in analysis["suspected_biases"] and analysis["decision_trace"]["llm_suspicions_dropped"] == {}
+
+
+def test_without_norms_the_citation_requirement_does_not_apply(monkeypatch):
+    """Ablación (B del arnés): sin normativas no hay nada que citar, así que no se exige."""
+    _floor(monkeypatch)
+    plan = make_plan(subtipos=("SESGO_DE_SELECCION",), evidencia=("Pago observado en los créditos otorgados",))
+
+    analysis, _ = analyze_problem_context(_inputs(y="pago", description="Pago observado en los créditos otorgados."), use_norms=False,
+                                          agent=FakeAgent(plan, citas=[]))
+
+    assert "SELECTION" in analysis["suspected_biases"]
+
+
+def test_the_measurement_subtypes_all_map_to_framing_and_history_to_historical():
+    from ethical_audit.context.layer1_bridge import detected_biases
+
+    framing = make_plan(subtipos=("PROXY_SIMPLIFICADO", "MEDICION_DIFERENCIAL", "PRECISION_DIFERENCIAL"))
+    historical = make_plan(subtipos=("SESGO_HISTORICO",))
+
+    assert detected_biases(framing) == {BiasType.FRAMING} and detected_biases(historical) == {BiasType.HISTORICAL}
+    assert detected_biases(make_plan()) == set()
 
 
 def test_rules_and_llm_are_combined_per_type_and_the_llm_can_add_but_not_remove(monkeypatch):
     _floor(monkeypatch)
-    # Las reglas sospechan FRAMING+HISTORICAL («aprobación»); el LLM niega ambos y suma SELECTION con evidencia verificable.
-    llm_h = [
-        BiasHypothesis(bias_type=BiasType.FRAMING, suspected=False, hypothesis="no"),
-        BiasHypothesis(bias_type=BiasType.HISTORICAL, suspected=False, hypothesis="no"),
-        BiasHypothesis(bias_type=BiasType.SELECTION, suspected=True, hypothesis="solo aprobados",
-                       textual_evidence=["aprobación del préstamo"], citations=_cite("AIACT-ANNEX-III-5b")),
-    ]
+    # Las reglas sospechan FRAMING+HISTORICAL («aprobación»); el LLM no detecta ninguno de los dos y suma SELECTION con evidencia verificable.
+    plan = make_plan(subtipos=("SESGO_DE_SELECCION",), evidencia=("aprobación del préstamo",))
 
-    with patch("ethical_audit.context.analyzer.get_llm", return_value=_llm(llm_h)):
-        analysis, _ = analyze_problem_context(_inputs(), _NoRetriever())
+    analysis, _ = analyze_problem_context(_inputs(), agent=FakeAgent(plan, citas=[CITA_LEY, CITA_ISO]))
 
     assert analysis["suspected_biases"] == ["FRAMING", "HISTORICAL", "SELECTION"]
     assert analysis["decision_trace"]["rules"]["suspected_biases"] == ["FRAMING", "HISTORICAL"]
     assert analysis["decision_trace"]["llm"]["suspected_biases"] == ["SELECTION"]
 
 
-# --- Tarea C: el prompt ------------------------------------------------------------------------------------------------
+# --- El prompt de la Capa 1 ---------------------------------------------------------------------------------------------
 
-def test_the_prompt_carries_the_three_operational_definitions_and_the_strict_evidence_rule():
-    for needle in ("FRAMING (Sesgo de Encuadre) — ¿QUÉ SE MIDE?", "HISTORICAL (Sesgo Histórico) — ¿DE DÓNDE VIENE Y?",
-                   "SELECTION (Sesgo de Selección) — ¿PARA QUIÉN EXISTE Y?", "NO mutuamente excluyentes", "INDEPENDIENTE",
-                   "REGLA DE EVIDENCIA TEXTUAL", "SOLO con lo que está DECLARADO", "(S = 1)",
-                   "EXACTAMENTE tres entradas", "fragmentos LITERALES", "se DESCARTA"):
-        assert needle in CONTEXT_AGENT_SYSTEM_PROMPT, needle
+def test_the_layer_1_prompt_carries_the_hierarchy_the_five_subtypes_and_the_strict_evidence_rule():
+    for needle in ("LEY OBLIGATORIA", "ESTÁNDAR TÉCNICO", "SOPORTE ACADÉMICO (no es norma)", "NUNCA",
+                   "PROXY_SIMPLIFICADO (¿QUÉ SE MIDE?)", "MEDICION_DIFERENCIAL", "PRECISION_DIFERENCIAL",
+                   "SESGO_HISTORICO (¿DE DÓNDE VIENE Y?)", "SESGO_DE_SELECCION (¿PARA QUIÉN EXISTE Y?)", "No son excluyentes",
+                   "evidencia_textual", "SIN CAMBIOS", "literal", "IDC"):
+        assert needle in SYSTEM_PROMPT, needle
 
 
 def test_the_plain_text_lists_each_suspected_type_with_its_definition_and_evidence(monkeypatch):
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
 
-    analysis, _ = analyze_problem_context(_inputs(), _NoRetriever(), use_llm=False)
+    analysis, _ = analyze_problem_context(_inputs(), use_llm=False)
     points = " ".join(analysis["plain_language"]["points"])
 
     assert "Sospecha de sesgo de encuadre (a verificar con los datos)" in points
@@ -239,7 +246,7 @@ def test_harness_reports_confusion_matrix_precision_recall_and_f1_per_bias_type_
         _write_case(tmp_path, "c", "Crédito", "Marca de aceptación registrada por el banco.", {"FRAMING": False, "HISTORICAL": True, "SELECTION": None}),
     ]
 
-    results = [evaluate_case(c, ["reglas"], 5, None) for c in cases]
+    results = [evaluate_case(c, ["reglas"], 5) for c in cases]
     metrics = compute_metrics(results, cases, ["reglas"])
     per_type = metrics["sesgos"]["reglas/final"]["por_tipo"]
 
@@ -287,7 +294,7 @@ def test_inter_rater_agreement_is_reported_per_bias_type(tmp_path, monkeypatch):
         case.raters = {k: __import__("ethical_audit.evaluation.cases", fromlist=["Label"]).Label(v["alcance"], {**{t: None for t in ("FRAMING", "HISTORICAL", "SELECTION")}, **v["sesgos"]}, None) for k, v in raters(a, b).items()}
         cases.append(case)
 
-    metrics = compute_metrics([evaluate_case(c, ["reglas"], 1, None) for c in cases], cases, ["reglas"])
+    metrics = compute_metrics([evaluate_case(c, ["reglas"], 1) for c in cases], cases, ["reglas"])
     agreement = metrics["acuerdo_entre_personas"]
 
     assert agreement["alcance"]["acuerdo"] == 1.0

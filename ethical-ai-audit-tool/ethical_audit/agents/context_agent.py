@@ -35,6 +35,16 @@ def _text(value: object) -> str:
     return "" if value is None else str(value).strip()
 
 
+def _number(value: object) -> float | None:
+    """`favorable_threshold` declarado (número o texto numérico); None si no se declaró. Un valor no numérico es un error de declaración."""
+    if value is None or _text(value) == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError) as exc:
+        raise MissingAuditVariable(f"'favorable_threshold' debe ser numérico, no {value!r}.") from exc
+
+
 def _missing_context_variables(metadata: dict) -> list[str]:
     missing = []
     for key, meaning in REQUIRED_CONTEXT_VARIABLES.items():
@@ -65,6 +75,17 @@ def _unknown_columns(dataset_reference: str, metadata: dict) -> list[str]:
         for name in names
         if _text(name) and _text(name) not in header
     ]
+
+
+def _column_types(dataset_reference: str) -> dict[str, str]:
+    """Columna -> tipo de dato del dataset (muestra de las primeras filas), para la metadata de la Capa 1. Vacío si no se puede leer."""
+    path = Path(dataset_reference)
+    if not path.is_file():
+        return {}
+    try:
+        return {str(col): str(dtype) for col, dtype in pd.read_csv(path, nrows=200).dtypes.items()}
+    except Exception:  # noqa: BLE001 - un formato no legible no es un error de contexto
+        return {}
 
 
 @audit_node_guard(AgentRole.CONTEXT_AGENT)
@@ -99,6 +120,10 @@ def context_agent_node(state: AuditState) -> dict:
         proxy_feature_columns=_split_columns(metadata.get("proxy_feature_columns")),
         quasi_identifiers=_split_columns(metadata.get("quasi_identifiers")),
         organizational_values=_split_columns(metadata.get("organizational_values")),
+        column_types=_column_types(state.dataset_reference),
+        favorable_outcome=_text(metadata.get("favorable_outcome")) or None,
+        favorable_threshold=_number(metadata.get("favorable_threshold")),
+        reference_groups={str(k): str(v) for k, v in (metadata.get("reference_groups") or {}).items()},
     )
 
     analysis, source = analyze_problem_context(inputs)

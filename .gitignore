@@ -6,6 +6,7 @@ venv/
 node_modules/
 dist/
 .chroma/
+vector_db/
 
 # Normas con licencia (IEEE / ISO): no se redistribuyen en el repositorio.
 # Quedan en la máquina local; la herramienta las usa si están presentes.
@@ -22,3 +23,16 @@ ethical-ai-audit-tool/base_de_conocimiento/ISO_24027_Sintesis.md
 # Trabajo de grado de Hoyos (2025): documento académico con derechos de autor; no se sube hasta confirmar que es público.
 ethical-ai-audit-tool/base_de_conocimiento/normativas/TRABAJO DE GRADO SANTIAGO HOYOS GÓMEZ 2025-1 v2.pdf
 ethical-ai-audit-tool/base_de_conocimiento/normativas/texto_limpio/HOYOS_2025.md
+
+# Apuntes personales de la tesis (bóveda de Obsidian): no se publican.
+apuntes_tesis
+
+# Conversaciones y auditorías guardadas (pueden contener datos o declaraciones sensibles).
+ethical-ai-audit-tool/auditorias/
+
+# Datos de terceros (COMPAS de ProPublica, Adult de UCI, UCBAdmissions de R): no se redistribuyen hasta verificar sus licencias.
+# Se reconstruyen con scripts/descargar_publicadas.py y scripts/preparar_adult.py / preparar_publicadas.py.
+ethical-ai-audit-tool/evaluacion/fuentes/
+ethical-ai-audit-tool/datasets/adult.csv
+ethical-ai-audit-tool/datasets/compas.csv
+ethical-ai-audit-tool/datasets/berkeley_1973.csv

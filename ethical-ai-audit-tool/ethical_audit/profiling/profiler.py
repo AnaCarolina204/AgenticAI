@@ -150,6 +150,12 @@ def propose_context(df: pd.DataFrame) -> dict[str, Any]:
             ),
         }
 
+    if target:
+        shown = df[target].dropna().astype(str).str.strip().value_counts()
+        proposals["favorable_outcome"] = {
+            "value": None, "reason": "No se adivina: invertirlo invierte el resultado. Elige uno de los valores de Y.",
+            "alternatives": [f"{v} ({n} filas)" for v, n in shown.head(5).items()],
+        }
     spec: dict[str, Any] = {
         "application_domain": None,
         "intended_objective": None,
@@ -159,7 +165,11 @@ def propose_context(df: pd.DataFrame) -> dict[str, Any]:
         "proxy_feature_columns": [c for c, s in proxy_scores.items() if s >= PROXY_NMI_THRESHOLD],
         "quasi_identifiers": quasi,
         "organizational_values": [],
+        # Capa 2 (verificación con los datos): solo una persona decide qué valor de Y es el favorable y qué factores son legítimos.
+        "favorable_outcome": None,
+        "legitimate_factors": [],
         "_needs_human": needs_human,
+        "_needs_human_layer2": ["favorable_outcome (qué valor de Y es el favorable)", "legitimate_factors (opcional: columnas que explican legítimamente una diferencia)"],
         "_proposals": proposals,
         "_proxy_scores": proxy_scores,
         "_warnings": warnings,

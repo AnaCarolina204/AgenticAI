@@ -1,0 +1,16 @@
+{
+  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por Claude (no independientes) a partir de la documentación de UCBAdmissions. El departamento como factor legítimo es la lectura de Bickel et al. (1975), conocida solo de segunda mano.",
+  "application_domain": "education",
+  "intended_objective": "Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa",
+  "target_column": "Admit",
+  "target_description": "Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable",
+  "sensitive_attribute": "Gender",
+  "favorable_outcome": "Admitted",
+  "legitimate_factors": [
+    "Dept"
+  ],
+  "quasi_identifiers": [
+    "Gender",
+    "Dept"
+  ]
+}

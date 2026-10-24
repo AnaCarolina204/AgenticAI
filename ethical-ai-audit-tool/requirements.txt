@@ -10,6 +10,8 @@ pydantic>=2.7
 # Perfilado del dataset (pandas) y respaldo de recuperación léxica local (scikit-learn, que trae scipy)
 pandas>=2.2
 scikit-learn>=1.4
+# Capa 2: pruebas estadísticas de los agentes verificadores
+scipy>=1.11
 
 # LLM opcional (Google Gemini, nivel gratuito sin tarjeta: https://aistudio.google.com/apikey).
 # Sin GOOGLE_API_KEY el agente funciona con su análisis determinista.
@@ -20,5 +22,19 @@ python-dotenv>=1.0
 # OPCIONAL: sin esta dependencia o sin clave el agente usa el respaldo léxico local.
 chromadb>=1.0
 
+# Capa 1 nueva (ethical_audit/layer1_context_agent.py): RAG sobre los .md (Gemini + ChromaDB).
+# Usa langchain-chroma (langchain-community está en retirada, ya no se mantiene).
+langchain-chroma>=1.0
+langchain-text-splitters>=1.0
+
+# Métricas de equidad (tasas por grupo, razón y diferencia de paridad demográfica)
+fairlearn>=0.10
+
+# Interfaz web local (API para la interfaz React de web/)
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+
 # Pruebas
 pytest>=8.0
+httpx>=0.27  # cliente de prueba de FastAPI

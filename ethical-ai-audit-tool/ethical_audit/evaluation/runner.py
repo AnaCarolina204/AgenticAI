@@ -10,7 +10,6 @@ from typing import Any, Optional
 
 from ..context.analyzer import analyze_problem_context
 from ..knowledge.coverage import coverage_snapshot
-from ..knowledge.retriever import get_retriever
 from ..llm.client import _DEFAULT_MODEL, is_llm_available
 from .cases import BIAS_TYPES, EvalCase
 from .metrics import binary_report, cohen_kappa, majority
@@ -45,21 +44,22 @@ def _summarize_run(analysis: dict[str, Any], source: str) -> dict[str, Any]:
         "cited_standards": sorted({c["standard"] for c in grounding["citations"]}),
         "headline": analysis["plain_language"]["headline"],
         "error": None,
+        "llm_error": grounding.get("llm_error_detail") or grounding.get("llm_error"),  # motivo cuando llm_status == "error" (cuota, tiempo de espera, formato…)
     }
 
 
-def run_once(case: EvalCase, overrides: Optional[dict[str, Any]], config: dict[str, Any], retriever) -> dict[str, Any]:
+def run_once(case: EvalCase, overrides: Optional[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
     started = time.perf_counter()
     try:
         analysis, source = analyze_problem_context(
-            case.inputs(overrides), retriever if config["use_norms"] else None,
+            case.inputs(overrides),
             use_llm=config["use_llm"], use_norms=config["use_norms"], require_citations=config["require_citations"],
         )
         run = _summarize_run(analysis, source)
     except Exception as exc:  # noqa: BLE001 - un fallo no debe abortar la evaluación completa
         run = {"scope": None, "source": "error", "error": f"{type(exc).__name__}: {exc}", "llm_status": "error",
                "biases_final": None, "risk_final": None, "biases_llm": None, "risk_llm": None, "valid_citations": 0,
-               "cited_standards": [], "headline": ""}
+               "cited_standards": [], "headline": "", "llm_error": None}
     run["latency_s"] = round(time.perf_counter() - started, 3)
     return run
 
@@ -88,7 +88,7 @@ def _aggregate(runs: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def evaluate_case(case: EvalCase, configs: list[str], repetitions: int, retriever) -> dict[str, Any]:
+def evaluate_case(case: EvalCase, configs: list[str], repetitions: int) -> dict[str, Any]:
     items = [("base", None)] + [(f"variante_{i}", v) for i, v in enumerate(case.variants, start=1)]
     result: dict[str, Any] = {"id": case.case_id, "origen": case.origin, "etiqueta": vars(case.label), "items": {}}
     for item_name, overrides in items:
@@ -96,7 +96,7 @@ def evaluate_case(case: EvalCase, configs: list[str], repetitions: int, retrieve
         for name in configs:
             cfg = CONFIGS[name]
             reps = repetitions if cfg["llm"] else 1
-            runs = [run_once(case, overrides, cfg, retriever) for _ in range(reps)]
+            runs = [run_once(case, overrides, cfg) for _ in range(reps)]
             per_config[name] = {"runs": runs, "agregado": _aggregate(runs)}
         result["items"][item_name] = per_config
     return result
@@ -157,12 +157,16 @@ def compute_metrics(results: list[dict[str, Any]], cases: list[EvalCase], config
         for r in results:
             for run in r["items"]["base"][config]["runs"]:
                 status[run["llm_status"]] += 1
+        reasons = Counter(  # incluye las variantes de redacción: también consumen cuota y también fallan
+            run["llm_error"] for r in results for item in r["items"].values() for run in item[config]["runs"] if run.get("llm_error")
+        )
         cites = [a["mean_valid_citations"] for a in aggs if a["mean_valid_citations"] is not None]
         latencies = [r["items"]["base"][config]["agregado"]["mean_latency_s"] for r in results]
         llm_health[config] = {
             "latencia_media_s": round(sum(latencies) / len(latencies), 2) if latencies else None,
             "consistencia_media_del_llm": round(sum(agree) / len(agree), 3) if agree else None,
             "estados_del_llm": dict(status),
+            "motivos_de_error": dict(reasons),
             "citas_validas_por_respuesta": round(sum(cites) / len(cites), 2) if cites else None,
         }
     metrics["llm"] = llm_health
@@ -204,14 +208,13 @@ def run_metadata(repetitions: int, configs: list[str], n_cases: int) -> dict[str
         except Exception:  # noqa: BLE001
             return ""
 
-    retriever = get_retriever()
     return {
         "fecha": datetime.now().isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "--short", "HEAD") or "desconocido",
         "git_cambios_sin_commitear": bool(git("status", "--porcelain")),
         "llm_disponible": is_llm_available(),
         "modelo_llm": _DEFAULT_MODEL, "temperatura_llm": 0.0,
-        "recuperador": getattr(retriever, "backend", "ninguno"),
+        "recuperador": "layer1-chroma (gemini-embedding-001)",
         "repeticiones_llm": repetitions, "configuraciones": configs, "casos": n_cases,
         "corpus": [
             {"norma": a["standard"], "pasajes": a["primary_passages"] + a["synthesis_passages"], "nota": a["note"][:120]}
