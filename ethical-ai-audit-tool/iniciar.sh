@@ -4,7 +4,6 @@
 #       ./iniciar.sh --build    (la recompila antes; requiere Node)
 set -e
 cd "$(dirname "$0")"
-export PYTHONPATH="$PWD/backend${PYTHONPATH:+:$PYTHONPATH}"
 
 if [ "$1" = "--build" ] || [ ! -f frontend/dist/index.html ]; then
   echo "Compilando la interfaz..."
@@ -21,4 +20,4 @@ echo
 echo "  Abre en el navegador:  http://127.0.0.1:${PORT}"
 echo "  Para detener: Ctrl+C"
 echo
-exec venv/bin/python -m uvicorn auditoria_etica.interfaz.api.app:app --port "$PORT"
+exec venv/bin/python -m uvicorn backend.main:app --port "$PORT"

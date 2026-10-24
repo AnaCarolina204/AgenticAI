@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "./api.js";
-import { Logo } from "./ui.jsx";
-import Start from "./views/Start.jsx";
-import Conversation from "./views/Conversation.jsx";
-import Report from "./views/Report.jsx";
-import Detail from "./views/Detail.jsx";
+import { api } from "./servicios/api.js";
+import { Logo } from "./componentes/ui.jsx";
+import Start from "./paginas/Start.jsx";
+import Conversation from "./paginas/Conversation.jsx";
+import Report from "./paginas/Report.jsx";
+import Detail from "./paginas/Detail.jsx";
 
 const POLL_MS = 700;
 

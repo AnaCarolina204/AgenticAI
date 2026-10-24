@@ -1,0 +1,1 @@
+"""Cálculo determinista de sesgos con Fairlearn y SciPy, separado de los agentes. PENDIENTE, solo existe el nombre: hoy el cálculo está dentro del `verificador.py` de cada agente de `capa2_verificadores/sesgos/`."""

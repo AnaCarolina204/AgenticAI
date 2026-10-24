@@ -4,9 +4,9 @@ Mide qué tan bien el agente plantea la sospecha de sesgo de encuadre (Y\* ≠ Y
 **etiquetados por personas**, y cuánto aporta cada componente.
 
 ```
-PYTHONPATH=backend python -m auditoria_etica.arnes_evaluacion --casos evaluacion/casos --repeticiones 5
-PYTHONPATH=backend python -m auditoria_etica.arnes_evaluacion --casos evaluacion/casos_desarrollo        # solo para probar el arnés
-PYTHONPATH=backend python -m auditoria_etica.arnes_evaluacion --configs reglas                           # sin gastar llamadas al LLM
+python -m backend.arnes_evaluacion --casos evaluacion/casos --repeticiones 5
+python -m backend.arnes_evaluacion --casos evaluacion/casos_desarrollo        # solo para probar el arnés
+python -m backend.arnes_evaluacion --configs reglas                           # sin gastar llamadas al LLM
 ```
 
 Escribe `resultados.json` (cada ejecución: explicación, citas, estado del LLM) y `resumen.md` en

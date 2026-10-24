@@ -15,8 +15,10 @@ Dentro de `ethical-ai-audit-tool/`:
 
 | Carpeta | Qué es |
 |---|---|
-| `backend/` | **La aplicación en Python:** `auditoria_etica/` (el código por capas), `pruebas/` y `herramientas/` (guiones). |
-| `frontend/` | **La interfaz web** (React). |
-| `datos/` | **Lo que la aplicación lee y escribe:** `conjuntos/` (datasets), `base_de_conocimiento/` (normas), `indice_vectorial/` y `auditorias_guardadas/` (se generan solos). |
-| `evaluacion/` | **Resultados y evidencia:** casos, corridas e informes de validación. |
+| `backend/` | **La aplicación en Python**, organizada por capas (`capa1_contexto`, `capa2_verificadores`, `capa3_dictamen`), con el grafo que las une (`grafo/`), los contratos de datos (`esquemas/`) y el servidor (`main.py`). |
+| `frontend/` | **La interfaz web** (React): `componentes/`, `paginas/` y `servicios/`. |
+| `datos/` | **Lo que la aplicación lee y escribe:** `conjuntos/` (datasets), `normas/` (base de conocimiento), `indice_vectorial/` y `auditorias_guardadas/` (se generan solos). |
+| `evaluacion/` | **La evidencia:** validación con auditorías publicadas, casos y resultados, y la ablación de la Capa 1. |
+| `pruebas/` | 469 pruebas automáticas, en carpetas que reflejan el código. |
+| `utilidades/` | Guiones auxiliares: preparar y descargar datos, validar con auditorías publicadas. |
 | `iniciar.sh` | Arranca la aplicación en http://127.0.0.1:8000. |
