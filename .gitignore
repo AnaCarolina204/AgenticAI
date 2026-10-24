@@ -6,6 +6,7 @@ venv/
 node_modules/
 dist/
 .chroma/
+indice_vectorial/
 vector_db/
 
 # Normas con licencia (IEEE / ISO): no se redistribuyen en el repositorio.
@@ -33,6 +34,6 @@ ethical-ai-audit-tool/auditorias/
 # Datos de terceros (COMPAS de ProPublica, Adult de UCI, UCBAdmissions de R): no se redistribuyen hasta verificar sus licencias.
 # Se reconstruyen con scripts/descargar_publicadas.py y scripts/preparar_adult.py / preparar_publicadas.py.
 ethical-ai-audit-tool/evaluacion/fuentes/
-ethical-ai-audit-tool/datasets/adult.csv
-ethical-ai-audit-tool/datasets/compas.csv
-ethical-ai-audit-tool/datasets/berkeley_1973.csv
+ethical-ai-audit-tool/datos/adult.csv
+ethical-ai-audit-tool/datos/compas.csv
+ethical-ai-audit-tool/datos/berkeley_1973.csv

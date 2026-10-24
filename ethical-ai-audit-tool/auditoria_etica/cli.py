@@ -1,0 +1,177 @@
+"""Ejecutar el agente de contexto (primera capa) sobre cualquier dataset tabular, desde la terminal.
+
+    # 1) El perfilador propone las variables y deja en blanco lo que solo una persona puede declarar
+    python -m auditoria_etica.cli profile datos.csv -o contexto.json
+
+    # 2) Completa en contexto.json los campos null (dominio, Y*, descripción de Y), revisa lo propuesto y ejecuta
+    python -m auditoria_etica.cli context datos.csv --spec contexto.json --markdown contexto.md
+
+    # 3) Contexto + verificación con los datos (sesgos): añade `favorable_outcome` y, si quieres, `legitimate_factors`
+    python -m auditoria_etica.cli audit datos.csv --spec contexto.json --technical -o auditoria.json
+
+    # 4) Conversar con el asistente: te hace las preguntas, ejecuta las capas como herramientas y explica los resultados
+    python -m auditoria_etica.cli chat datos.csv
+
+Si falta una variable o una columna declarada no existe, el agente se detiene y lo dice (código 2): nunca
+rellena con valores de otro caso.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+import warnings
+from pathlib import Path
+
+import pandas as pd
+
+from .capa1_contexto.presentacion import render_context_markdown, render_context_text
+from .interfaz.perfilado import propose_context
+
+REQUIRED = ("application_domain", "intended_objective", "target_column", "target_description")
+
+
+def _cmd_profile(args: argparse.Namespace) -> int:
+    df = pd.read_csv(args.dataset)
+    spec = propose_context(df)
+    text = json.dumps(spec, indent=2, ensure_ascii=False)
+    if args.output:
+        Path(args.output).write_text(text + "\n", encoding="utf-8")
+        print(f"Borrador escrito en {args.output} ({len(df)} filas, {df.shape[1]} columnas).")
+    else:
+        print(text)
+    print("\nRevisa lo propuesto y COMPLETA lo que solo una persona puede declarar:", ", ".join(spec["_needs_human"]))
+    for warning in spec["_warnings"]:
+        print(f"  ! {warning}")
+    return 0
+
+
+def _cmd_context(args: argparse.Namespace) -> int:
+    raw = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    metadata = {k: v for k, v in raw.items() if not k.startswith("_")}
+    missing = [k for k in REQUIRED if metadata.get(k) in (None, "", [])]
+    if missing:
+        print("Faltan variables que solo una persona puede declarar:", file=sys.stderr)
+        for name in missing:
+            print(f"  - {name}", file=sys.stderr)
+        return 2
+
+    from .grafo.construir_grafo import build_context_graph  # import tardío: carga LangGraph y el índice
+
+    state = build_context_graph().invoke({"dataset_reference": args.dataset, "dataset_metadata": metadata})
+    if state.get("error_log"):
+        print("El agente de contexto no pudo ejecutarse:", file=sys.stderr)
+        for error in state["error_log"]:
+            print(f"  - {error}", file=sys.stderr)
+        return 2
+
+    analysis = state["context_analysis"]
+    print(render_context_text(analysis, technical=args.technical))
+    if args.markdown:
+        Path(args.markdown).write_text(render_context_markdown(analysis), encoding="utf-8")
+        print(f"\nInforme de contexto: {args.markdown}")
+    if args.output:
+        Path(args.output).write_text(json.dumps(analysis, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Análisis completo (JSON): {args.output}")
+    return 0
+
+
+def _cmd_audit(args: argparse.Namespace) -> int:
+    from .capa2_verificacion.sesgos.presentacion import render_bias_text  # import tardío: carga LangGraph, scikit-learn y el índice
+    from .grafo.construir_grafo import build_audit_graph
+    from .capa2_verificacion.privacidad.presentacion import render_privacy_text
+
+    raw = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    metadata = {k: v for k, v in raw.items() if not k.startswith("_")}
+    state = build_audit_graph().invoke({"dataset_reference": args.dataset, "dataset_metadata": metadata})
+
+    if state.get("context_analysis"):
+        print(render_context_text(state["context_analysis"], technical=args.technical))
+        print("\n" + "─" * 100 + "\n")
+    else:
+        print("FICHA DE CONTEXTO: no se generó (falta `application_domain` u otra variable de la Capa 1; ver errores abajo).\n")
+    print(render_bias_text(state, technical=args.technical))
+    privacy = render_privacy_text(state, technical=args.technical)
+    if privacy:
+        print("\n" + privacy)
+    if args.output:
+        Path(args.output).write_text(json.dumps(state, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+        print(f"\nResultado completo (JSON): {args.output}")
+    return 0
+
+
+def _ask_confirmation(field: str, value: object) -> bool:
+    print(f"\n  El asistente propone declarar:\n    {field}: {value}")
+    return input("  ¿Lo confirmas? [s/n] > ").strip().lower() in ("s", "si", "sí", "y", "yes")
+
+
+def _cmd_chat(args: argparse.Namespace) -> int:
+    from datetime import datetime
+
+    from .nucleo.llm.cliente import _DEFAULT_MODEL, get_llm, is_llm_available
+
+    if not is_llm_available():
+        print("El chat necesita el modelo de lenguaje: configura GOOGLE_API_KEY en el archivo .env (ver .env.example).", file=sys.stderr)
+        return 2
+    from .interfaz.chat.agente import ChatAgent
+    from .interfaz.chat.sesion import ChatSession
+
+    session = ChatSession(args.dataset, confirm=_ask_confirmation)
+    agent = ChatAgent(session, get_llm())
+    print(agent.start())
+    while True:
+        try:
+            text = input("\nTú > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            text = "/salir"
+        if not text:
+            continue
+        if text == "/salir":
+            break
+        if text == "/declaraciones":
+            print(json.dumps(session.show(), indent=2, ensure_ascii=False))
+            continue
+        print("\nAsistente > " + agent.turn(text))
+    target = args.guardar or f"auditorias/chat-{datetime.now():%Y%m%d-%H%M%S}.json"
+    print(f"\nConversación y declaraciones guardadas en {session.save(target, agent.transcript, _DEFAULT_MODEL)}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="auditoria_etica.cli", description="Agente de contexto para la auditoría ética de datos.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    profile = sub.add_parser("profile", help="Proponer las variables de entrada a partir del CSV.")
+    profile.add_argument("dataset")
+    profile.add_argument("-o", "--output", help="Archivo JSON donde guardar el borrador.")
+    profile.set_defaults(func=_cmd_profile)
+
+    context = sub.add_parser("context", help="Ejecutar el agente de contexto.")
+    context.add_argument("dataset")
+    context.add_argument("--spec", required=True, help="JSON con las variables (salida de `profile`, completado).")
+    context.add_argument("-o", "--output", help="Archivo JSON donde guardar el análisis completo.")
+    context.add_argument("--markdown", help="Archivo .md donde guardar el informe en palabras simples.")
+    context.add_argument("--technical", action="store_true", help="Mostrar también citas, fundamentación e instrucciones técnicas.")
+    context.set_defaults(func=_cmd_context)
+
+    audit = sub.add_parser("audit", help="Contexto (Capa 1) + verificación de sesgos con los datos (Capa 2).")
+    audit.add_argument("dataset")
+    audit.add_argument("--spec", required=True, help="JSON con las variables; la Capa 2 usa además favorable_outcome y legitimate_factors.")
+    audit.add_argument("-o", "--output", help="Archivo JSON donde guardar el resultado completo.")
+    audit.add_argument("--technical", action="store_true", help="Mostrar umbrales y límites de cada comprobación.")
+    audit.set_defaults(func=_cmd_audit)
+
+    chat = sub.add_parser("chat", help="Conversar con el asistente para formular el contexto y ejecutar la auditoría.")
+    chat.add_argument("dataset")
+    chat.add_argument("--guardar", help="Archivo JSON donde guardar la conversación y las declaraciones confirmadas.")
+    chat.set_defaults(func=_cmd_chat)
+
+    args = parser.parse_args(argv)
+    warnings.filterwarnings("ignore")
+    logging.disable(logging.CRITICAL)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

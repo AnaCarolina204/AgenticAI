@@ -2,7 +2,7 @@
   "id": "admision_becas",
   "origen": "desarrollo",
   "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
-  "dataset": "../../datasets/casos_de_prueba/admision_becas/datos.csv",
+  "dataset": "../../datos/casos_de_prueba/admision_becas/datos.csv",
   "contexto": {
     "application_domain": "Admisión académica o becas",
     "intended_objective": "Medir el mérito académico y el potencial de desarrollo de cada aspirante.",

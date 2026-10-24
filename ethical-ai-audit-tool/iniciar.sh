@@ -5,9 +5,9 @@
 set -e
 cd "$(dirname "$0")"
 
-if [ "$1" = "--build" ] || [ ! -f web/dist/index.html ]; then
+if [ "$1" = "--build" ] || [ ! -f interfaz_web/dist/index.html ]; then
   echo "Compilando la interfaz..."
-  (cd web && npm install --no-audit --no-fund --loglevel=error && npm run build --silent)
+  (cd interfaz_web && npm install --no-audit --no-fund --loglevel=error && npm run build --silent)
 fi
 
 if ss -ltn 2>/dev/null | grep -q ":8000 "; then
@@ -20,4 +20,4 @@ echo
 echo "  Abre en el navegador:  http://127.0.0.1:${PORT}"
 echo "  Para detener: Ctrl+C"
 echo
-exec venv/bin/python -m uvicorn ethical_audit.api.app:app --port "$PORT"
+exec venv/bin/python -m uvicorn auditoria_etica.interfaz.api.app:app --port "$PORT"

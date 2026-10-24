@@ -1,0 +1,1 @@
+"""Capa 2: verificación con los datos. `sesgos/` (dimensión de sesgos), `privacidad/` (dimensión de privacidad) y `cuantitativa/` (evaluador cuantitativo del plan de la Capa 1). Cada agente vive en su carpeta junto a la comprobación que usa."""

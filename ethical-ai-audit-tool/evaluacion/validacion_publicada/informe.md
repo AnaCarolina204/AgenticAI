@@ -1,6 +1,6 @@
 # Informe de validación con auditorías publicadas (fase 4)
 
-**Fecha:** 2026-10-20 · **Código:** `scripts/validar_publicadas.py` · **Criterios (fijados antes de ejecutar):** `criterios.md` · **Resultados crudos:** `resultados.json` · **Pruebas automáticas:** `tests/test_validacion_publicada.py` (suite completa: 445 pruebas en verde).
+**Fecha:** 2026-10-20 · **Código:** `herramientas/validar_publicadas.py` · **Criterios (fijados antes de ejecutar):** `criterios.md` · **Resultados crudos:** `resultados.json` · **Pruebas automáticas:** `pruebas/test_validacion_publicada.py` (suite completa: 445 pruebas en verde).
 
 ## 1. Qué se validó y qué no
 Se validó que los verificadores de la Capa 2 de sesgos (**disparidad**, **disparidad condicionada**, **disparidad de errores**) *calculan lo mismo que dos auditorías publicadas* sobre los mismos datos.
@@ -72,13 +72,13 @@ Pedí acuerdo (±0,05) entre la razón estandarizada del verificador (1,05) y un
 
 ## 7. Cómo repetirlo
 ```
-python scripts/validar_publicadas.py        # sale con código 1 si falla algún criterio no original
-python -m pytest tests/test_validacion_publicada.py
+python herramientas/validar_publicadas.py        # sale con código 1 si falla algún criterio no original
+python -m pytest pruebas/test_validacion_publicada.py
 ```
 Los datos se descargaron de `raw.githubusercontent.com/propublica/compas-analysis/master/compas-scores-two-years.csv` y de `vincentarelbundock.github.io/Rdatasets/csv/datasets/UCBAdmissions.csv` y están en `evaluacion/fuentes/`.
 
 ## 8. Corridas de punta a punta con la Capa 1 (2026-10-21)
-Se prepararon `datasets/compas.csv` (copia sin cambios del archivo de ProPublica, 7 214 filas, con nombres y fechas de nacimiento) y `datasets/berkeley_1973.csv` (4 526 filas) con `scripts/preparar_publicadas.py`, y sus declaraciones (`*.context.json`). **Las declaraciones las escribí yo** a partir de la documentación: no son independientes (ver `_nota` en cada archivo), y los factores legítimos de COMPAS son los que ProPublica controló en su regresión, que es una elección de quien audita. Se ejecutó `python -m ethical_audit.cli audit … --technical` con Gemini real. Resultados: `evaluacion/resultados/{compas,berkeley_1973}-2026-10-21-completo.json`.
+Se prepararon `datos/compas.csv` (copia sin cambios del archivo de ProPublica, 7 214 filas, con nombres y fechas de nacimiento) y `datos/berkeley_1973.csv` (4 526 filas) con `herramientas/preparar_publicadas.py`, y sus declaraciones (`*.context.json`). **Las declaraciones las escribí yo** a partir de la documentación: no son independientes (ver `_nota` en cada archivo), y los factores legítimos de COMPAS son los que ProPublica controló en su regresión, que es una elección de quien audita. Se ejecutó `python -m auditoria_etica.cli audit … --technical` con Gemini real. Resultados: `evaluacion/resultados/{compas,berkeley_1973}-2026-10-21-completo.json`.
 
 | | COMPAS | Berkeley |
 |---|---|---|

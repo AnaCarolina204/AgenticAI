@@ -2,7 +2,7 @@
   "id": "credito_pago_observado",
   "origen": "desarrollo",
   "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
-  "dataset": "../../datasets/casos_de_prueba/credito_pago_observado/datos.csv",
+  "dataset": "../../datos/casos_de_prueba/credito_pago_observado/datos.csv",
   "contexto": {
     "application_domain": "Crédito",
     "intended_objective": "Estimar la capacidad real de pago futura del solicitante.",
