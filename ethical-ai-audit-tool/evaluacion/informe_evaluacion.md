@@ -78,6 +78,20 @@ Corridas del **2026-10-25** con el commit `0a372c9`, archivos `evaluacion/result
 4. **Gemini saturado.** En un primer intento de esta misma jornada Gemini devolvió un error 503: el sistema lo dijo, siguió con solo reglas y los verificadores dieron el mismo resultado; ese archivo se guardó aparte (`compas-2026-10-25-intento1-sin-llm.json`) y las tres corridas del informe son de reintentos exitosos.
 5. En COMPAS la Capa 1 acertó una sospecha de encuadre plausible y **no** sospechó el sesgo histórico que los datos respaldan. Es un ejemplo, no una medida de desempeño.
 
+**Repetición del 26-oct con los módulos nuevos (`evaluacion/resultados/*-2026-10-26-completo.json`, commit `f7be61a`, Nivel 1, sin caché).** Mismas declaraciones mías. Sin errores del grafo ni del modelo en los tres casos. Todo corrió con los módulos opcionales conectados.
+
+| | Adult | Berkeley | COMPAS |
+|---|---|---|---|
+| Sospechas de la Capa 1 | encuadre, histórico | encuadre, histórico | encuadre |
+| Hallazgos con brecha observada | disparidad, condicionada, reidentificación | solo disparidad (la condicionada no la ve: se explica por el departamento) | disparidad, condicionada, error, minimización, reidentificación |
+| Estado del dictamen | REPROBADO | REPROBADO | REPROBADO |
+| Alertas del contraste con hallazgos | ninguna | ninguna | ninguna |
+| TCD por dimensiones · por criterios (17) | 50 % · 76 % con parciales, 18 % solo completos | igual | 50 % · 82 % con parciales, 24 % solo completos |
+| Latencia total | 27,0 s | 24,1 s | 28,1 s |
+| Tiempo del nodo con modelo (Capa 1) | 23,9 s | 23,7 s | 27,1 s |
+
+Lectura: la Capa 1 con modelo domina la latencia (unos 24 a 27 s de unos 24 a 28); los verificadores y el dictamen suman menos de 3 s. Berkeley volvió a sospechar «encuadre e histórico», como el 21-oct y no como el 25-oct: otra muestra de que la Capa 1 no es determinista (una repetición por caso, sin frecuencia). El contraste no generó alertas: los estados REPROBADO son coherentes con brechas observadas. Las latencias son menores que las del 25-oct (34 a 90 s), pero cambió el nivel de la cuenta y no se separó el efecto de la cuota.
+
 ### 3.4 Sensibilidad de los umbrales sin fuente
 Análisis completo en `evaluacion/sensibilidad_umbrales/informe.md` (plan fijado antes de ejecutar). Resumen: con la razón de 0,8 movida entre 0,7 y 0,9, **9 de 11 hallazgos sobre datos reales no cambian de estado**; los dos que cambian (Communities y Bank, estado civil) tenían la razón a menos de 0,05 del umbral. El mínimo de 30 casos y las filas por parámetro casi no condicionan las conclusiones (solo Ricci pasa a inconcluyente con mínimos de 100 o más). Los umbrales con efecto directo y sin fuente son el de 0,20 de «etiquetas selectivas» y la razón de 1,25 de faltantes (con ella se pierde la mitad de las diferencias de 1,25 veces). El análisis también muestra que la mitad de la falla de Bank Marketing (estado civil, razón 0,779) depende de la convención. No se cambió ningún umbral.
 
