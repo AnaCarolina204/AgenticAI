@@ -325,3 +325,15 @@ venv/bin/python -m uvicorn backend.interfaz.api.app:app --port 8000   # o simple
 - Con `GOOGLE_API_KEY` en `.env` el chat con el asistente está activo; sin ella se declara con el formulario y la auditoría corre igual.
 - Para desarrollar la interfaz con recarga en caliente: levantar la API como arriba y, en otra terminal, `cd frontend && npm run dev` (http://localhost:5173, reenvía `/api` al puerto 8000).
 - Las conversaciones y auditorías se guardan en `datos/auditorias_guardadas/` (ignorada por git).
+
+
+## Caché de respuestas del modelo (opcional, apagada por defecto)
+
+Para no gastar cuota de Gemini al repetir una corrida y poder reproducir una respuesta exacta:
+
+```
+AUDIT_LLM_CACHE=on python -m backend.cli audit ...                  # cualquier ejecución
+python -m backend.arnes_evaluacion --casos evaluacion/casos --repeticiones 2 --cache
+```
+
+Solo se guardan respuestas correctas (un 429 o un 503 se reintenta la próxima vez). La clave incluye el prompt, el modelo, la temperatura y el esquema de salida, así que cambiar cualquiera de ellos fuerza una consulta nueva. El arnés usa un espacio de nombres por repetición: repetir la misma entrada sigue midiendo la variabilidad del modelo. Los archivos quedan en `datos/cache_llm/` (no se versiona: contienen los prompts, que incluyen datos del dataset) y el resumen de la evaluación avisa cuando se usó la caché. Código en `backend/nucleo/llm/cache.py`.

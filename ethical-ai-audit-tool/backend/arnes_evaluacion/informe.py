@@ -29,7 +29,7 @@ def render_summary(meta: dict[str, Any], metrics: dict[str, Any], results: list[
     out = ["# Evaluación del agente de contexto", ""]
     out += [
         f"- **Fecha:** {meta['fecha']} · **Versión:** `{meta['git_commit']}`" + (" (con cambios sin commitear)" if meta["git_cambios_sin_commitear"] else ""),
-        f"- **LLM:** {meta['modelo_llm']} (temperatura {meta['temperatura_llm']}) · **Recuperador:** {meta['recuperador']} · **Repeticiones por caso:** {meta['repeticiones_llm']}",
+        f"- **LLM:** {meta['modelo_llm']} (temperatura {meta['temperatura_llm']}) · **Recuperador:** {meta['recuperador']} · **Repeticiones por caso:** {meta['repeticiones_llm']}" + (" · **Caché de respuestas del LLM: activada** (parte de las respuestas pueden venir de una corrida anterior)" if meta.get("cache_llm") else ""),
         f"- **Casos:** {meta['casos']} · **Configuraciones:** {', '.join(meta['configuraciones'])}",
         "- **Corpus:** " + "; ".join(f"{c['norma']} ({c['pasajes']})" for c in meta["corpus"]),
         "",

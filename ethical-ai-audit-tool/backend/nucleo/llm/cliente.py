@@ -60,4 +60,6 @@ def get_llm(*, temperature: float = 0.0):
 
     from langchain_google_genai import ChatGoogleGenerativeAI
 
-    return ChatGoogleGenerativeAI(model=_DEFAULT_MODEL, temperature=temperature)
+    from .cache import DiskLLMCache  # caché de respuestas: no hace nada salvo que AUDIT_LLM_CACHE=on
+
+    return ChatGoogleGenerativeAI(model=_DEFAULT_MODEL, temperature=temperature, cache=DiskLLMCache())

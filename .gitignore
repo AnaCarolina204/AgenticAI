@@ -37,3 +37,4 @@ ethical-ai-audit-tool/evaluacion/fuentes/
 ethical-ai-audit-tool/datos/conjuntos/adult.csv
 ethical-ai-audit-tool/datos/conjuntos/compas.csv
 ethical-ai-audit-tool/datos/conjuntos/berkeley_1973.csv
+ethical-ai-audit-tool/datos/cache_llm/

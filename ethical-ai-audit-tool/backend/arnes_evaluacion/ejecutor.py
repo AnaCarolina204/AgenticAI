@@ -10,6 +10,8 @@ from typing import Any, Optional
 
 from ..capa1_contexto.analizador import analyze_problem_context
 from ..capa1_contexto.conocimiento.cobertura import coverage_snapshot
+from ..nucleo.llm import cache as llm_cache
+from ..nucleo.llm.cache import namespace as llm_cache_namespace
 from ..nucleo.llm.cliente import _DEFAULT_MODEL, is_llm_available
 from .casos import BIAS_TYPES, EvalCase
 from .metricas import binary_report, cohen_kappa, majority
@@ -96,7 +98,10 @@ def evaluate_case(case: EvalCase, configs: list[str], repetitions: int) -> dict[
         for name in configs:
             cfg = CONFIGS[name]
             reps = repetitions if cfg["llm"] else 1
-            runs = [run_once(case, overrides, cfg) for _ in range(reps)]
+            runs = []
+            for rep in range(reps):
+                with llm_cache_namespace(f"{case.case_id}/{item_name}/{name}/rep{rep}"):  # una repetición nunca reutiliza la respuesta de otra
+                    runs.append(run_once(case, overrides, cfg))
             per_config[name] = {"runs": runs, "agregado": _aggregate(runs)}
         result["items"][item_name] = per_config
     return result
@@ -215,6 +220,7 @@ def run_metadata(repetitions: int, configs: list[str], n_cases: int) -> dict[str
         "llm_disponible": is_llm_available(),
         "modelo_llm": _DEFAULT_MODEL, "temperatura_llm": 0.0,
         "recuperador": "layer1-chroma (gemini-embedding-001)",
+        "cache_llm": llm_cache.is_enabled(),  # si es True, parte de las respuestas pueden ser reutilizadas de una corrida anterior
         "repeticiones_llm": repetitions, "configuraciones": configs, "casos": n_cases,
         "corpus": [
             {"norma": a["standard"], "pasajes": a["primary_passages"] + a["synthesis_passages"], "nota": a["note"][:120]}

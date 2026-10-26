@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 import warnings
 from datetime import datetime
@@ -27,11 +28,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--casos", nargs="+", default=[str(ROOT / "evaluacion" / "casos")], help="Carpeta(s) con casos JSON.")
     parser.add_argument("--repeticiones", type=int, default=5, help="Repeticiones por caso en las configuraciones con LLM (Gemini no es determinista).")
     parser.add_argument("--configs", default=",".join(CONFIGS), help=f"Subconjunto de: {', '.join(CONFIGS)}.")
+    parser.add_argument("--cache", action="store_true", help="Guarda y reutiliza las respuestas del modelo (datos/cache_llm/): repetir la corrida solo consulta lo que falló o cambió.")
     parser.add_argument("--salida", default=str(ROOT / "evaluacion" / "resultados"))
     args = parser.parse_args(argv)
     warnings.filterwarnings("ignore")
     logging.disable(logging.CRITICAL)
 
+    if args.cache:
+        os.environ["AUDIT_LLM_CACHE"] = "on"
     configs = [c.strip() for c in args.configs.split(",") if c.strip()]
     unknown = [c for c in configs if c not in CONFIGS]
     if unknown:
