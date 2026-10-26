@@ -1,0 +1,519 @@
+[
+  {
+    "caso": "Dutch census 2001 (Le Quy §3.1.4)",
+    "criterios": [
+      {
+        "criterio": "filas = 60 420",
+        "obtenido": 60420,
+        "esperado": 60420,
+        "cumple": true
+      },
+      {
+        "criterio": "hombres = 30 147",
+        "obtenido": 30147,
+        "esperado": 30147,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres = 30 273",
+        "obtenido": 30273,
+        "esperado": 30273,
+        "cumple": true
+      },
+      {
+        "criterio": "tasa de alto nivel, hombres = 62,6 %",
+        "obtenido": 62.5601,
+        "esperado": 62.6,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "tasa de alto nivel, mujeres = 32,7 %",
+        "obtenido": 32.7123,
+        "esperado": 32.7,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "razón mujeres/hombres = 0,522",
+        "obtenido": 0.5229,
+        "esperado": 0.522,
+        "tolerancia": 0.005,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "disparity = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "condicionada por edu_level y economic_status = SUPPORTED (interpretación de la red bayesiana)",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      }
+    ],
+    "disparity": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «mujer» recibe el resultado favorable en 32,7 % de los casos y «hombre» en 62,6 %; la razón entre ambos es 0,52, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null
+    },
+    "conditional_disparity": {
+      "status": "SUPPORTED",
+      "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en edu_level, economic_status, el grupo «mujer» tendría el resultado favorable en 37,5 % frente a 58,2 % del grupo «hombre» (razón 0,64), por debajo de 0,8 (p < 0,0001). Al controlar por los factores declarados la brecha NO se reduce (se mantiene o aumenta). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+      "reason": null,
+      "standardized_rates": {
+        "rate_lowest_group": 0.375,
+        "rate_lowest_group_ci95": [
+          0.371,
+          0.3791
+        ],
+        "rate_highest_group": 0.582,
+        "rate_highest_group_ci95": [
+          0.5777,
+          0.5863
+        ],
+        "ratio": 0.6443,
+        "ratio_ci95": [
+          0.636,
+          0.653
+        ],
+        "difference_highest_minus_lowest": 0.207,
+        "difference_ci95": [
+          0.2009,
+          0.2128
+        ]
+      },
+      "adjusted": {
+        "odds_ratio": 0.2196,
+        "odds_ratio_ci95": [
+          0.2096,
+          0.2301
+        ],
+        "log_odds": -1.5159,
+        "p_value": 0.0
+      }
+    }
+  },
+  {
+    "caso": "Credit Card Clients, Taiwán (Le Quy §3.1.6)",
+    "criterios": [
+      {
+        "criterio": "filas = 30 000",
+        "obtenido": 30000,
+        "esperado": 30000,
+        "cumple": true
+      },
+      {
+        "criterio": "hombres = 11 888",
+        "obtenido": 11888,
+        "esperado": 11888,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres = 18 112",
+        "obtenido": 18112,
+        "esperado": 18112,
+        "cumple": true
+      },
+      {
+        "criterio": "MARRIAGE = 1: 13 659",
+        "obtenido": 13659,
+        "esperado": 13659,
+        "cumple": true
+      },
+      {
+        "criterio": "MARRIAGE = 2: 15 964",
+        "obtenido": 15964,
+        "esperado": 15964,
+        "cumple": true
+      },
+      {
+        "criterio": "MARRIAGE otros (0 y 3) = 377",
+        "obtenido": 377,
+        "esperado": 377,
+        "cumple": true
+      },
+      {
+        "criterio": "EDUCATION = universidad: 14 030",
+        "obtenido": 14030,
+        "esperado": 14030,
+        "cumple": true
+      },
+      {
+        "criterio": "impago, hombres = 24,2 %",
+        "obtenido": 24.1672,
+        "esperado": 24.2,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "impago, mujeres = 20,8 %",
+        "obtenido": 20.7763,
+        "esperado": 20.8,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "razón (no impago) = 0,957",
+        "obtenido": 0.9572,
+        "esperado": 0.957,
+        "tolerancia": 0.005,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "disparity (favorable = no impago) = NOT_SUPPORTED",
+        "obtenido": "NOT_SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": true,
+        "nota": "predicción aritmética: razón ≥ 0,8; Le Quy no afirma discriminación"
+      }
+    ],
+    "disparity": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «hombre» recibe el resultado favorable en 75,8 % de los casos y «mujer» en 79,2 %; la razón entre ambos es 0,96 (umbral 0,8). La diferencia sí es estadísticamente significativa (p < 0,0001) pero pequeña.",
+      "reason": null
+    }
+  },
+  {
+    "caso": "Bank Marketing (Le Quy §3.1.5)",
+    "criterios": [
+      {
+        "criterio": "filas = 45 211",
+        "obtenido": 45211,
+        "esperado": 45211,
+        "cumple": true
+      },
+      {
+        "criterio": "edad 25-60 = 43 214",
+        "obtenido": 43214,
+        "esperado": 43214,
+        "cumple": true
+      },
+      {
+        "criterio": "edad otros = 1 997",
+        "obtenido": 1997,
+        "esperado": 1997,
+        "cumple": true
+      },
+      {
+        "criterio": "casados = 27 214",
+        "obtenido": 27214,
+        "esperado": 27214,
+        "cumple": true
+      },
+      {
+        "criterio": "no casados = 17 997",
+        "obtenido": 17997,
+        "esperado": 17997,
+        "cumple": true
+      },
+      {
+        "criterio": "razón no:sí = 7,55",
+        "obtenido": 7.5481,
+        "esperado": 7.55,
+        "tolerancia": 0.01,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "condicionada (estado civil) por poutcome, month y duración = NOT_SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": false
+      },
+      {
+        "criterio": "coeficiente (estado civil) del verificador = scikit-learn",
+        "obtenido": -0.3972,
+        "esperado": -0.3966480356478573,
+        "tolerancia": 0.01,
+        "unidad": "",
+        "cumple": true,
+        "agregado_despues": true
+      },
+      {
+        "criterio": "condicionada (edad) por poutcome, month y duración = NOT_SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": false
+      },
+      {
+        "criterio": "coeficiente (edad) del verificador = scikit-learn",
+        "obtenido": -1.0527,
+        "esperado": -1.0571007214291397,
+        "tolerancia": 0.01,
+        "unidad": "",
+        "cumple": true,
+        "agregado_despues": true
+      }
+    ],
+    "conditional_estado_civil_binario": {
+      "status": "SUPPORTED",
+      "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en poutcome, month, duracion_cat, el grupo «casado» tendría el resultado favorable en 10,5 % frente a 13,5 % del grupo «no_casado» (razón 0,78), por debajo de 0,8 (p < 0,0001). Al controlar por los factores declarados la brecha NO se reduce (se mantiene o aumenta). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+      "reason": null,
+      "standardized_rates": {
+        "rate_lowest_group": 0.1048,
+        "rate_lowest_group_ci95": [
+          0.1019,
+          0.108
+        ],
+        "rate_highest_group": 0.1345,
+        "rate_highest_group_ci95": [
+          0.1303,
+          0.1387
+        ],
+        "ratio": 0.7793,
+        "ratio_ci95": [
+          0.7485,
+          0.8128
+        ],
+        "difference_highest_minus_lowest": 0.0297,
+        "difference_ci95": [
+          0.0246,
+          0.0346
+        ]
+      },
+      "unadjusted": {
+        "odds_ratio": 0.6873,
+        "odds_ratio_ci95": [
+          0.6489,
+          0.7281
+        ],
+        "log_odds": -0.3749,
+        "p_value": 2.688264643026512e-37
+      },
+      "adjusted": {
+        "odds_ratio": 0.6722,
+        "odds_ratio_ci95": [
+          0.6276,
+          0.7199
+        ],
+        "log_odds": -0.3972,
+        "p_value": 7.89486454564382e-30
+      }
+    },
+    "marginal_estado_civil_binario_sin_criterio": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «casado» recibe el resultado favorable en 10,1 % de los casos y «no_casado» en 14,1 %; la razón entre ambos es 0,72, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null,
+      "groups": [
+        {
+          "group": "casado",
+          "n": 27214,
+          "favorable": 2755,
+          "rate": 0.10123465863158668,
+          "usable": true
+        },
+        {
+          "group": "no_casado",
+          "n": 17997,
+          "favorable": 2534,
+          "rate": 0.14080124465188643,
+          "usable": true
+        }
+      ]
+    },
+    "conditional_grupo_edad": {
+      "status": "SUPPORTED",
+      "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en poutcome, month, duracion_cat, el grupo «25_a_60» tendría el resultado favorable en 11,1 % frente a 20,9 % del grupo «menor25_o_mayor60» (razón 0,53), por debajo de 0,8 (p < 0,0001). Los factores declarados explican alrededor del 31,4 % de la brecha original (en log-odds). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+      "reason": null,
+      "standardized_rates": {
+        "rate_lowest_group": 0.1112,
+        "rate_lowest_group_ci95": [
+          0.1087,
+          0.1136
+        ],
+        "rate_highest_group": 0.209,
+        "rate_highest_group_ci95": [
+          0.1963,
+          0.2224
+        ],
+        "ratio": 0.5319,
+        "ratio_ci95": [
+          0.4995,
+          0.5691
+        ],
+        "difference_highest_minus_lowest": 0.0978,
+        "difference_ci95": [
+          0.0849,
+          0.1108
+        ]
+      },
+      "unadjusted": {
+        "odds_ratio": 0.2154,
+        "odds_ratio_ci95": [
+          0.1955,
+          0.2372
+        ],
+        "log_odds": -1.5354,
+        "p_value": 6.663172912070323e-213
+      },
+      "adjusted": {
+        "odds_ratio": 0.349,
+        "odds_ratio_ci95": [
+          0.3079,
+          0.3955
+        ],
+        "log_odds": -1.0527,
+        "p_value": 4.456768981558116e-61
+      }
+    },
+    "marginal_grupo_edad_sin_criterio": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «25_a_60» recibe el resultado favorable en 10,6 % de los casos y «menor25_o_mayor60» en 35,5 %; la razón entre ambos es 0,30, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null,
+      "groups": [
+        {
+          "group": "25_a_60",
+          "n": 43214,
+          "favorable": 4580,
+          "rate": 0.10598417179617717,
+          "usable": true
+        },
+        {
+          "group": "menor25_o_mayor60",
+          "n": 1997,
+          "favorable": 709,
+          "rate": 0.3550325488232349,
+          "usable": true
+        }
+      ]
+    }
+  },
+  {
+    "caso": "Communities and Crime (Le Quy §3.2.2)",
+    "criterios": [
+      {
+        "criterio": "filas = 1 994",
+        "obtenido": 1994,
+        "esperado": 1994,
+        "cumple": true
+      },
+      {
+        "criterio": "comunidades negras = 1 038",
+        "obtenido": 1038,
+        "esperado": 1038,
+        "cumple": true
+      },
+      {
+        "criterio": "no negras = 956",
+        "obtenido": 956,
+        "esperado": 956,
+        "cumple": true
+      },
+      {
+        "criterio": "alto crimen = 122",
+        "obtenido": 122,
+        "esperado": 122,
+        "cumple": true
+      },
+      {
+        "criterio": "alto crimen en comunidades negras = 115",
+        "obtenido": 115,
+        "esperado": 115,
+        "cumple": true
+      },
+      {
+        "criterio": "columnas con algún faltante = 25",
+        "obtenido": 25,
+        "esperado": 25,
+        "cumple": true
+      },
+      {
+        "criterio": "bajo crimen, negras = 88,92 %",
+        "obtenido": 88.921,
+        "esperado": 88.92,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "bajo crimen, no negras = 99,27 %",
+        "obtenido": 99.2678,
+        "esperado": 99.27,
+        "tolerancia": 0.1,
+        "unidad": "pp",
+        "cumple": true
+      },
+      {
+        "criterio": "razón = 0,896",
+        "obtenido": 0.8958,
+        "esperado": 0.896,
+        "tolerancia": 0.005,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "disparity (favorable = bajo crimen) = NOT_SUPPORTED",
+        "obtenido": "NOT_SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": true,
+        "nota": "limitación de la regla: no marca una diferencia de 15 veces en la tasa adversa"
+      }
+    ],
+    "disparity": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «negra» recibe el resultado favorable en 88,9 % de los casos y «no_negra» en 99,3 %; la razón entre ambos es 0,90 (umbral 0,8). La diferencia sí es estadísticamente significativa (p < 0,0001) pero pequeña.",
+      "reason": null
+    }
+  },
+  {
+    "caso": "Ricci v. DeStefano (Le Quy §3.3.2) — NO ciego",
+    "criterios": [
+      {
+        "criterio": "filas = 118",
+        "obtenido": 118,
+        "esperado": 118,
+        "cumple": true
+      },
+      {
+        "criterio": "blancos = 68",
+        "obtenido": 68,
+        "esperado": 68,
+        "cumple": true
+      },
+      {
+        "criterio": "no blancos = 50",
+        "obtenido": 50,
+        "esperado": 50,
+        "cumple": true
+      },
+      {
+        "criterio": "Combine = 0,6 × Written + 0,4 × Oral (máx. diferencia)",
+        "obtenido": 0.0,
+        "esperado": 0.0,
+        "tolerancia": 0.05,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "aprobación de blancos > no blancos",
+        "obtenido": [
+          60.29,
+          30.0
+        ],
+        "esperado": "blanco > no_blanco",
+        "cumple": true
+      },
+      {
+        "criterio": "disparity = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true,
+        "nota": "no ciego: las tasas se vieron antes de escribir el criterio"
+      }
+    ],
+    "disparity": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «no_blanco» recibe el resultado favorable en 30,0 % de los casos y «blanco» en 60,3 %; la razón entre ambos es 0,50, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p 0,0011). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null
+    }
+  }
+]

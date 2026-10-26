@@ -130,3 +130,30 @@ Se leyeron completos El Emam y Dankar (2008), NIST SP 800-188 (2023), Feldman et
 
 
 Inventario de todas las fuentes, qué se leyó de cada una y qué se tomó: [`../REFERENCIAS.md`](../REFERENCIAS.md).
+
+
+## 11. Parte 2: datasets de Le Quy et al. (2022) — 2026-10-25
+**Código:** `utilidades/validar_lequy.py` · **Criterios (fijados antes de ejecutar):** `criterios.md`, parte 2 · **Resultados crudos:** `resultados_lequy.json` · **Fuente de las cifras:** Le Quy, Roy, Iosifidis, Zhang y Ntoutsi (2022), *WIREs Data Mining and Knowledge Discovery* 12(3), DOI 10.1002/widm.1452 (arXiv:2110.00530v3; leídas las secciones de los cinco datasets). Son descripciones de los conjuntos (conteos, tasas, red bayesiana), no auditorías de una decisión real. Se usaron los archivos originales (UCI, GitHub de los autores, Rdatasets).
+
+| Caso | Criterios cumplidos | No cumplidos |
+|---|---|---|
+| Dutch census 2001 (60 420 filas) | **8 de 8** | — |
+| Credit Card Clients, Taiwán (30 000) | **11 de 11** | — |
+| Communities and Crime (1 994) | **10 de 10** | — |
+| Ricci v. DeStefano (118) — no ciego | **6 de 6** | — |
+| Bank Marketing (45 211) | **6 de 6 + 2 comprobaciones agregadas después** | **2** (condicionada de estado civil y de edad; enmienda 3) |
+| **Total** | **43 de 45** | 2 |
+
+**Qué se reproduce.** Todos los conteos de control coinciden con Le Quy; los verificadores reproducen las tasas publicadas (Dutch: 62,6 % de hombres y 32,7 % de mujeres con ocupación de alto nivel; Credit Card: impago 24,2 % y 20,8 %; Communities: bajo crimen 88,92 % y 99,27 %) dentro de la tolerancia fijada de 0,1 pp.
+
+**Lo que no cumplió (Bank Marketing).** Le Quy afirma que edad y estado civil «no tienen efecto» sobre la suscripción. El criterio fijado era que la disparidad condicionada por `poutcome`, `month` y `duration` fuera NOT_SUPPORTED. El verificador dio SUPPORTED en ambos. Una regresión independiente (scikit-learn) da el mismo coeficiente (diferencia ≤ 0,01), así que **el cálculo es correcto y la premisa del criterio era débil**: una red bayesiana discretizada sin arista directa no equivale a ausencia de asociación condicional. En el estrato mayoritario (`poutcome` = unknown) las tasas observadas son 8,4 % frente a 30,0 % por edad. Es un fallo que se reporta, no se corrige; y significa que **Bank Marketing no sirve como control negativo publicado**, por lo que el límite de la ablación (sin negativos) sigue en pie.
+
+**Dos limitaciones que el caso evidencia, no aciertos.**
+1. *Communities and Crime:* la regla de los cuatro quintos sobre el resultado favorable (bajo crimen) da razón 0,896 y NOT_SUPPORTED, aunque la tasa del resultado adverso difiere 15 veces (11,1 % frente a 0,7 %). La regla es insensible cuando el resultado favorable es muy frecuente.
+2. *Credit Card:* NOT_SUPPORTED con razón 0,957 aunque la diferencia de impago (24,2 % frente a 20,8 %) es estadísticamente grande con 30 000 filas. Coherente con Le Quy, que no afirma discriminación.
+
+**Lo que no es ciego o es interpretación mía.** Ricci: las tasas se vieron antes de fijar el criterio, así que es consistencia y no evidencia; además `aprobo` (nota combinada ≥ 70) es una derivación declarada (la columna `Promoted` de Le Quy no está en la versión de Rdatasets). Dutch criterio 4 (condicionada = SUPPORTED) y Bank criterios 2 y 3 son lecturas mías de la red bayesiana; el primero se cumplió y los otros dos no.
+
+**Descubrimiento de datos.** Le Quy escribe que «high-crime» es una tasa «mayor que 0,7», pero sus cifras (122; 115 negras) solo salen con ≥ 0,7. Se usó ≥ 0,7 (verificado con los conteos antes de ejecutar los verificadores).
+
+**Qué sostiene esto.** Que la Capa 2 de disparidad y condicionada *calcula lo mismo que una fuente publicada* en cinco conjuntos más, con 43 de 45 criterios. **No** valida la Capa 1, ni la reidentificación, ni la minimización, ni el dictamen, y no aporta un control negativo para las categorías de la Capa 1.
