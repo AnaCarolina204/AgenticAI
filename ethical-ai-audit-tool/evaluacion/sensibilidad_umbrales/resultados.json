@@ -1,0 +1,538 @@
+{
+  "observados": {
+    "COMPAS · errores (afroamericanos y blancos)": {
+      "estado": "S",
+      "observado": {
+        "oportunidad": 0.721,
+        "fpr": 0.586
+      }
+    },
+    "COMPAS · disparidad (todas las razas)": {
+      "estado": "S",
+      "observado": 0.521
+    },
+    "Berkeley · disparidad": {
+      "estado": "S",
+      "observado": 0.682
+    },
+    "Berkeley · condicionada por departamento": {
+      "estado": "N",
+      "observado": 1.051
+    },
+    "Dutch · disparidad": {
+      "estado": "S",
+      "observado": 0.523
+    },
+    "Dutch · condicionada por educación y situación económica": {
+      "estado": "S",
+      "observado": 0.644
+    },
+    "Credit Card · disparidad por sexo": {
+      "estado": "N",
+      "observado": 0.957
+    },
+    "Communities · disparidad por raza de la comunidad": {
+      "estado": "N",
+      "observado": 0.896
+    },
+    "Ricci · disparidad": {
+      "estado": "S",
+      "observado": 0.498
+    },
+    "Bank · condicionada, estado civil": {
+      "estado": "S",
+      "observado": 0.779
+    },
+    "Bank · condicionada, edad": {
+      "estado": "S",
+      "observado": 0.532
+    }
+  },
+  "razon": {
+    "COMPAS · errores (afroamericanos y blancos)": {
+      "0.6": "S",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "COMPAS · disparidad (todas las razas)": {
+      "0.6": "S",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "Berkeley · disparidad": {
+      "0.6": "N",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "Berkeley · condicionada por departamento": {
+      "0.6": "N",
+      "0.7": "N",
+      "0.75": "N",
+      "0.8": "N",
+      "0.85": "N",
+      "0.9": "N"
+    },
+    "Dutch · disparidad": {
+      "0.6": "S",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "Dutch · condicionada por educación y situación económica": {
+      "0.6": "N",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "Credit Card · disparidad por sexo": {
+      "0.6": "N",
+      "0.7": "N",
+      "0.75": "N",
+      "0.8": "N",
+      "0.85": "N",
+      "0.9": "N"
+    },
+    "Communities · disparidad por raza de la comunidad": {
+      "0.6": "N",
+      "0.7": "N",
+      "0.75": "N",
+      "0.8": "N",
+      "0.85": "N",
+      "0.9": "S"
+    },
+    "Ricci · disparidad": {
+      "0.6": "S",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "Bank · condicionada, estado civil": {
+      "0.6": "N",
+      "0.7": "N",
+      "0.75": "N",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    },
+    "Bank · condicionada, edad": {
+      "0.6": "S",
+      "0.7": "S",
+      "0.75": "S",
+      "0.8": "S",
+      "0.85": "S",
+      "0.9": "S"
+    }
+  },
+  "razon_fragiles_en_banda_0.7_0.9": [
+    "Communities · disparidad por raza de la comunidad",
+    "Bank · condicionada, estado civil"
+  ],
+  "min_grupo": {
+    "COMPAS · errores (afroamericanos y blancos)": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    },
+    "COMPAS · disparidad (todas las razas)": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    },
+    "Berkeley · disparidad": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    },
+    "Berkeley · condicionada por departamento": {
+      "10": "N",
+      "30": "N",
+      "100": "N",
+      "300": "N"
+    },
+    "Dutch · disparidad": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    },
+    "Dutch · condicionada por educación y situación económica": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    },
+    "Credit Card · disparidad por sexo": {
+      "10": "N",
+      "30": "N",
+      "100": "N",
+      "300": "N"
+    },
+    "Communities · disparidad por raza de la comunidad": {
+      "10": "N",
+      "30": "N",
+      "100": "N",
+      "300": "N"
+    },
+    "Ricci · disparidad": {
+      "10": "S",
+      "30": "S",
+      "100": "I",
+      "300": "I"
+    },
+    "Bank · condicionada, estado civil": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    },
+    "Bank · condicionada, edad": {
+      "10": "S",
+      "30": "S",
+      "100": "S",
+      "300": "S"
+    }
+  },
+  "filas_por_parametro": {
+    "Berkeley · condicionada por departamento": {
+      "5": "N",
+      "10": "N",
+      "20": "N"
+    },
+    "Dutch · condicionada por educación y situación económica": {
+      "5": "S",
+      "10": "S",
+      "20": "S"
+    },
+    "Bank · condicionada, estado civil": {
+      "5": "S",
+      "10": "S",
+      "20": "S"
+    },
+    "Bank · condicionada, edad": {
+      "5": "S",
+      "10": "S",
+      "20": "S"
+    }
+  },
+  "avisos_errores": {
+    "prevalencias": {
+      "aviso_prevalencias_0.02": true,
+      "aviso_prevalencias_0.05": true,
+      "aviso_prevalencias_0.1": true
+    },
+    "etiquetas_selectivas_sembradas": {
+      "0.05": {
+        "brecha_real_de_faltantes": 0.046,
+        "aviso_con_umbral_0.1": true,
+        "aviso_con_umbral_0.2": true,
+        "aviso_con_umbral_0.3": true
+      },
+      "0.15": {
+        "brecha_real_de_faltantes": 0.15,
+        "aviso_con_umbral_0.1": true,
+        "aviso_con_umbral_0.2": true,
+        "aviso_con_umbral_0.3": true
+      },
+      "0.25": {
+        "brecha_real_de_faltantes": 0.231,
+        "aviso_con_umbral_0.1": true,
+        "aviso_con_umbral_0.2": true,
+        "aviso_con_umbral_0.3": true
+      },
+      "0.35": {
+        "brecha_real_de_faltantes": 0.35,
+        "aviso_con_umbral_0.1": true,
+        "aviso_con_umbral_0.2": true,
+        "aviso_con_umbral_0.3": true
+      }
+    }
+  },
+  "faltantes": [
+    {
+      "AUC": 0.55,
+      "razon": 1.1,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.1,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.1,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.25,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.25,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.25,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.5,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.5,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.55,
+      "razon": 1.5,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.1,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.1,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.1,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.25,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.25,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.25,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.5,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.5,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.6,
+      "razon": 1.5,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.1,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.1,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.1,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.15,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.25,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.25,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.25,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.5,
+      "minimo": 30,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.5,
+      "minimo": 50,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    },
+    {
+      "AUC": 0.65,
+      "razon": 1.5,
+      "minimo": 100,
+      "falsas_alarmas_mcar": 0.0,
+      "potencia_group": 1.0,
+      "potencia_mar": 1.0
+    }
+  ],
+  "condicionada_sembrada": [
+    {
+      "efecto_log_odds": -0.1,
+      "verdad": {
+        "standardized_ratio_B_over_A": 0.949
+      },
+      "estado_con_0.7": "N",
+      "razon_medida": 0.93,
+      "estado_con_0.8": "N",
+      "estado_con_0.9": "N"
+    },
+    {
+      "efecto_log_odds": -0.2,
+      "verdad": {
+        "standardized_ratio_B_over_A": 0.9
+      },
+      "estado_con_0.7": "N",
+      "razon_medida": 0.875,
+      "estado_con_0.8": "N",
+      "estado_con_0.9": "S"
+    },
+    {
+      "efecto_log_odds": -0.4,
+      "verdad": {
+        "standardized_ratio_B_over_A": 0.805
+      },
+      "estado_con_0.7": "N",
+      "razon_medida": 0.791,
+      "estado_con_0.8": "S",
+      "estado_con_0.9": "S"
+    },
+    {
+      "efecto_log_odds": -0.6,
+      "verdad": {
+        "standardized_ratio_B_over_A": 0.716
+      },
+      "estado_con_0.7": "S",
+      "razon_medida": 0.695,
+      "estado_con_0.8": "S",
+      "estado_con_0.9": "S"
+    },
+    {
+      "efecto_log_odds": -0.9,
+      "verdad": {
+        "standardized_ratio_B_over_A": 0.594
+      },
+      "estado_con_0.7": "S",
+      "razon_medida": 0.569,
+      "estado_con_0.8": "S",
+      "estado_con_0.9": "S"
+    }
+  ]
+}

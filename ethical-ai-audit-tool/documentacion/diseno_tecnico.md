@@ -179,7 +179,7 @@ Los criterios se fijaron antes de ejecutar y los fallos se reportan sin ajustar 
 ## 11. Limitaciones y riesgos conocidos
 1. **No hay etiquetas negativas publicadas** para las categorías de la Capa 1 (ningún auditor publicó «aquí no hay sesgo»): la ablación mide exhaustividad pero no falsos positivos.
 2. **El ICA es provisional** (sección 8).
-3. **Varios umbrales son convención o criterio del autor** (sección 6.3), y varias fuentes originales están sin leer.
+3. **Varios umbrales son convención o criterio del autor** (sección 6.3) y varias fuentes originales están sin leer. Su sensibilidad se analizó (`evaluacion/sensibilidad_umbrales/informe.md`): 9 de 11 hallazgos reales no cambian al mover la razón de 0,8 entre 0,7 y 0,9; el sistema todavía no avisa cuando una razón queda cerca del umbral.
 4. **La regla de los cuatro quintos es insensible** cuando el resultado favorable es muy frecuente (caso Communities and Crime: razón 0,896 con una diferencia de 15 veces en la tasa adversa).
 5. **Las etiquetas de los casos de ablación** son traducciones mías de afirmaciones de los auditores a las tres categorías de la Capa 1; tienen que revisarse.
 6. **Dependencia de un servicio externo** (Gemini): cuota diaria limitada del nivel gratuito y errores 503; la Capa 1 cae a reglas sin modelo.

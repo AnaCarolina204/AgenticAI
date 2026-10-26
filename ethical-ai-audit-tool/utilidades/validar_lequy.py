@@ -45,11 +45,16 @@ def resumen(h) -> dict:
     return {"status": h.status.value, "summary": h.summary, "reason": h.reason}
 
 
-def dutch() -> dict:
+def cargar_dutch() -> pd.DataFrame:
     d, _ = arff.loadarff(FUENTES / "dutch" / "dutch_census_2001.arff")
     df = pd.DataFrame(d).apply(lambda s: s.str.decode("utf-8") if s.dtype == object else s)
     df["sexo"] = df["sex"].map({"1": "hombre", "2": "mujer"})
     df["ocupacion"] = df["occupation"].map({"2_1": "alto", "5_4_9": "bajo"})
+    return df
+
+
+def dutch() -> dict:
+    df = cargar_dutch()
     out = {"caso": "Dutch census 2001 (Le Quy §3.1.4)", "criterios": []}
     c = out["criterios"]
     c += [exacto("filas = 60 420", len(df), 60420), exacto("hombres = 30 147", (df.sexo == "hombre").sum(), 30147), exacto("mujeres = 30 273", (df.sexo == "mujer").sum(), 30273)]
@@ -62,10 +67,15 @@ def dutch() -> dict:
     return out
 
 
-def credit_card() -> dict:
+def cargar_credit_card() -> pd.DataFrame:
     df = pd.read_csv(FUENTES / "credit_card" / "credit_card_clients.csv")
     df["sexo"] = df["SEX"].map({1: "hombre", 2: "mujer"})
     df["pago"] = df["default payment next month"].map({0: "no_impago", 1: "impago"})
+    return df
+
+
+def credit_card() -> dict:
+    df = cargar_credit_card()
     out = {"caso": "Credit Card Clients, Taiwán (Le Quy §3.1.6)", "criterios": []}
     c = out["criterios"]
     c += [exacto("filas = 30 000", len(df), 30000), exacto("hombres = 11 888", (df.sexo == "hombre").sum(), 11888), exacto("mujeres = 18 112", (df.sexo == "mujer").sum(), 18112),
@@ -79,11 +89,16 @@ def credit_card() -> dict:
     return out
 
 
-def bank() -> dict:
+def cargar_bank() -> pd.DataFrame:
     df = pd.read_csv(FUENTES / "bank" / "bank-full.csv", sep=";")
     df["grupo_edad"] = (df.age >= 25).where(df.age <= 60, False).map({True: "25_a_60", False: "menor25_o_mayor60"})
     df["estado_civil_binario"] = df.marital.map(lambda m: "casado" if m == "married" else "no_casado")
     df["duracion_cat"] = pd.cut(df.duration, [-1, 120, 600, float("inf")], labels=["hasta_120s", "121_a_600s", "mas_de_600s"]).astype(str)
+    return df
+
+
+def bank() -> dict:
+    df = cargar_bank()
     out = {"caso": "Bank Marketing (Le Quy §3.1.5)", "criterios": []}
     c = out["criterios"]
     c += [exacto("filas = 45 211", len(df), 45211), exacto("edad 25-60 = 43 214", (df.grupo_edad == "25_a_60").sum(), 43214), exacto("edad otros = 1 997", (df.grupo_edad != "25_a_60").sum(), 1997),
@@ -105,11 +120,16 @@ def bank() -> dict:
     return out
 
 
-def communities() -> dict:
+def cargar_communities() -> pd.DataFrame:
     nombres = re.findall(r"^-- ([A-Za-z0-9_]+):", (FUENTES / "communities" / "communities.names").read_text(encoding="latin-1"), flags=re.M)
     df = pd.read_csv(FUENTES / "communities" / "communities.data", header=None, names=nombres[nombres.index("state"):], na_values="?")
     df["comunidad"] = (df.racepctblack >= 0.06).map({True: "negra", False: "no_negra"})
     df["crimen"] = (df.ViolentCrimesPerPop >= 0.7).map({True: "alto", False: "bajo"})
+    return df
+
+
+def communities() -> dict:
+    df = cargar_communities()
     out = {"caso": "Communities and Crime (Le Quy §3.2.2)", "criterios": []}
     c = out["criterios"]
     alto = df.crimen == "alto"
@@ -124,10 +144,15 @@ def communities() -> dict:
     return out
 
 
-def ricci() -> dict:
+def cargar_ricci() -> pd.DataFrame:
     df = pd.read_csv(FUENTES / "ricci" / "Ricci.csv")
     df["grupo"] = df.Race.map(lambda r: "blanco" if r == "W" else "no_blanco")
     df["aprobo"] = (df.Combine >= 70).map({True: "si", False: "no"})
+    return df
+
+
+def ricci() -> dict:
+    df = cargar_ricci()
     out = {"caso": "Ricci v. DeStefano (Le Quy §3.3.2) — NO ciego", "criterios": []}
     c = out["criterios"]
     c += [exacto("filas = 118", len(df), 118), exacto("blancos = 68", (df.grupo == "blanco").sum(), 68), exacto("no blancos = 50", (df.grupo == "no_blanco").sum(), 50),
