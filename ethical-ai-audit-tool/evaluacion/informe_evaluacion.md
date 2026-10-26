@@ -14,7 +14,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas con el código actual (2026-10-25) | Las tres terminan sin errores; una sola repetición por caso |
-| Ablación de la Capa 1 (reglas, LLM sin normas, LLM con normas) | **Solo la línea base sin modelo** | 5 casos, 6 etiquetas verdaderas; las dos configuraciones con modelo **no se ejecutaron** |
+| Ablación de la Capa 1 (reglas, LLM sin normas, LLM con normas) | **Hecha (26-oct, válida, exploratoria)** | 5 casos, 6 etiquetas verdaderas, 5 repeticiones; exhaustividad 0,17 solo con reglas y 1,00 con modelo; sin negativos, no hay precisión |
 | Sensibilidad de los umbrales sin fuente | Hecha | 9 de 11 hallazgos robustos en la banda; ver 3.4 |
 | ICA, TCD y latencia | Parcial | ICA provisional (no es acierto frente a expertos); TCD máximo 50 %; latencia medida solo con Gemini |
 | Comparación con una auditoría manual propia | **No hecha** | No existe una línea base manual |
@@ -84,7 +84,7 @@ Análisis completo en `evaluacion/sensibilidad_umbrales/informe.md` (plan fijado
 ### 3.5 Ablación de la Capa 1
 Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publicados (COMPAS, Berkeley, Adult, German Credit y Obermeyer, con cita textual en cada uno); donde ningún auditor dijo nada la etiqueta es «indeterminado», nunca «no». La traducción de cada afirmación a las tres categorías (encuadre, histórico, selección) es mía y está pendiente de revisión del director.
 
-**Solo se ejecutó la línea base sin modelo** (`evaluacion/resultados/20261025-211657/`, configuración «reglas»):
+**Línea base sin modelo** (`evaluacion/resultados/20261025-211657/`, configuración «reglas»):
 
 | | n etiquetas | Precisión | Exhaustividad | F1 |
 |---|---|---|---|---|
@@ -101,7 +101,15 @@ Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publ
 
 **Intento con 5 repeticiones (`evaluacion/resultados/20261026-163249/`): INCOMPLETO, no usar sus cifras.** Fallaron 13 de 25 ejecuciones de «LLM sin normas» y 18 de 25 de «LLM con normas» (429), y las respuestas válidas son pocas y desiguales entre repeticiones. **Causa diagnosticada con el mensaje completo del servicio:** «Generate content requests per day limit exceeded on Free Tier», límite de 20 solicitudes por día, por proyecto y por modelo (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). El proyecto de esa clave seguía en el nivel gratuito; en el momento de la prueba el servicio indicó que la cuota se reiniciaba unas 9 horas después. Las respuestas válidas quedaron en la caché local (no versionada): 19 archivos. Una ablación con 5 repeticiones necesita unas 50 solicitudes con modelo, más de lo que permite un solo día gratuito.
 
-**Las configuraciones «LLM sin normas» y «LLM con normas» no se ejecutaron.** Sin ellas no se puede afirmar qué aportan el modelo de lenguaje ni la recuperación de normas, que era el objetivo de la ablación. Necesitan cuota de Gemini: con 5 casos, 2 configuraciones y 5 repeticiones son unas 50 generaciones, y el nivel gratuito permite unas 20 al día (se podría hacer con 2 repeticiones en un día, o repartir en varios).
+**Ablación válida (`evaluacion/resultados/20261026-170014/`, 5 repeticiones, proyecto en Nivel 1).** Las 25 ejecuciones de cada configuración con modelo quedaron en estado `accepted` (0 errores, 0 caídas a las reglas). La caché estaba activada, así que parte de las respuestas vienen de intentos anteriores (los mismos prompts y el mismo modelo). Resultados sobre las 6 etiquetas positivas:
+
+| Configuración | Exhaustividad | Consistencia entre repeticiones | Citas válidas del LLM por respuesta | Latencia media (s) |
+|---|---|---|---|---|
+| Solo reglas | 0,17 (1 de 6) | — | — | — |
+| LLM sin normas | 1,00 (6 de 6) | 0,92 | 0,00 | 9,6 |
+| LLM con normas (RAG) | 1,00 (6 de 6) | 0,95 | 2,32 | 19,7 |
+
+**Cómo leerlo.** (1) El modelo recupera los 6 sesgos documentados frente a 1 de las reglas, pero **no hay negativos**, así que la precisión y el F1 de 1,00 son vacíos y no deben citarse; solo vale la exhaustividad. (2) **Con 6 etiquetas y un techo de 1,00, la recuperación de normas no mejora la exhaustividad**: no se puede afirmar que el RAG aporte a la detección. Lo que cambia es que con normas el modelo cita en promedio 2,3 pasajes por respuesta (sin normas, 0) y algo más de consistencia (0,95 frente a 0,92, una diferencia que con 5 casos no es significativa), a cambio de el doble de latencia. (3) Exploratorio: 5 casos, etiquetas con traducción mía pendiente de revisión del director.
 
 ### 3.6 Métricas de la propuesta
 - **ICA (Índice de Coincidencia de Auditoría).** En las tres corridas del 25 de octubre vale 100 %. **No debe leerse como acierto:** es la coincidencia entre lo que la Capa 1 preveía y lo que la Capa 2 reprobó, y la Capa 1 elige las pruebas que la Capa 2 ejecuta. La propuesta lo define frente a una validación experta, que no existe todavía; el dictamen lo rotula como provisional.
@@ -119,7 +127,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 - Cada umbral y criterio tiene su fuente y su estado de respaldo registrados.
 
 **No sostiene (todavía):**
-- Que la Capa 1 acierte, ni qué aportan el modelo o las normas (falta la ablación).
+- Que la Capa 1 acierte en general ni que las normas mejoren la detección: la ablación es de 5 casos, sin negativos, y el modelo ya llega al techo sin normas.
 - Que el sistema sea más rápido o mejor que una auditoría manual.
 - Que el ICA mida acierto; que el sistema no dé falsos positivos (no hay negativos publicados).
 - Nada sobre reidentificación, minimización, faltantes ni dictamen como método validado: se prueban como código, no contra una referencia publicada.
@@ -138,7 +146,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 
 ## 6. Qué falta para cerrar la evaluación (en este orden)
 1. **Revisión del director** de las etiquetas de los 5 casos, y un segundo etiquetador si es posible.
-2. **Ejecutar la ablación** con modelo (2 configuraciones) y completar la sección 3.4.
+2. ~~Ejecutar la ablación con modelo~~ Hecha el 26-oct (sección 3.5). Falta ampliar casos y añadir negativos si se quiere inferencia.
 3. **Decidir con el director cómo se obtiene un ICA validado por expertos**, o declararlo trabajo futuro.
 4. Cronometrar por separado la parte determinista si se quiere hablar de eficiencia, y decidir si se compara con una auditoría manual o se declara que no se hizo.
 

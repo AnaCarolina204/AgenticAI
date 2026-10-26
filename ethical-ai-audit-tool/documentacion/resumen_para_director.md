@@ -14,7 +14,7 @@
 
 **No hecho**
 
-- **Ablación de la Capa 1 con modelo de lenguaje:** solo existe la línea base sin modelo (exhaustividad 0,17 sobre 6 etiquetas, sin negativos). El intento del 26-oct es **inválido**: la cuota gratuita de Gemini se agotó a mitad de corrida y la mayoría de las ejecuciones con modelo cayeron a las reglas; no se usan sus cifras.
+- **Ablación de la Capa 1 (hecha el 26-oct, válida, exploratoria):** con modelo el sistema recupera los 6 sesgos documentados frente a 1 de las reglas (exhaustividad 1,00 frente a 0,17). No hay negativos, así que la precisión no se reporta. La recuperación de normas no mejora la exhaustividad (techo en 1,00); aporta citas (2,3 por respuesta) y duplica la latencia. Los intentos anteriores fueron inválidos por cuota y no se usan.
 - **ICA validado por expertos** (el actual es la coincidencia interna entre capas).
 - **Comparación con una auditoría manual** y, por tanto, la eficiencia frente a procesos manuales.
 - **Mitigación de sesgos**; explicabilidad real con un modelo entrenado (SHAP, LIME) y verificación de que las políticas se cumplan.
@@ -36,7 +36,7 @@
 ## 3. Plan hasta el 10 de noviembre
 | Cuándo | Qué |
 |---|---|
-| Esta semana | Reunión con usted; ablación con modelo (unas 50 generaciones de Gemini con 2 repeticiones; necesita el nivel de pago o repartirla en varios días con la caché) |
+| Esta semana | Reunión con usted (la ablación ya está hecha) |
 | Hasta ≈ 5 nov | Congelar el código; cerrar el informe de evaluación |
 | 1 a 9 nov | Escritura de la tesis (unas 30 a 35 horas) |
 | 10 nov | Presentación (grabación de respaldo) |
