@@ -1,0 +1,340 @@
+<title>Plano del Sistema de Auditoría</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Concepto: plano técnico. Papel gris verdoso, tinta azul pizarra; el naranja quemado marca solo lo que usa un modelo de lenguaje. */
+:root{
+  --paper:#EEF1EF; --surface:#FAFBFA; --ink:#17212B; --muted:#566472; --line:#8794A1; --band:#E2E8E7; --rule:#C8D0D2;
+  --llm:#B3400E; --llm-bg:#F7E2D5; --teal:#2B6B66; --hdr:#DCE4E3;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F151B; --surface:#17202A; --ink:#E5EAEE; --muted:#9AA7B3; --line:#5B6977; --band:#141C24; --rule:#2A3541;
+  --llm:#F08A5D; --llm-bg:#3A2316; --teal:#62B5AC; --hdr:#202B36; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F151B; --surface:#17202A; --ink:#E5EAEE; --muted:#9AA7B3; --line:#5B6977; --band:#141C24; --rule:#2A3541;
+  --llm:#F08A5D; --llm-bg:#3A2316; --teal:#62B5AC; --hdr:#202B36; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+header{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:21px;margin:0 0 4px;font-weight:600;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+figcaption{color:var(--muted);max-width:78ch;font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:4px;background:var(--surface)}
+svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+svg .n{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+svg .n.llm{fill:var(--llm-bg);stroke:var(--llm);stroke-width:1.6}
+svg .band{fill:var(--band);stroke:none}
+svg .dim{fill:none;stroke:var(--line);stroke-width:1.3;stroke-dasharray:6 4}
+svg .ar{fill:none;stroke:currentColor;stroke-width:1.4}
+svg .ar.dash{stroke-dasharray:5 4;stroke:var(--muted)}
+svg .hdr{fill:var(--hdr);stroke:var(--ink);stroke-width:1.2}
+svg text{fill:var(--ink);font-family:var(--font-body)}
+svg .tm{font-family:var(--font-mono);font-weight:600;font-size:11px}
+svg .tp{font-weight:600;font-size:13px}
+svg .ts{fill:var(--muted);font-size:11px}
+svg .tl{fill:var(--muted);font-size:11px}
+svg .tb{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;fill:var(--muted);font-weight:500}
+svg .td{font-family:var(--font-mono);font-size:11px;fill:var(--muted)}
+svg .th{font-family:var(--font-mono);font-weight:600;font-size:12.5px}
+svg .ths{fill:var(--muted);font-size:10.5px}
+svg .tf{font-family:var(--font-mono);font-size:11px}
+svg .te{font-family:var(--font-mono);font-size:10.5px;fill:var(--llm);font-weight:500}
+.matrix{border-collapse:separate;border-spacing:0;font-size:13px;min-width:980px;width:100%}
+.matrix th,.matrix td{border-bottom:1px solid var(--rule);padding:6px 4px;text-align:center}
+.matrix thead th{vertical-align:bottom;font-family:var(--font-mono);font-weight:500;font-size:10.5px;color:var(--muted);padding-block:10px;width:78px}
+.matrix .corner{text-align:left;padding-left:12px;width:250px}
+.matrix tbody th{text-align:left;font-weight:500;padding-left:12px;background:var(--surface)}
+.matrix .node{display:block;font-family:var(--font-mono);font-size:12px}
+.matrix .layer{display:block;font-size:11px;color:var(--muted)}
+.matrix td{border-left:1px solid var(--rule)}
+.chip{display:inline-block;width:22px;height:22px;line-height:20px;border-radius:3px;font-family:var(--font-mono);font-size:11px;font-weight:600;border:1.5px solid var(--ink)}
+.chip.e{background:var(--ink);color:var(--paper)}
+.chip.a{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.chip.l{background:transparent;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--muted);align-items:center}
+.key span.item{display:inline-flex;gap:8px;align-items:center}
+.notes{border-top:1px solid var(--rule);padding-top:22px;display:flex;flex-direction:column;gap:12px;max-width:78ch}
+.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+code{font-family:var(--font-mono);font-size:.92em}
+@media (max-width:600px){body{font-size:14px}}
+</style>
+<main>
+<header>
+  <div class="eyebrow">Trabajo de grado · UNAL · Agentic AI para la evaluación ética de datos</div>
+  <h1>Plano del sistema de auditoría</h1>
+  <p class="lead">Cómo se organiza la herramienta, quién escribe y quién lee en el estado compartido, y qué forma tienen los mensajes entre agentes. Describe el código en el commit <code>8b92f74</code>.</p>
+</header>
+
+<section>
+  <h2>Figura 1 · Arquitectura</h2>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 1100 770" role="img" aria-label="Arquitectura en tres capas: el context_agent de la Capa 1 se ejecuta primero; después, en paralelo, los verificadores de sesgos, los de privacidad y el evaluador cuantitativo de la Capa 2; el orquestador raíz coordina y la Capa 3 produce el dictamen que muestra la interfaz.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="currentColor"/></marker></defs>
+<rect class="band" x="10" y="90" width="1080" height="130" rx="4"/><text class="tb" x="24" y="108" text-anchor="start">CAPA 1 · CONTEXTO</text>
+<rect class="band" x="10" y="240" width="1080" height="320" rx="4"/><text class="tb" x="24" y="258" text-anchor="start">CAPA 2 · VERIFICADORES</text>
+<rect class="band" x="10" y="570" width="1080" height="64" rx="4"/><text class="tb" x="24" y="588" text-anchor="start">COORDINACIÓN</text>
+<rect class="band" x="10" y="646" width="1080" height="112" rx="4"/><text class="tb" x="24" y="664" text-anchor="start">CAPA 3 · DICTAMEN</text>
+<rect class="n llm" x="700" y="14" width="22" height="12" rx="2"/>
+<text class="tl" x="730" y="24" text-anchor="start">usa un modelo de lenguaje (context_agent y el chat)</text>
+<rect class="n" x="700" y="34" width="22" height="12" rx="2"/>
+<text class="tl" x="730" y="44" text-anchor="start">código determinista, sin modelo de lenguaje</text>
+<rect class="dim" x="700" y="54" width="22" height="12" rx="2"/>
+<text class="tl" x="730" y="64" text-anchor="start">dimensión del marco de Hoyos (2025)</text>
+<rect class="n" x="40" y="14" width="190" height="52" rx="3"/>
+<text class="tp" x="135.0" y="34" text-anchor="middle">Persona que audita</text>
+<text class="ts" x="135.0" y="50" text-anchor="middle">declara y decide</text>
+<rect class="n llm" x="330" y="14" width="300" height="52" rx="3"/>
+<text class="tp" x="480.0" y="34" text-anchor="middle">Interfaz web + chat</text>
+<text class="ts" x="480.0" y="50" text-anchor="middle">agente conversacional (LLM)</text>
+<path class="ar" d="M230 40 H330" marker-end="url(#a)"/>
+<text class="tl" x="238" y="34" text-anchor="start">lenguaje natural</text>
+<path class="ar" d="M480 66 V130" marker-end="url(#a)"/>
+<text class="tl" x="490" y="112" text-anchor="start">declaraciones validadas</text>
+<rect class="n" x="40" y="145" width="130" height="38" rx="3"/>
+<text class="tm" x="105.0" y="164" text-anchor="middle" style="font-size:11px">start_clock</text>
+<path class="ar" d="M170 164 H330" marker-end="url(#a)"/>
+<text class="tl" x="176" y="158" text-anchor="start">hora de inicio</text>
+<rect class="n llm" x="330" y="130" width="300" height="66" rx="3"/>
+<text class="tm" x="480.0" y="149" text-anchor="middle" style="font-size:12px">context_agent</text>
+<text class="ts" x="480.0" y="165" text-anchor="middle">RAG + LLM (Gemini)</text>
+<text class="ts" x="480.0" y="178" text-anchor="middle">no ve las filas del CSV</text>
+<rect class="n" x="720" y="130" width="190" height="66" rx="3"/>
+<text class="tm" x="815.0" y="149" text-anchor="middle" style="font-size:11px">Índice vectorial</text>
+<text class="ts" x="815.0" y="165" text-anchor="middle">2.225 fragmentos de normas</text>
+<text class="ts" x="815.0" y="178" text-anchor="middle">(Chroma)</text>
+<path class="ar" d="M720 163 H630" marker-end="url(#a)"/>
+<text class="tl" x="664" y="157" text-anchor="middle">pasajes</text>
+<text class="ts" x="930" y="152" text-anchor="start">Sin modelo: reglas</text>
+<text class="ts" x="930" y="166" text-anchor="start">deterministas de respaldo</text>
+<path class="ar" d="M480 196 V232"/>
+<path class="ar" d="M480 232 H355 V305" marker-end="url(#a)"/>
+<path class="ar" d="M480 232 H805 V275" marker-end="url(#a)"/>
+<path class="ar" d="M805 232 H1005 V300" marker-end="url(#a)"/>
+<text class="tl" x="515" y="254" text-anchor="start">plan + 3 hipótesis, en paralelo</text>
+<rect class="dim" x="30" y="275" width="650" height="270" rx="4"/><text class="td" x="44" y="293" text-anchor="start">Dimensión: sesgos</text>
+<rect class="dim" x="700" y="275" width="210" height="270" rx="4"/><text class="td" x="714" y="293" text-anchor="start">Dimensión: privacidad</text>
+<rect class="n" x="235" y="305" width="240" height="44" rx="3"/>
+<text class="tm" x="355.0" y="324" text-anchor="middle" style="font-size:11px">bias_planner</text>
+<text class="ts" x="355.0" y="340" text-anchor="middle">ordena las comprobaciones</text>
+<path class="ar" d="M355 349 V362"/>
+<path class="ar" d="M115 362 H595"/>
+<path class="ar" d="M115 362 V382" marker-end="url(#a)"/>
+<rect class="n" x="40" y="382" width="150" height="62" rx="3"/>
+<text class="tm" x="115.0" y="401" text-anchor="middle" style="font-size:10.5px">disparity_agent</text>
+<text class="ts" x="115.0" y="417" text-anchor="middle">sesgo histórico</text>
+<path class="ar" d="M115 444 V460"/>
+<path class="ar" d="M275 362 V382" marker-end="url(#a)"/>
+<rect class="n" x="200" y="382" width="150" height="62" rx="3"/>
+<text class="tm" x="275.0" y="401" text-anchor="middle" style="font-size:10.5px">conditional_disparity</text>
+<text class="ts" x="275.0" y="417" text-anchor="middle">histórico, con factores</text>
+<path class="ar" d="M275 444 V460"/>
+<path class="ar" d="M435 362 V382" marker-end="url(#a)"/>
+<rect class="n" x="360" y="382" width="150" height="62" rx="3"/>
+<text class="tm" x="435.0" y="401" text-anchor="middle" style="font-size:10.5px">missingness_agent</text>
+<text class="ts" x="435.0" y="417" text-anchor="middle">sesgo de selección</text>
+<path class="ar" d="M435 444 V460"/>
+<path class="ar" d="M595 362 V382" marker-end="url(#a)"/>
+<rect class="n" x="520" y="382" width="150" height="62" rx="3"/>
+<text class="tm" x="595.0" y="401" text-anchor="middle" style="font-size:10.5px">error_disparity_agent</text>
+<text class="ts" x="595.0" y="417" text-anchor="middle">medición / encuadre</text>
+<path class="ar" d="M595 444 V460"/>
+<path class="ar" d="M115 460 H595"/>
+<path class="ar" d="M355 460 V486" marker-end="url(#a)"/>
+<rect class="n" x="235" y="486" width="240" height="46" rx="3"/>
+<text class="tm" x="355.0" y="505" text-anchor="middle" style="font-size:11px">bias_consolidator</text>
+<text class="ts" x="355.0" y="521" text-anchor="middle">sospecha vs. medición</text>
+<rect class="n" x="715" y="310" width="180" height="76" rx="3"/>
+<text class="tm" x="805.0" y="329" text-anchor="middle" style="font-size:10.5px">reidentification_agent</text>
+<text class="ts" x="805.0" y="345" text-anchor="middle">k-anonimato (k ≥ 5)</text>
+<text class="ts" x="805.0" y="358" text-anchor="middle">identificadores directos</text>
+<rect class="n" x="715" y="410" width="180" height="76" rx="3"/>
+<text class="tm" x="805.0" y="429" text-anchor="middle" style="font-size:10.5px">minimization_agent</text>
+<text class="ts" x="805.0" y="445" text-anchor="middle">columnas sin necesidad</text>
+<text class="ts" x="805.0" y="458" text-anchor="middle">indicios de dato personal</text>
+<rect class="n" x="930" y="300" width="150" height="110" rx="3"/>
+<text class="tm" x="1005.0" y="319" text-anchor="middle" style="font-size:10px">quantitative_evaluator</text>
+<text class="ts" x="1005.0" y="335" text-anchor="middle">ejecuta el plan</text>
+<text class="ts" x="1005.0" y="348" text-anchor="middle">DIR · SPD · MI · V</text>
+<text class="ts" x="1005.0" y="361" text-anchor="middle">+ k-anonimato</text>
+<path class="ar" d="M400 532 V580" marker-end="url(#a)"/>
+<text class="tl" x="408" y="556" text-anchor="start">bias_report</text>
+<path class="ar" d="M805 545 V562 H560 V580" marker-end="url(#a)"/>
+<path class="ar" d="M1005 410 V562 H805"/>
+<text class="tl" x="650" y="598" text-anchor="start">findings · layer2_report</text>
+<rect class="n" x="330" y="580" width="300" height="44" rx="3"/>
+<text class="tm" x="480.0" y="599" text-anchor="middle" style="font-size:12px">root_orchestrator</text>
+<text class="ts" x="480.0" y="615" text-anchor="middle">dimensiones ejecutadas · art. 10(5)</text>
+<path class="ar" d="M480 624 V676" marker-end="url(#a)"/>
+<text class="tl" x="490" y="655" text-anchor="start">solo orden: espera a todas las ramas</text>
+<rect class="n" x="330" y="676" width="300" height="62" rx="3"/>
+<text class="tm" x="480.0" y="695" text-anchor="middle" style="font-size:12px">governance_reporter</text>
+<text class="ts" x="480.0" y="711" text-anchor="middle">estado global · ICA · TCD</text>
+<text class="ts" x="480.0" y="724" text-anchor="middle">latencia · datasheet</text>
+<rect class="n" x="730" y="676" width="300" height="62" rx="3"/>
+<text class="tp" x="880.0" y="696" text-anchor="middle">Informe en la interfaz</text>
+<text class="ts" x="880.0" y="712" text-anchor="middle">hallazgos, coordinación y dictamen</text>
+<text class="ts" x="880.0" y="725" text-anchor="middle">descarga del datasheet (.md)</text>
+<path class="ar" d="M630 707 H730" marker-end="url(#a)"/>
+<text class="tl" x="680" y="701" text-anchor="middle">dictamen</text>
+<text class="ts" x="40" y="692" text-anchor="start">Cada nodo va envuelto en audit_node_guard:</text>
+<text class="ts" x="40" y="706" text-anchor="start">un fallo se anota en error_log y no tumba el grafo.</text>
+    </svg></div>
+    <figcaption>Tres capas y un orquestador raíz sobre un grafo de LangGraph. Solo dos componentes usan un modelo de lenguaje (en naranja); los números los calcula siempre código determinista. Las flechas marcan el <strong>orden de ejecución</strong>; los datos viajan por el estado compartido (figura 2). DIR: impacto dispar · SPD: diferencia de paridad estadística · MI: información mutua · V: V de Cramér.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Figura 2 · Ontología de comunicación: quién escribe y quién lee</h2>
+  <figure>
+    <div class="scroll"><table class="matrix"><thead><tr><th class="corner" scope="col">Nodo</th><th scope="col"><span class="colname">dataset_<wbr>reference</span></th><th scope="col"><span class="colname">dataset_<wbr>metadata</span></th><th scope="col"><span class="colname">context_<wbr>analysis</span></th><th scope="col"><span class="colname">findings</span></th><th scope="col"><span class="colname">bias_plan</span></th><th scope="col"><span class="colname">bias_report</span></th><th scope="col"><span class="colname">layer2_<wbr>report</span></th><th scope="col"><span class="colname">coordination_<wbr>report</span></th><th scope="col"><span class="colname">governance_<wbr>report</span></th><th scope="col"><span class="colname">pipeline_<wbr>started_at</span></th><th scope="col"><span class="colname">error_log</span></th></tr></thead><tbody><tr><th scope="row"><span class="node">Quien invoca (interfaz / CLI)</span><span class="layer"></span></th><td><span class="chip e" title="escribe">E</span></td><td><span class="chip e" title="escribe">E</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">start_clock</span><span class="layer"></span></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="chip e" title="escribe">E</span></td><td></td></tr><tr><th scope="row"><span class="node">context_agent</span><span class="layer">Capa 1</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip e" title="escribe">E</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">bias_planner</span><span class="layer">Capa 2 · sesgos</span></th><td></td><td></td><td><span class="chip l" title="lee">L</span></td><td></td><td><span class="chip e" title="escribe">E</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">disparity_agent</span><span class="layer">Capa 2 · sesgos</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip a" title="añade a una lista compartida">A</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">conditional_disparity_agent</span><span class="layer">Capa 2 · sesgos</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip a" title="añade a una lista compartida">A</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">missingness_agent</span><span class="layer">Capa 2 · sesgos</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip a" title="añade a una lista compartida">A</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">error_disparity_agent</span><span class="layer">Capa 2 · sesgos</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip a" title="añade a una lista compartida">A</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">bias_consolidator</span><span class="layer">Capa 2 · sesgos</span></th><td></td><td></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip e" title="escribe">E</span></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">reidentification_agent</span><span class="layer">Capa 2 · privacidad</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td></td><td><span class="chip a" title="añade a una lista compartida">A</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">minimization_agent</span><span class="layer">Capa 2 · privacidad</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td></td><td><span class="chip a" title="añade a una lista compartida">A</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">quantitative_evaluator</span><span class="layer">Capa 2 · cuantitativa</span></th><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td></td><td></td><td></td><td><span class="chip e" title="escribe">E</span></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">root_orchestrator</span><span class="layer">Coordinación</span></th><td></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip l" title="lee">L</span></td><td></td><td></td><td><span class="chip l" title="lee">L</span></td><td><span class="chip e" title="escribe">E</span></td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="node">governance_reporter</span><span class="layer">Capa 3</span></th><td></td><td></td><td><span class="chip l" title="lee">L</span></td><td></td><td></td><td></td><td><span class="chip l" title="lee">L</span></td><td></td><td><span class="chip e" title="escribe">E</span></td><td><span class="chip l" title="lee">L</span></td><td></td></tr><tr><th scope="row"><span class="node">cualquier nodo que falle (audit_node_guard)</span><span class="layer"></span></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="chip a" title="añade a una lista compartida">A</span></td></tr></tbody></table></div>
+    <div class="key">
+      <span class="item"><span class="chip e">E</span> escribe el campo</span>
+      <span class="item"><span class="chip a">A</span> añade a una lista compartida (varios nodos a la vez, sin pisarse)</span>
+      <span class="item"><span class="chip l">L</span> lee el campo</span>
+    </div>
+    <figcaption>Los agentes no se hablan entre sí: cada uno lee campos de <code>AuditState</code> y escribe los suyos. Dos campos admiten varios escritores (<code>findings</code> y <code>error_log</code>); el resto tiene un solo escritor. Los agentes de privacidad no leen <code>context_analysis</code>: corren con las declaraciones y el CSV.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Figura 3 · Contratos de los mensajes y vocabularios cerrados</h2>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 1100 792" role="img" aria-label="Contratos de los mensajes: las declaraciones de la persona, el análisis de contexto con tres hipótesis de sesgo, el hallazgo de cada verificador, el consolidador que los une por tipo de sesgo, el reporte de coordinación, el reporte cuantitativo y el dictamen.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="currentColor"/></marker></defs>
+<rect class="n" x="20" y="34" width="300" height="222" rx="3"/>
+<rect class="hdr" x="20" y="34" width="300" height="28" rx="3"/>
+<text class="th" x="32" y="53">dataset_metadata</text>
+<text class="ths" x="310" y="53" text-anchor="end">lo declara la persona</text>
+<text class="tf" x="32" y="84">application_domain</text>
+<text class="tf" x="32" y="102">intended_objective   (Y*)</text>
+<text class="tf" x="32" y="120">target_column   (Y)</text>
+<text class="tf" x="32" y="138">target_description</text>
+<text class="tf" x="32" y="156">sensitive_attribute</text>
+<text class="tf" x="32" y="174">favorable_outcome</text>
+<text class="tf" x="32" y="192">legitimate_factors</text>
+<text class="tf" x="32" y="210">quasi_identifiers</text>
+<text class="tf" x="32" y="228">necessary_columns</text>
+<text class="tf" x="32" y="246">reference_group</text>
+<rect class="n" x="400" y="34" width="330" height="204" rx="3"/>
+<rect class="hdr" x="400" y="34" width="330" height="28" rx="3"/>
+<text class="th" x="412" y="53">context_analysis</text>
+<text class="ths" x="720" y="53" text-anchor="end">escribe la Capa 1</text>
+<text class="tf" x="412" y="84">bias_hypotheses[3]</text>
+<text class="tf" x="412" y="102">  bias_type</text>
+<text class="te" x="412" y="120">    FRAMING | HISTORICAL | SELECTION</text>
+<text class="tf" x="412" y="138">  suspected: bool</text>
+<text class="tf" x="412" y="156">  textual_evidence: [texto literal]</text>
+<text class="tf" x="412" y="174">  citations: [chunk_id → pasaje]</text>
+<text class="tf" x="412" y="192">normative_risk_category</text>
+<text class="tf" x="412" y="210">affected_dimensions   (2 valores)</text>
+<text class="tf" x="412" y="228">layer1_plan → pruebas para la Capa 2</text>
+<rect class="n" x="800" y="34" width="280" height="258" rx="3"/>
+<rect class="hdr" x="800" y="34" width="280" height="28" rx="3"/>
+<text class="th" x="812" y="53">Finding</text>
+<text class="ths" x="1070" y="53" text-anchor="end">uno por verificador</text>
+<text class="tf" x="812" y="84">agent</text>
+<text class="tf" x="812" y="102">dimension</text>
+<text class="tf" x="812" y="120">bias_type</text>
+<text class="tf" x="812" y="138">status</text>
+<text class="te" x="812" y="156">  SUPPORTED · NOT_SUPPORTED</text>
+<text class="te" x="812" y="174">  INCONCLUSIVE</text>
+<text class="tf" x="812" y="192">summary  (determinista)</text>
+<text class="tf" x="812" y="210">measurements  {cifras}</text>
+<text class="tf" x="812" y="228">thresholds  {umbrales}</text>
+<text class="tf" x="812" y="246">limits  [lo que NO dice]</text>
+<text class="tf" x="812" y="264">reason  (si INCONCLUSIVE)</text>
+<text class="tf" x="812" y="282">context_suspected</text>
+<path class="ar" d="M320 110 H400" marker-end="url(#a)"/>
+<text class="tl" x="360" y="104" text-anchor="middle">lee</text>
+<path class="ar" d="M730 150 H800" marker-end="url(#a)"/>
+<text class="tl" x="765" y="144" text-anchor="middle">sospecha</text>
+<path class="ar dash" d="M170 34 V14 H940 V34" marker-end="url(#a)"/>
+<text class="tl" x="560" y="9" text-anchor="middle">los verificadores leen las declaraciones y el CSV</text>
+<rect class="n" x="20" y="330" width="300" height="168" rx="3"/>
+<rect class="hdr" x="20" y="330" width="300" height="28" rx="3"/>
+<text class="th" x="32" y="349">coordination_report</text>
+<text class="ths" x="310" y="349" text-anchor="end">escribe root_orchestrator</text>
+<text class="tf" x="32" y="380">dimensions[2]: executed, agents[]</text>
+<text class="tf" x="32" y="398">decisions[]</text>
+<text class="te" x="32" y="416">  conservar | necesidad_no_demostrada</text>
+<text class="tf" x="32" y="434">tensions[]</text>
+<text class="tf" x="32" y="452">limits[]  ·  source</text>
+<text class="tf" x="32" y="470">lee: findings · dataset_metadata</text>
+<text class="tf" x="32" y="488">       context_analysis · layer2_report</text>
+<rect class="n" x="400" y="330" width="330" height="54" rx="3"/>
+<text class="tp" x="565.0" y="350" text-anchor="middle">bias_consolidator</text>
+<text class="ts" x="565.0" y="366" text-anchor="middle">une por bias_type: hipótesis × hallazgo</text>
+<path class="ar" d="M565 238 V330" marker-end="url(#a)"/>
+<text class="tl" x="575" y="292" text-anchor="start">hipótesis</text>
+<path class="ar" d="M940 292 V314 H650 V330" marker-end="url(#a)"/>
+<text class="tl" x="760" y="308" text-anchor="middle">hallazgos</text>
+<rect class="n" x="400" y="414" width="330" height="108" rx="3"/>
+<text class="tp" x="565.0" y="434" text-anchor="middle">bias_report</text>
+<text class="ts" x="565.0" y="450" text-anchor="middle">veredicto por tipo de sesgo:</text>
+<text class="ts" x="565.0" y="463" text-anchor="middle">confirmed · found_only_by_data</text>
+<text class="ts" x="565.0" y="476" text-anchor="middle">not_confirmed · no_signal</text>
+<text class="ts" x="565.0" y="489" text-anchor="middle">explained_by_factors · not_verifiable</text>
+<text class="ts" x="565.0" y="502" text-anchor="middle">…_without_context · pending_verifier</text>
+<path class="ar" d="M565 384 V414" marker-end="url(#a)"/>
+<rect class="n" x="800" y="330" width="280" height="150" rx="3"/>
+<rect class="hdr" x="800" y="330" width="280" height="28" rx="3"/>
+<text class="th" x="812" y="349">procedencia</text>
+<text class="ths" x="1070" y="349" text-anchor="end">nucleo/procedencia.py</text>
+<text class="tf" x="812" y="380">cada umbral y criterio lleva su fuente</text>
+<text class="tf" x="812" y="398">y un estado de respaldo:</text>
+<text class="te" x="812" y="416">  leida · convencion</text>
+<text class="te" x="812" y="434">  criterio_autor · no_leida</text>
+<text class="tf" x="812" y="452">ej.  razón 0,8 → 29 CFR 1607.4(D)  [leida]</text>
+<text class="tf" x="812" y="470">ej.  mínimo 30 casos → [criterio_autor]</text>
+<path class="ar dash" d="M1040 330 V292" marker-end="url(#a)"/>
+<text class="tl" x="1032" y="316" text-anchor="end">thresholds[]</text>
+<rect class="n" x="20" y="590" width="300" height="114" rx="3"/>
+<rect class="hdr" x="20" y="590" width="300" height="28" rx="3"/>
+<text class="th" x="32" y="609">layer2_report</text>
+<text class="ths" x="310" y="609" text-anchor="end">evaluador cuantitativo</text>
+<text class="tf" x="32" y="640">pruebas: DIR · SPD · MI · V · FALT</text>
+<text class="tf" x="32" y="658">k-anonimato  (nivel de riesgo)</text>
+<text class="tf" x="32" y="676">parámetros declarados / propuestos</text>
+<text class="tf" x="32" y="694">pruebas_no_soportadas</text>
+<rect class="n" x="370" y="590" width="400" height="186" rx="3"/>
+<rect class="hdr" x="370" y="590" width="400" height="28" rx="3"/>
+<text class="th" x="382" y="609">governance_report</text>
+<text class="ths" x="760" y="609" text-anchor="end">escribe la Capa 3</text>
+<text class="tf" x="382" y="640">estado_global</text>
+<text class="te" x="382" y="658">  APROBADO | REPROBADO | INCOMPLETO_CON_ALERTAS</text>
+<text class="tf" x="382" y="676">resumen_ejecutivo</text>
+<text class="tf" x="382" y="694">metricas_tesis:</text>
+<text class="tf" x="382" y="712">  ICA (provisional) · TCD (máx. 50 %)</text>
+<text class="tf" x="382" y="730">  latencia_total_segundos</text>
+<text class="tf" x="382" y="748">datasheet_markdown</text>
+<text class="tf" x="382" y="766">lee: layer1_plan · layer2_report · pipeline_started_at</text>
+<rect class="n" x="820" y="590" width="260" height="132" rx="3"/>
+<rect class="hdr" x="820" y="590" width="260" height="28" rx="3"/>
+<text class="th" x="832" y="609">Interfaz: informe</text>
+<text class="ths" x="1070" y="609" text-anchor="end">solo muestra</text>
+<text class="tf" x="832" y="640">findings</text>
+<text class="tf" x="832" y="658">bias_report</text>
+<text class="tf" x="832" y="676">coordination_report</text>
+<text class="tf" x="832" y="694">governance_report</text>
+<text class="tf" x="832" y="712">profile de columnas</text>
+<path class="ar" d="M320 650 H370" marker-end="url(#a)"/>
+<path class="ar" d="M770 650 H820" marker-end="url(#a)"/>
+    </svg></div>
+    <figcaption>Cada recuadro es un contrato tipado (Pydantic). Los textos en naranja son vocabularios cerrados: el sistema rechaza cualquier otro valor. El consolidador cruza, por tipo de sesgo, lo que la Capa 1 sospechaba con lo que midió el verificador y emite un veredicto. Cada umbral de un hallazgo se registra con su fuente y su estado de respaldo.</figcaption>
+  </figure>
+</section>
+
+<section class="notes">
+  <h2>Lo que estos diagramas no esconden</h2>
+  <ul>
+    <li>El dictamen de la Capa 3 se calcula con <code>layer1_plan</code> y <code>layer2_report</code> (el evaluador cuantitativo). <strong>No consume <code>findings</code></strong>: los verificadores de sesgos y de privacidad aparecen en el informe, pero no entran en el ICA ni en el TCD. Dos caminos de cálculo pueden discrepar.</li>
+    <li>El ICA es un indicador provisional (coincidencia entre la Capa 1 y la Capa 2); el TCD no puede pasar de 50 %, porque solo dos de las cuatro dimensiones del marco están implementadas.</li>
+    <li>La mitigación de sesgos no está construida, y explicabilidad y gobernanza son trabajo futuro. El orquestador raíz aplica una sola regla con fuente (art. 10(5) del Reglamento de IA) y registra qué corrió; no planifica de forma dinámica.</li>
+  </ul>
+</section>
+</main>
