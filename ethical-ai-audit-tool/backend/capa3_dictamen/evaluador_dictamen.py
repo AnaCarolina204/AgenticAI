@@ -8,8 +8,10 @@ La especificación solo pide heredar el estado de la Capa 2; las otras tres regl
 """
 from __future__ import annotations
 
+from typing import Any, Optional
+
 from ..capa2_verificadores.cuantitativa.evaluador_cuantitativo import ReporteCapa2Cuantitativo
-from ..esquemas.dictamen import _Plan1
+from ..esquemas.dictamen import ConsistenciaConHallazgos, CoberturaPorCriterios, _Plan1
 from .formato import _num, _recortar
 from .metricas_ica_tcd import IDC_PREVISTO, _familia, _reprobadas
 
@@ -129,3 +131,43 @@ def _acciones(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, estado: str) -> l
     if not acciones:
         acciones.append("Sin acciones críticas. Documenta las decisiones de preparación de datos en el datasheet y repite la auditoría si cambian los datos.")
     return list(dict.fromkeys(acciones))
+
+
+# ---------------------------------------------------------------------------------------------
+# Contraste con los hallazgos de los verificadores y segunda lectura del TCD
+# ---------------------------------------------------------------------------------------------
+
+# Los hallazgos de los módulos opcionales miden documentación y declaraciones: no son una brecha de datos y no cuentan para el contraste del estado.
+_MODULOS = ("EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT")
+_NOTA_CONSISTENCIA = (
+    "El estado global se calcula con el reporte del evaluador cuantitativo y el plan de la Capa 1, no con estos hallazgos; este contraste no lo cambia. "
+    "Las dos reglas de alerta (APROBADO con una brecha observada; REPROBADO sin ninguna) son criterio de la autora."
+)
+
+
+def evaluar_consistencia(estado: str, hallazgos: list[dict[str, Any]]) -> ConsistenciaConHallazgos:
+    """Contrasta el estado global con lo que observaron los verificadores de sesgos y privacidad."""
+    verificadores = [h for h in hallazgos if h.get("agent") not in _MODULOS]
+    por_estado = {"SUPPORTED": [], "NOT_SUPPORTED": [], "INCONCLUSIVE": []}
+    for h in verificadores:
+        por_estado.setdefault(str(getattr(h.get("status"), "value", h.get("status"))), []).append(str(h.get("agent")))
+    alertas: list[str] = []
+    if estado == "APROBADO" and por_estado["SUPPORTED"]:
+        alertas.append("El dictamen es APROBADO pero los verificadores observaron una brecha o un riesgo en: " + ", ".join(sorted(por_estado["SUPPORTED"])) + ". Revisar antes de darlo por aprobado.")
+    if estado == "REPROBADO" and not por_estado["SUPPORTED"]:
+        alertas.append("El dictamen es REPROBADO pero ningún verificador de sesgos o privacidad observó una brecha: la reprobación viene de las pruebas del evaluador cuantitativo. Revisar cuál.")
+    return ConsistenciaConHallazgos(
+        hallazgos_considerados=len(verificadores), con_brecha=sorted(por_estado["SUPPORTED"]), sin_brecha=sorted(por_estado["NOT_SUPPORTED"]),
+        no_concluyentes=sorted(por_estado["INCONCLUSIVE"]), alertas=alertas, nota=_NOTA_CONSISTENCIA,
+    )
+
+
+def cobertura_por_criterios(cobertura: Optional[dict[str, Any]]) -> Optional[CoberturaPorCriterios]:
+    """Segunda lectura del TCD a partir de la cobertura por criterios que calcula el orquestador raíz (`orquestador_raiz/cobertura.py`)."""
+    if not cobertura or not cobertura.get("total"):
+        return None
+    return CoberturaPorCriterios(
+        criterios_total=int(cobertura["total"]), evaluados=int(cobertura["evaluated"]), evaluados_completos=int(cobertura["evaluated_complete"]),
+        porcentaje_con_parciales=round(100.0 * float(cobertura["share_evaluated"]), 2), porcentaje_solo_completos=round(100.0 * float(cobertura["share_evaluated_complete"]), 2),
+        nota="Es la segunda lectura del TCD: proporción de criterios evaluados sobre el total. El TCD de arriba cuenta dimensiones (2 de 4 en el alcance del proyecto). Cuál adoptar lo decide el director.",
+    )

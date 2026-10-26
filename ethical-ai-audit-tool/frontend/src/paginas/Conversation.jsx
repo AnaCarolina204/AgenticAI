@@ -4,6 +4,7 @@ import { FIELD_LABELS, REQUIRED } from "../etiquetas.js";
 import { DeclDot, show } from "../componentes/ui.jsx";
 import DeclarationForm from "../componentes/DeclarationForm.jsx";
 import FaqPanel from "../componentes/FaqPanel.jsx";
+import PlanPanel from "../componentes/PlanPanel.jsx";
 import ModulesPanel from "../componentes/ModulesPanel.jsx";
 import ProfileCard from "../componentes/ProfileCard.jsx";
 import TargetStep from "../componentes/TargetStep.jsx";
@@ -64,6 +65,7 @@ export default function Conversation({ session, overview, profile, refresh, onAu
           <ProfileCard profile={profile} />
 
           <ModulesPanel session={session} onChanged={refresh} />
+          <PlanPanel session={session} />
           <FaqPanel />
 
           <section className="card">

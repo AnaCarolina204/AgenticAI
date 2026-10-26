@@ -14,7 +14,7 @@ from typing import Any, Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -242,6 +242,22 @@ def create_app(llm_factory=None) -> FastAPI:
         """Preguntas frecuentes con respuestas fijas (no pasan por el modelo)."""
         from ..preguntas_frecuentes import FAQ
         return {"faq": FAQ}
+
+    @app.get("/api/sessions/{session_id}/audit-plan")
+    def audit_plan(session_id: str) -> dict[str, Any]:
+        """Qué se puede evaluar con lo declarado hasta ahora y qué declaración falta para cada cosa."""
+        return _get(session_id).chat.audit_plan()
+
+    @app.get("/api/sessions/{session_id}/report.md")
+    def report_markdown(session_id: str) -> Response:
+        """Informe completo en Markdown (autocontenido), para compartirlo o conservarlo."""
+        from ..exportar_informe import render_report_markdown
+
+        session = _get(session_id)
+        report = session.chat.report()
+        if report is None:
+            raise HTTPException(409, "todavía no se ejecutó la auditoría")
+        return Response(render_report_markdown(report, session.dataset_name), media_type="text/markdown; charset=utf-8")
 
     @app.get("/api/modules")
     def modules() -> dict[str, Any]:

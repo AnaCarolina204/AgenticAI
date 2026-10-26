@@ -16,6 +16,7 @@ import pandas as pd
 
 from ...capa2_verificadores.sesgos.disparidad_tasas.verificador import _favorable_mask
 from ...capa2_verificadores.privacidad.reidentificacion.verificador import valid_k_threshold
+from ...grafo.cronometro import summarize as summarize_timings
 from ...nucleo.modulos import MODULES, normalize as normalize_modules
 from ...esquemas.declaraciones import (  # noqa: F401 (se reexportan: la API, la CLI y las pruebas los importan de aquí)
     COLUMN_FIELDS, COLUMN_LIST_FIELDS, FIELDS, FREE_TEXT, LAYER1_REQUIRED, MIN_QUOTE_CHARS, MODULE_ENUM, MODULE_FIELDS, MODULE_LIST, MODULE_TEXT,
@@ -194,6 +195,13 @@ class ChatSession:
         self.modules[name] = bool(enabled)
         return {"ok": True, "modules": dict(self.modules)}
 
+    def audit_plan(self) -> dict[str, Any]:
+        """Qué se puede evaluar con lo declarado hasta ahora (ver `orquestador_raiz/planificador.py`)."""
+        from ...nucleo.configuracion import llm_disponible
+        from ...orquestador_raiz.planificador import plan_de_auditoria
+
+        return plan_de_auditoria(self.declarations, self.modules, llm_disponible())
+
     def missing_required(self) -> list[str]:
         return [f for f in LAYER1_REQUIRED if f not in self.declarations]
 
@@ -246,6 +254,8 @@ class ChatSession:
             "governance": self._governance(),
             "coordination": self.state.get("coordination_report"),
             "modules": dict(self.modules),
+            "timings": summarize_timings(self.state.get("node_timings") or {}),
+            "audit_plan": self.state.get("audit_plan"),
             "findings": findings,
             "errors": list(self.state.get("error_log", [])),
         }
@@ -265,6 +275,7 @@ class ChatSession:
         return {
             "available": True, "state": gov["estado_global"], "summary": gov["resumen_ejecutivo"], "metrics": gov["metricas_tesis"],
             "layer2": summary or None, "datasheet_markdown": gov.get("datasheet_markdown"), "conditional_resolution": resolved,
+            "consistency": gov.get("consistencia_con_hallazgos"),
         }
 
     def finding_details(self, agent: str) -> dict[str, Any]:

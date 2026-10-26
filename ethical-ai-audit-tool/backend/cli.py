@@ -110,6 +110,14 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     if args.output:
         Path(args.output).write_text(json.dumps(state, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
         print(f"\nResultado completo (JSON): {args.output}")
+    if args.informe_md:
+        from .interfaz.chat.sesion import ChatSession
+        from .interfaz.exportar_informe import render_report_markdown
+
+        session = ChatSession(args.dataset, confirm=lambda f, v: True)  # solo para armar el informe con el estado ya calculado: no se vuelve a ejecutar nada
+        session.declarations, session.modules, session.state = dict(metadata), modules, state
+        Path(args.informe_md).write_text(render_report_markdown(session.report(), Path(args.dataset).name), encoding="utf-8")
+        print(f"\nInforme completo (Markdown): {args.informe_md}")
     return 0
 
 
@@ -181,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     audit.add_argument("--spec", required=True, help="JSON con las variables; la Capa 2 usa además favorable_outcome y legitimate_factors.")
     audit.add_argument("-o", "--output", help="Archivo JSON donde guardar el resultado completo.")
     audit.add_argument("--technical", action="store_true", help="Mostrar umbrales y límites de cada comprobación.")
+    audit.add_argument("--informe-md", metavar="ARCHIVO", help="Guarda el informe completo en Markdown (el mismo que descarga la interfaz).")
     audit.add_argument("--disable", nargs="+", metavar="MÓDULO", help="Desconecta módulos opcionales: explainability, governance (ver backend/nucleo/modulos.py).")
     audit.set_defaults(func=_cmd_audit)
 

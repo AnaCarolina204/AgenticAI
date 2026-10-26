@@ -9,6 +9,7 @@ from typing import Annotated, Any, Optional
 from pydantic import BaseModel, Field
 
 from ..nucleo.enumeraciones import AuditStatus
+from .cronometro import merge_timings
 from ..nucleo.modulos import default_modules
 
 
@@ -55,6 +56,12 @@ class AuditState(BaseModel):
     # Dictamen de gobernanza (Capa 3, `layer3_visualization_reporter`): estado global, ICA/TCD, datasheet y acciones.
     # None si falta el plan de la Capa 1 o el reporte de la Capa 2 (no hay nada que consolidar).
     governance_report: Optional[dict[str, Any]] = None
+
+    # Plan previo de la auditoría (qué se puede evaluar con lo declarado y qué falta). Lo escribe `orquestador_raiz/planificador.py`.
+    audit_plan: Optional[dict[str, Any]] = None
+
+    # Cuánto tardó cada nodo (segundos); lo escribe el cronómetro que envuelve a cada nodo al construir el grafo. Ver `grafo/cronometro.py`.
+    node_timings: Annotated[dict[str, float], merge_timings] = Field(default_factory=dict)
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     # Arranque real del pipeline: lo escribe el primer nodo del grafo. `created_at` no sirve para medir la latencia, porque

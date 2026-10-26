@@ -10,7 +10,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 
 | Línea de evaluación | Estado | Resultado |
 |---|---|---|
-| Pruebas automáticas | Hecha | 576 de 576 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
+| Pruebas automáticas | Hecha | 612 de 612 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas con el código actual (2026-10-25) | Las tres terminan sin errores; una sola repetición por caso |
@@ -30,7 +30,7 @@ Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si 
 ## 3. Resultados
 
 ### 3.1 Pruebas automáticas
-576 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+612 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
 
 ### 3.2 Validación con auditorías publicadas
 Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
@@ -125,7 +125,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 2. Las etiquetas de los casos de ablación son traducciones mías de afirmaciones de auditores; falta revisión y un segundo etiquetador.
 3. Las declaraciones de las corridas completas las escribí yo, y la Capa 1 no es determinista (Berkeley cambió de sospechas entre dos corridas).
 4. Varios umbrales son convención o criterio del autor (su sensibilidad está en 3.4) y varias fuentes originales están sin leer (`evaluacion/REFERENCIAS.md`).
-5. El dictamen se calcula con el plan de la Capa 1 y el reporte del evaluador cuantitativo, no con los hallazgos de los verificadores: pueden discrepar.
+5. El estado del dictamen se calcula con el plan de la Capa 1 y el reporte del evaluador cuantitativo, no con los hallazgos de los verificadores: pueden discrepar. Desde el 2026-10-26 el dictamen los contrasta y señala la discrepancia (sin cambiar el estado) y ofrece una segunda lectura del TCD por criterios; las corridas de la sección 3.3 son anteriores a ese cambio.
 6. Dependencia de Gemini (cuota diaria y errores 503).
 7. **Dos bases de conocimiento, verificadas en el código y los índices (2026-10-26):** coexisten dos recuperadores sobre las mismas cinco fuentes, con troceo distinto, y ambos intervienen en cada corrida.
    - **844 pasajes** (`datos/normas/.chroma`, colección `norms_gemini_embedding_001`, módulo `capa1_contexto/conocimiento/`, identificadores como `AIACT-ART-60-p1`): respaldan la parte determinista de la Capa 1, es decir las reglas, el piso de riesgo del Anexo III, las citas de la línea base y la propuesta de variable objetivo. Es la cifra que cuenta el arnés.
@@ -140,7 +140,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 
 ## 7. Cómo reproducir
 ```
-python -m pytest -q                                        # 576 pruebas
+python -m pytest -q                                        # 612 pruebas
 python utilidades/validar_publicadas.py                    # COMPAS y Berkeley
 python utilidades/validar_lequy.py                         # cinco datasets de Le Quy (datos en evaluacion/fuentes/lequy/)
 python -m backend.arnes_evaluacion --configs reglas --casos evaluacion/casos          # línea base sin modelo

@@ -1,6 +1,6 @@
 # Documento de diseño técnico — Herramienta de software con Agentic AI para la evaluación ética de datos
 
-**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (576 pruebas automáticas en verde)
+**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (612 pruebas automáticas en verde)
 
 Este documento corresponde al resultado esperado 2 de la propuesta («Documento de diseño técnico que detalle la arquitectura del sistema, definiendo la ontología de comunicación interna y la especialización de funciones»). Describe lo que **existe en el código hoy**, no lo planeado. Donde algo está pendiente, incompleto o sin fuente, se dice. Los puntos que dependen de una decisión del director están en la sección 12.
 
@@ -331,5 +331,18 @@ Desconectado, el nodo **no emite hallazgos** y el resto del sistema no se entera
 
 **Efectos secundarios a tener en cuenta**
 - La Capa 1 (de otra autoría) sigue sin analizar explicabilidad ni gobernanza: su vocabulario cerrado de hipótesis (`HoyosDimension`) sigue siendo sesgos y privacidad, y no lo ampliamos porque cambiaría el esquema de salida que se le pide al modelo y con ello lo ya medido. Lo que sí cambió (2026-10-26, `analizador.py`) es su declaración de cobertura: ahora dice que esas dos dimensiones solo tienen módulos opcionales en la Capa 2, de alcance limitado, en vez de darlas por simplemente no cubiertas. Con los módulos conectados, el informe muestra hallazgos de esas dimensiones junto a esa declaración.
-- El dictamen (Capa 3) no consume los hallazgos de estos módulos, igual que no consume los de sesgos y privacidad.
+- El **estado global** del dictamen (Capa 3) no se calcula con los hallazgos de los módulos ni con los de sesgos y privacidad; desde el 2026-10-26 el dictamen **los contrasta** con su estado y señala discrepancias (ver 14.8), sin cambiar el estado.
 - Las pruebas del núcleo (`test_bias_orchestrator.py`) desconectan los módulos con `AUDIT_OPTIONAL_MODULES=none` para seguir probando solo sesgos y privacidad.
+
+### 14.8 Mejoras posteriores (2026-10-26): cronómetro, contraste del dictamen, plan previo e informe exportable
+Cuatro piezas que cierran huecos que el diseño tenía declarados. Ninguna cambia lo que calculan los verificadores (se comprobó con la salida completa de todos ellos antes y después).
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| **Cronómetro de nodos** | Mide cuánto tarda cada nodo y separa el tiempo de la Capa 1 (modelo de lenguaje) del de los verificadores deterministas. Permite hablar de latencia por componente; **no** sustituye la comparación con una auditoría manual. Los nodos corren en paralelo: la suma no es la duración total | `grafo/cronometro.py`; el informe muestra «Tiempos de ejecución por nodo» |
+| **Contraste del dictamen con los hallazgos** | El dictamen recibe los hallazgos de los verificadores y los contrasta con su estado: alerta si es APROBADO con una brecha observada, o REPROBADO sin ninguna. **No cambia el estado** (se preserva lo ya validado); los módulos opcionales no cuentan como brecha de datos. Las dos reglas de alerta son criterio de la autora | `capa3_dictamen/evaluador_dictamen.py` (`evaluar_consistencia`); campo `consistencia_con_hallazgos` |
+| **Segunda lectura del TCD** | Junto al TCD por dimensiones (2 de 4 = 50 %), el dictamen incluye la proporción de criterios de Hoyos evaluados (con parciales y solo completos), tomada de la cobertura que ya calcula el orquestador raíz. **Cuál adoptar lo decide el director** | campo `tcd_por_criterios` |
+| **Plan previo de la auditoría** | Antes de ejecutar, dice para cada verificador si está lista, limitada, bloqueada, desconectada o depende del modelo, y **qué declaración falta**. Es una anticipación: todos los agentes siguen corriendo y explicando por qué no pueden. Una prueba comprueba que el plan no se desfasa de las declaraciones que cada agente lee (encontró un hueco real al escribirlo) | `orquestador_raiz/planificador.py`; panel «Qué se puede evaluar con lo declarado»; `GET /api/sessions/{id}/audit-plan` |
+| **Informe completo exportable** | Markdown autocontenido con declaraciones, dictamen, coordinación, plan, cada hallazgo con sus límites y la procedencia de sus umbrales, y tiempos. Solo reordena lo que ya tiene el informe | `interfaz/exportar_informe.py`; botón de la interfaz; `GET /api/sessions/{id}/report.md`; `--informe-md` en la línea de comandos |
+
+**Qué esto NO es.** El plan previo no es la «planificación dinámica» de la propuesta en sentido fuerte: no decide qué agentes corren según el caso (el flujo del grafo sigue siendo fijo; solo el orden de las comprobaciones de sesgos depende de la Capa 1). Anticipa y explica. La Capa 3 es de otra autoría: estos cambios son aditivos (campos opcionales, sin alterar el cálculo del estado, el ICA ni el datasheet).

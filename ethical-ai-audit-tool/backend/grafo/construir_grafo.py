@@ -16,6 +16,8 @@ from ..capa2_verificadores.privacidad.reidentificacion.agente import reidentific
 from ..capa2_verificadores.explicabilidad.agente import explainability_agent_node
 from ..capa2_verificadores.gobernanza.agente import governance_risk_agent_node
 from ..orquestador_raiz.orquestador import root_orchestrator_node
+from ..orquestador_raiz.planificador import audit_planner_node
+from .cronometro import timed
 from .estado import AuditState
 
 
@@ -42,23 +44,25 @@ def build_audit_graph():
     corren aunque el agente de contexto se omita o falle: no dependen de que la Capa 1 acierte.
     """
     graph = StateGraph(AuditState)
-    graph.add_node("start_clock", start_clock_node)
-    graph.add_node("context_agent", context_agent_node)
-    graph.add_node("bias_planner", bias_planner_node)
-    graph.add_node("disparity_agent", disparity_agent_node)
-    graph.add_node("conditional_disparity_agent", conditional_disparity_agent_node)
-    graph.add_node("missingness_agent", missingness_agent_node)
-    graph.add_node("error_disparity_agent", error_disparity_agent_node)
-    graph.add_node("bias_consolidator", bias_consolidator_node)
-    graph.add_node("reidentification_agent", reidentification_agent_node)
-    graph.add_node("minimization_agent", minimization_agent_node)
-    graph.add_node("quantitative_evaluator", quantitative_evaluator_node)
-    graph.add_node("explainability_agent", explainability_agent_node)  # módulo opcional (nucleo/modulos.py)
-    graph.add_node("governance_risk_agent", governance_risk_agent_node)  # módulo opcional: corre después de las demás ramas
-    graph.add_node("root_orchestrator", root_orchestrator_node)
-    graph.add_node("governance_reporter", governance_reporter_node)
+    graph.add_node("start_clock", timed("start_clock", start_clock_node))
+    graph.add_node("audit_planner", timed("audit_planner", audit_planner_node))
+    graph.add_node("context_agent", timed("context_agent", context_agent_node))
+    graph.add_node("bias_planner", timed("bias_planner", bias_planner_node))
+    graph.add_node("disparity_agent", timed("disparity_agent", disparity_agent_node))
+    graph.add_node("conditional_disparity_agent", timed("conditional_disparity_agent", conditional_disparity_agent_node))
+    graph.add_node("missingness_agent", timed("missingness_agent", missingness_agent_node))
+    graph.add_node("error_disparity_agent", timed("error_disparity_agent", error_disparity_agent_node))
+    graph.add_node("bias_consolidator", timed("bias_consolidator", bias_consolidator_node))
+    graph.add_node("reidentification_agent", timed("reidentification_agent", reidentification_agent_node))
+    graph.add_node("minimization_agent", timed("minimization_agent", minimization_agent_node))
+    graph.add_node("quantitative_evaluator", timed("quantitative_evaluator", quantitative_evaluator_node))
+    graph.add_node("explainability_agent", timed("explainability_agent", explainability_agent_node))  # módulo opcional (nucleo/modulos.py)
+    graph.add_node("governance_risk_agent", timed("governance_risk_agent", governance_risk_agent_node))  # módulo opcional: corre después de las demás ramas
+    graph.add_node("root_orchestrator", timed("root_orchestrator", root_orchestrator_node))
+    graph.add_node("governance_reporter", timed("governance_reporter", governance_reporter_node))
     graph.add_edge(START, "start_clock")  # la latencia se mide desde aquí, antes de la Capa 1
-    graph.add_edge("start_clock", "context_agent")
+    graph.add_edge("start_clock", "audit_planner")  # el plan previo: qué se puede evaluar con lo declarado
+    graph.add_edge("audit_planner", "context_agent")
     graph.add_edge("context_agent", "bias_planner")
     graph.add_edge("context_agent", "reidentification_agent")  # dimensión de privacidad, en paralelo con la de sesgos
     graph.add_edge("context_agent", "minimization_agent")

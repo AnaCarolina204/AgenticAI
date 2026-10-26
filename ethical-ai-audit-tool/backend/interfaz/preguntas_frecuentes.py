@@ -75,6 +75,16 @@ FAQ: list[dict[str, Any]] = [
         "donde": "documentacion/diseno_tecnico.md, sección 14; evaluacion/informe_evaluacion.md",
     },
     {
+        "id": "plan",
+        "pregunta": "¿Qué se puede evaluar con lo que declaré?",
+        "respuesta": (
+            "El panel «Qué se puede evaluar con lo declarado» lo anticipa antes de ejecutar: para cada verificador dice si está listo, limitado o bloqueado y qué declaración falta para desbloquearlo "
+            "(por ejemplo, sin factores legítimos no se puede controlar la disparidad, y sin cuasi-identificadores solo se buscan identificadores directos). Es una anticipación, no una promesa: "
+            "todos los agentes corren y cada uno explica por qué no puede si no puede, y algunos resultados dependen de los datos."
+        ),
+        "donde": "backend/orquestador_raiz/planificador.py; documentacion/diseno_tecnico.md, sección 14.8",
+    },
+    {
         "id": "modulos",
         "pregunta": "¿Qué son los módulos opcionales?",
         "respuesta": (

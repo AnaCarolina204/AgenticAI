@@ -26,13 +26,13 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 # Las piezas viven en su propio módulo; se reexportan aquí con los mismos nombres de siempre para no romper a quien ya importaba de este archivo.
 from ..esquemas.dictamen import (  # noqa: F401
     DictamenFinalGobernanza, EntradaInvalidaError, MetricasEvaluacionTesis, _Plan1, _como_dict, _leer_plan, _leer_reporte,
 )
-from .evaluador_dictamen import K_RECOMENDADO, calcular_estado, _acciones, _resumen_ejecutivo  # noqa: F401
+from .evaluador_dictamen import K_RECOMENDADO, calcular_estado, cobertura_por_criterios, evaluar_consistencia, _acciones, _resumen_ejecutivo  # noqa: F401
 from .formato import _celda, _num, _recortar  # noqa: F401
 from .generador_datasheet import renderizar_datasheet, _tabla_pruebas  # noqa: F401
 from .metricas_ica_tcd import (  # noqa: F401
@@ -50,11 +50,13 @@ class Capa3ReporteroGobernanza:
         pass
 
     def generar_dictamen(
-        self, layer1_plan: Dict[str, Any], layer2_report: Dict[str, Any], latencia_segundos: float
+        self, layer1_plan: Dict[str, Any], layer2_report: Dict[str, Any], latencia_segundos: float,
+        hallazgos: Optional[list] = None, cobertura: Optional[Dict[str, Any]] = None,
     ) -> DictamenFinalGobernanza:
         """`layer1_plan` y `layer2_report` pueden ser dicts (p. ej. `context_analysis['layer1_plan']` y
         `layer2_report` del estado del grafo) o las instancias Pydantic. `latencia_segundos` es el tiempo total
-        del pipeline, medido por quien lo orquesta."""
+        del pipeline, medido por quien lo orquesta. `hallazgos` (los de los verificadores) y `cobertura` (por criterios, del orquestador raíz) son
+        opcionales: si se entregan, el dictamen los contrasta con su estado y añade la segunda lectura del TCD; si no, es idéntico al de siempre."""
         if isinstance(latencia_segundos, bool) or not isinstance(latencia_segundos, (int, float)) or not math.isfinite(latencia_segundos) or latencia_segundos < 0:
             raise EntradaInvalidaError(f"latencia_segundos debe ser un número finito >= 0, no {latencia_segundos!r}.")
         plan, reporte = _leer_plan(layer1_plan), _leer_reporte(layer2_report)
@@ -68,9 +70,11 @@ class Capa3ReporteroGobernanza:
             metricas_tesis=MetricasEvaluacionTesis(
                 indice_coincidencia_auditoria_ica=ica, tasa_cobertura_dimensiones_tcd=tcd,
                 latencia_total_segundos=float(latencia_segundos), dimensiones_evaluadas=dimensiones, dimensiones_fuera_de_alcance=list(DIMENSIONES_FUERA_DE_ALCANCE), detalle_ica=detalle,
+                tcd_por_criterios=cobertura_por_criterios(cobertura),
             ),
             datasheet_markdown=renderizar_datasheet(plan, reporte),
             puntos_accion_recomendados=_acciones(plan, reporte, estado),
+            consistencia_con_hallazgos=evaluar_consistencia(estado, hallazgos) if hallazgos is not None else None,
         )
 
     def exportar_json(self, dictamen: DictamenFinalGobernanza, filepath: Path) -> Path:

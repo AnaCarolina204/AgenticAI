@@ -223,6 +223,25 @@ function Cobertura({ coverage }) {
   );
 }
 
+function Tiempos({ timings }) {
+  if (!timings || !Object.keys(timings.per_node || {}).length) return null;
+  const rows = Object.entries(timings.per_node);
+  return (
+    <section className="card stack">
+      <div className="eyebrow">Tiempos de ejecución por nodo</div>
+      <div className="row" style={{ gap: 24 }}>
+        <div className="metric"><b>{timings.model_seconds.toLocaleString("es-CO", { maximumFractionDigits: 1 })} s</b><span className="small muted">Capa 1 (usa el modelo de lenguaje)</span></div>
+        <div className="metric"><b>{timings.deterministic_seconds.toLocaleString("es-CO", { maximumFractionDigits: 2 })} s</b><span className="small muted">verificadores y capas deterministas (suma)</span></div>
+      </div>
+      <p className="small muted">{timings.note}</p>
+      <details className="small">
+        <summary>Tiempo de cada nodo</summary>
+        <ul>{rows.map(([node, seconds]) => <li key={node}><code>{node}</code>: {seconds.toLocaleString("es-CO", { maximumFractionDigits: 3 })} s</li>)}</ul>
+      </details>
+    </section>
+  );
+}
+
 function Coordinacion({ coordination }) {
   if (!coordination) return null;
   const off = (coordination.modules || []).filter((m) => !m.enabled);
@@ -345,7 +364,18 @@ function Dictamen({ governance, tension, dataset }) {
         <div className="metric"><b>{num(metrics.tasa_cobertura_dimensiones_tcd, 0)} %</b><span className="small muted">TCD · {metrics.dimensiones_evaluadas.length} de {metrics.dimensiones_evaluadas.length + metrics.dimensiones_fuera_de_alcance.length} dimensiones</span></div>
         <div className="metric"><b>{num(metrics.latencia_total_segundos, 1)} s</b><span className="small muted">latencia total</span></div>
       </div>
-      <p className="small muted">{metrics.nota_ica} Dimensiones evaluadas: {metrics.dimensiones_evaluadas.join(" y ")}. Fuera del alcance de este proyecto: {metrics.dimensiones_fuera_de_alcance.join(" y ")}, por lo que el TCD no puede superar el {num(metrics.tasa_cobertura_dimensiones_tcd, 0)} %.</p>
+      <p className="small muted">{metrics.nota_ica} Dimensiones evaluadas: {metrics.dimensiones_evaluadas.join(" y ")}. Fuera del alcance de este proyecto: {metrics.dimensiones_fuera_de_alcance.join(" y ")}, por lo que el TCD por dimensiones no puede superar el {num(100 * (4 - metrics.dimensiones_fuera_de_alcance.length) / 4, 0)} %.</p>
+      {metrics.tcd_por_criterios && (
+        <p className="small muted"><strong>Segunda lectura del TCD, por criterios de Hoyos:</strong> {metrics.tcd_por_criterios.evaluados} de {metrics.tcd_por_criterios.criterios_total} criterios evaluados ({num(metrics.tcd_por_criterios.porcentaje_con_parciales, 0)} % contando los parciales; {num(metrics.tcd_por_criterios.porcentaje_solo_completos, 0)} % solo los cubiertos por completo). {metrics.tcd_por_criterios.nota}</p>
+      )}
+      {governance.consistency && governance.consistency.alertas.map((a) => <div key={a} className="notice"><strong>Contraste con los verificadores:</strong> {a}</div>)}
+      {governance.consistency && (
+        <details className="small">
+          <summary>Qué observaron los verificadores frente a este dictamen</summary>
+          <p>Con brecha o riesgo: {governance.consistency.con_brecha.join(", ") || "ninguno"}. Sin brecha: {governance.consistency.sin_brecha.join(", ") || "ninguno"}. No concluyentes: {governance.consistency.no_concluyentes.join(", ") || "ninguno"}.</p>
+          <p className="muted">{governance.consistency.nota}</p>
+        </details>
+      )}
       <div className="row between foot-row">
         <span className="small muted">Los umbrales son convenciones: una alerta es una señal que investigar, no un veredicto de discriminación.</span>
         <button type="button" className="link" onClick={download}>Descargar datasheet (Markdown) →</button>
@@ -372,6 +402,16 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
     URL.revokeObjectURL(link.href);
   };
 
+  const downloadMarkdown = async () => {
+    const response = await fetch(`/api/sessions/${session.id}/report.md`);
+    const blob = new Blob([await response.text()], { type: "text/markdown" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `informe-${session.dataset.replace(/\.csv$/i, "")}.md`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
   return (
     <main className="page">
       <section className="row between" style={{ alignItems: "flex-end" }}>
@@ -381,7 +421,8 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
         </div>
         <div className="row">
           <button type="button" className="btn ghost" onClick={onBack}>Ver declaraciones</button>
-          <button type="button" className="btn primary" onClick={download}>Descargar informe (JSON)</button>
+          <button type="button" className="btn ghost" onClick={download}>Informe (JSON)</button>
+          <button type="button" className="btn primary" onClick={downloadMarkdown}>Descargar informe completo (Markdown)</button>
         </div>
       </section>
 
@@ -419,6 +460,8 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
       <Dictamen governance={report.governance} tension={rows.some((r) => r.verdict === "explained_by_factors")} dataset={session.dataset} />
 
       <Coordinacion coordination={report.coordination} />
+
+      <Tiempos timings={report.timings} />
 
       <ProfileCard profile={report.profile} />
 

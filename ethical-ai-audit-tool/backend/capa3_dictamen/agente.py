@@ -38,7 +38,10 @@ def governance_reporter_node(state: AuditState) -> dict:
     if not plan or not state.layer2_report:
         logger.info("GOVERNANCE_REPORTER: falta el plan de la Capa 1 o el reporte de la Capa 2; nodo omitido.")
         return {}
-    dictamen = Capa3ReporteroGobernanza().generar_dictamen(plan, state.layer2_report, _latencia_segundos(state.pipeline_started_at or state.created_at))
+    cobertura = (state.coordination_report or {}).get("coverage")
+    dictamen = Capa3ReporteroGobernanza().generar_dictamen(
+        plan, state.layer2_report, _latencia_segundos(state.pipeline_started_at or state.created_at), hallazgos=state.findings, cobertura=cobertura,
+    )
     logger.info(
         "GOVERNANCE_REPORTER: estado=%s ICA=%s TCD=%s", dictamen.estado_global,
         dictamen.metricas_tesis.indice_coincidencia_auditoria_ica, dictamen.metricas_tesis.tasa_cobertura_dimensiones_tcd,

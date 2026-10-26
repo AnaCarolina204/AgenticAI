@@ -12,6 +12,30 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..capa2_verificadores.cuantitativa.evaluador_cuantitativo import ReporteCapa2Cuantitativo
 
+class CoberturaPorCriterios(BaseModel):
+    """Segunda lectura del TCD: criterios de Hoyos evaluados sobre el total (el TCD de la propuesta se define como proporción de criterios)."""
+    model_config = ConfigDict(extra="forbid")
+
+    criterios_total: int
+    evaluados: int = Field(description="Criterios con un verificador conectado que no salió inconcluyente (cubra mucho o poco del criterio).")
+    evaluados_completos: int = Field(description="De ellos, los que el verificador cubre por completo (valoración de la autora).")
+    porcentaje_con_parciales: float = Field(ge=0.0, le=100.0)
+    porcentaje_solo_completos: float = Field(ge=0.0, le=100.0)
+    nota: str
+
+
+class ConsistenciaConHallazgos(BaseModel):
+    """Contraste del estado global con lo que observaron los verificadores individuales (que el cálculo del estado no usa)."""
+    model_config = ConfigDict(extra="forbid")
+
+    hallazgos_considerados: int
+    con_brecha: List[str] = Field(description="Agentes cuyo hallazgo observó una brecha o un riesgo (SUPPORTED).")
+    sin_brecha: List[str] = Field(description="Agentes que no observaron brecha (NOT_SUPPORTED).")
+    no_concluyentes: List[str]
+    alertas: List[str] = Field(description="Discrepancias entre el estado global y los hallazgos. No cambian el estado: señalan algo que investigar.")
+    nota: str
+
+
 class MetricasEvaluacionTesis(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -22,6 +46,7 @@ class MetricasEvaluacionTesis(BaseModel):
     dimensiones_fuera_de_alcance: List[str] = Field(default_factory=list, description="Dimensiones que el proyecto no evalúa (trabajo futuro): no cuentan en el TCD.")
     ica_validado_por_expertos: Optional[float] = Field(default=None, description="Acierto frente a validación experta: no calculable en una auditoría individual (requiere etiquetas de expertos, fase de evaluación).")
     nota_ica: str = Field(default="El ICA de este dictamen es la coincidencia interna entre la Capa 1 y la Capa 2 (la Capa 1 elige las pruebas que la Capa 2 ejecuta): es un indicador provisional, NO el acierto frente a validación experta.")
+    tcd_por_criterios: Optional[CoberturaPorCriterios] = Field(default=None, description="Segunda lectura del TCD, por criterios de Hoyos; None si no se calculó la cobertura.")
     detalle_ica: List[str] = Field(
         description="Una línea por prueba reprobada: si la Capa 1 la previó y por qué. Extensión sobre la especificación, para poder auditar el ICA."
     )
@@ -35,6 +60,7 @@ class DictamenFinalGobernanza(BaseModel):
     metricas_tesis: MetricasEvaluacionTesis
     datasheet_markdown: str
     puntos_accion_recomendados: List[str]
+    consistencia_con_hallazgos: Optional[ConsistenciaConHallazgos] = Field(default=None, description="Contraste con los hallazgos de los verificadores; None si no se entregaron.")
 
 
 class EntradaInvalidaError(ValueError):
