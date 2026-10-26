@@ -59,3 +59,16 @@ Tres configuraciones para aislar qué aporta cada componente: **solo reglas**, *
 normativas (RAG)**. Para las dos últimas se muestra el resultado final y el juicio del LLM antes de combinarlo con las
 reglas. Con pocos casos (< 30) las cifras son exploratorias. El LLM se repite varias veces por caso porque no es
 determinista: la *consistencia* mide cuánto varía.
+
+
+## Segunda persona que etiqueta (etiquetado ciego)
+
+Las etiquetas de `casos/` las tradujo una sola persona a partir de lo que afirman auditores publicados. Para medir cuánto depende eso de quien las lee:
+
+```
+python utilidades/etiquetado_ciego.py generar     # escribe evaluacion/etiquetado/hoja_de_etiquetado.md y respuestas_PLANTILLA.json
+# la segunda persona lee la hoja (NO los JSON de casos/), copia la plantilla con su nombre y la rellena
+python utilidades/etiquetado_ciego.py importar evaluacion/etiquetado/respuestas_NOMBRE.json --nombre NOMBRE
+```
+
+La hoja solo muestra el contexto declarado y las citas literales de los auditores, sin etiquetas ni justificación. `importar` rechaza respuestas vacías o inválidas y escribe `acuerdo_NOMBRE.json` con el acuerdo y el kappa por tipo (contando `null` como una categoría) y la lista de desacuerdos. **Es acuerdo entre dos personas**, el techo realista para evaluar el sistema, no el acierto del sistema ni el ICA de la propuesta (acierto frente a una validación experta de las pruebas de la Capa 2, que sigue sin existir). Con 5 casos las cifras son exploratorias. Las etiquetas de `casos/` no se modifican nunca: los desacuerdos se llevan al director.

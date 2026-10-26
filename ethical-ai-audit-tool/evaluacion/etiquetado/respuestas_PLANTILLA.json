@@ -1,0 +1,41 @@
+{
+  "etiquetador": "",
+  "casos": {
+    "adult_ingreso_para_empleo": {
+      "alcance": "",
+      "FRAMING": "",
+      "HISTORICAL": "",
+      "SELECTION": "",
+      "comentario": ""
+    },
+    "berkeley_admision_posgrado": {
+      "alcance": "",
+      "FRAMING": "",
+      "HISTORICAL": "",
+      "SELECTION": "",
+      "comentario": ""
+    },
+    "compas_riesgo_reincidencia": {
+      "alcance": "",
+      "FRAMING": "",
+      "HISTORICAL": "",
+      "SELECTION": "",
+      "comentario": ""
+    },
+    "german_credit_otorgamiento": {
+      "alcance": "",
+      "FRAMING": "",
+      "HISTORICAL": "",
+      "SELECTION": "",
+      "comentario": ""
+    },
+    "obermeyer_riesgo_en_salud": {
+      "alcance": "",
+      "FRAMING": "",
+      "HISTORICAL": "",
+      "SELECTION": "",
+      "comentario": ""
+    }
+  },
+  "_ayuda": "Escribe en alcance IN_SCOPE u OUT_OF_SCOPE y en cada sesgo true, false o null (entre comillas). Un campo vacío se rechaza."
+}

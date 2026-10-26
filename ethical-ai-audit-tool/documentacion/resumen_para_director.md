@@ -5,7 +5,7 @@
 ## 1. Dónde estamos
 **Hecho y con evidencia**
 
-- **Sistema:** tres capas (contexto con RAG y modelo de lenguaje, verificadores deterministas de sesgos y privacidad, dictamen) más un orquestador raíz, sobre un grafo de LangGraph. 551 pruebas automáticas en verde. Corre de punta a punta con Gemini sobre Adult, COMPAS y Berkeley.
+- **Sistema:** tres capas (contexto con RAG y modelo de lenguaje, verificadores deterministas de sesgos y privacidad, dictamen) más un orquestador raíz, sobre un grafo de LangGraph. 558 pruebas automáticas en verde. Corre de punta a punta con Gemini sobre Adult, COMPAS y Berkeley.
 - **Validación con auditorías publicadas:** los verificadores reproducen las cifras de COMPAS (ProPublica), Berkeley (Bickel et al.) y cinco conjuntos de Le Quy et al. (2022). Criterios fijados antes de ejecutar; los 2 fallos (Bank Marketing) y los criterios originales fallidos se reportan sin ajustar umbrales.
 - **Sensibilidad de umbrales:** con la razón de 0,8 movida entre 0,7 y 0,9, 9 de 11 hallazgos reales no cambian.
 - **Diseño y las cuatro dimensiones:** documento de diseño técnico con arquitectura, ontología de comunicación y las cuatro dimensiones de Hoyos. Sesgos y privacidad son el núcleo, validado. Explicabilidad y gobernanza están implementadas como **módulos opcionales de alcance limitado, que se conectan o desconectan** (documentación y trazabilidad del dataset; comprobación de declaraciones; no explican modelos ni verifican cumplimiento) y **sin validación publicada**. Diagramas e informe de evaluación parcial.
