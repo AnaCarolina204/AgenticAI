@@ -6,7 +6,7 @@ negocio (Y\*) y la variable objetivo registrada en el dataset (Y), según ISO/IE
 encuadre), IEEE 7000-2021, el marco de Hoyos (2025) y la clasificación de riesgo del Reglamento (UE)
 2024/1689 (EU AI Act) y el NIST AI RMF.
 
-> Estado: solo existe esta capa. Las capas siguientes se añadirán como nodos después de `context_agent`.
+> Estado (2026-10-26): este documento nació describiendo solo la Capa 1. El sistema completo tiene tres capas más un orquestador raíz y dos módulos opcionales; para el panorama actual, ver `documentacion/diseno_tecnico.md` y `documentacion/resumen_para_director.md`.
 
 ## Cómo se usa (con cualquier dataset)
 
@@ -305,7 +305,7 @@ ethical-ai-audit-tool/
 └── utilidades/                          guiones: preparar y descargar datos, validar con auditorías publicadas
 ```
 
-**Módulos que solo existen como nombre (pendientes).** Siguen la organización propuesta; cada archivo lo dice en su primera línea y señala dónde vive hoy esa lógica: `nucleo/configuracion.py`, `esquemas/declaraciones.py`, `herramientas/calculo_sesgos.py` y `herramientas/calculo_privacidad.py`.
+**Ya no quedan módulos que existan solo como nombre.** Los tres de la Capa 1 son fachadas (ver abajo); la Capa 3, la configuración, las declaraciones y las herramientas de cálculo tienen su lógica en su propio archivo (ver abajo).
 
 **Comandos desde la raíz.** El servidor: `./iniciar.sh`. La línea de comandos: `python -m backend.cli ...`. Las pruebas: `python -m pytest`.
 
@@ -344,4 +344,10 @@ Solo se guardan respuestas correctas (un 429 o un 503 se reintenta la próxima v
 
 **Fachadas de la Capa 1 (2026-10-26).** `capa1_contexto/buscador_normas.py`, `validador_citas.py` y `reglas_fallback.py` ya no son marcadores vacíos: son fachadas que reexportan, con nombres que dicen su función, las funciones que ya existían (no copian ni mueven lógica; una prueba comprueba que apuntan a los mismos objetos). Siguen coexistiendo dos bases de conocimiento (844 y 2.225), y `buscador_normas.py` las nombra por separado.
 
-**Capa 3 modularizada (2026-10-26).** La lógica de `capa3_dictamen/reportero_capa3.py` se movió a su propio archivo, tal como indica la arquitectura: `metricas_ica_tcd.py` (ICA y TCD), `evaluador_dictamen.py` (estado global, resumen y acciones), `generador_datasheet.py` (datasheet), `formato.py` (utilidades compartidas) y `esquemas/dictamen.py` (contrato de salida y lectura de los planes). `reportero_capa3.py` conserva el orquestador `Capa3ReporteroGobernanza` y reexporta los nombres de siempre. El dictamen producido es **idéntico carácter por carácter** al anterior (comparado en 5 variantes de entrada) y las 558 pruebas pasan. Es un cambio de organización en un componente de otra autoría: conviene que el director lo sepa.
+**Capa 3 modularizada (2026-10-26).** La lógica de `capa3_dictamen/reportero_capa3.py` se movió a su propio archivo, tal como indica la arquitectura: `metricas_ica_tcd.py` (ICA y TCD), `evaluador_dictamen.py` (estado global, resumen y acciones), `generador_datasheet.py` (datasheet), `formato.py` (utilidades compartidas) y `esquemas/dictamen.py` (contrato de salida y lectura de los planes). `reportero_capa3.py` conserva el orquestador `Capa3ReporteroGobernanza` y reexporta los nombres de siempre. El dictamen producido es **idéntico carácter por carácter** al anterior (comparado en 5 variantes de entrada) y las pruebas pasan. Es un cambio de organización en un componente de otra autoría: conviene que el director lo sepa.
+
+**Cálculo, configuración y declaraciones separados (2026-10-26).**
+- `herramientas/calculo_sesgos.py` y `calculo_privacidad.py` contienen la estadística pura (comparación entre grupos, modelo logístico y estandarización, faltantes de Y, clases de equivalencia, homogeneidad, identificadores directos, columnas redundantes). **No definen ningún umbral**: los reciben como argumentos; los valores y su procedencia siguen en los verificadores y en `nucleo/procedencia.py`. Una prueba lo comprueba.
+- `nucleo/configuracion.py` es el único módulo que lee el entorno (`GOOGLE_API_KEY`, `AUDIT_OPTIONAL_MODULES`, `AUDIT_LLM_CACHE`, `NORMS_RETRIEVER`) y tiene el modelo por defecto; `VARIABLES_DE_ENTORNO` documenta cada una, y una prueba comprueba que ningún otro módulo lee el entorno.
+- `esquemas/declaraciones.py` tiene el vocabulario de declaraciones (campos, tipos, normalización); `ChatSession` lo usa sin copiarlo y sigue validando contra los datos.
+- **Comprobación:** antes y después se guardó el resultado completo de todos los verificadores sobre COMPAS, Berkeley, Adult y un conjunto sintético con faltantes; las dos fotos son idénticas byte a byte, y las 576 pruebas pasan. No se sabe nada nuevo sobre el sistema: cambió dónde vive el código, no lo que calcula.

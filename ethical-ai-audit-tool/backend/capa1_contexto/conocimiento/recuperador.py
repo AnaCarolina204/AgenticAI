@@ -21,6 +21,7 @@ from typing import Optional, Protocol, Sequence
 
 from ...nucleo.llm.cliente import is_llm_available
 from .troceo import KNOWLEDGE_DIR, NormChunk, load_all_chunks
+from ...nucleo.configuracion import recuperador_forzado_tfidf
 
 logger = logging.getLogger(__name__)
 
@@ -244,6 +245,6 @@ def get_retriever() -> Optional[Retriever]:
     """Chroma+Gemini si es posible; si no, TF-IDF local; `None` si no hay normativas en disco.
 
     `NORMS_RETRIEVER=tfidf` fuerza el respaldo local (útil sin red, en CI o mientras se reindexa)."""
-    if os.getenv("NORMS_RETRIEVER", "auto").strip().lower() == "tfidf":
+    if recuperador_forzado_tfidf():
         return _tfidf()
     return _chroma() or _tfidf()

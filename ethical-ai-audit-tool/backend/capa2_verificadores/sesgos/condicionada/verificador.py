@@ -21,6 +21,7 @@ from sklearn.metrics import roc_auc_score
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
+from ....herramientas import calculo_sesgos as calculo
 from ....interfaz.perfilado.perfilador import is_id_column
 from ..disparidad_tasas.verificador import ALPHA, MIN_GROUP_SIZE, RATIO_THRESHOLD, _favorable_mask, _num, _p, _pct, check_disparity
 
@@ -43,10 +44,6 @@ _LIMITS = [
 ]
 
 
-class ModelError(RuntimeError):
-    """El modelo no se pudo ajustar de forma fiable (separación perfecta, multicolinealidad, no convergencia)."""
-
-
 def _thresholds() -> dict[str, Any]:
     return {"ratio": RATIO_THRESHOLD, "alpha": ALPHA, "min_group_size": MIN_GROUP_SIZE,
             "min_rows_per_parameter": MIN_ROWS_PER_PARAMETER, "nota": "convenciones"}
@@ -60,118 +57,18 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
     )
 
 
-def fit_logit(
-    X: np.ndarray, y: np.ndarray, max_iter: int = 100, tol: float = 1e-9, firth: bool = False
-) -> tuple[np.ndarray, np.ndarray]:
-    """Máxima verosimilitud por mínimos cuadrados reponderados (IRLS). Devuelve (coeficientes, covarianza).
-
-    Con `firth=True` aplica la corrección de Firth (verosimilitud penalizada), la solución estándar cuando hay separación
-    (una categoría sin casos favorables, por ejemplo): da estimaciones finitas donde la máxima verosimilitud diverge."""
-    k = X.shape[1]
-    beta = np.zeros(k)
-    converged = False
-    for _ in range(max_iter):
-        p = expit(X @ beta)
-        w = p * (1 - p)
-        information = X.T @ (X * w[:, None]) + 1e-10 * np.eye(k)
-        try:
-            if firth:
-                inverse = np.linalg.inv(information)
-                leverage = w * np.einsum("ij,jk,ik->i", X, inverse, X)
-                step = inverse @ (X.T @ (y - p + leverage * (0.5 - p)))
-                step = np.clip(step, -5, 5)
-            else:
-                step = np.linalg.solve(information, X.T @ (y - p))
-        except np.linalg.LinAlgError as exc:
-            raise ModelError("multicolinealidad entre los factores declarados") from exc
-        beta = beta + step
-        if np.max(np.abs(step)) < tol:
-            converged = True
-            break
-    if not converged:
-        raise ModelError("el modelo no convergió (suele ocurrir si algún factor predice el resultado casi sin error)")
-    if not firth and np.max(np.abs(beta)) > 25:
-        raise ModelError("separación casi perfecta (algún factor predice el resultado casi sin error)")
-    p = expit(X @ beta)
-    try:
-        covariance = np.linalg.inv(X.T @ (X * (p * (1 - p))[:, None]))
-    except np.linalg.LinAlgError as exc:
-        raise ModelError("multicolinealidad entre los factores declarados") from exc
-    if not np.all(np.isfinite(covariance)) or np.any(np.diag(covariance) <= 0):
-        raise ModelError("la covarianza del modelo no es válida (multicolinealidad)")
-    return beta, covariance
+# La matemática (IRLS, Firth, estandarización marginal) vive en `herramientas/calculo_sesgos.py`; aquí se llama con los parámetros de este verificador.
+ModelError = calculo.ModelError
+fit_logit = calculo.fit_logit
+_coefficient = calculo.coefficient_summary
 
 
 def _design(frame: pd.DataFrame, controls: list[str]) -> tuple[np.ndarray, list[str], dict[str, Any]]:
-    """Columnas del modelo para los factores declarados: numéricos estandarizados, categóricos en indicadoras."""
-    blocks, names, notes = [], [], {"used": [], "excluded": {}, "imputed": {}, "grouped_rare_levels": {}}
-    for column in controls:
-        series = frame[column]
-        if series.nunique(dropna=True) < 2:
-            notes["excluded"][column] = "sin variación"
-            continue
-        if pd.api.types.is_numeric_dtype(series):
-            missing = int(series.isna().sum())
-            values = series.fillna(series.median()).astype(float)
-            sd = values.std(ddof=0)
-            blocks.append(((values - values.mean()) / sd).to_numpy()[:, None])
-            names.append(column)
-            if missing:
-                notes["imputed"][column] = missing
-        else:
-            text = series.map(lambda v: "(ausente)" if pd.isna(v) else str(v).strip())
-            if text.nunique() > MAX_LEVELS:
-                notes["excluded"][column] = f"más de {MAX_LEVELS} niveles"
-                continue
-            counts = text.value_counts()
-            rare = sorted(counts[counts < MIN_LEVEL_COUNT].index)
-            if rare:
-                text = text.where(~text.isin(rare), "(otros)")
-                notes["grouped_rare_levels"][column] = rare
-            reference = text.value_counts().index[0]  # nivel de referencia: el más frecuente
-            dummies = pd.get_dummies(text, prefix=column, dtype=float).drop(columns=f"{column}_{reference}")
-            if dummies.shape[1] == 0:
-                notes["excluded"][column] = "sin variación"
-                continue
-            blocks.append(dummies.to_numpy())
-            names += list(dummies.columns)
-        notes["used"].append(column)
-    X = np.hstack(blocks) if blocks else np.empty((len(frame), 0))
-    return X, names, notes
+    return calculo.design_matrix(frame, controls, max_levels=MAX_LEVELS, min_level_count=MIN_LEVEL_COUNT)
 
 
 def _standardized(X: np.ndarray, beta: np.ndarray, covariance: np.ndarray, group_col: int) -> dict[str, Any]:
-    """Tasa favorable si TODOS fueran del grupo 1 (menor tasa) o del grupo 0 (mayor tasa), con los factores tal cual."""
-    X1, X0 = X.copy(), X.copy()
-    X1[:, group_col], X0[:, group_col] = 1.0, 0.0
-    point = (float(expit(X1 @ beta).mean()), float(expit(X0 @ beta).mean()))
-    rng = np.random.default_rng(SEED)
-    draws = rng.multivariate_normal(beta, covariance, size=DRAWS)
-    r1, r0 = [], []
-    for start in range(0, DRAWS, 100):
-        chunk = draws[start:start + 100].T
-        r1.append(expit(X1 @ chunk).mean(axis=0))
-        r0.append(expit(X0 @ chunk).mean(axis=0))
-    r1, r0 = np.concatenate(r1), np.concatenate(r0)
-
-    def ci(a: np.ndarray) -> list[float]:
-        return [round(float(np.percentile(a, 2.5)), 4), round(float(np.percentile(a, 97.5)), 4)]
-
-    return {
-        "rate_lowest_group": round(point[0], 4), "rate_lowest_group_ci95": ci(r1),
-        "rate_highest_group": round(point[1], 4), "rate_highest_group_ci95": ci(r0),
-        "ratio": round(point[0] / point[1], 4), "ratio_ci95": ci(r1 / r0),
-        "difference_highest_minus_lowest": round(point[1] - point[0], 4), "difference_ci95": ci(r0 - r1),
-    }
-
-
-def _coefficient(beta: float, variance: float) -> dict[str, Any]:
-    se = float(np.sqrt(variance))
-    z = beta / se
-    return {
-        "odds_ratio": round(float(np.exp(beta)), 4), "odds_ratio_ci95": [round(float(np.exp(beta - 1.96 * se)), 4), round(float(np.exp(beta + 1.96 * se)), 4)],
-        "log_odds": round(float(beta), 4), "p_value": float(2 * stats.norm.sf(abs(z))),
-    }
+    return calculo.standardized_rates(X, beta, covariance, group_col, seed=SEED, draws=DRAWS)
 
 
 def check_conditional_disparity(

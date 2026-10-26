@@ -24,6 +24,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
+from ....herramientas import calculo_sesgos as calculo
 from ....interfaz.perfilado.perfilador import is_id_column
 
 AGENT = "MISSINGNESS_AGENT"
@@ -67,93 +68,21 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
     )
 
 
-def _missing_mask(series: pd.Series) -> pd.Series:
-    blank = series.map(lambda v: isinstance(v, str) and v.strip() == "")
-    return series.isna() | blank
+# La matemática vive en `herramientas/calculo_sesgos.py`; aquí se llama con los umbrales (convenciones) de este verificador.
+_missing_mask = calculo.missing_mask
+_covariate_effects = calculo.covariate_effects
 
 
 def _group_differential(df: pd.DataFrame, missing: pd.Series, sensitive: str) -> Optional[dict[str, Any]]:
-    groups = df[sensitive].map(lambda v: "(ausente)" if pd.isna(v) else str(v).strip())
-    rows = []
-    for name, idx in groups.groupby(groups).groups.items():
-        n = len(idx)
-        k = int(missing.loc[idx].sum())
-        if n >= MIN_GROUP_SIZE:
-            rows.append({"group": name, "n": n, "missing": k, "missing_rate": k / n})
-    if len(rows) < 2:
-        return None
-    table = [[r["missing"], r["n"] - r["missing"]] for r in rows]
-    if sum(t[0] for t in table) == 0 or sum(t[1] for t in table) == 0:
-        return None
-    chi2, p_chi2, dof, expected = stats.chi2_contingency(table, correction=False)
-    if len(rows) == 2 and expected.min() < 5:
-        p_value, name = float(stats.fisher_exact(table)[1]), "Fisher exacta"
-    else:
-        p_value, name = float(p_chi2), "chi-cuadrado de independencia"
-    low, high = min(rows, key=lambda r: r["missing_rate"]), max(rows, key=lambda r: r["missing_rate"])
-    ratio = high["missing_rate"] / low["missing_rate"] if low["missing_rate"] > 0 else None
-    flagged = p_value < ALPHA and (ratio is None or ratio >= RATE_RATIO)
-    return {
-        "groups": rows, "group_lowest_missing": low["group"], "group_highest_missing": high["group"],
-        "ratio_highest_over_lowest": round(ratio, 4) if ratio is not None else None,
-        "test": {"name": name, "p_value": p_value, "dof": int(dof)}, "flagged": bool(flagged),
-    }
+    return calculo.group_missing_differential(df, missing, sensitive, min_group_size=MIN_GROUP_SIZE, alpha=ALPHA, rate_ratio=RATE_RATIO)
 
 
 def _covariates(df: pd.DataFrame, target: str) -> list[str]:
-    keep = []
-    for column in df.columns:
-        series = df[column]
-        if column == target or is_id_column(series, column) or series.nunique(dropna=True) < 2:
-            continue
-        if not pd.api.types.is_numeric_dtype(series) and series.nunique(dropna=True) > MAX_LEVELS:
-            continue
-        keep.append(column)
-    return keep
+    return calculo.candidate_covariates(df, target, max_levels=MAX_LEVELS)
 
 
 def _cv_auc(df: pd.DataFrame, missing: pd.Series, columns: list[str]) -> Optional[dict[str, float]]:
-    numeric = [c for c in columns if pd.api.types.is_numeric_dtype(df[c])]
-    categorical = [c for c in columns if c not in numeric]
-    parts = []
-    if numeric:
-        parts.append(("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), numeric))
-    if categorical:
-        parts.append(("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")), ("oh", OneHotEncoder(handle_unknown="ignore"))]), categorical))
-    if not parts:
-        return None
-    model = Pipeline([("prep", ColumnTransformer(parts)), ("clf", LogisticRegression(max_iter=1000))])
-    X = df[columns].copy()
-    for c in categorical:
-        X[c] = X[c].astype(object).where(X[c].notna(), np.nan)
-    y = missing.to_numpy().astype(int)
-    folds = min(FOLDS, int(y.sum()), int((1 - y).sum()))
-    if folds < 2:
-        return None
-    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=0)
-    scores = cross_val_score(model, X, y, cv=cv, scoring="roc_auc")
-    return {"mean": float(scores.mean()), "std": float(scores.std()), "folds": folds}
-
-
-def _covariate_effects(df: pd.DataFrame, missing: pd.Series, columns: list[str]) -> dict[str, list[dict[str, Any]]]:
-    """Qué variables más distinguen a las filas sin Y de las que sí la tienen (diferencia estandarizada / V de Cramér)."""
-    numeric, categorical = [], []
-    for c in columns:
-        series = df[c]
-        if pd.api.types.is_numeric_dtype(series):
-            a, b = series[missing].dropna(), series[~missing].dropna()
-            if len(a) > 1 and len(b) > 1:
-                pooled = math.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)
-                if pooled > 0:
-                    numeric.append({"variable": c, "std_mean_difference": round(float((a.mean() - b.mean()) / pooled), 4)})
-        else:
-            table = pd.crosstab(series.fillna("(ausente)").astype(str), missing)
-            if table.shape[0] >= 2 and table.shape[1] == 2:
-                chi2 = stats.chi2_contingency(table, correction=False)[0]
-                categorical.append({"variable": c, "cramers_v": round(math.sqrt(chi2 / table.to_numpy().sum()), 4)})
-    numeric.sort(key=lambda r: -abs(r["std_mean_difference"]))
-    categorical.sort(key=lambda r: -r["cramers_v"])
-    return {"numeric": numeric[:3], "categorical": categorical[:3]}
+    return calculo.cv_auc(df, missing, columns, folds=FOLDS)
 
 
 def check_missingness(df: pd.DataFrame, target_column: str, sensitive_attribute: str = "") -> Finding:

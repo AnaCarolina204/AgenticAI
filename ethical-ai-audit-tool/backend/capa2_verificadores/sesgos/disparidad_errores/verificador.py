@@ -19,6 +19,7 @@ from scipy import stats
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
+from ....herramientas import calculo_sesgos as calculo
 from ..disparidad_tasas.verificador import chi2_assumptions, comparisons_block, ALPHA, MIN_EXPECTED_COUNT, MIN_GROUP_SIZE, RATIO_THRESHOLD, UNKNOWN_GROUP_TOKENS, _favorable_mask, _num, _p, _pct
 
 AGENT = "ERROR_DISPARITY_AGENT"
@@ -47,31 +48,9 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
 
 
 def _side(name: str, rows: list[dict[str, Any]], count_key: str, hit_key: str, rate_key: str, reference_group: Optional[str] = None) -> Optional[dict[str, Any]]:
-    """Compara una tasa (TPR o FPR) entre los grupos con casos suficientes de la clase real correspondiente."""
-    usable = [r for r in rows if r[count_key] >= MIN_GROUP_SIZE]
-    if len(usable) < 2:
-        return None
-    low, high = min(usable, key=lambda r: r[rate_key]), max(usable, key=lambda r: r[rate_key])
-    table = [[r[hit_key], r[count_key] - r[hit_key]] for r in usable]
-    if sum(t[0] for t in table) == 0 or sum(t[1] for t in table) == 0 or high[rate_key] == 0:
-        return {"name": name, "measurable": False, "reason": "sin variación en la decisión dentro de esta clase"}
-    chi2, p_chi2, _, expected = stats.chi2_contingency(table, correction=False)
-    if len(usable) == 2 and expected.min() < MIN_EXPECTED_COUNT:
-        test, p_value = "Fisher exacta", float(stats.fisher_exact(table)[1])
-    else:
-        test, p_value = "chi-cuadrado de independencia", float(p_chi2)
-    assumptions = chi2_assumptions(expected)
-    reliable = not (len(usable) > 2 and not assumptions["ok"])
-    ratio = low[rate_key] / high[rate_key]
-    return {
-        "name": name, "measurable": True, "group_lowest": low["group"], "group_highest": high["group"],
-        "rate_lowest": round(low[rate_key], 4), "rate_highest": round(high[rate_key], 4), "ratio_lowest_over_highest": round(ratio, 4),
-        "difference": round(high[rate_key] - low[rate_key], 4), "test": test, "p_value": p_value,
-        "flagged": bool(reliable and p_value < ALPHA and ratio < RATIO_THRESHOLD), "groups_compared": len(usable),
-        "test_reliable": reliable, "assumptions": assumptions,
-        "groups_excluded": [r["group"] for r in rows if r[count_key] < MIN_GROUP_SIZE],
-        **comparisons_block(rows, count_key, hit_key, rate_key, reference_group),
-    }
+    """Compara una tasa (TPR o FPR) entre grupos; la matemática está en `herramientas/calculo_sesgos.py` y los umbrales son los de este verificador."""
+    return calculo.compare_error_rates(name, rows, count_key, hit_key, rate_key, reference_group, min_group_size=MIN_GROUP_SIZE, alpha=ALPHA,
+                                       ratio_threshold=RATIO_THRESHOLD, min_expected_count=MIN_EXPECTED_COUNT)
 
 
 def check_error_disparity(

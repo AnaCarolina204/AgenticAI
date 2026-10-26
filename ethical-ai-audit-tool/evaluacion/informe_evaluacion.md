@@ -10,7 +10,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 
 | Línea de evaluación | Estado | Resultado |
 |---|---|---|
-| Pruebas automáticas | Hecha | 559 de 559 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
+| Pruebas automáticas | Hecha | 576 de 576 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas con el código actual (2026-10-25) | Las tres terminan sin errores; una sola repetición por caso |
@@ -30,7 +30,7 @@ Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si 
 ## 3. Resultados
 
 ### 3.1 Pruebas automáticas
-559 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+576 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
 
 ### 3.2 Validación con auditorías publicadas
 Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
@@ -140,7 +140,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 
 ## 7. Cómo reproducir
 ```
-python -m pytest -q                                        # 559 pruebas
+python -m pytest -q                                        # 576 pruebas
 python utilidades/validar_publicadas.py                    # COMPAS y Berkeley
 python utilidades/validar_lequy.py                         # cinco datasets de Le Quy (datos en evaluacion/fuentes/lequy/)
 python -m backend.arnes_evaluacion --configs reglas --casos evaluacion/casos          # línea base sin modelo

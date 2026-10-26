@@ -18,7 +18,6 @@ import contextvars
 import hashlib
 import json
 import logging
-import os
 import warnings
 from pathlib import Path
 from typing import Iterator, Optional
@@ -29,6 +28,7 @@ from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk
 
 from .. import rutas
+from ..configuracion import cache_llm_activa
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ _namespace: contextvars.ContextVar[str] = contextvars.ContextVar("llm_cache_name
 
 
 def is_enabled() -> bool:
-    return os.getenv(ENV_VAR, "off").strip().lower() in ("on", "1", "true", "si", "sí")
+    return cache_llm_activa()
 
 
 @contextlib.contextmanager

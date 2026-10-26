@@ -17,6 +17,8 @@ from scipy import stats
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
+from ....herramientas import calculo_sesgos as calculo
+from ....herramientas.calculo_sesgos import favorable_mask as _favorable_mask
 
 AGENT = "DISPARITY_AGENT"
 MIN_GROUP_SIZE = 30  # por debajo, la tasa de un grupo es demasiado inestable para compararla
@@ -56,64 +58,25 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
     )
 
 
-def _favorable_mask(series: pd.Series, favorable: Any) -> pd.Series:
-    """Coincidencia tolerante a espacios y a 1 frente a 1.0; no adivina: compara con lo declarado."""
-    wanted = str(favorable).strip()
-    try:
-        number = float(wanted)
-    except ValueError:
-        return series.map(lambda v: str(v).strip()) == wanted
-    return pd.to_numeric(series.map(lambda v: str(v).strip()), errors="coerce") == number
+# La matemática vive en `herramientas/calculo_sesgos.py` sin umbrales propios; estas funciones la llaman con los umbrales (convenciones) de este verificador.
+def _bounds() -> dict[str, Any]:
+    return {"min_group_size": MIN_GROUP_SIZE, "alpha": ALPHA, "ratio_threshold": RATIO_THRESHOLD, "min_expected_count": MIN_EXPECTED_COUNT}
 
 
 def chi2_assumptions(expected) -> dict[str, Any]:
-    """Supuesto de la aproximación chi-cuadrado (Kim, 2017, Restor Dent Endod 42(2)): no más del 20 % de las celdas con frecuencia esperada < 5 y ninguna < 1."""
-    flat = expected.ravel()
-    share = float((flat < MIN_EXPECTED_COUNT).mean())
-    return {"ok": bool(share <= 0.20 and flat.min() >= 1), "share_cells_below_5": round(share, 4), "min_expected": round(float(flat.min()), 3)}
+    return calculo.chi2_assumptions(expected, MIN_EXPECTED_COUNT)
 
 
 def compare_each_group(rows: list[dict[str, Any]], count_key: str, hit_key: str, rate_key: str, reference: dict[str, Any]) -> list[dict[str, Any]]:
-    """Compara CADA grupo con un grupo de referencia (razón de tasas y prueba 2×2 por par). No cambia el veredicto del hallazgo:
-    solo muestra todos los pares, no solo los extremos. Se marca un grupo con α corregido por Bonferroni (α / número de pares; Kim, 2017, comparación
-    por pares tras un chi-cuadrado global); el p que se muestra es el SIN corregir."""
-    pairs = [r for r in rows if r["group"] != reference["group"] and r[count_key] >= MIN_GROUP_SIZE]
-    alpha = ALPHA / max(len(pairs), 1)
-    out = []
-    for r in rows:
-        if r["group"] == reference["group"] or r[count_key] < MIN_GROUP_SIZE:
-            continue
-        table = [[r[hit_key], r[count_key] - r[hit_key]], [reference[hit_key], reference[count_key] - reference[hit_key]]]
-        if sum(t[0] for t in table) == 0 or sum(t[1] for t in table) == 0:
-            p_value = None
-        else:
-            chi2, p_chi2, _, expected = stats.chi2_contingency(table, correction=False)
-            p_value = float(stats.fisher_exact(table)[1]) if expected.min() < MIN_EXPECTED_COUNT else float(p_chi2)
-        ratio = r[rate_key] / reference[rate_key] if reference[rate_key] > 0 else None
-        out.append({
-            "group": r["group"], "n": r[count_key], "rate": round(r[rate_key], 4), "ratio_vs_reference": None if ratio is None else round(ratio, 4),
-            "p_value": p_value, "alpha_corrected": round(alpha, 5),
-            "flagged": bool(ratio is not None and p_value is not None and ratio < RATIO_THRESHOLD and p_value < alpha),
-        })
-    return sorted(out, key=lambda x: x["rate"])
+    return calculo.compare_each_group(rows, count_key, hit_key, rate_key, reference, **_bounds())
 
 
 def pick_reference(rows: list[dict[str, Any]], count_key: str, rate_key: str, name: Optional[str]) -> tuple[Optional[dict[str, Any]], str]:
-    """Devuelve (fila de referencia, origen). Sin grupo declarado, la referencia es el de mayor tasa (como la regla de los cuatro quintos)."""
-    usable = [r for r in rows if r[count_key] >= MIN_GROUP_SIZE]
-    if name:
-        match = [r for r in usable if r["group"] == str(name).strip()]
-        return (match[0], "declarado") if match else (None, "declarado_no_usable")
-    return (max(usable, key=lambda r: r[rate_key]), "mayor_tasa") if usable else (None, "mayor_tasa")
+    return calculo.pick_reference(rows, count_key, rate_key, name, min_group_size=MIN_GROUP_SIZE)
 
 
 def comparisons_block(rows: list[dict[str, Any]], count_key: str, hit_key: str, rate_key: str, reference_group: Optional[str]) -> dict[str, Any]:
-    ref, origin = pick_reference(rows, count_key, rate_key, reference_group)
-    if ref is None:
-        return {"reference_origin": origin, "reference_group": reference_group, "comparisons": [],
-                "note": f"el grupo de referencia declarado ({reference_group!r}) no existe o tiene menos de {MIN_GROUP_SIZE} casos; se muestra solo el resultado entre extremos."}
-    return {"reference_origin": origin, "reference_group": ref["group"], "reference_rate": round(ref[rate_key], 4),
-            "comparisons": compare_each_group(rows, count_key, hit_key, rate_key, ref)}
+    return calculo.comparisons_block(rows, count_key, hit_key, rate_key, reference_group, **_bounds())
 
 
 def check_disparity(

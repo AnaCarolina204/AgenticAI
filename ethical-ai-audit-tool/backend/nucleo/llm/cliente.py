@@ -1,26 +1,15 @@
 """Construcción perezosa del cliente Google Gemini, compartido por narrative.py y chat.py.
 
-`load_dotenv()` se llama al importar este módulo (no en cada función) para
-que baste con hacer `from backend.nucleo.llm import client` una sola vez y
-que `.env` ya esté cargado en `os.environ` para el resto del proceso; es
-idempotente y no falla si no existe `.env` (comportamiento por defecto de
-python-dotenv), así que no rompe entornos (ej. CI) donde no hay archivo.
+La clave, el modelo y la lectura del entorno están en `nucleo/configuracion.py` (que también carga `.env`); aquí solo se construye el cliente.
 """
 from __future__ import annotations
 
 import functools
-import os
 
-from dotenv import load_dotenv
+from ..configuracion import MODELO_LLM, llm_disponible
 
-load_dotenv()
-
-# Se fija como constante de módulo (no leída de env) porque este proyecto
-# soporta un único proveedor (Google Gemini, elegido por tener un nivel
-# gratuito sin tarjeta de crédito) por decisión explícita de diseño -- si a
-# futuro se necesita configurar el modelo, basta con envolver esto en
-# `AuditConfig` sin cambiar la forma de `get_llm()`.
-_DEFAULT_MODEL = "gemini-3.6-flash"
+# El modelo y la lectura del entorno están en `nucleo/configuracion.py`; los nombres de siempre se conservan aquí para quien ya los importa.
+_DEFAULT_MODEL = MODELO_LLM
 
 
 def is_llm_available() -> bool:
@@ -31,7 +20,7 @@ def is_llm_available() -> bool:
     directamente) para que narrative.py y chat.py degraden exactamente
     bajo el mismo criterio.
     """
-    return bool(os.getenv("GOOGLE_API_KEY", "").strip())
+    return llm_disponible()
 
 
 @functools.lru_cache(maxsize=None)

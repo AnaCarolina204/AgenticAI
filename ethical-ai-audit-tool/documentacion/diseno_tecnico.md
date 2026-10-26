@@ -1,6 +1,6 @@
 # Documento de diseño técnico — Herramienta de software con Agentic AI para la evaluación ética de datos
 
-**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (559 pruebas automáticas en verde)
+**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (576 pruebas automáticas en verde)
 
 Este documento corresponde al resultado esperado 2 de la propuesta («Documento de diseño técnico que detalle la arquitectura del sistema, definiendo la ontología de comunicación interna y la especialización de funciones»). Describe lo que **existe en el código hoy**, no lo planeado. Donde algo está pendiente, incompleto o sin fuente, se dice. Los puntos que dependen de una decisión del director están en la sección 12.
 
@@ -220,7 +220,7 @@ ethical-ai-audit-tool/
 ├── utilidades/     scripts de preparación y validación
 └── documentacion/  este documento
 ```
-Varios archivos (`esquemas/declaraciones.py`, `nucleo/configuracion.py`, `herramientas/calculo_sesgos.py`, `herramientas/calculo_privacidad.py`) existen **solo como marcador de nombre**: su lógica vive hoy en otro módulo y el comentario del archivo lo indica. Desde el 2026-10-26 la lógica de la Capa 3 ya vive en `metricas_ica_tcd.py`, `evaluador_dictamen.py`, `generador_datasheet.py`, `formato.py` y `esquemas/dictamen.py` (dictamen idéntico al anterior, comprobado en 5 variantes). Las fachadas son `capa1_contexto/buscador_normas.py`, `validador_citas.py` y `reglas_fallback.py`, que desde el 2026-10-26 son **fachadas** que reexportan las funciones existentes (sin mover lógica; una prueba comprueba que apuntan a los mismos objetos).
+Desde el 2026-10-26 **no queda ningún archivo que exista solo como marcador de nombre**. La lógica de la Capa 3 vive en `metricas_ica_tcd.py`, `evaluador_dictamen.py`, `generador_datasheet.py`, `formato.py` y `esquemas/dictamen.py`; la estadística de sesgos y privacidad, en `herramientas/calculo_sesgos.py` y `calculo_privacidad.py` (sin umbrales propios: los reciben de los verificadores); la lectura del entorno, en `nucleo/configuracion.py`; el vocabulario de declaraciones, en `esquemas/declaraciones.py`. Se comprobó que nada cambió: el resultado completo de todos los verificadores sobre COMPAS, Berkeley, Adult y un conjunto sintético con faltantes es idéntico byte a byte antes y después, y el dictamen de la Capa 3 es idéntico en 5 variantes. Los tres módulos de la Capa 1 (`capa1_contexto/buscador_normas.py`, `validador_citas.py`, `reglas_fallback.py`) son **fachadas** que reexportan funciones existentes sin moverlas (una prueba comprueba que apuntan a los mismos objetos); la Capa 1 y la Capa 3 son de otra autoría.
 
 ## Anexo B — Cómo ejecutar
 ```
@@ -299,7 +299,7 @@ Casi todos los criterios de Hoyos aquí son **organizacionales**: ni el CSV ni e
 | Cambio previsto | Estado |
 |---|---|
 | Dos nodos nuevos como ramas del grafo que confluyen en el orquestador raíz | **Hecho** (14.7); la gobernanza corre después de las demás ramas para armar el registro de riesgos |
-| Campos de declaración nuevos (roles, políticas, condiciones del art. 10(5)) con validación | **Hecho** en `interfaz/chat/sesion.py` (`esquemas/declaraciones.py` sigue siendo solo un marcador) |
+| Campos de declaración nuevos (roles, políticas, condiciones del art. 10(5)) con validación | **Hecho** en `interfaz/chat/sesion.py` (el vocabulario vive en `esquemas/declaraciones.py`) |
 | Tarjetas en la interfaz y formulario de declaraciones | **Hecho**, más un panel para conectar y desconectar los módulos |
 | Ampliar `HoyosDimension` y vaciar `NOT_COVERED_DIMENSIONS` en la Capa 1 | **No hecho a propósito**: ampliarlo cambiaría el esquema de salida del modelo; se añadieron constantes aparte (`DIM_XAI`, `DIM_GOV`) y la declaración de cobertura de la Capa 1 menciona los módulos |
 | Calcular el TCD del dictamen por criterios, y que el dictamen use los hallazgos de las cuatro dimensiones | **No hecho** (Capa 3 de otra autoría); la cobertura por criterios se calcula en el orquestador raíz |

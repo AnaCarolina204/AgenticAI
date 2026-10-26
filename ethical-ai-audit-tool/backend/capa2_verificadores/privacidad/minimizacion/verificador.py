@@ -18,11 +18,8 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
-import re
-
-from ..reidentificacion.verificador import direct_identifier_columns
-
-_BIRTH_PARTS = {"dob", "birth", "birthdate", "birthday", "born", "nacimiento"}  # criterio del autor: la fecha de nacimiento es un cuasi-identificador clásico
+from ....herramientas import calculo_privacidad as calculo
+from ....herramientas.calculo_privacidad import direct_identifier_columns
 
 
 AGENT = "MINIMIZATION_AGENT"
@@ -83,20 +80,12 @@ def check_minimization(
             level, why = "identificador_directo", direct[column]
         elif column in qis:
             level, why = "cuasi_identificador", "la persona auditora lo declaró cuasi-identificador"
-        elif set(re.split(r"[^a-záéíóúñü]+", column.lower())) & _BIRTH_PARTS:
+        elif calculo.looks_like_birth_date(column):
             level, why = "cuasi_identificador_probable", "el nombre sugiere una fecha de nacimiento, cuasi-identificador clásico"
         else:
             level, why = "no_reconocido", "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
         rows.append({"column": column, "level": level, "reason": why})
-    constant = [c for c in extra if df[c].nunique(dropna=False) <= 1]
-    seen: dict[Any, str] = {}
-    duplicated_of: dict[str, str] = {}
-    for column in extra:
-        key = tuple(df[column].astype(str).tolist())
-        if key in seen:
-            duplicated_of[column] = seen[key]
-        else:
-            seen[key] = column
+    constant, duplicated_of = calculo.column_redundancy(df, extra)
     for r in rows:
         if r["column"] in constant:
             r["redundancy"] = "tiene un solo valor: no aporta información"

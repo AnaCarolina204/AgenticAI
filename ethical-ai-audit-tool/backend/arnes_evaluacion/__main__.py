@@ -19,6 +19,7 @@ from ..nucleo import rutas
 from .casos import load_cases
 from .informe import render_summary
 from .ejecutor import CONFIGS, compute_metrics, evaluate_case, run_metadata
+from ..nucleo.configuracion import activar_cache_llm
 
 ROOT = rutas.RAIZ
 
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.disable(logging.CRITICAL)
 
     if args.cache:
-        os.environ["AUDIT_LLM_CACHE"] = "on"
+        activar_cache_llm()
     configs = [c.strip() for c in args.configs.split(",") if c.strip()]
     unknown = [c for c in configs if c not in CONFIGS]
     if unknown:

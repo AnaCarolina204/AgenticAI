@@ -15,6 +15,7 @@ import os
 from typing import Any, Mapping, Optional
 
 from ..esquemas.contexto import DIM_GOV, DIM_XAI
+from .configuracion import modulos_opcionales_entorno
 
 ENV_VAR = "AUDIT_OPTIONAL_MODULES"
 MODULES: dict[str, dict[str, str]] = {
@@ -33,7 +34,7 @@ MODULES: dict[str, dict[str, str]] = {
 
 def default_modules() -> dict[str, bool]:
     """Estado inicial de los módulos: todos conectados salvo lo que diga `AUDIT_OPTIONAL_MODULES`."""
-    raw = os.environ.get(ENV_VAR, "all").strip().lower()
+    raw = modulos_opcionales_entorno()
     if raw in ("", "all"):
         return {name: True for name in MODULES}
     if raw == "none":

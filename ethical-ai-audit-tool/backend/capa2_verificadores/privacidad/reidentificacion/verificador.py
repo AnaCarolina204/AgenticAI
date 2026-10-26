@@ -19,16 +19,11 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
+from ....herramientas import calculo_privacidad as calculo
+from ....herramientas.calculo_privacidad import DIRECT_ID_EXACT_NAMES, DIRECT_ID_NAME_PARTS, direct_identifier_columns  # noqa: F401 (se reexportan: otros módulos los importan de aquí)
 
 AGENT = "REIDENTIFICATION_AGENT"
 K_THRESHOLD = 5  # convención de uso común; no es una norma
-DIRECT_ID_NAME_PARTS = {
-    "name", "nombre", "nombres", "apellido", "email", "mail", "correo", "phone", "telefono", "teléfono", "celular", "movil",
-    "document", "documento", "cedula", "cédula", "dni", "passport", "pasaporte", "ssn", "address", "direccion", "dirección",
-}
-# Nombres de columna que, por sí solos (no como parte de otra palabra: «last_login» no lo es), designan nombre o apellido de una persona.
-DIRECT_ID_EXACT_NAMES = {"first", "last", "firstname", "lastname", "fullname", "surname", "given", "middle"}
-_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 def _limits(k_threshold: int) -> list[str]:
     declared = " (declarado por quien audita)" if k_threshold != K_THRESHOLD else ""
     return [
@@ -70,22 +65,6 @@ def inconclusive(reason: str, k_threshold: int = K_THRESHOLD, **measurements: An
     )
 
 
-def direct_identifier_columns(df: pd.DataFrame) -> list[dict[str, str]]:
-    """Columnas que parecen identificar directamente a una persona: por nombre (palabras completas) o por contenido (correos)."""
-    found = []
-    for column in df.columns:
-        parts = set(re.split(r"[^a-záéíóúñü]+", str(column).lower())) - {""}
-        if parts & DIRECT_ID_NAME_PARTS or str(column).strip().lower() in DIRECT_ID_EXACT_NAMES:
-            found.append({"column": str(column), "reason": "el nombre de la columna sugiere un identificador personal"})
-            continue
-        series = df[column].dropna()
-        if not pd.api.types.is_numeric_dtype(series) and len(series):
-            sample = series.astype(str).head(500)
-            if sample.map(lambda v: bool(_EMAIL.match(v))).mean() >= 0.5:
-                found.append({"column": str(column), "reason": "la mayoría de los valores tienen forma de correo electrónico"})
-    return found
-
-
 def check_reidentification(df: pd.DataFrame, quasi_identifiers: list[str], sensitive_attribute: str = "", k_threshold: int = K_THRESHOLD) -> Finding:
     direct = direct_identifier_columns(df)
     direct_names = [d["column"] for d in direct]
@@ -110,23 +89,20 @@ def check_reidentification(df: pd.DataFrame, quasi_identifiers: list[str], sensi
     if df.empty:
         return inconclusive("el dataset no tiene filas.", k_threshold, **base)
 
-    sizes = df.groupby(qis, dropna=False).size()
-    n = int(len(df))
-    k = int(sizes.min())
-    unique_records = int((sizes == 1).sum())
-    in_small = int(sizes[sizes < k_threshold].sum())
+    profile = calculo.equivalence_class_profile(df, qis, k_threshold)
+    sizes, n, k, unique_records, in_small = profile["sizes"], profile["n"], profile["k"], profile["unique_records"], profile["records_in_classes_smaller_than_k"]
     measurements = {
-        **base, "quasi_identifiers": qis, "equivalence_classes": int(len(sizes)), "k_min": k,
-        "unique_records": unique_records, "share_unique": round(unique_records / n, 4),
-        "records_in_classes_smaller_than_k": in_small, "share_in_small_classes": round(in_small / n, 4),
-        "average_prosecutor_risk": round(len(sizes) / n, 4), "max_prosecutor_risk": round(1 / k, 4),
+        **base, "quasi_identifiers": qis, "equivalence_classes": profile["equivalence_classes"], "k_min": k,
+        "unique_records": unique_records, "share_unique": profile["share_unique"],
+        "records_in_classes_smaller_than_k": in_small, "share_in_small_classes": profile["share_in_small_classes"],
+        "average_prosecutor_risk": profile["average_prosecutor_risk"], "max_prosecutor_risk": profile["max_prosecutor_risk"],
     }
     homogeneity = ""
     if sensitive_attribute and sensitive_attribute in df.columns and sensitive_attribute not in qis:
-        distinct = df.groupby(qis, dropna=False)[sensitive_attribute].nunique(dropna=False)
-        uniform = int(sizes[distinct[distinct == 1].index].sum()) if len(distinct) else 0
-        measurements["l_min_distinct_sensitive_values"] = int(distinct.min())
-        measurements["share_in_classes_with_one_sensitive_value"] = round(uniform / n, 4)
+        h = calculo.homogeneity_profile(df, qis, sensitive_attribute, sizes)
+        uniform = h["uniform_records"]
+        measurements["l_min_distinct_sensitive_values"] = h["l_min_distinct_sensitive_values"]
+        measurements["share_in_classes_with_one_sensitive_value"] = h["share_in_classes_with_one_sensitive_value"]
         if uniform:
             homogeneity = (f" Además, {_pct(uniform / n)} de los registros están en grupos donde todos comparten el mismo valor de "
                            f"«{sensitive_attribute}» (ataque de homogeneidad: se revela sin identificar a la persona).")
