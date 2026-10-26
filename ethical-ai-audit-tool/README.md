@@ -305,7 +305,7 @@ ethical-ai-audit-tool/
 └── utilidades/                          guiones: preparar y descargar datos, validar con auditorías publicadas
 ```
 
-**Módulos que solo existen como nombre (pendientes).** Siguen la organización propuesta; cada archivo lo dice en su primera línea y señala dónde vive hoy esa lógica: `nucleo/configuracion.py`, `esquemas/declaraciones.py`, `esquemas/dictamen.py`, `capa1_contexto/buscador_normas.py`, `capa1_contexto/validador_citas.py`, `capa1_contexto/reglas_fallback.py`, `capa3_dictamen/evaluador_dictamen.py`, `capa3_dictamen/metricas_ica_tcd.py`, `capa3_dictamen/generador_datasheet.py`, `herramientas/calculo_sesgos.py` y `herramientas/calculo_privacidad.py`.
+**Módulos que solo existen como nombre (pendientes).** Siguen la organización propuesta; cada archivo lo dice en su primera línea y señala dónde vive hoy esa lógica: `nucleo/configuracion.py`, `esquemas/declaraciones.py`, `esquemas/dictamen.py`, `capa3_dictamen/evaluador_dictamen.py`, `capa3_dictamen/metricas_ica_tcd.py`, `capa3_dictamen/generador_datasheet.py`, `herramientas/calculo_sesgos.py` y `herramientas/calculo_privacidad.py`.
 
 **Comandos desde la raíz.** El servidor: `./iniciar.sh`. La línea de comandos: `python -m backend.cli ...`. Las pruebas: `python -m pytest`.
 
@@ -341,3 +341,5 @@ Solo se guardan respuestas correctas (un 429 o un 503 se reintenta la próxima v
 ## Preguntas frecuentes (respuestas fijas)
 
 `backend/interfaz/preguntas_frecuentes.py` reúne nueve respuestas sobre cómo funciona el sistema (qué hace, capas, quién decide, «no concluyente», umbrales, límites, módulos, validación, caché). **No pasan por el modelo**: no gastan cuota, no cambian de una vez a otra y cada una indica dónde está documentada. Se ven en la interfaz (panel «Cómo funciona»), con `/ayuda` en el chat de la línea de comandos, en `GET /api/faq`, y el asistente las usa con la herramienta `faq` en lugar de improvisar. Una prueba comprueba que los archivos que citan existen y que los umbrales mostrados salen del código.
+
+**Fachadas de la Capa 1 (2026-10-26).** `capa1_contexto/buscador_normas.py`, `validador_citas.py` y `reglas_fallback.py` ya no son marcadores vacíos: son fachadas que reexportan, con nombres que dicen su función, las funciones que ya existían (no copian ni mueven lógica; una prueba comprueba que apuntan a los mismos objetos). Siguen coexistiendo dos bases de conocimiento (844 y 2.225), y `buscador_normas.py` las nombra por separado.
