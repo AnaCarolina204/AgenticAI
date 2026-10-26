@@ -97,6 +97,8 @@ Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publ
 
 **Intento del 26-oct (`evaluacion/resultados/20261026-101852/`): INVÁLIDO, no usar sus cifras.** Se ejecutó con 2 repeticiones, pero la cuota de Gemini se agotó a mitad de la corrida: 7 de 10 ejecuciones de «LLM sin normas» y 6 de 10 de «LLM con normas» fallaron (429 y 503) y cayeron a las reglas, de modo que las filas «resultado final» mezclan modelo y reglas. Las filas «solo el LLM» se calculan con muy pocas respuestas reales. Hay que repetir solo lo que falló cuando haya cuota.
 
+**Dos intentos más del 26-oct con otra clave y la caché activada (`evaluacion/resultados/20261026-155229/` y `20261026-155704/`): INCOMPLETOS, no usar sus cifras.** Siguen apareciendo errores de cuota (429, y un 503 en el primero): 3 de 10 ejecuciones de «LLM sin normas» y 4 de 10 de «LLM con normas» fallaron y cayeron a las reglas, en los dos intentos. Lo que sí quedó: 13 respuestas válidas del modelo guardadas en la caché local (no versionada), de modo que completar la corrida requiere solo las 7 que faltan. Los F1 de 1,00 que aparecen en esos resúmenes se calculan con casos donde ni siquiera todas las repeticiones respondieron (COMPAS y German Credit tienen acuerdo 0,50 entre repeticiones) y no deben citarse.
+
 **Las configuraciones «LLM sin normas» y «LLM con normas» no se ejecutaron.** Sin ellas no se puede afirmar qué aportan el modelo de lenguaje ni la recuperación de normas, que era el objetivo de la ablación. Necesitan cuota de Gemini: con 5 casos, 2 configuraciones y 5 repeticiones son unas 50 generaciones, y el nivel gratuito permite unas 20 al día (se podría hacer con 2 repeticiones en un día, o repartir en varios).
 
 ### 3.6 Métricas de la propuesta
