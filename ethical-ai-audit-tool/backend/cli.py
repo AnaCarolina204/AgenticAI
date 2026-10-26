@@ -144,6 +144,15 @@ def _cmd_chat(args: argparse.Namespace) -> int:
         if text == "/declaraciones":
             print(json.dumps(session.show(), indent=2, ensure_ascii=False))
             continue
+        if text.startswith("/ayuda"):
+            from .interfaz.preguntas_frecuentes import FAQ, answer
+            topic = text.removeprefix("/ayuda").strip()
+            if not topic:
+                print("\n".join(f"  /ayuda {i['id']:<15} {i['pregunta']}" for i in FAQ))
+            else:
+                found = answer(topic)
+                print(f"{found['pregunta']}\n{found['respuesta']}\n(Documentado en: {found['donde']})" if found["ok"] else found["reason"] + " Escribe /ayuda para ver los temas.")
+            continue
         print("\nAsistente > " + agent.turn(text))
     target = args.guardar or str(rutas.AUDITORIAS / f"chat-{datetime.now():%Y%m%d-%H%M%S}.json")
     print(f"\nConversación y declaraciones guardadas en {session.save(target, agent.transcript, _DEFAULT_MODEL)}")

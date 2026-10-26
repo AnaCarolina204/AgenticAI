@@ -1,6 +1,6 @@
 # Documento de diseño técnico — Herramienta de software con Agentic AI para la evaluación ética de datos
 
-**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (533 pruebas automáticas en verde)
+**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (547 pruebas automáticas en verde)
 
 Este documento corresponde al resultado esperado 2 de la propuesta («Documento de diseño técnico que detalle la arquitectura del sistema, definiendo la ontología de comunicación interna y la especialización de funciones»). Describe lo que **existe en el código hoy**, no lo planeado. Donde algo está pendiente, incompleto o sin fuente, se dice. Los puntos que dependen de una decisión del director están en la sección 12.
 

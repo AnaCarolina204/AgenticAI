@@ -8,6 +8,7 @@ from typing import Any, Callable, Optional
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
+from ..preguntas_frecuentes import FAQ, answer as faq_answer
 from .sesion import FIELDS, ChatSession, unverified_numbers
 
 SYSTEM_PROMPT = """Eres el asistente de una persona que audita éticamente un dataset antes de entrenar un modelo. Habla en español, en
@@ -31,10 +32,16 @@ REGLAS (no negociables)
 - Los resultados son INDICIOS, no veredictos de discriminación. Menciona los límites cuando expliques (por ejemplo que controlar por un
   factor que es consecuencia de la discriminación puede ocultarla, o que «no se observa» no equivale a «no hay»).
 - Si un resultado es «no concluyente» o «no verificable», explica el motivo tal cual y qué haría falta; no lo conviertas en un sí o un no.
+- Para preguntas sobre cómo funciona el sistema, usa `faq`: sus respuestas son fijas; no las cambies ni inventes otras.
 - Este sistema solo cubre sesgos y privacidad; explicabilidad y gobernanza no. Si te lo piden, dilo.
 """
 
-GREETING_NOTE = "Puedes escribir /declaraciones para ver lo registrado, o /salir para terminar y guardar la conversación."
+FAQ_TOOL_DESCRIPTION = (
+    "Respuesta FIJA a una pregunta sobre cómo funciona el sistema. `topic` es uno de: " + ", ".join(i["id"] for i in FAQ)
+    + ". Preséntala tal cual y di dónde está documentada (`donde`); no la reescribas ni añadas afirmaciones. Si no coincide ninguna, dilo."
+)
+
+GREETING_NOTE = "Puedes escribir /declaraciones para ver lo registrado, /ayuda para ver cómo funciona el sistema, o /salir para terminar y guardar la conversación."
 
 
 def _text(content: Any) -> str:
@@ -86,7 +93,11 @@ def build_tools(session: ChatSession) -> list:
         """Cifras y límites de un hallazgo tras `run_audit`. `agent`: DISPARITY_AGENT, CONDITIONAL_DISPARITY_AGENT, MISSINGNESS_AGENT o ERROR_DISPARITY_AGENT."""
         return session.record("finding_details", {"agent": agent}, session.finding_details(agent))
 
-    return [dataset_overview, column_values, suggest_target_columns, propose_declaration, show_declarations, run_audit, finding_details]
+    @tool(description=FAQ_TOOL_DESCRIPTION)
+    def faq(topic: str) -> str:
+        return session.record("faq", {"topic": topic}, faq_answer(topic))
+
+    return [dataset_overview, column_values, suggest_target_columns, propose_declaration, show_declarations, run_audit, finding_details, faq]
 
 
 def greeting_text(session: ChatSession) -> str:

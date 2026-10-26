@@ -35,6 +35,7 @@ export const api = {
   confirm: (id, accept) => fetch(`/api/sessions/${id}/confirm`, json("POST", { accept })).then(parse),
   declare: (id, field, value) => fetch(`/api/sessions/${id}/declarations`, json("PUT", { field, value })).then(parse),
   undeclare: (id, field) => fetch(`/api/sessions/${id}/declarations/${field}`, { method: "DELETE" }).then(parse),
+  faq: () => fetch("/api/faq").then(parse),
   setModule: (id, module, enabled) => fetch(`/api/sessions/${id}/modules`, json("PUT", { module, enabled })).then(parse),
   audit: (id) => fetch(`/api/sessions/${id}/audit`, { method: "POST" }).then(parse),
 };

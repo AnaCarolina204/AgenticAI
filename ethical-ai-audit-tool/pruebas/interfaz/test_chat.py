@@ -181,7 +181,7 @@ def test_running_the_audit_through_the_chat_explains_with_numbers_from_the_tools
     assert result["ok"] and verdicts["HISTORICAL"] in ("confirmed", "supported_without_context")
     details = s.finding_details("DISPARITY_AGENT")
     assert details["ok"] and details["status"] == "SUPPORTED" and details["measurements"]["ratio_lowest_over_highest"] < 0.8
-    assert {t.name for t in build_tools(s)} == {"dataset_overview", "column_values", "suggest_target_columns", "propose_declaration", "show_declarations", "run_audit", "finding_details"}
+    assert {t.name for t in build_tools(s)} == {"dataset_overview", "column_values", "suggest_target_columns", "propose_declaration", "show_declarations", "run_audit", "finding_details", "faq"}
 
 
 def test_column_values_never_returns_values_of_columns_that_identify_people(tmp_path):

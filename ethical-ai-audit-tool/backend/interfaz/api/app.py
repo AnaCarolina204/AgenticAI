@@ -237,6 +237,12 @@ def create_app(llm_factory=None) -> FastAPI:
         session.chat.declarations.pop(field, None)
         return {"ok": True, "missing_required": session.chat.missing_required()}
 
+    @app.get("/api/faq")
+    def faq() -> dict[str, Any]:
+        """Preguntas frecuentes con respuestas fijas (no pasan por el modelo)."""
+        from ..preguntas_frecuentes import FAQ
+        return {"faq": FAQ}
+
     @app.get("/api/modules")
     def modules() -> dict[str, Any]:
         """Módulos opcionales que se pueden conectar o desconectar (nucleo/modulos.py)."""

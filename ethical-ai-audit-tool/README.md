@@ -337,3 +337,7 @@ python -m backend.arnes_evaluacion --casos evaluacion/casos --repeticiones 2 --c
 ```
 
 Solo se guardan respuestas correctas (un 429 o un 503 se reintenta la próxima vez). La clave incluye el prompt, el modelo, la temperatura y el esquema de salida, así que cambiar cualquiera de ellos fuerza una consulta nueva. El arnés usa un espacio de nombres por repetición: repetir la misma entrada sigue midiendo la variabilidad del modelo. Los archivos quedan en `datos/cache_llm/` (no se versiona: contienen los prompts, que incluyen datos del dataset) y el resumen de la evaluación avisa cuando se usó la caché. Código en `backend/nucleo/llm/cache.py`.
+
+## Preguntas frecuentes (respuestas fijas)
+
+`backend/interfaz/preguntas_frecuentes.py` reúne nueve respuestas sobre cómo funciona el sistema (qué hace, capas, quién decide, «no concluyente», umbrales, límites, módulos, validación, caché). **No pasan por el modelo**: no gastan cuota, no cambian de una vez a otra y cada una indica dónde está documentada. Se ven en la interfaz (panel «Cómo funciona»), con `/ayuda` en el chat de la línea de comandos, en `GET /api/faq`, y el asistente las usa con la herramienta `faq` en lugar de improvisar. Una prueba comprueba que los archivos que citan existen y que los umbrales mostrados salen del código.
