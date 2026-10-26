@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ...nucleo import rutas
+from ...nucleo.modulos import MODULES
 from ..chat.agente import ChatAgent, greeting_text
 from ..chat.sesion import FIELDS, ChatSession
 
@@ -68,7 +69,7 @@ class WebSession:
             return {
                 "id": self.id, "dataset": self.dataset_name, "status": self.status, "pending": self.pending,
                 "chat_enabled": self.agent is not None, "messages": list(self.messages),
-                "declarations": dict(self.chat.declarations), "missing_required": self.chat.missing_required(),
+                "declarations": dict(self.chat.declarations), "missing_required": self.chat.missing_required(), "modules": dict(self.chat.modules),
                 "audit_error": self.audit_error, "report": self.chat.report(),
             }
 
@@ -99,6 +100,11 @@ class Objective(BaseModel):
 class Declaration(BaseModel):
     field: str
     value: Any
+
+
+class ModuleSwitch(BaseModel):
+    module: str
+    enabled: bool
 
 
 def _csv_files() -> dict[str, Path]:
@@ -230,6 +236,19 @@ def create_app(llm_factory=None) -> FastAPI:
             raise HTTPException(404, "campo desconocido")
         session.chat.declarations.pop(field, None)
         return {"ok": True, "missing_required": session.chat.missing_required()}
+
+    @app.get("/api/modules")
+    def modules() -> dict[str, Any]:
+        """Módulos opcionales que se pueden conectar o desconectar (nucleo/modulos.py)."""
+        return {"modules": [{"module": name, **spec} for name, spec in MODULES.items()]}
+
+    @app.put("/api/sessions/{session_id}/modules")
+    def switch_module(session_id: str, body: ModuleSwitch) -> dict[str, Any]:
+        session = _get(session_id)
+        result = session.chat.set_module(body.module, body.enabled)
+        if not result["ok"]:
+            raise HTTPException(404, result["reason"])
+        return result
 
     @app.post("/api/sessions/{session_id}/audit", status_code=202)
     def audit(session_id: str) -> dict[str, Any]:

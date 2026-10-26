@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../servicios/api.js";
-import { FIELD_LABELS } from "../etiquetas.js";
+import { ART10_5, FIELD_LABELS } from "../etiquetas.js";
 
 // Orden de guardado: Y primero, porque el valor favorable y el atributo protegido se validan contra ella.
 const ORDER = [
   "target_column", "application_domain", "intended_objective", "target_description",
   "sensitive_attribute", "reference_group", "favorable_outcome", "ground_truth_column", "ground_truth_positive", "legitimate_factors", "quasi_identifiers", "necessary_columns",
+  "data_origin", "known_limitations", "accountable_party", "human_oversight", "policies", "audit_scope", "art10_5_conditions",
 ];
 
 const initial = (declarations) => ({
@@ -21,6 +22,13 @@ const initial = (declarations) => ({
   legitimate_factors: declarations.legitimate_factors || [],
   quasi_identifiers: declarations.quasi_identifiers || [],
   necessary_columns: declarations.necessary_columns || [],
+  data_origin: declarations.data_origin || "",
+  known_limitations: declarations.known_limitations || "",
+  accountable_party: declarations.accountable_party || "",
+  human_oversight: declarations.human_oversight || "",
+  policies: (declarations.policies || []).join(", "),
+  audit_scope: declarations.audit_scope || "",
+  art10_5_conditions: declarations.art10_5_conditions || [],
 });
 
 export default function DeclarationForm({ session, overview, onSaved }) {
@@ -150,6 +158,33 @@ export default function DeclarationForm({ session, overview, onSaved }) {
       {columnChecks("quasi_identifiers")}
       <p className="muted small">Minimización de datos: marca las columnas que el modelo necesita para su objetivo. Las demás se señalan como datos sin necesidad declarada; el sistema no decide por ti.</p>
       {columnChecks("necessary_columns")}
+      <h3 style={{ fontSize: 15, marginTop: 8 }}>Documentación y gobernanza (opcional)</h3>
+      <p className="muted small">Las usan los módulos opcionales. Solo se comprueba que existan estas declaraciones, no que sean ciertas ni que se cumplan.</p>
+      {textField("data_origin", true)}
+      {textField("known_limitations", true)}
+      {textField("accountable_party")}
+      {textField("human_oversight")}
+      {textField("policies")}
+      <div className="field">
+        <label htmlFor="f-audit_scope">{FIELD_LABELS.audit_scope}</label>
+        <select id="f-audit_scope" className="input" value={form.audit_scope} onChange={(e) => set("audit_scope", e.target.value)}>
+          <option value="">— elegir —</option>
+          <option value="interna">interna</option>
+          <option value="externa">externa</option>
+        </select>
+        {errors.audit_scope && <span className="small" style={{ color: "#6a2a1c" }}>{errors.audit_scope}</span>}
+      </div>
+      <fieldset className="field">
+        <legend>{FIELD_LABELS.art10_5_conditions}</legend>
+        <div className="checks">
+          {Object.entries(ART10_5).map(([letter, text]) => (
+            <label key={letter}>
+              <input type="checkbox" checked={form.art10_5_conditions.includes(letter)} onChange={() => toggle("art10_5_conditions", letter)} /> {text}
+            </label>
+          ))}
+        </div>
+        {errors.art10_5_conditions && <span className="small" style={{ color: "#6a2a1c" }}>{errors.art10_5_conditions}</span>}
+      </fieldset>
       <button type="submit" className="btn primary" disabled={saving}>{saving ? "Guardando…" : "Guardar declaraciones"}</button>
     </form>
   );

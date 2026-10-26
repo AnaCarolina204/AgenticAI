@@ -10,7 +10,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 
 | Línea de evaluación | Estado | Resultado |
 |---|---|---|
-| Pruebas automáticas | Hecha | 478 de 478 en verde (herméticas, sin red ni Gemini) |
+| Pruebas automáticas | Hecha | 516 de 516 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas con el código actual (2026-10-25) | Las tres terminan sin errores; una sola repetición por caso |
@@ -30,7 +30,7 @@ Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si 
 ## 3. Resultados
 
 ### 3.1 Pruebas automáticas
-478 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+516 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
 
 ### 3.2 Validación con auditorías publicadas
 Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
@@ -102,6 +102,9 @@ Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publ
 - **TCD (Tasa de Cobertura de Dimensiones).** 50 % en las tres corridas: dos de las cuatro dimensiones del marco están implementadas, y ese es su máximo.
 - **Latencia.** 33,8 s (Adult), 53,0 s (Berkeley) y 90,4 s (COMPAS), **dominadas por las llamadas a Gemini**. No se midió ninguna auditoría manual, así que **no se puede afirmar eficiencia frente a procesos manuales**, que es lo que la propuesta pedía evaluar con esta métrica. Los verificadores deterministas por sí solos son rápidos; no se cronometraron por separado.
 
+### 3.7 Módulos opcionales de explicabilidad y gobernanza (añadidos después de las corridas anteriores)
+Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucleo/modulos.py`; detalle en la sección 14.7 del documento de diseño). Se evaluaron **solo como código**: 38 pruebas herméticas, una corrida de la línea de comandos sobre Berkeley y una corrida completa en la interfaz real (sin Gemini) con módulos conectados, un módulo desconectado y una declaración inválida rechazada. **No tienen validación contra fuentes publicadas** (no hay una referencia publicada para sus criterios) **y las corridas completas con Gemini de la sección 3.3 son anteriores a ellos**: no incluyen estos hallazgos. Con ellos, la cobertura de la taxonomía de Hoyos por criterio sube de 6 a 13 de 17 criterios evaluados en la corrida de Berkeley (con módulos conectados y declaraciones parciales). Alcance limitado: no explican modelos y solo comprueban que las declaraciones existan.
+
 ## 4. Qué demuestra y qué no
 
 **Sí sostiene:**
@@ -132,7 +135,7 @@ Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publ
 
 ## 7. Cómo reproducir
 ```
-python -m pytest -q                                        # 478 pruebas
+python -m pytest -q                                        # 516 pruebas
 python utilidades/validar_publicadas.py                    # COMPAS y Berkeley
 python utilidades/validar_lequy.py                         # cinco datasets de Le Quy (datos en evaluacion/fuentes/lequy/)
 python -m backend.arnes_evaluacion --configs reglas --casos evaluacion/casos          # línea base sin modelo

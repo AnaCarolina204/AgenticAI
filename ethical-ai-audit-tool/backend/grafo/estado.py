@@ -9,6 +9,7 @@ from typing import Annotated, Any, Optional
 from pydantic import BaseModel, Field
 
 from ..nucleo.enumeraciones import AuditStatus
+from ..nucleo.modulos import default_modules
 
 
 class AuditState(BaseModel):
@@ -44,6 +45,9 @@ class AuditState(BaseModel):
     # Evaluador cuantitativo (Capa 2, `layer2_quantitative_evaluator`): reporte con las pruebas de equidad y la privacidad.
     # None si no hubo plan de la Capa 1 que ejecutar (la Capa 1 cayó al modo determinista o el uso está fuera de alcance).
     layer2_report: Optional[dict[str, Any]] = None
+
+    # Módulos opcionales (explicabilidad, gobernanza): cuáles están conectados en esta corrida. Ver `nucleo/modulos.py`.
+    optional_modules: dict[str, bool] = Field(default_factory=default_modules)
 
     # Orquestador raíz: qué dimensiones corrieron y la decisión sobre el atributo protegido (art. 10(5) del Reglamento de IA). Lo escribe un único nodo.
     coordination_report: Optional[dict[str, Any]] = None

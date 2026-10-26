@@ -19,6 +19,8 @@ from ..esquemas.contexto import DIM_BIAS, DIM_PRIVACY
 from ..grafo.estado import AuditState
 from ..nucleo.enumeraciones import AgentRole
 from ..nucleo.guarda_nodos import audit_node_guard
+from ..nucleo.modulos import MODULES
+from .cobertura import compute_coverage
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +80,14 @@ def _sensitive_attribute_decision(state: AuditState, findings: list[dict[str, An
                        "El art. 10(5) exige que sea estrictamente necesario: si no se va a usar para auditar, la minimización pide no conservarlo.",
             "minimization_counted_it_as_needed": counted_needed, "conditions_for_the_auditor": ART_10_5_CONDITIONS, "source": SOURCE,
         }
+    governance = next((f for f in findings if f.get("agent") == "GOVERNANCE_RISK_AGENT"), None)
+    if governance is not None:  # el módulo de gobernanza corre antes que este nodo: sabe qué condiciones del art. 10(5) se declararon
+        compliance = next((c for c in governance["measurements"].get("criteria", []) if c.get("key") == "compliance"), {})
+        decision["art10_5_missing"] = compliance.get("art10_5_missing", [])
+        if decision["outcome"] == "conservar" and decision["art10_5_missing"]:
+            decision["summary"] += " Faltan por declarar como cumplidas las condiciones: " + ", ".join(decision["art10_5_missing"]) + "."
+    else:
+        decision["art10_5_missing"] = None  # módulo de gobernanza desconectado: no se sabe
     tensions = []
     if quasi:
         tensions.append({
@@ -94,7 +104,11 @@ def coordinate(state: AuditState) -> dict[str, Any]:
     findings = list(state.findings)
     plan = (state.context_analysis or {}).get("layer1_plan")
     decisions, tensions = _sensitive_attribute_decision(state, findings)
+    modules = [{"module": name, "label": spec["label"], "dimension": spec["dimension"], "enabled": bool(state.optional_modules.get(name, False)),
+                "note": None if state.optional_modules.get(name, False) else "desconectado: sus criterios no se evaluaron en esta corrida."}
+               for name, spec in MODULES.items()]
     return {
+        "modules": modules, "coverage": compute_coverage(findings),
         "context": {"executed": state.context_analysis is not None, "plan_available": bool(plan)},
         "dimensions": [_dimension_row(DIM_BIAS, findings), _dimension_row(DIM_PRIVACY, findings)],
         "quantitative_evaluator": {"executed": state.layer2_report is not None},

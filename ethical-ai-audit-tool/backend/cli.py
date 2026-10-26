@@ -85,7 +85,15 @@ def _cmd_audit(args: argparse.Namespace) -> int:
 
     raw = json.loads(Path(args.spec).read_text(encoding="utf-8"))
     metadata = {k: v for k, v in raw.items() if not k.startswith("_")}
-    state = build_audit_graph().invoke({"dataset_reference": args.dataset, "dataset_metadata": metadata})
+    from .nucleo.modulos import normalize as normalize_modules
+    from .orquestador_raiz.presentacion import render_modules_text
+
+    try:
+        modules = normalize_modules({name: False for name in (args.disable or [])})
+    except ValueError as exc:
+        print(f"Error: {exc}")
+        return 2
+    state = build_audit_graph().invoke({"dataset_reference": args.dataset, "dataset_metadata": metadata, "optional_modules": modules})
 
     if state.get("context_analysis"):
         print(render_context_text(state["context_analysis"], technical=args.technical))
@@ -96,6 +104,9 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     privacy = render_privacy_text(state, technical=args.technical)
     if privacy:
         print("\n" + privacy)
+    extra = render_modules_text(state)
+    if extra:
+        print("\n" + extra)
     if args.output:
         Path(args.output).write_text(json.dumps(state, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
         print(f"\nResultado completo (JSON): {args.output}")
@@ -161,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     audit.add_argument("--spec", required=True, help="JSON con las variables; la Capa 2 usa además favorable_outcome y legitimate_factors.")
     audit.add_argument("-o", "--output", help="Archivo JSON donde guardar el resultado completo.")
     audit.add_argument("--technical", action="store_true", help="Mostrar umbrales y límites de cada comprobación.")
+    audit.add_argument("--disable", nargs="+", metavar="MÓDULO", help="Desconecta módulos opcionales: explainability, governance (ver backend/nucleo/modulos.py).")
     audit.set_defaults(func=_cmd_audit)
 
     chat = sub.add_parser("chat", help="Conversar con el asistente para formular el contexto y ejecutar la auditoría.")

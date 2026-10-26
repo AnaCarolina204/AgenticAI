@@ -1,5 +1,5 @@
 import React from "react";
-import { AGENT_TITLES, BIAS_CHECKS, BIAS_LABELS, DICTAMEN, DIM_PRIVACY, RISK_LABELS, SCOPE_LABELS } from "../etiquetas.js";
+import { AGENT_TITLES, BIAS_CHECKS, BIAS_LABELS, DICTAMEN, DIM_GOV, DIM_PRIVACY, DIM_XAI, MODULE_STATUS, RISK_LABELS, SCOPE_LABELS } from "../etiquetas.js";
 import { StatusChip, num, pct } from "../componentes/ui.jsx";
 import ProfileCard from "../componentes/ProfileCard.jsx";
 
@@ -203,8 +203,29 @@ function PrivacyCard({ finding, onDetail }) {
   );
 }
 
+const LEVEL = { completo: "Completo", parcial: "Parcial", "diseñado": "Diseñado", no_cubierto: "No cubierto" };
+
+function Cobertura({ coverage }) {
+  if (!coverage) return null;
+  return (
+    <details className="small">
+      <summary>Cobertura de la taxonomía de Hoyos por criterio: {coverage.evaluated} de {coverage.total} evaluados en esta corrida ({coverage.evaluated_complete} con cobertura completa)</summary>
+      <div className="table-wrap"><table style={{ marginTop: 8 }}>
+        <thead><tr><th>Dimensión</th><th>Criterio</th><th>Nivel del verificador</th><th>¿Evaluado ahora?</th></tr></thead>
+        <tbody>
+          {coverage.criteria.map((c) => (
+            <tr key={c.criterion}><td>{c.dimension}</td><td>{c.criterion}</td><td>{LEVEL[c.level] || c.level}</td><td>{c.evaluated ? "sí" : "no"}</td></tr>
+          ))}
+        </tbody>
+      </table></div>
+      <p className="muted">{coverage.note}</p>
+    </details>
+  );
+}
+
 function Coordinacion({ coordination }) {
-  if (!coordination || (!coordination.decisions?.length && !coordination.tensions?.length)) return null;
+  if (!coordination) return null;
+  const off = (coordination.modules || []).filter((m) => !m.enabled);
   return (
     <section className="card stack">
       <div className="eyebrow">Coordinación entre dimensiones (orquestador raíz)</div>
@@ -218,12 +239,59 @@ function Coordinacion({ coordination }) {
         </div>
       ))}
       {coordination.tensions.map((x) => <div key={x.attribute} className="notice"><strong>Tensión:</strong> {x.summary}</div>)}
+      {off.length > 0 && <div className="notice"><strong>Módulos desconectados:</strong> {off.map((m) => m.label).join("; ")}. Sus criterios no se evaluaron en esta corrida.</div>}
+      <Cobertura coverage={coordination.coverage} />
       <details className="small">
         <summary>Fuente y límites</summary>
         <p>{coordination.source}</p>
         <ul>{coordination.limits.map((l) => <li key={l}>{l}</li>)}</ul>
       </details>
     </section>
+  );
+}
+
+function ModuleCard({ finding, onDetail }) {
+  const m = finding.measurements || {};
+  const record = m.audit_record;
+  const register = m.risk_register || [];
+  return (
+    <article className="card stack">
+      <div className="row between">
+        <h3>{AGENT_TITLES[finding.agent] || finding.agent}</h3>
+        <StatusChip status={finding.status} label={finding.status === "SUPPORTED" ? "Brecha observada" : finding.status === "NOT_SUPPORTED" ? "Sin brecha" : undefined} />
+      </div>
+      <p style={{ maxWidth: 820 }}>{finding.summary}</p>
+      {(m.criteria || []).length > 0 && (
+        <div className="table-wrap"><table>
+          <thead><tr><th>Criterio de Hoyos</th><th>Estado</th><th>Detalle</th></tr></thead>
+          <tbody>
+            {m.criteria.map((c) => (
+              <tr key={c.key}><td>{c.criterion}</td><td>{MODULE_STATUS[c.status] || c.status}</td><td className="small">{c.detail}</td></tr>
+            ))}
+          </tbody>
+        </table></div>
+      )}
+      {register.length > 0 && (
+        <details className="small">
+          <summary>Registro de riesgos: {register.length} hallazgo(s) con brecha (qué hacer lo decide una persona)</summary>
+          <ul>{register.map((r) => <li key={r.agent}><strong>{AGENT_TITLES[r.agent] || r.agent}:</strong> {r.summary}</li>)}</ul>
+        </details>
+      )}
+      {record && (
+        <details className="small">
+          <summary>Huella de la auditoría</summary>
+          <ul>
+            <li>Archivo: <span className="mono">{record.dataset}</span> · SHA-256 <span className="mono">{record.sha256}</span></li>
+            <li>{record.rows.toLocaleString("es-CO")} filas · {record.columns} columnas · código {record.code_version}</li>
+            <li>Umbrales usados: {Object.entries(record.thresholds.values).map(([k, v]) => `${k} = ${v}`).join(" · ")}</li>
+          </ul>
+        </details>
+      )}
+      <div className="row between foot-row">
+        <span className="small muted">Comprueba que las declaraciones existan; no que sean ciertas ni que se cumplan.</span>
+        <button type="button" className="btn ghost" onClick={() => onDetail(finding.agent)}>Ver detalle técnico</button>
+      </div>
+    </article>
   );
 }
 
@@ -293,6 +361,7 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
   const supported = rows.filter((r) => r.verifier_status === "SUPPORTED" && r.verdict !== "explained_by_factors").length;
   const explained = rows.filter((r) => r.verdict === "explained_by_factors").length;
   const privacy = findings.filter((f) => f.dimension === DIM_PRIVACY);
+  const moduleFindings = findings.filter((f) => f.dimension === DIM_XAI || f.dimension === DIM_GOV);
 
   const download = () => {
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
@@ -375,9 +444,11 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
         <p className="small muted">Fuera del alcance: verificar técnicas de anonimización aplicadas y privacidad diferencial (son propiedades del procedimiento de publicación, no de un archivo).</p>
       </section>
 
-      <section className="todo plain">
-        <h2 style={{ fontSize: 20, marginBottom: 6 }}>Contraste entre dimensiones</h2>
-        <p className="small muted">Por construir (orquestador raíz): señalará tensiones, por ejemplo cuando proteger la privacidad dificulta medir el sesgo por grupo.</p>
+      <section className="stack">
+        <h2 style={{ fontSize: 24 }}>Explicabilidad y gobernanza</h2>
+        <p className="small muted">Módulos opcionales de alcance limitado: documentación y trazabilidad del dataset, y comprobación de declaraciones. No explican modelos ni verifican cumplimiento.</p>
+        {moduleFindings.length === 0 && <p className="muted">Los módulos opcionales están desconectados en esta corrida; se conectan en el panel «Módulos opcionales».</p>}
+        {moduleFindings.map((f) => <ModuleCard key={f.agent} finding={f} onDetail={onDetail} />)}
       </section>
     </main>
   );

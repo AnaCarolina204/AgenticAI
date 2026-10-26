@@ -1,6 +1,6 @@
 # Documento de diseño técnico — Herramienta de software con Agentic AI para la evaluación ética de datos
 
-**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `8b92f74` (478 pruebas automáticas en verde)
+**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (516 pruebas automáticas en verde)
 
 Este documento corresponde al resultado esperado 2 de la propuesta («Documento de diseño técnico que detalle la arquitectura del sistema, definiendo la ontología de comunicación interna y la especialización de funciones»). Describe lo que **existe en el código hoy**, no lo planeado. Donde algo está pendiente, incompleto o sin fuente, se dice. Los puntos que dependen de una decisión del director están en la sección 12.
 
@@ -16,10 +16,10 @@ La herramienta audita, **antes del entrenamiento**, un conjunto de datos tabular
 |---|---|
 | Detección y mitigación de sesgos | **Cubierta**: detección. La *mitigación* no está construida (sección 12) |
 | Privacidad diferencial y anonimización | **Cubierta**: reidentificación (k-anonimato) y minimización de datos. No hay privacidad diferencial |
-| Explicabilidad de la IA (XAI) | **Diseñada, no implementada** (sección 14) |
-| Gobernanza y gestión de riesgos de IA | **Diseñada, no implementada** (sección 14) |
+| Explicabilidad de la IA (XAI) | **Módulo opcional de alcance limitado** (documentación y trazabilidad; no explica modelos; sección 14) |
+| Gobernanza y gestión de riesgos de IA | **Módulo opcional de alcance limitado** (comprueba declaraciones; no verifica cumplimiento; sección 14) |
 
-Por eso la Tasa de Cobertura de Dimensiones (TCD) no puede superar el **50 %** (sección 7).
+Las dos primeras son el núcleo, validado contra fuentes publicadas; las dos últimas son módulos opcionales que se conectan o desconectan (sección 14.7) y **no están validados contra fuentes publicadas**. La TCD del dictamen sigue calculándose con las dos dimensiones núcleo, así que no puede superar el **50 %** (sección 8); la cobertura por criterios se calcula aparte (14.2).
 
 **Qué no hace.** No decide si hay discriminación: produce *indicios* con sus límites. No audita imágenes, texto ni ataques de inferencia de membresía. No verifica base legal, consentimiento ni cumplimiento normativo. Los datos que se analizan se asumen ya limpios; la selección de datasets es una limitación declarada.
 
@@ -77,7 +77,9 @@ Tres capas más un orquestador raíz, sobre un **grafo de estado compartido** (L
 | `reidentification_agent` | k-anonimato sobre cuasi-identificadores; identificadores directos | No | `privacidad/reidentificacion/` |
 | `minimization_agent` | Columnas sin necesidad declarada; indicios de dato personal | No | `privacidad/minimizacion/` |
 | `quantitative_evaluator` | Ejecuta con los datos el plan de la Capa 1 (DIR, SPD, información mutua, V de Cramér, faltantes, k-anonimato) | No | `cuantitativa/` |
-| `root_orchestrator` | Registra qué dimensiones corrieron y aplica la regla del atributo protegido | No | `orquestador_raiz/` |
+| `explainability_agent` *(módulo opcional)* | Documentación del dataset y huella de la auditoría (SHA-256, versión del código, umbrales); NO explica modelos | No | `capa2_verificadores/explicabilidad/` |
+| `governance_risk_agent` *(módulo opcional)* | Comprueba que existan las declaraciones de gobernanza y arma el registro de riesgos; corre después de las demás ramas | No | `capa2_verificadores/gobernanza/` |
+| `root_orchestrator` | Registra qué dimensiones y módulos corrieron, calcula la cobertura por criterio y aplica la regla del atributo protegido | No | `orquestador_raiz/` |
 | `governance_reporter` | Capa 3: estado global, ICA, TCD, latencia, datasheet | No | `capa3_dictamen/` |
 | Agente conversacional | Conversa con la persona; usa las capas como herramientas y explica los resultados | Sí | `interfaz/chat/` |
 
@@ -96,8 +98,9 @@ Los agentes **no se hablan entre sí**: escriben en un estado común y leen de �
 | `findings` | cada verificador (se **añaden**, `operator.add`) | lista de hallazgos (5.2) |
 | `bias_plan`, `bias_report` | `bias_planner`, `bias_consolidator` | qué se lanzó y por qué; contraste sospecha–medición |
 | `layer2_report` | `quantitative_evaluator` | pruebas de equidad y privacidad cuantitativas |
-| `coordination_report` | `root_orchestrator` | dimensiones ejecutadas, decisión sobre el atributo protegido, tensiones |
+| `coordination_report` | `root_orchestrator` | módulos y dimensiones ejecutados, cobertura por criterio, decisión sobre el atributo protegido, tensiones |
 | `governance_report` | `governance_reporter` | dictamen, métricas y datasheet |
+| `optional_modules` | quien invoca (interfaz, CLI o variable `AUDIT_OPTIONAL_MODULES`) | qué módulos opcionales están conectados en esta corrida |
 | `error_log` | `audit_node_guard` (se **añade**) | fallos de nodos sin tumbar el grafo |
 | `pipeline_started_at` | `start_clock` | arranque real, para medir la latencia |
 
@@ -152,7 +155,7 @@ Una sola regla, con fuente: **Reglamento (UE) 2024/1689, art. 10, apartado 5** p
 Guía a la persona **una pregunta a la vez**, parte de lo que quiere predecir (no de elegir una columna), propone candidatas a Y con su razón (`suggest_target_columns`), registra declaraciones (`propose_declaration`), ejecuta la auditoría (`run_audit`) y explica hallazgos (`finding_details`). Siete herramientas; el modelo no puede afirmar cifras ausentes de la evidencia.
 
 ## 7. Orquestación del grafo (LangGraph)
-`construir_grafo.py` define el grafo. Las cuatro comprobaciones de sesgos corren **en paralelo**; reidentificación, minimización y el evaluador cuantitativo corren en paralelo con la dimensión de sesgos; las cuatro ramas **confluyen** en el orquestador raíz y este en la Capa 3 (la confluencia espera a todas, de modo que la latencia que se mide cubre toda la auditoría). Los verificadores corren aunque la Capa 1 falle. Sin plan de la Capa 1, no hay dictamen: el sistema lo indica con el motivo.
+`construir_grafo.py` define el grafo. Las cuatro comprobaciones de sesgos corren **en paralelo**; reidentificación, minimización y el evaluador cuantitativo corren en paralelo con la dimensión de sesgos; las ramas **confluyen** en el módulo de gobernanza (si está conectado), este en el orquestador raíz y este en la Capa 3; el módulo de explicabilidad corre en paralelo con las demás ramas (la confluencia espera a todas, de modo que la latencia que se mide cubre toda la auditoría). Los verificadores corren aunque la Capa 1 falle. Sin plan de la Capa 1, no hay dictamen: el sistema lo indica con el motivo.
 
 ## 8. Métricas de la propuesta (Capa 3)
 - **ICA — Índice de Coincidencia de Auditoría.** Hoy: pruebas concluyentes reprobadas en la Capa 2 que la Capa 1 había previsto, entre las reprobadas, × 100 (100 si no hay reprobadas). **Es un indicador provisional:** es la coincidencia interna entre capas, porque la Capa 1 elige las pruebas que la Capa 2 ejecuta. La propuesta lo define como el acierto frente a una validación experta; ese ICA real **no existe todavía** (faltan evaluadores).
@@ -231,15 +234,15 @@ python utilidades/validar_publicadas.py ; python utilidades/validar_lequy.py   #
 
 ---
 
-## 14. Diseño de las dimensiones no implementadas: explicabilidad y gobernanza
+## 14. Dimensiones de explicabilidad y gobernanza: diseño y módulos opcionales
 
-**Estado de esta sección: es diseño, no código.** Cumple lo que pide la propuesta en el objetivo 1 y en el resultado esperado 2 («especialización de funciones para las dimensiones…»): las cuatro dimensiones de Hoyos (2025) tienen un rol definido; dos están implementadas (secciones 4 a 9) y dos solo diseñadas aquí. Nada de lo descrito abajo existe en `backend/`.
+**Estado de esta sección:** de la 14.1 a la 14.6 es el diseño; la 14.7 describe lo que se implementó **a bajo nivel** como módulos opcionales que se conectan o desconectan. Cumple lo que pide la propuesta en el objetivo 1 y en el resultado esperado 2 («especialización de funciones para las dimensiones…»): las cuatro dimensiones de Hoyos (2025) tienen un rol definido. Sesgos y privacidad son el núcleo, validado contra fuentes publicadas; explicabilidad y gobernanza están implementadas con un **alcance limitado y declarado** (documentación, trazabilidad y comprobación de declaraciones), sin validación publicada.
 
 ### 14.1 Correspondencia de nombres
 La propuesta nombra las dimensiones «equidad, transparencia, responsabilidad y privacidad». Hoyos (2025) nombra las suyas «detección y mitigación de sesgos, explicabilidad de la IA (XAI), privacidad diferencial y anonimización, y gobernanza y gestión de riesgos de IA». La correspondencia es **interpretativa mía** (equidad ↔ sesgos, transparencia ↔ explicabilidad, responsabilidad ↔ gobernanza, privacidad ↔ privacidad): entre los criterios de Hoyos para explicabilidad figura «Transparencia», y entre los de gobernanza «Rendición de cuentas». Conviene confirmarla con el director.
 
 ### 14.2 Cobertura por criterio (taxonomía de Hoyos, 17 criterios)
-Estados: **Implementado** = hay un verificador que evalúa el criterio con datos; **Parcial** = cubre una parte; **Diseñado** = solo diseño (esta sección); **No cubierto**. **La valoración es mía y está pendiente de revisión del director.**
+Estados: **Implementado** = hay un verificador que evalúa el criterio con datos o con la traza de la auditoría; **Parcial** = cubre una parte; **Diseñado** = solo diseño (esta sección); **No cubierto**. **La valoración es mía y está pendiente de revisión del director.**
 
 | Dimensión | Criterio (Hoyos) | Estado | Qué lo cubre hoy, o por qué no |
 |---|---|---|---|
@@ -247,21 +250,21 @@ Estados: **Implementado** = hay un verificador que evalúa el criterio con datos
 | Sesgos | No discriminación | Parcial | los mismos verificadores, pero dan indicios, no prueba |
 | Sesgos | Reducción de prejuicios | Parcial | identifica fuentes de sesgo; no corrige (mitigación pendiente) |
 | Sesgos | Justicia algorítmica | No cubierto | es un principio de todo el ciclo de vida; un CSV no lo mide |
-| Explicabilidad | Transparencia | Diseñado | 14.3, documentación del dataset |
-| Explicabilidad | Auditabilidad | Parcial | hay traza de la auditoría (hallazgos con umbrales y límites, procedencia, datasheet); falta la huella del dataset y la versión del código (14.3) |
-| Explicabilidad | Confianza para el usuario | Diseñado | necesita un modelo y usuarios (14.3) |
-| Explicabilidad | Explicabilidad (propia) | Diseñado | necesita un modelo entrenado (14.3) |
+| Explicabilidad | Transparencia | Parcial | módulo de explicabilidad: completitud de la documentación declarada (4 secciones, criterio del autor) |
+| Explicabilidad | Auditabilidad | Implementado | módulo de explicabilidad: huella SHA-256 del dataset, versión del código, parámetros y umbrales con su procedencia |
+| Explicabilidad | Confianza para el usuario | Diseñado | necesita un modelo y usuarios; el módulo lo informa como no evaluable |
+| Explicabilidad | Explicabilidad (propia) | Diseñado | necesita un modelo entrenado; el módulo lo informa como no evaluable |
 | Privacidad | Protección de la privacidad de los datos | Parcial | identificadores directos y k-anonimato; no evalúa inferencia de atributos |
 | Privacidad | Minimización de datos | Implementado | `minimization_agent` |
 | Privacidad | Anonimización | Parcial | mide k-anonimato; no aplica ninguna técnica |
 | Privacidad | No reidentificación | Implementado | `reidentification_agent` (k ≥ 5); sin privacidad diferencial |
-| Gobernanza | Rendición de cuentas | Diseñado | 14.4 |
-| Gobernanza | Cumplimiento normativo | Parcial | la Capa 1 clasifica el uso (Anexo III) y cita normas; no hay lista de verificación |
-| Gobernanza | Gestión de riesgos éticos | Parcial | categoría de riesgo, hallazgos y acciones recomendadas; no hay registro de riesgos |
-| Gobernanza | Gestión de políticas | Parcial | solo `organizational_values` declarados |
-| Gobernanza | Auditoría de IA | Parcial | audita datos técnicamente; no cubre auditoría de procesos ni externa |
+| Gobernanza | Rendición de cuentas | Parcial | módulo de gobernanza: comprueba que el responsable esté declarado |
+| Gobernanza | Cumplimiento normativo | Parcial | la Capa 1 clasifica el uso (Anexo III); el módulo comprueba que se hayan declarado las condiciones del art. 10(5) |
+| Gobernanza | Gestión de riesgos éticos | Parcial | el módulo arma un registro de riesgos con los hallazgos con brecha; no es una evaluación de impacto ético |
+| Gobernanza | Gestión de políticas | Parcial | el módulo comprueba que las políticas estén declaradas (no que se cumplan) |
+| Gobernanza | Auditoría de IA | Parcial | audita datos técnicamente; el módulo registra si es interna o externa; no cubre auditoría de procesos |
 
-**Recuento:** 3 implementados, 9 parciales, 4 diseñados y 1 no cubierto. Si el TCD se define como en la propuesta (criterios evaluados sobre el total de la taxonomía), puede leerse como **3/17 = 18 %** (solo implementados) o **12/17 = 71 %** (implementados y parciales). El código hoy calcula **50 %** por dimensiones. Son tres cifras distintas para la misma idea; hay que **elegir una definición con el director** y calcularla por código en vez de a mano.
+**Recuento (con los módulos opcionales):** 4 implementados, 10 parciales, 2 diseñados y 1 no cubierto (antes de implementar los módulos eran 3, 9, 4 y 1). Si el TCD se define como en la propuesta (criterios evaluados sobre el total de la taxonomía), puede leerse como **4/17 = 24 %** (solo implementados) o **14/17 = 82 %** (implementados y parciales; es el **máximo posible**, con los módulos conectados y todas las declaraciones hechas). El dictamen de la Capa 3 calcula **50 %** por dimensiones. Son tres cifras distintas para la misma idea; el orquestador raíz ya calcula la cobertura por criterios en cada corrida (`coordination_report.coverage`), y hay que **elegir una definición con el director**.
 
 ### 14.3 Dimensión explicabilidad (XAI): `explainability_agent`
 **Restricción de fondo.** Esta herramienta audita **datos antes de entrenar**. Las herramientas que Hoyos sugiere (LIME, SHAP, InterpretML) explican **modelos ya entrenados**; con solo un CSV no se pueden ejecutar. El diseño separa lo que se puede decir con datos de lo que necesita un modelo, y no finge lo segundo.
@@ -292,13 +295,41 @@ Casi todos los criterios de Hoyos aquí son **organizacionales**: ni el CSV ni e
 
 **Límites:** no verifica cumplimiento legal ni que los roles existan; depende de que la persona declare; el registro de riesgos es una consolidación, no una evaluación de impacto ético.
 
-### 14.5 Qué cambiaría en el sistema si se implementaran
-1. `esquemas/contexto.py`: ampliar `HoyosDimension` y vaciar `NOT_COVERED_DIMENSIONS`; la Capa 1 y su *prompt* deberían poder marcar estas dimensiones como afectadas.
-2. `esquemas/declaraciones.py` (hoy solo marcador): campos nuevos de declaración (roles, políticas, condiciones del art. 10(5), modelo opcional) con la misma validación del chat.
-3. Dos nodos nuevos en `grafo/construir_grafo.py` como ramas paralelas que confluyen en `root_orchestrator`.
-4. `capa3_dictamen`: calcular el TCD según la definición que se elija (14.2) y, si se quiere, que el dictamen use los hallazgos de las cuatro dimensiones (hoy no consume `findings`).
-5. Interfaz: tarjetas para los hallazgos nuevos y formulario de declaraciones.
-6. Pruebas por capa y su validación contra fuentes, como en las dimensiones ya implementadas.
+### 14.5 Qué se hizo de lo diseñado y qué falta
+| Cambio previsto | Estado |
+|---|---|
+| Dos nodos nuevos como ramas del grafo que confluyen en el orquestador raíz | **Hecho** (14.7); la gobernanza corre después de las demás ramas para armar el registro de riesgos |
+| Campos de declaración nuevos (roles, políticas, condiciones del art. 10(5)) con validación | **Hecho** en `interfaz/chat/sesion.py` (`esquemas/declaraciones.py` sigue siendo solo un marcador) |
+| Tarjetas en la interfaz y formulario de declaraciones | **Hecho**, más un panel para conectar y desconectar los módulos |
+| Ampliar `HoyosDimension` y vaciar `NOT_COVERED_DIMENSIONS` en la Capa 1 | **No hecho**: la Capa 1 es de otra autoría; se añadieron constantes aparte (`DIM_XAI`, `DIM_GOV`) |
+| Calcular el TCD del dictamen por criterios, y que el dictamen use los hallazgos de las cuatro dimensiones | **No hecho** (Capa 3 de otra autoría); la cobertura por criterios se calcula en el orquestador raíz |
+| Explicabilidad con un modelo entrenado (SHAP, LIME) | **No hecho**: fuera de alcance |
+| Validación de los módulos contra fuentes publicadas | **No hecha**: no hay referencia publicada para estos criterios |
 
-### 14.6 Por qué quedan solo diseñadas
-Explicabilidad necesita un modelo entrenado que esta herramienta, por su propósito, no tiene; gobernanza es en su mayoría declarativa y su valor depende de quién la use. Implementarlas con peso real excede el alcance y el tiempo, y hacerlo con datos de relleno sería aparentar cobertura. Queda como trabajo futuro con este diseño como punto de partida.
+### 14.6 Por qué el alcance es limitado
+Explicabilidad necesita un modelo entrenado que esta herramienta, por su propósito, no tiene; gobernanza es en su mayoría declarativa y su valor depende de quién la use. Por eso se implementó solo lo que un CSV y las declaraciones permiten, sin simular lo demás. La explicabilidad real (SHAP, LIME) y la verificación de que las políticas se cumplan quedan como trabajo futuro con este diseño como punto de partida.
+
+### 14.7 Lo que se implementó: módulos opcionales (conectar y desconectar)
+**Dónde está el código:** `backend/capa2_verificadores/explicabilidad/`, `backend/capa2_verificadores/gobernanza/`, `backend/orquestador_raiz/cobertura.py` y `backend/nucleo/modulos.py`. Pruebas: `pruebas/capa2_verificadores/explicabilidad/`, `pruebas/capa2_verificadores/gobernanza/` y `pruebas/orquestador_raiz/test_modulos.py` (38 pruebas, herméticas).
+
+**Cómo se conectan y desconectan** (de menor a mayor prioridad):
+1. Por defecto están **conectados** los dos.
+2. La variable de entorno `AUDIT_OPTIONAL_MODULES`: `all`, `none` o una lista (`explainability,governance`).
+3. En cada corrida: el panel «Módulos opcionales» de la interfaz (`PUT /api/sessions/{id}/modules`), la opción `--disable` de `python -m backend.cli audit`, o el campo `optional_modules` del estado del grafo.
+
+Desconectado, el nodo **no emite hallazgos** y el resto del sistema no se entera; el orquestador raíz lo registra («desconectado: sus criterios no se evaluaron») y la cobertura por criterio baja en consecuencia.
+
+**Qué hace cada módulo**
+- **`explainability_agent`:** (a) completitud de la documentación del dataset: cuatro secciones (motivación, composición, origen y recolección, limitaciones) a partir de lo declarado y del CSV; (b) registro de la auditoría: SHA-256 del archivo, filas, columnas, versión del código (git, o «no disponible») y los umbrales usados con su estado de respaldo; (c) confianza del usuario y explicabilidad propia: **no evaluables**, con el motivo (necesitan un modelo entrenado).
+- **`governance_risk_agent`:** comprueba que existan `accountable_party`, `policies` (y `human_oversight`), `audit_scope` (interna o externa) y, si hay atributo protegido, que se hayan declarado las condiciones a) a f) del art. 10(5); consolida el registro de riesgos con los hallazgos con brecha de las demás ramas. Corre después de ellas.
+- **Semántica del estado:** SUPPORTED = se observa la **brecha** (documentación incompleta o declaraciones que faltan); NOT_SUPPORTED = no se observa. La gobernanza nunca es INCONCLUSIVE: «falta una declaración» es una respuesta.
+- **Declaraciones nuevas** (todas opcionales): `data_origin`, `known_limitations`, `accountable_party`, `human_oversight`, `policies`, `audit_scope` y `art10_5_conditions`. Por chat exigen cita literal; por formulario, no.
+- **Con el orquestador raíz:** si decide «conservar» el atributo protegido y las condiciones del art. 10(5) no están declaradas, el resumen de la decisión las nombra; si el módulo de gobernanza está desconectado, no se sabe y se dice.
+- **Cobertura por criterio** (`coordination_report.coverage`): de los 17 criterios de Hoyos, cuántos se evaluaron en la corrida. No reemplaza al TCD del dictamen.
+
+**Límites que el sistema declara en cada hallazgo:** no explica modelos; comprueba que las declaraciones existan, no que sean ciertas ni que se cumplan; las cuatro secciones de documentación y los roles y políticas que se piden son criterio del autor; el art. 10(5) se usa por analogía. **No hay validación contra fuentes publicadas** para estos módulos: se prueban como código (38 pruebas), no contra una referencia.
+
+**Efectos secundarios a tener en cuenta**
+- La Capa 1 (de otra autoría) sigue declarando explicabilidad y gobernanza como fuera de su alcance; no se modificó. Con los módulos conectados, el informe muestra hallazgos de esas dimensiones aunque la ficha de la Capa 1 las dé por no cubiertas.
+- El dictamen (Capa 3) no consume los hallazgos de estos módulos, igual que no consume los de sesgos y privacidad.
+- Las pruebas del núcleo (`test_bias_orchestrator.py`) desconectan los módulos con `AUDIT_OPTIONAL_MODULES=none` para seguir probando solo sesgos y privacidad.

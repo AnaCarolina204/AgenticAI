@@ -13,6 +13,8 @@ from ..capa3_dictamen.agente import governance_reporter_node, start_clock_node
 from ..capa2_verificadores.sesgos.faltantes.agente import missingness_agent_node
 from ..capa2_verificadores.cuantitativa.agente import quantitative_evaluator_node
 from ..capa2_verificadores.privacidad.reidentificacion.agente import reidentification_agent_node
+from ..capa2_verificadores.explicabilidad.agente import explainability_agent_node
+from ..capa2_verificadores.gobernanza.agente import governance_risk_agent_node
 from ..orquestador_raiz.orquestador import root_orchestrator_node
 from .estado import AuditState
 
@@ -33,7 +35,7 @@ def build_context_graph():
 
 def build_audit_graph():
     """
-    START -> context_agent -> bias_planner -> [disparity_agent | conditional_disparity_agent | missingness_agent | error_disparity_agent] (en paralelo) -> bias_consolidator, y en paralelo reidentification_agent, minimization_agent y quantitative_evaluator; las cuatro ramas confluyen en root_orchestrator -> governance_reporter -> END.
+    START -> context_agent -> bias_planner -> [disparity_agent | conditional_disparity_agent | missingness_agent | error_disparity_agent] (en paralelo) -> bias_consolidator, y en paralelo reidentification_agent, minimization_agent y quantitative_evaluator; y explainability_agent (módulo opcional); las cinco ramas confluyen en governance_risk_agent (módulo opcional) -> root_orchestrator -> governance_reporter -> END.
 
     Capa 1 (contexto, sin mirar datos) y dimensión de sesgos de la Capa 2 (verificadores con los datos). El orquestador
     planifica, y al final contrasta lo que sospechaba la Capa 1 con lo que midieron los verificadores. Los verificadores
@@ -51,6 +53,8 @@ def build_audit_graph():
     graph.add_node("reidentification_agent", reidentification_agent_node)
     graph.add_node("minimization_agent", minimization_agent_node)
     graph.add_node("quantitative_evaluator", quantitative_evaluator_node)
+    graph.add_node("explainability_agent", explainability_agent_node)  # módulo opcional (nucleo/modulos.py)
+    graph.add_node("governance_risk_agent", governance_risk_agent_node)  # módulo opcional: corre después de las demás ramas
     graph.add_node("root_orchestrator", root_orchestrator_node)
     graph.add_node("governance_reporter", governance_reporter_node)
     graph.add_edge(START, "start_clock")  # la latencia se mide desde aquí, antes de la Capa 1
@@ -58,12 +62,14 @@ def build_audit_graph():
     graph.add_edge("context_agent", "bias_planner")
     graph.add_edge("context_agent", "reidentification_agent")  # dimensión de privacidad, en paralelo con la de sesgos
     graph.add_edge("context_agent", "minimization_agent")
+    graph.add_edge("context_agent", "explainability_agent")  # módulo opcional de explicabilidad, en paralelo
     graph.add_conditional_edges("bias_planner", route_checks, CHECK_NODES)
     for node in CHECK_NODES:
         graph.add_edge(node, "bias_consolidator")
     graph.add_edge("context_agent", "quantitative_evaluator")  # ejecuta con los datos el plan de la Capa 1 (si lo hay)
     # Orquestador raíz y Capa 3: confluencia de las ramas (espera a TODAS, así la latencia que mide cubre toda la auditoría).
-    graph.add_edge(["bias_consolidator", "reidentification_agent", "minimization_agent", "quantitative_evaluator"], "root_orchestrator")
+    graph.add_edge(["bias_consolidator", "reidentification_agent", "minimization_agent", "quantitative_evaluator", "explainability_agent"], "governance_risk_agent")
+    graph.add_edge("governance_risk_agent", "root_orchestrator")  # gobernanza arma el registro de riesgos con los hallazgos de todas las ramas
     graph.add_edge("root_orchestrator", "governance_reporter")
     graph.add_edge("governance_reporter", END)
     return graph.compile()

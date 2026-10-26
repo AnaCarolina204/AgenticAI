@@ -17,6 +17,10 @@ DIM_PRIVACY: HoyosDimension = "Privacidad diferencial y anonimización"
 FOCUS_DIMENSIONS = (DIM_BIAS, DIM_PRIVACY)
 # Las otras dos dimensiones del marco: el proyecto NO las cubre y lo declara en el `coverage_audit`.
 NOT_COVERED_DIMENSIONS = ("Explicabilidad de la IA (XAI)", "Gobernanza y gestión de riesgos de IA")
+# Las dos dimensiones restantes tienen módulos OPCIONALES de alcance limitado (verifican declaraciones y trazabilidad, no modelos): ver `nucleo/modulos.py`.
+# No son parte del vocabulario cerrado `HoyosDimension` de la Capa 1, que sigue declarándolas fuera de su alcance.
+DIM_XAI = "Explicabilidad de la IA (XAI)"
+DIM_GOV = "Gobernanza y gestión de riesgos de IA"
 
 
 class ProblemContextInput(BaseModel):

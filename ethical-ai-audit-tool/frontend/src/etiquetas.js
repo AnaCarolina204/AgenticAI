@@ -13,6 +13,30 @@ export const FIELD_LABELS = {
   necessary_columns: "Columnas que el modelo necesita (opcional)",
   proxy_feature_columns: "Columnas que podrían ser proxy",
   organizational_values: "Valores de la organización",
+  data_origin: "De dónde salen los datos y cómo se recogieron",
+  known_limitations: "Limitaciones o sesgos de los datos que ya se conocen",
+  accountable_party: "Quién responde por los datos y las decisiones del modelo",
+  human_oversight: "Supervisión humana prevista",
+  policies: "Políticas internas aplicables (separadas por comas)",
+  audit_scope: "Esta auditoría es",
+  art10_5_conditions: "Condiciones del art. 10(5) del Reglamento de IA que declaras cumplidas",
+};
+
+// Condiciones del art. 10(5) (tratamiento de categorías especiales de datos para detectar sesgos), resumidas.
+export const ART10_5 = {
+  a: "a) no bastan otros datos (sintéticos o anonimizados)",
+  b: "b) limitaciones técnicas y seguridad, incluida la seudonimización",
+  c: "c) controles de acceso documentados",
+  d: "d) no se transmiten a terceros",
+  e: "e) se eliminan al corregir el sesgo",
+  f: "f) se registran las razones por las que era necesario",
+};
+
+export const DIM_XAI = "Explicabilidad de la IA (XAI)";
+export const DIM_GOV = "Gobernanza y gestión de riesgos de IA";
+
+export const MODULE_STATUS = {
+  completa: "Completa", incompleta: "Incompleta", registrado: "Registrado", declarado: "Declarado", falta: "Falta", no_evaluable: "No evaluable",
 };
 
 export const REQUIRED = ["application_domain", "intended_objective", "target_column", "target_description"];
@@ -36,6 +60,8 @@ export const AGENT_TITLES = {
   ERROR_DISPARITY_AGENT: "Disparidad de errores entre grupos",
   REIDENTIFICATION_AGENT: "Riesgo de reidentificación",
   MINIMIZATION_AGENT: "Minimización de datos",
+  EXPLAINABILITY_AGENT: "Explicabilidad: documentación y trazabilidad",
+  GOVERNANCE_RISK_AGENT: "Gobernanza y gestión de riesgos",
 };
 
 export const STATUS = {

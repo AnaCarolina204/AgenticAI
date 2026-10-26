@@ -13,6 +13,13 @@ from backend.grafo.estado import AuditState
 from utilidades.sesgo_plantado import disparity_dataset, missingness_dataset
 
 
+@pytest.fixture(autouse=True)
+def _solo_las_dimensiones_nucleo(monkeypatch):
+    """Estas pruebas son de la dimensión de sesgos y de la de privacidad: se desconectan los módulos opcionales (explicabilidad y gobernanza),
+    que añaden sus propios hallazgos y se prueban en `pruebas/orquestador_raiz/test_modulos.py`."""
+    monkeypatch.setenv("AUDIT_OPTIONAL_MODULES", "none")
+
+
 ALL_NODES = {"disparity_agent", "conditional_disparity_agent", "missingness_agent", "error_disparity_agent"}
 
 

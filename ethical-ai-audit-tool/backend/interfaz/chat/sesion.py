@@ -15,6 +15,7 @@ from typing import Any, Callable, Optional
 import pandas as pd
 
 from ...capa2_verificadores.sesgos.disparidad_tasas.verificador import _favorable_mask
+from ...nucleo.modulos import MODULES, normalize as normalize_modules
 from ..perfilado import propose_context, quick_profile
 
 # Declaraciones que puede registrar la conversación, por tipo de validación.
@@ -22,7 +23,12 @@ FREE_TEXT = ("application_domain", "intended_objective", "target_description")  
 COLUMN_FIELDS = ("target_column", "sensitive_attribute", "ground_truth_column")
 COLUMN_LIST_FIELDS = ("legitimate_factors", "quasi_identifiers", "proxy_feature_columns", "necessary_columns")
 OTHER_FIELDS = ("favorable_outcome", "ground_truth_positive", "reference_group", "organizational_values")
-FIELDS = FREE_TEXT + COLUMN_FIELDS + COLUMN_LIST_FIELDS + OTHER_FIELDS
+# Declaraciones de los módulos opcionales de explicabilidad y gobernanza (ver `nucleo/modulos.py`); todas son opcionales y por chat exigen cita literal.
+MODULE_TEXT = ("data_origin", "known_limitations", "accountable_party", "human_oversight")
+MODULE_LIST = ("policies", "art10_5_conditions")
+MODULE_ENUM = ("audit_scope",)
+MODULE_FIELDS = MODULE_TEXT + MODULE_LIST + MODULE_ENUM
+FIELDS = FREE_TEXT + COLUMN_FIELDS + COLUMN_LIST_FIELDS + OTHER_FIELDS + MODULE_FIELDS
 LAYER1_REQUIRED = ("application_domain", "intended_objective", "target_column", "target_description")
 MIN_QUOTE_CHARS = 6
 
@@ -48,6 +54,7 @@ class ChatSession:
         self.tool_log: list[dict[str, Any]] = []
         self.evidence: list[str] = []  # todo lo que devolvieron las utilidades: es lo único de donde pueden salir cifras
         self.state: Optional[dict[str, Any]] = None
+        self.modules: dict[str, bool] = normalize_modules(None)  # módulos opcionales conectados (nucleo/modulos.py); la persona los cambia con `set_module`
 
     # --- utilidades -----------------------------------------------------------------------------------------------
     def overview(self) -> dict[str, Any]:
@@ -143,16 +150,19 @@ class ChatSession:
 
     def _validate(self, field: str, value: Any, user_quote: str, quoted: bool = True) -> tuple[Any, Optional[str]]:
         columns = set(self.df.columns)
-        if field in FREE_TEXT or field == "organizational_values":
+        if field in FREE_TEXT or field == "organizational_values" or field in MODULE_FIELDS:
+            as_list = field in ("organizational_values",) + MODULE_LIST
             if not quoted:
-                text = str(value).strip()
-                return (_as_list(text) if field == "organizational_values" else text), (None if text else "el texto está vacío.")
+                text = ", ".join(_as_list(value)) if isinstance(value, (list, tuple)) else str(value).strip()
+                if not text:
+                    return value, "el texto está vacío."
+                return self._normalize_text_field(field, _as_list(text) if as_list else text)
             said = _norm("\n".join(self.user_messages))
             quote = _norm(user_quote)
             if len(quote) < MIN_QUOTE_CHARS or quote not in said:
                 return value, ("falta `user_quote`: una frase LITERAL de lo que la persona escribió en esta conversación que respalde "
                                "esta declaración. No se declara nada que la persona no haya dicho.")
-            return (_as_list(value) if field == "organizational_values" else str(value).strip()), None
+            return self._normalize_text_field(field, _as_list(value) if as_list else str(value).strip())
         if field in COLUMN_FIELDS:
             column = str(value).strip()
             if column not in columns:
@@ -182,6 +192,25 @@ class ChatSession:
             return value, f"el valor {value!r} no aparece en la columna '{target}'; mira sus valores con `column_values`. No se adivina otro."
         return str(value).strip(), None
 
+    @staticmethod
+    def _normalize_text_field(field: str, value: Any) -> tuple[Any, Optional[str]]:
+        """Validaciones propias de las declaraciones de los módulos opcionales (el resto de campos de texto no tiene más reglas)."""
+        if field == "audit_scope":
+            scope = str(value).strip().lower()
+            return (scope, None) if scope in ("interna", "externa") else (value, "`audit_scope` debe ser «interna» o «externa».")
+        if field == "art10_5_conditions":
+            letters = [v.lower().strip(")") for v in value]
+            bad = [v for v in letters if v not in ("a", "b", "c", "d", "e", "f")]
+            return (letters, None) if not bad and letters else (value, f"las condiciones del art. 10(5) son a, b, c, d, e y f; no se entiende: {bad or value}.")
+        return value, None
+
+    def set_module(self, name: str, enabled: bool) -> dict[str, Any]:
+        """Conecta o desconecta un módulo opcional para las próximas auditorías de esta sesión."""
+        if name not in MODULES:
+            return {"ok": False, "reason": f"módulo desconocido '{name}'.", "available": list(MODULES)}
+        self.modules[name] = bool(enabled)
+        return {"ok": True, "modules": dict(self.modules)}
+
     def missing_required(self) -> list[str]:
         return [f for f in LAYER1_REQUIRED if f not in self.declarations]
 
@@ -195,7 +224,7 @@ class ChatSession:
             return {"ok": False, "reason": "faltan declaraciones confirmadas.", "missing_required": missing}
         from ...grafo.construir_grafo import build_audit_graph  # import tardío: carga LangGraph y el índice
 
-        self.state = build_audit_graph().invoke({"dataset_reference": self.dataset_path, "dataset_metadata": dict(self.declarations)})
+        self.state = build_audit_graph().invoke({"dataset_reference": self.dataset_path, "dataset_metadata": dict(self.declarations), "optional_modules": dict(self.modules)})
         context = self.state.get("context_analysis") or {}
         grounding = context.get("grounding", {})
         report = self.state.get("bias_report") or {"rows": []}
@@ -233,6 +262,7 @@ class ChatSession:
             "bias_report": self.state.get("bias_report") or {"rows": [], "counts": {}},
             "governance": self._governance(),
             "coordination": self.state.get("coordination_report"),
+            "modules": dict(self.modules),
             "findings": findings,
             "errors": list(self.state.get("error_log", [])),
         }

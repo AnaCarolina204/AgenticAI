@@ -55,6 +55,18 @@ PROVENANCE: dict[str, list[dict[str, str]]] = {
         {"element": "Indicios de dato personal: identificador directo por nombre de columna o forma de correo; cuasi-identificador solo si se declaró", "source": "Sin fuente (lista de nombres del autor)", "status": CRITERIO},
         {"element": "Columnas constantes o idénticas a otra como redundancia", "source": "Hecho observable en los datos, sin umbral", "status": CONVENCION},
     ],
+    "EXPLAINABILITY_AGENT": [
+        {"element": "Transparencia y auditabilidad como criterios de la dimensión de explicabilidad", "source": "Hoyos (2025), dimensión «Explicabilidad de la IA (XAI)» (leída)", "status": LEIDA},
+        {"element": "Secciones de documentación del dataset (motivación, composición, recolección, limitaciones)", "source": "Gebru et al., Datasheets for Datasets (leído en sesiones anteriores); que sean estas cuatro las exigidas es selección del autor", "status": CRITERIO},
+        {"element": "Registro de la auditoría: huella del dataset, versión del código, parámetros y umbrales", "source": "Hoyos (2025): «registros detallados de los datos de entrada, las salidas, los parámetros del modelo y las versiones» (leída); Reglamento de IA, art. 12, conservación de registros (apartado inicial leído)", "status": LEIDA},
+        {"element": "Confianza del usuario y explicabilidad propia no se evalúan sin un modelo entrenado", "source": "Hoyos (2025): LIME, SHAP e InterpretML explican modelos ya entrenados (leída)", "status": LEIDA},
+    ],
+    "GOVERNANCE_RISK_AGENT": [
+        {"element": "Criterios: rendición de cuentas, cumplimiento normativo, gestión de riesgos éticos, gestión de políticas y auditoría de IA", "source": "Hoyos (2025), dimensión «Gobernanza y gestión de riesgos de IA» (leída)", "status": LEIDA},
+        {"element": "Condiciones a) a f) del tratamiento de categorías especiales de datos para detectar sesgos", "source": "Reglamento de IA de la UE, art. 10, apartado 5 (leído completo)", "status": LEIDA},
+        {"element": "Registro de riesgos a partir de los hallazgos", "source": "Hoyos (2025), gestión de riesgos éticos (leída); el formato del registro es criterio del autor", "status": CRITERIO},
+        {"element": "Qué roles y políticas se piden declarar", "source": "Sin fuente: tomado de la descripción de Hoyos, selección del autor", "status": CRITERIO},
+    ],
     "REIDENTIFICATION_AGENT": [
         {"element": "k-anonimato y riesgo de reidentificación", "source": "Sweeney (2002), sin leer", "status": NO_LEIDA},
         {"element": "Definición de k-anonimato, clases de equivalencia, l-diversidad y t-closeness", "source": "NIST SP 800-188 (2023), sección de modelos formales de privacidad (leída)", "status": LEIDA},
