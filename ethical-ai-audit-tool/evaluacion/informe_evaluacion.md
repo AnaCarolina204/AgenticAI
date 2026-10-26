@@ -2,7 +2,7 @@
 
 **Trabajo de grado:** Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de IA · **Autora:** Ana Carolina Henao Villota · **Fecha:** 2026-10-25 · **Código evaluado:** commit `0ea8d44` (salvo donde se indique otra versión)
 
-Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y lo dice:** la evaluación de la Capa 1 con modelo de lenguaje (la ablación) no se ha ejecutado y las corridas completas son de una sola repetición por caso. Cada sección separa lo que se midió de lo que no.
+Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y lo dice:** la ablación de la Capa 1 con modelo es exploratoria (5 casos, sin negativos) y las corridas completas son de una sola repetición por caso. Cada sección separa lo que se midió de lo que no.
 
 ---
 
