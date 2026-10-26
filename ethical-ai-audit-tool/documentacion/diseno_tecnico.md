@@ -1,6 +1,6 @@
 # Documento de diseño técnico — Herramienta de software con Agentic AI para la evaluación ética de datos
 
-**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (558 pruebas automáticas en verde)
+**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (559 pruebas automáticas en verde)
 
 Este documento corresponde al resultado esperado 2 de la propuesta («Documento de diseño técnico que detalle la arquitectura del sistema, definiendo la ontología de comunicación interna y la especialización de funciones»). Describe lo que **existe en el código hoy**, no lo planeado. Donde algo está pendiente, incompleto o sin fuente, se dice. Los puntos que dependen de una decisión del director están en la sección 12.
 
@@ -220,7 +220,7 @@ ethical-ai-audit-tool/
 ├── utilidades/     scripts de preparación y validación
 └── documentacion/  este documento
 ```
-Varios archivos (`esquemas/declaraciones.py`, `esquemas/dictamen.py`, `capa3_dictamen/metricas_ica_tcd.py`, `evaluador_dictamen.py`, `generador_datasheet.py`) existen **solo como marcador de nombre**: su lógica vive hoy en otro módulo y el comentario del archivo lo indica. Las excepciones son `capa1_contexto/buscador_normas.py`, `validador_citas.py` y `reglas_fallback.py`, que desde el 2026-10-26 son **fachadas** que reexportan las funciones existentes (sin mover lógica; una prueba comprueba que apuntan a los mismos objetos).
+Varios archivos (`esquemas/declaraciones.py`, `nucleo/configuracion.py`, `herramientas/calculo_sesgos.py`, `herramientas/calculo_privacidad.py`) existen **solo como marcador de nombre**: su lógica vive hoy en otro módulo y el comentario del archivo lo indica. Desde el 2026-10-26 la lógica de la Capa 3 ya vive en `metricas_ica_tcd.py`, `evaluador_dictamen.py`, `generador_datasheet.py`, `formato.py` y `esquemas/dictamen.py` (dictamen idéntico al anterior, comprobado en 5 variantes). Las fachadas son `capa1_contexto/buscador_normas.py`, `validador_citas.py` y `reglas_fallback.py`, que desde el 2026-10-26 son **fachadas** que reexportan las funciones existentes (sin mover lógica; una prueba comprueba que apuntan a los mismos objetos).
 
 ## Anexo B — Cómo ejecutar
 ```

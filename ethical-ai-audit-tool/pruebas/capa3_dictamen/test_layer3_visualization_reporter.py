@@ -409,8 +409,22 @@ def test_exportar_json_y_markdown(tmp_path):
 
 
 def test_no_usa_llm_ni_importa_la_capa_1():
-    fuente = open(l3.__file__, encoding="utf-8").read()
-    assert "langchain" not in fuente and "layer1_context_agent" not in fuente and "get_llm" not in fuente
+    from pathlib import Path
+    carpeta = Path(l3.__file__).parent
+    archivos = [*carpeta.glob("*.py"), carpeta.parent / "esquemas" / "dictamen.py"]  # la lógica ya no está toda en reportero_capa3.py
+    assert len(archivos) >= 7
+    for archivo in archivos:
+        fuente = archivo.read_text(encoding="utf-8")
+        assert "langchain" not in fuente and "layer1_context_agent" not in fuente and "get_llm" not in fuente, archivo.name
+
+
+def test_la_logica_vive_en_el_modulo_que_le_corresponde():
+    from backend.capa3_dictamen import evaluador_dictamen, generador_datasheet, metricas_ica_tcd
+    from backend.esquemas import dictamen
+    assert l3.calcular_ica.__module__ == metricas_ica_tcd.__name__ and l3.calcular_tcd.__module__ == metricas_ica_tcd.__name__
+    assert l3.calcular_estado.__module__ == evaluador_dictamen.__name__
+    assert l3.renderizar_datasheet.__module__ == generador_datasheet.__name__
+    assert l3.DictamenFinalGobernanza.__module__ == dictamen.__name__
 
 
 def test_el_ejemplo_del_modulo_es_coherente_con_lo_sembrado():
