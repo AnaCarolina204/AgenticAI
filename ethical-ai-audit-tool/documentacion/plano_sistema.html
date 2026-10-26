@@ -60,6 +60,19 @@ svg .te{font-family:var(--font-mono);font-size:10.5px;fill:var(--llm);font-weigh
 .key span.item{display:inline-flex;gap:8px;align-items:center}
 .notes{border-top:1px solid var(--rule);padding-top:22px;display:flex;flex-direction:column;gap:12px;max-width:78ch}
 .notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.cover{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+.cover th,.cover td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+.cover thead th{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em}
+.cover tr.top th,.cover tr.top td{border-top:2px solid var(--line)}
+.cover tbody th{font-weight:600;width:130px}
+.cover .ev{color:var(--muted)}
+.st{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;font-weight:600;border:1.5px solid var(--ink);white-space:nowrap}
+.st.ci{background:var(--ink);color:var(--paper)}
+.st.cp{background:transparent;color:var(--teal);border-color:var(--teal)}
+.st.cd{background:transparent;color:var(--ink);border-style:dashed}
+.st.cn{background:transparent;color:var(--muted);border-color:var(--line)}
+.tally{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px}
+.tally b{font-family:var(--font-mono)}
 code{font-family:var(--font-mono);font-size:.92em}
 @media (max-width:600px){body{font-size:14px}}
 </style>
@@ -329,12 +342,21 @@ code{font-family:var(--font-mono);font-size:.92em}
   </figure>
 </section>
 
+<section>
+  <h2>Figura 4 · Cobertura de la taxonomía de Hoyos por criterio</h2>
+  <figure>
+    <div class="tally"><span><b>3</b> implementados</span><span><b>9</b> parciales</span><span><b>4</b> diseñados</span><span><b>1</b> no cubierto</span><span>de <b>17</b> criterios</span></div>
+    <div class="scroll"><table class="cover"><thead><tr><th>Dimensión</th><th>Criterio de Hoyos (2025)</th><th>Estado</th><th>Qué lo cubre, o por qué no</th></tr></thead><tbody><tr class=top><th scope="row">Sesgos</th><td>Equidad</td><td><span class="st ci">Implementado</span></td><td class="ev">disparidad, condicionada y errores; validados con siete conjuntos</td></tr><tr><th scope="row"></th><td>No discriminación</td><td><span class="st cp">Parcial</span></td><td class="ev">los mismos verificadores: dan indicios, no prueba</td></tr><tr><th scope="row"></th><td>Reducción de prejuicios</td><td><span class="st cp">Parcial</span></td><td class="ev">identifica fuentes de sesgo; no corrige (mitigación pendiente)</td></tr><tr><th scope="row"></th><td>Justicia algorítmica</td><td><span class="st cn">No cubierto</span></td><td class="ev">principio de todo el ciclo de vida; un CSV no lo mide</td></tr><tr class=top><th scope="row">Explicabilidad</th><td>Transparencia</td><td><span class="st cd">Diseñado</span></td><td class="ev">completitud de la documentación del dataset</td></tr><tr><th scope="row"></th><td>Auditabilidad</td><td><span class="st cp">Parcial</span></td><td class="ev">hay traza de la auditoría; falta huella del dataset y versión del código</td></tr><tr><th scope="row"></th><td>Confianza para el usuario</td><td><span class="st cd">Diseñado</span></td><td class="ev">necesita un modelo y usuarios</td></tr><tr><th scope="row"></th><td>Explicabilidad (propia)</td><td><span class="st cd">Diseñado</span></td><td class="ev">necesita un modelo entrenado (SHAP, LIME)</td></tr><tr class=top><th scope="row">Privacidad</th><td>Protección de la privacidad</td><td><span class="st cp">Parcial</span></td><td class="ev">identificadores directos y k-anonimato; sin inferencia de atributos</td></tr><tr><th scope="row"></th><td>Minimización de datos</td><td><span class="st ci">Implementado</span></td><td class="ev">minimization_agent</td></tr><tr><th scope="row"></th><td>Anonimización</td><td><span class="st cp">Parcial</span></td><td class="ev">mide k-anonimato; no aplica ninguna técnica</td></tr><tr><th scope="row"></th><td>No reidentificación</td><td><span class="st ci">Implementado</span></td><td class="ev">reidentification_agent (k ≥ 5); sin privacidad diferencial</td></tr><tr class=top><th scope="row">Gobernanza</th><td>Rendición de cuentas</td><td><span class="st cd">Diseñado</span></td><td class="ev">roles declarados</td></tr><tr><th scope="row"></th><td>Cumplimiento normativo</td><td><span class="st cp">Parcial</span></td><td class="ev">la Capa 1 clasifica el uso (Anexo III); sin lista de verificación</td></tr><tr><th scope="row"></th><td>Gestión de riesgos éticos</td><td><span class="st cp">Parcial</span></td><td class="ev">categoría de riesgo y acciones; sin registro de riesgos</td></tr><tr><th scope="row"></th><td>Gestión de políticas</td><td><span class="st cp">Parcial</span></td><td class="ev">solo valores organizacionales declarados</td></tr><tr><th scope="row"></th><td>Auditoría de IA</td><td><span class="st cp">Parcial</span></td><td class="ev">audita datos técnicamente; no cubre procesos ni auditoría externa</td></tr></tbody></table></div>
+    <figcaption>Las cuatro dimensiones de Hoyos tienen un rol definido: sesgos y privacidad están implementadas; explicabilidad y gobernanza están <strong>solo diseñadas</strong> (sección 14 del documento de diseño). Si la tasa de cobertura (TCD) se calcula por criterios, como define la propuesta, vale 18 % (solo implementados) o 71 % (implementados y parciales); hoy el código la calcula por dimensiones y da 50 %. La valoración de cada criterio es mía y falta la revisión del director.</figcaption>
+  </figure>
+</section>
+
 <section class="notes">
   <h2>Lo que estos diagramas no esconden</h2>
   <ul>
     <li>El dictamen de la Capa 3 se calcula con <code>layer1_plan</code> y <code>layer2_report</code> (el evaluador cuantitativo). <strong>No consume <code>findings</code></strong>: los verificadores de sesgos y de privacidad aparecen en el informe, pero no entran en el ICA ni en el TCD. Dos caminos de cálculo pueden discrepar.</li>
     <li>El ICA es un indicador provisional (coincidencia entre la Capa 1 y la Capa 2); el TCD no puede pasar de 50 %, porque solo dos de las cuatro dimensiones del marco están implementadas.</li>
-    <li>La mitigación de sesgos no está construida, y explicabilidad y gobernanza son trabajo futuro. El orquestador raíz aplica una sola regla con fuente (art. 10(5) del Reglamento de IA) y registra qué corrió; no planifica de forma dinámica.</li>
+    <li>La mitigación de sesgos no está construida, y explicabilidad y gobernanza están diseñadas pero no implementadas. El orquestador raíz aplica una sola regla con fuente (art. 10(5) del Reglamento de IA) y registra qué corrió; no planifica de forma dinámica.</li>
   </ul>
 </section>
 </main>

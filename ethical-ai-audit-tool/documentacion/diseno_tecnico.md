@@ -16,8 +16,8 @@ La herramienta audita, **antes del entrenamiento**, un conjunto de datos tabular
 |---|---|
 | Detección y mitigación de sesgos | **Cubierta**: detección. La *mitigación* no está construida (sección 12) |
 | Privacidad diferencial y anonimización | **Cubierta**: reidentificación (k-anonimato) y minimización de datos. No hay privacidad diferencial |
-| Explicabilidad de la IA (XAI) | Trabajo futuro |
-| Gobernanza y gestión de riesgos de IA | Trabajo futuro |
+| Explicabilidad de la IA (XAI) | **Diseñada, no implementada** (sección 14) |
+| Gobernanza y gestión de riesgos de IA | **Diseñada, no implementada** (sección 14) |
 
 Por eso la Tasa de Cobertura de Dimensiones (TCD) no puede superar el **50 %** (sección 7).
 
@@ -187,7 +187,8 @@ Los criterios se fijaron antes de ejecutar y los fallos se reportan sin ajustar 
 8. **Sin prueba punta a punta con Gemini real** que incluya el chat en la interfaz.
 
 ## 12. Decisiones pendientes con el director
-1. **Alcance:** acordar dos dimensiones (sesgos y privacidad) frente a las cuatro de la propuesta, y reflejarlo en el título y los objetivos.
+1. **Alcance:** acordar dos dimensiones implementadas (sesgos y privacidad) y dos diseñadas (sección 14) frente a las cuatro de la propuesta, y reflejarlo en el título y los objetivos.
+   1b. **Definición del TCD:** la propuesta lo define por *criterios* del marco de Hoyos evaluados sobre el total de la taxonomía; hoy el código lo calcula por *dimensiones* (máximo 50 %). La tabla de la sección 14.2 da dos lecturas posibles (18 % y 71 %); hay que elegir una.
 2. **Mitigación:** ocultarla como trabajo futuro, marcarla «sin fuente», o construirla solo con fuentes leídas (recomendación: trabajo futuro).
 3. **ICA real:** cómo conseguir una validación experta y quién la hace.
 4. **Etiquetas de ablación:** revisión del director y, si es posible, un segundo etiquetador.
@@ -197,7 +198,7 @@ Los criterios se fijaron antes de ejecutar y los fallos se reportan sin ajustar 
 ## 13. Trazabilidad con la propuesta
 | Objetivo específico / resultado esperado | Dónde se cumple | Estado |
 |---|---|---|
-| Definir la arquitectura, los roles y la ontología de comunicación | Secciones 2, 4 y 5 | Documentado en este archivo |
+| Definir la arquitectura, los roles y la ontología de comunicación | Secciones 2, 4, 5 y 14 | Documentado; las cuatro dimensiones tienen su especialización de funciones (dos implementadas y dos diseñadas) |
 | Diseñar los protocolos de razonamiento y planificación y los criterios de evaluación | Sección 6 | Documentado; varios umbrales sin fuente (6.3) |
 | Desarrollar el núcleo de ejecución y la lógica de orquestación central | Sección 7 y `backend/grafo/`, `backend/orquestador_raiz/` | Construido para dos dimensiones; planificación dinámica no construida |
 | Implementar el módulo de visualización con indicadores | Sección 9 y `frontend/` | Construido; ICA provisional |
@@ -227,3 +228,77 @@ python -m pytest -q      # pruebas herméticas
 python -m backend.arnes_evaluacion --casos evaluacion/casos --repeticiones 5   # ablación (necesita Gemini)
 python utilidades/validar_publicadas.py ; python utilidades/validar_lequy.py   # validaciones
 ```
+
+---
+
+## 14. Diseño de las dimensiones no implementadas: explicabilidad y gobernanza
+
+**Estado de esta sección: es diseño, no código.** Cumple lo que pide la propuesta en el objetivo 1 y en el resultado esperado 2 («especialización de funciones para las dimensiones…»): las cuatro dimensiones de Hoyos (2025) tienen un rol definido; dos están implementadas (secciones 4 a 9) y dos solo diseñadas aquí. Nada de lo descrito abajo existe en `backend/`.
+
+### 14.1 Correspondencia de nombres
+La propuesta nombra las dimensiones «equidad, transparencia, responsabilidad y privacidad». Hoyos (2025) nombra las suyas «detección y mitigación de sesgos, explicabilidad de la IA (XAI), privacidad diferencial y anonimización, y gobernanza y gestión de riesgos de IA». La correspondencia es **interpretativa mía** (equidad ↔ sesgos, transparencia ↔ explicabilidad, responsabilidad ↔ gobernanza, privacidad ↔ privacidad): entre los criterios de Hoyos para explicabilidad figura «Transparencia», y entre los de gobernanza «Rendición de cuentas». Conviene confirmarla con el director.
+
+### 14.2 Cobertura por criterio (taxonomía de Hoyos, 17 criterios)
+Estados: **Implementado** = hay un verificador que evalúa el criterio con datos; **Parcial** = cubre una parte; **Diseñado** = solo diseño (esta sección); **No cubierto**. **La valoración es mía y está pendiente de revisión del director.**
+
+| Dimensión | Criterio (Hoyos) | Estado | Qué lo cubre hoy, o por qué no |
+|---|---|---|---|
+| Sesgos | Equidad | Implementado | disparidad, condicionada y errores (validados con siete conjuntos) |
+| Sesgos | No discriminación | Parcial | los mismos verificadores, pero dan indicios, no prueba |
+| Sesgos | Reducción de prejuicios | Parcial | identifica fuentes de sesgo; no corrige (mitigación pendiente) |
+| Sesgos | Justicia algorítmica | No cubierto | es un principio de todo el ciclo de vida; un CSV no lo mide |
+| Explicabilidad | Transparencia | Diseñado | 14.3, documentación del dataset |
+| Explicabilidad | Auditabilidad | Parcial | hay traza de la auditoría (hallazgos con umbrales y límites, procedencia, datasheet); falta la huella del dataset y la versión del código (14.3) |
+| Explicabilidad | Confianza para el usuario | Diseñado | necesita un modelo y usuarios (14.3) |
+| Explicabilidad | Explicabilidad (propia) | Diseñado | necesita un modelo entrenado (14.3) |
+| Privacidad | Protección de la privacidad de los datos | Parcial | identificadores directos y k-anonimato; no evalúa inferencia de atributos |
+| Privacidad | Minimización de datos | Implementado | `minimization_agent` |
+| Privacidad | Anonimización | Parcial | mide k-anonimato; no aplica ninguna técnica |
+| Privacidad | No reidentificación | Implementado | `reidentification_agent` (k ≥ 5); sin privacidad diferencial |
+| Gobernanza | Rendición de cuentas | Diseñado | 14.4 |
+| Gobernanza | Cumplimiento normativo | Parcial | la Capa 1 clasifica el uso (Anexo III) y cita normas; no hay lista de verificación |
+| Gobernanza | Gestión de riesgos éticos | Parcial | categoría de riesgo, hallazgos y acciones recomendadas; no hay registro de riesgos |
+| Gobernanza | Gestión de políticas | Parcial | solo `organizational_values` declarados |
+| Gobernanza | Auditoría de IA | Parcial | audita datos técnicamente; no cubre auditoría de procesos ni externa |
+
+**Recuento:** 3 implementados, 9 parciales, 4 diseñados y 1 no cubierto. Si el TCD se define como en la propuesta (criterios evaluados sobre el total de la taxonomía), puede leerse como **3/17 = 18 %** (solo implementados) o **12/17 = 71 %** (implementados y parciales). El código hoy calcula **50 %** por dimensiones. Son tres cifras distintas para la misma idea; hay que **elegir una definición con el director** y calcularla por código en vez de a mano.
+
+### 14.3 Dimensión explicabilidad (XAI): `explainability_agent`
+**Restricción de fondo.** Esta herramienta audita **datos antes de entrenar**. Las herramientas que Hoyos sugiere (LIME, SHAP, InterpretML) explican **modelos ya entrenados**; con solo un CSV no se pueden ejecutar. El diseño separa lo que se puede decir con datos de lo que necesita un modelo, y no finge lo segundo.
+
+| Criterio de Hoyos | Qué evalúa el agente | Entrada | Si falta la entrada |
+|---|---|---|---|
+| Transparencia | Completitud de la documentación del dataset: qué secciones del *datasheet* se pueden llenar con lo declarado y lo perfilado (propósito, composición, recolección, usos, limitaciones). Fuente: Gebru et al. (datasheets, leído); Reglamento de IA, art. 10(2) (prácticas de gobernanza de datos) y art. 11 (documentación técnica), leídos en su apartado inicial | declaraciones y perfil del dataset | `INCONCLUSIVE`: «no se declaró…» |
+| Auditabilidad | Que la auditoría sea trazable: huella del dataset (hash, filas, columnas), versión del código, parámetros y umbrales con su procedencia, identificador de la corrida. Fuente: Hoyos (registrar entradas, salidas, parámetros y versiones); Reglamento de IA, art. 12 (conservación de registros), apartado inicial | el propio estado y el repositorio | no falla: es determinista |
+| Explicabilidad (propia) y confianza del usuario | Con un modelo y sus predicciones: importancia global de variables (SHAP), señal de que una variable sensible o un proxy domina, estabilidad de la explicación. Solo si la persona aporta un modelo | **modelo entrenado (opcional)** | `INCONCLUSIVE`: «no hay modelo; esta dimensión no se puede evaluar antes de entrenar» |
+
+- **Contrato:** mismo `Finding`, con `dimension = "Explicabilidad de la IA (XAI)"` y `bias_type = null`.
+- **Grafo:** rama paralela desde `context_agent`, que confluye en `root_orchestrator`, igual que privacidad.
+- **Límite que debe declarar siempre:** una documentación completa no prueba que el modelo sea interpretable; y sin modelo, dos de los cuatro criterios quedan sin evaluar por construcción.
+- **Pendiente de lectura:** SHAP y LIME (artículos originales), Gebru et al. se leyó en sesiones anteriores, y los artículos 11 a 13 del Reglamento de IA solo en su apartado inicial.
+
+### 14.4 Dimensión gobernanza y gestión de riesgos: `governance_risk_agent`
+Casi todos los criterios de Hoyos aquí son **organizacionales**: ni el CSV ni el código pueden verificarlos. El diseño es una **lista de verificación de declaraciones** (quién responde, qué políticas existen), con la misma regla del resto del sistema: lo que no se declara no se supone. **Comprueba que la declaración existe, no que sea verdad ni que se cumpla.**
+
+| Criterio de Hoyos | Qué evalúa el agente | Origen de la información | Fuente |
+|---|---|---|---|
+| Rendición de cuentas | Que estén declarados los roles (responsable de los datos, responsable de las decisiones del modelo, revisión humana) | nuevas declaraciones de la persona | Hoyos; Reglamento de IA, art. 14 (supervisión humana), por leer |
+| Cumplimiento normativo | Reutiliza la clasificación del uso de la Capa 1 y añade la lista de las prácticas del art. 10(2) y de las **condiciones a) a f) del art. 10(5)** declaradas | Capa 1 + declaraciones | Reglamento de IA, art. 10 (apartados 2 y 5 leídos) |
+| Gestión de riesgos éticos | Consolida los hallazgos de la Capa 2 y la categoría de riesgo en un **registro de riesgos** (hallazgo → riesgo → acción recomendada) | `findings` y `context_analysis` | Hoyos; Reglamento de IA, art. 9 (apartado inicial) |
+| Gestión de políticas | Que estén declaradas las políticas de uso, de supervisión humana y de respuesta a incidentes (hoy solo `organizational_values`) | nuevas declaraciones | Hoyos |
+| Auditoría de IA | Registra que esta es una auditoría **técnica de datos**, si es interna o externa y su alcance | declaración + el propio sistema | Hoyos |
+
+**Conexión con lo ya construido.** El orquestador raíz hoy *lista* las condiciones a–f del art. 10(5) como obligaciones de quien audita. Este agente las convertiría en una lista de verificación declarada, de modo que si el orquestador decide «conservar» el atributo protegido y las condiciones no están declaradas, el informe lo marca. Es la única regla de coordinación nueva con fuente.
+
+**Límites:** no verifica cumplimiento legal ni que los roles existan; depende de que la persona declare; el registro de riesgos es una consolidación, no una evaluación de impacto ético.
+
+### 14.5 Qué cambiaría en el sistema si se implementaran
+1. `esquemas/contexto.py`: ampliar `HoyosDimension` y vaciar `NOT_COVERED_DIMENSIONS`; la Capa 1 y su *prompt* deberían poder marcar estas dimensiones como afectadas.
+2. `esquemas/declaraciones.py` (hoy solo marcador): campos nuevos de declaración (roles, políticas, condiciones del art. 10(5), modelo opcional) con la misma validación del chat.
+3. Dos nodos nuevos en `grafo/construir_grafo.py` como ramas paralelas que confluyen en `root_orchestrator`.
+4. `capa3_dictamen`: calcular el TCD según la definición que se elija (14.2) y, si se quiere, que el dictamen use los hallazgos de las cuatro dimensiones (hoy no consume `findings`).
+5. Interfaz: tarjetas para los hallazgos nuevos y formulario de declaraciones.
+6. Pruebas por capa y su validación contra fuentes, como en las dimensiones ya implementadas.
+
+### 14.6 Por qué quedan solo diseñadas
+Explicabilidad necesita un modelo entrenado que esta herramienta, por su propósito, no tiene; gobernanza es en su mayoría declarativa y su valor depende de quién la use. Implementarlas con peso real excede el alcance y el tiempo, y hacerlo con datos de relleno sería aparentar cobertura. Queda como trabajo futuro con este diseño como punto de partida.
