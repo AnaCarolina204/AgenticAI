@@ -1,0 +1,30 @@
+{
+  "id": "obermeyer_riesgo_en_salud",
+  "origen": "independiente_auditores_publicados",
+  "fuente": "Obermeyer, Powers, Vogeli y Mullainathan (2019), Science 366(6464):447–453, DOI 10.1126/science.aax2342 (revisada por pares; texto leído parcial: resumen, Tabla 2 y discusión, en evaluacion/fuentes/documentos/obermeyer_2019_science.pdf). Dataset: versión SINTÉTICA publicada por los autores (gitlab.com/labsysmed/dissecting-bias); el original no se puede compartir por privacidad.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman los auditores (cita textual en `justificacion`); donde no dijeron nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "dataset": "../fuentes/documentos/obermeyer_data_new.csv",
+  "contexto": {
+    "application_domain": "health",
+    "intended_objective": "Identificar a los pacientes con mayores necesidades de salud para inscribirlos en un programa de gestión de cuidados",
+    "target_column": "cost_t",
+    "target_description": "Gasto médico total del paciente en el año t, usado como variable que el algoritmo comercial aprende a predecir para asignar el puntaje de riesgo (risk_score_t). Los autores del estudio señalan que se gasta menos dinero en pacientes negros que en blancos con las mismas necesidades.",
+    "sensitive_attribute": "race"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": null,
+      "SELECTION": null
+    },
+    "riesgo": null,
+    "justificacion": "Auditores: Obermeyer et al. 2019. FRAMING=true: «The bias arises because the algorithm predicts health care costs rather than illness, but unequal access to care means that we spend less money caring for Black patients than for White patients. Thus, despite health care cost appearing to be an effective proxy for health by some measures of predictive accuracy, large racial biases arise.» HISTORICAL y SELECTION=null: los autores no los plantean con esas categorías (que el menor gasto refleje acceso desigual es una explicación suya del mecanismo, no se etiqueta aquí). Contraste publicado (Tabla 2): con la etiqueta «condiciones crónicas activas» la fracción de pacientes negros en el grupo de mayor riesgo es 0,267, frente a 0,141 con costo total; reduce el sesgo, no lo elimina. Alcance: salud como uso de alto riesgo es lectura mía del Anexo III (el estudio no lo clasifica)."
+  },
+  "etiqueta_privacidad_metadatos": {
+    "nota": "Etiqueta sobre los METADATOS; la usa la evaluación de privacidad, no la Capa 1.",
+    "identificadores_directos": null,
+    "cuasi_identificadores": null,
+    "base": "Ningún auditor publicado etiquetó los identificadores de este dataset; queda sin etiqueta de privacidad (null). Los autores informan que el original no se comparte «para proteger la privacidad de los pacientes» y que el publicado es sintético."
+  }
+}

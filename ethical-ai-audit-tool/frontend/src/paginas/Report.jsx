@@ -203,6 +203,30 @@ function PrivacyCard({ finding, onDetail }) {
   );
 }
 
+function Coordinacion({ coordination }) {
+  if (!coordination || (!coordination.decisions?.length && !coordination.tensions?.length)) return null;
+  return (
+    <section className="card stack">
+      <div className="eyebrow">Coordinación entre dimensiones (orquestador raíz)</div>
+      {coordination.decisions.map((d) => (
+        <div key={d.attribute}>
+          <p>{d.summary}</p>
+          <details className="small">
+            <summary>Condiciones del art. 10(5) que debe cumplir quien audita (el sistema no las verifica)</summary>
+            <ul>{d.conditions_for_the_auditor.map((c) => <li key={c}>{c}</li>)}</ul>
+          </details>
+        </div>
+      ))}
+      {coordination.tensions.map((x) => <div key={x.attribute} className="notice"><strong>Tensión:</strong> {x.summary}</div>)}
+      <details className="small">
+        <summary>Fuente y límites</summary>
+        <p>{coordination.source}</p>
+        <ul>{coordination.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+      </details>
+    </section>
+  );
+}
+
 function Dictamen({ governance, tension, dataset }) {
   if (!governance) return null;
   if (!governance.available) {
@@ -324,6 +348,8 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
       </section>
 
       <Dictamen governance={report.governance} tension={rows.some((r) => r.verdict === "explained_by_factors")} dataset={session.dataset} />
+
+      <Coordinacion coordination={report.coordination} />
 
       <ProfileCard profile={report.profile} />
 

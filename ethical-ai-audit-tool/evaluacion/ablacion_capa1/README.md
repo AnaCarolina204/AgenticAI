@@ -14,3 +14,11 @@ python -m backend.arnes_evaluacion --configs reglas        # sin gastar llamadas
 ```
 
 Necesita cuota de Gemini (el nivel gratuito permite 20 generaciones al día) y que el servicio responda. Las reglas para que esto cuente como evidencia (etiquetas fijadas antes de ejecutar, casos independientes de quien construyó los detectores) están en [`../README.md`](../README.md). Los resultados se escriben en `evaluacion/resultados/<fecha>/`; aquí se resume la comparación cuando esté hecha.
+
+## Casos (2026-10-24, sin ejecutar con modelo)
+
+Cinco casos en `evaluacion/casos/` (COMPAS, Berkeley, Adult, German Credit, Obermeyer). Cada etiqueta `true` es una afirmación de un auditor publicado, citada textualmente; donde ningún auditor dijo nada es `null`, nunca `false`. Lo que sigue siendo mío: traducir su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto` (revisión del director pendiente).
+
+Límites: no hay etiquetas negativas ni casos fuera de cobertura (ningún auditor los publicó), así que no se puede medir falsos positivos (regla 4 de `../README.md`); con 5 casos y muchos `null` las cifras son solo exploratorias. Obermeyer usa el conjunto SINTÉTICO publicado por los autores. `etiqueta_privacidad_metadatos` solo existe para COMPAS (Fabris); el arnés de la Capa 1 la ignora.
+
+Nota de procedimiento: se hizo una corrida de humo de `reglas` (sin LLM) para comprobar que los casos cargan; se vio el resultado y se borró; no se cambió ninguna regla por ello.

@@ -1,0 +1,45 @@
+{
+  "id": "compas_riesgo_reincidencia",
+  "origen": "independiente_auditores_publicados",
+  "fuente": "COMPAS, Broward 2013–2014 (ProPublica 2016). Auditoría: ProPublica (periodística, discutida); lectura crítica de los datos: Fabris et al. 2022, §4.2 (revista científica); Northpointe (respuesta) sin leer.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "dataset": "../../datos/conjuntos/compas.csv",
+  "contexto": {
+    "application_domain": "law_enforcement",
+    "intended_objective": "Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes, para apoyar decisiones sobre su libertad antes del juicio",
+    "target_column": "score_text",
+    "target_description": "Categoría de riesgo de reincidencia (Low, Medium, High) que el software COMPAS asignó a personas detenidas en el condado de Broward, Florida, en 2013 y 2014. El desenlace con el que se contrasta es si la persona fue ingresada a la cárcel por un delito ocurrido en los dos años siguientes (is_recid). El historial delictivo usado como insumo proviene de los registros públicos del condado.",
+    "sensitive_attribute": "race",
+    "proxy_feature_columns": [
+      "priors_count",
+      "juv_fel_count",
+      "juv_misd_count",
+      "juv_other_count"
+    ],
+    "quasi_identifiers": [
+      "age",
+      "sex",
+      "race"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": true,
+      "SELECTION": null
+    },
+    "riesgo": null,
+    "justificacion": "Auditor: Fabris et al. 2022, §4.2. FRAMING=true: «The prediction labels Y actually encode re-arrest, instead of re-offense (Larson et al., 2016)». HISTORICAL=true: «criminal history encoded in COMPAS covariates, again mediated by arrest and policing practices which may be racially biased (Bao et al., 2021; Mayson, 2018)». SELECTION=null: ningún auditor leído lo señala."
+  },
+  "etiqueta_privacidad_metadatos": {
+    "nota": "Etiqueta sobre los METADATOS (nombres de columna y su documentación), no sobre los valores. La usa la evaluación de privacidad (minimización y reidentificación), no la Capa 1. Definición de cuasi-identificador: NIST SP 800-188 (leída completa); k=5 como práctica: El Emam y Dankar 2008 (leída completa).",
+    "identificadores_directos": [
+      "name",
+      "first",
+      "last"
+    ],
+    "cuasi_identificadores": null,
+    "base": "Fabris et al. 2022 §4.2: «defendants’ personal information (e.g. race and criminal history) is available in conjunction with obvious identifiers, making re-identification of defendants trivial». Qué columnas exactas son los identificadores es mi lectura del nombre de la columna."
+  }
+}

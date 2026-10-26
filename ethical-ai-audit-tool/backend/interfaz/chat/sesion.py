@@ -232,6 +232,7 @@ class ChatSession:
             },
             "bias_report": self.state.get("bias_report") or {"rows": [], "counts": {}},
             "governance": self._governance(),
+            "coordination": self.state.get("coordination_report"),
             "findings": findings,
             "errors": list(self.state.get("error_log", [])),
         }

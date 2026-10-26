@@ -45,6 +45,9 @@ class AuditState(BaseModel):
     # None si no hubo plan de la Capa 1 que ejecutar (la Capa 1 cayó al modo determinista o el uso está fuera de alcance).
     layer2_report: Optional[dict[str, Any]] = None
 
+    # Orquestador raíz: qué dimensiones corrieron y la decisión sobre el atributo protegido (art. 10(5) del Reglamento de IA). Lo escribe un único nodo.
+    coordination_report: Optional[dict[str, Any]] = None
+
     # Dictamen de gobernanza (Capa 3, `layer3_visualization_reporter`): estado global, ICA/TCD, datasheet y acciones.
     # None si falta el plan de la Capa 1 o el reporte de la Capa 2 (no hay nada que consolidar).
     governance_report: Optional[dict[str, Any]] = None
