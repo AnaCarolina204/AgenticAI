@@ -196,3 +196,12 @@ def test_column_values_never_returns_values_of_columns_that_identify_people(tmp_
         info = s.column_values(column)
         assert info["restricted"] is True and "top_values" not in info and "summary" not in info
     assert "p1@x.com" not in str(s.column_values("email")) and s.column_values("grupo")["top_values"]
+
+
+def test_the_k_threshold_is_declared_as_an_integer_and_an_invalid_one_is_refused(tmp_path):
+    s = _session(tmp_path)
+    ok = s.declare_direct("k_threshold", "8")
+    bad = s.declare_direct("k_threshold", "1")
+
+    assert ok["ok"] is True and s.declarations["k_threshold"] == 8
+    assert bad["ok"] is False and "entero ≥ 2" in bad["reason"] and s.declarations["k_threshold"] == 8

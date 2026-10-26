@@ -56,7 +56,7 @@ def code_version() -> Optional[str]:
         return None
 
 
-def thresholds_snapshot() -> dict[str, Any]:
+def thresholds_snapshot(metadata: dict[str, Any] | None = None) -> dict[str, Any]:
     """Los umbrales de los verificadores tal como estaban al correr, con cuántos elementos de cada estado de respaldo declara el registro de procedencia."""
     from ..privacidad.reidentificacion import verificador as reid
     from ..sesgos.condicionada import verificador as cond
@@ -64,13 +64,17 @@ def thresholds_snapshot() -> dict[str, Any]:
     from ..sesgos.disparidad_tasas import verificador as tasas
     from ..sesgos.faltantes import verificador as falt
 
+    try:
+        k_used: Any = reid.valid_k_threshold((metadata or {}).get("k_threshold"))
+    except ValueError:
+        k_used = f"inválido: {(metadata or {}).get('k_threshold')!r}"
     counts: dict[str, int] = {}
     for items in PROVENANCE.values():
         for item in items:
             counts[item["status"]] = counts.get(item["status"], 0) + 1
     return {
         "values": {
-            "razon_de_tasas": tasas.RATIO_THRESHOLD, "alfa": tasas.ALPHA, "minimo_por_grupo": tasas.MIN_GROUP_SIZE, "k_anonimato": reid.K_THRESHOLD,
+            "razon_de_tasas": tasas.RATIO_THRESHOLD, "alfa": tasas.ALPHA, "minimo_por_grupo": tasas.MIN_GROUP_SIZE, "k_anonimato": k_used,
             "filas_por_parametro": cond.MIN_ROWS_PER_PARAMETER, "faltantes_razon": falt.RATE_RATIO, "faltantes_auc": falt.AUC_THRESHOLD,
             "aviso_prevalencias": err.PREVALENCE_GAP_NOTE, "aviso_etiquetas_selectivas": err.MISSING_GAP_SELECTIVE,
         },
@@ -78,7 +82,7 @@ def thresholds_snapshot() -> dict[str, Any]:
     }
 
 
-def audit_record(df: pd.DataFrame, dataset_path: str) -> dict[str, Any]:
+def audit_record(df: pd.DataFrame, dataset_path: str, metadata: dict[str, Any] | None = None) -> dict[str, Any]:
     path = Path(dataset_path)
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -86,7 +90,7 @@ def audit_record(df: pd.DataFrame, dataset_path: str) -> dict[str, Any]:
             digest.update(block)
     return {
         "dataset": path.name, "sha256": digest.hexdigest(), "bytes": path.stat().st_size, "rows": int(len(df)), "columns": int(df.shape[1]),
-        "code_version": code_version() or "no disponible (no hay git)", "thresholds": thresholds_snapshot(),
+        "code_version": code_version() or "no disponible (no hay git)", "thresholds": thresholds_snapshot(metadata),
     }
 
 
@@ -106,7 +110,7 @@ def check_explainability(df: pd.DataFrame, metadata: dict[str, Any], dataset_pat
     missing = [s["section"] for s in sections if not s["filled"]]
     filled = len(sections) - len(missing)
     try:
-        record = audit_record(df, dataset_path)
+        record = audit_record(df, dataset_path, metadata)
     except OSError as exc:
         return inconclusive(f"no se pudo leer '{dataset_path}' para calcular su huella ({type(exc).__name__}).")
 

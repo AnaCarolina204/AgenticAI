@@ -15,6 +15,7 @@ from typing import Any, Callable, Optional
 import pandas as pd
 
 from ...capa2_verificadores.sesgos.disparidad_tasas.verificador import _favorable_mask
+from ...capa2_verificadores.privacidad.reidentificacion.verificador import valid_k_threshold
 from ...nucleo.modulos import MODULES, normalize as normalize_modules
 from ..perfilado import propose_context, quick_profile
 
@@ -28,7 +29,9 @@ MODULE_TEXT = ("data_origin", "known_limitations", "accountable_party", "human_o
 MODULE_LIST = ("policies", "art10_5_conditions")
 MODULE_ENUM = ("audit_scope",)
 MODULE_FIELDS = MODULE_TEXT + MODULE_LIST + MODULE_ENUM
-FIELDS = FREE_TEXT + COLUMN_FIELDS + COLUMN_LIST_FIELDS + OTHER_FIELDS + MODULE_FIELDS
+# Umbral que fija quien custodia los datos (NIST SP 800-188); si no se declara, rige k = 5.
+NUMERIC_FIELDS = ("k_threshold",)
+FIELDS = FREE_TEXT + COLUMN_FIELDS + COLUMN_LIST_FIELDS + OTHER_FIELDS + MODULE_FIELDS + NUMERIC_FIELDS
 LAYER1_REQUIRED = ("application_domain", "intended_objective", "target_column", "target_description")
 MIN_QUOTE_CHARS = 6
 
@@ -150,7 +153,7 @@ class ChatSession:
 
     def _validate(self, field: str, value: Any, user_quote: str, quoted: bool = True) -> tuple[Any, Optional[str]]:
         columns = set(self.df.columns)
-        if field in FREE_TEXT or field == "organizational_values" or field in MODULE_FIELDS:
+        if field in FREE_TEXT or field == "organizational_values" or field in MODULE_FIELDS or field in NUMERIC_FIELDS:
             as_list = field in ("organizational_values",) + MODULE_LIST
             if not quoted:
                 text = ", ".join(_as_list(value)) if isinstance(value, (list, tuple)) else str(value).strip()
@@ -195,6 +198,11 @@ class ChatSession:
     @staticmethod
     def _normalize_text_field(field: str, value: Any) -> tuple[Any, Optional[str]]:
         """Validaciones propias de las declaraciones de los módulos opcionales (el resto de campos de texto no tiene más reglas)."""
+        if field == "k_threshold":
+            try:
+                return valid_k_threshold(value), None
+            except ValueError as exc:
+                return value, str(exc) + "."
         if field == "audit_scope":
             scope = str(value).strip().lower()
             return (scope, None) if scope in ("interna", "externa") else (value, "`audit_scope` debe ser «interna» o «externa».")

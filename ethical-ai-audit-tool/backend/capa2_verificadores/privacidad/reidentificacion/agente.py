@@ -9,7 +9,7 @@ import pandas as pd
 
 from ....nucleo.enumeraciones import AgentRole
 from ....grafo.estado import AuditState
-from .verificador import check_reidentification, inconclusive
+from .verificador import check_reidentification, inconclusive, valid_k_threshold
 from ....nucleo.guarda_nodos import audit_node_guard
 
 logger = logging.getLogger(__name__)
@@ -31,6 +31,11 @@ def reidentification_agent_node(state: AuditState) -> dict:
         finding = inconclusive(f"no se pudo leer el dataset '{path.name}' como CSV ({type(exc).__name__}).")
     else:
         sensitive = "" if metadata.get("sensitive_attribute") is None else str(metadata.get("sensitive_attribute")).strip()
-        finding = check_reidentification(df, _columns(metadata.get("quasi_identifiers")), sensitive)
+        try:
+            k_threshold = valid_k_threshold(metadata.get("k_threshold"))
+        except ValueError as exc:
+            finding = inconclusive(str(exc) + ". No se evaluó con un umbral distinto al declarado.")
+        else:
+            finding = check_reidentification(df, _columns(metadata.get("quasi_identifiers")), sensitive, k_threshold)
     logger.info("REIDENTIFICATION_AGENT: estado=%s", finding.status.value)
     return {"findings": [finding.model_dump(mode="json")]}

@@ -5,7 +5,7 @@ import { ART10_5, FIELD_LABELS } from "../etiquetas.js";
 // Orden de guardado: Y primero, porque el valor favorable y el atributo protegido se validan contra ella.
 const ORDER = [
   "target_column", "application_domain", "intended_objective", "target_description",
-  "sensitive_attribute", "reference_group", "favorable_outcome", "ground_truth_column", "ground_truth_positive", "legitimate_factors", "quasi_identifiers", "necessary_columns",
+  "sensitive_attribute", "reference_group", "favorable_outcome", "ground_truth_column", "ground_truth_positive", "legitimate_factors", "quasi_identifiers", "k_threshold", "necessary_columns",
   "data_origin", "known_limitations", "accountable_party", "human_oversight", "policies", "audit_scope", "art10_5_conditions",
 ];
 
@@ -21,6 +21,7 @@ const initial = (declarations) => ({
   ground_truth_positive: declarations.ground_truth_positive || "",
   legitimate_factors: declarations.legitimate_factors || [],
   quasi_identifiers: declarations.quasi_identifiers || [],
+  k_threshold: declarations.k_threshold == null ? "" : String(declarations.k_threshold),
   necessary_columns: declarations.necessary_columns || [],
   data_origin: declarations.data_origin || "",
   known_limitations: declarations.known_limitations || "",
@@ -156,6 +157,12 @@ export default function DeclarationForm({ session, overview, onSaved }) {
       </div>
       {columnChecks("legitimate_factors")}
       {columnChecks("quasi_identifiers")}
+      <div className="field">
+        <label htmlFor="f-k_threshold">{FIELD_LABELS.k_threshold}</label>
+        <input id="f-k_threshold" className="input" inputMode="numeric" placeholder="vacío = 5" value={form.k_threshold} onChange={(e) => set("k_threshold", e.target.value)} />
+        <span className="muted small">Lo fija quien custodia los datos (NIST SP 800-188). Si lo dejas vacío se usa k = 5, una convención.</span>
+        {errors.k_threshold && <span className="small" style={{ color: "#6a2a1c" }}>{errors.k_threshold}</span>}
+      </div>
       <p className="muted small">Minimización de datos: marca las columnas que el modelo necesita para su objetivo. Las demás se señalan como datos sin necesidad declarada; el sistema no decide por ti.</p>
       {columnChecks("necessary_columns")}
       <h3 style={{ fontSize: 15, marginTop: 8 }}>Documentación y gobernanza (opcional)</h3>

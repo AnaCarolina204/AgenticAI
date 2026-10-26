@@ -114,3 +114,35 @@ def test_the_privacy_section_is_rendered_only_from_privacy_findings(tmp_path):
 
     assert "PRIVACIDAD" in text and "k = 1" in text and "DISPARITY" not in text and "Límite" in text
     assert render_privacy_text({"findings": [other]}) == ""
+
+
+# --- umbral k declarable (lo fija quien custodia los datos, NIST SP 800-188) ---
+
+def test_a_declared_k_threshold_changes_the_verdict_and_is_recorded():
+    data = kanon_dataset([5, 8, 20, 40])  # k = 5
+    assert check_reidentification(data, QIS).status == FindingStatus.NOT_SUPPORTED
+    strict = check_reidentification(data, QIS, k_threshold=10)
+
+    assert strict.status == FindingStatus.SUPPORTED
+    assert strict.thresholds["k_min"] == 10 and "declarado" in strict.thresholds["nota"]
+    assert "umbral declarado por quien audita" in strict.summary and "k ≥ 10" in " ".join(strict.limits)
+
+
+def test_the_default_threshold_is_unchanged_and_still_called_a_convention():
+    finding = check_reidentification(kanon_dataset([5, 8, 20, 40]), QIS)
+    assert finding.thresholds == {"k_min": 5, "nota": "convención"} and "(convención)" in finding.summary
+
+
+@pytest.mark.parametrize("raw", [1, 0, -3, "abc", 2.5])
+def test_an_invalid_k_threshold_is_an_explicit_error_never_ignored(raw):
+    from backend.capa2_verificadores.privacidad.reidentificacion.verificador import valid_k_threshold
+    with pytest.raises(ValueError):
+        valid_k_threshold(raw)
+
+
+def test_the_agent_turns_an_invalid_k_threshold_into_an_inconclusive_finding(tmp_path):
+    path = tmp_path / "d.csv"
+    kanon_dataset([5, 8, 20, 40]).to_csv(path, index=False)
+    state = AuditState(dataset_reference=str(path), dataset_metadata={"quasi_identifiers": QIS, "k_threshold": "1"})
+    finding = reidentification_agent_node(state)["findings"][0]
+    assert finding["status"] == "INCONCLUSIVE" and "k_threshold" in finding["summary"]

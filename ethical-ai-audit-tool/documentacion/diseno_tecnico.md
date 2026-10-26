@@ -1,6 +1,6 @@
 # Documento de diseño técnico — Herramienta de software con Agentic AI para la evaluación ética de datos
 
-**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (516 pruebas automáticas en verde)
+**Autora:** Ana Carolina Henao Villota · **Director propuesto:** Jheimer Julián Sepúlveda López · **Versión:** borrador del 2026-10-25 · **Estado del código:** commit `e8f30aa` más los módulos opcionales de explicabilidad y gobernanza (525 pruebas automáticas en verde)
 
 Este documento corresponde al resultado esperado 2 de la propuesta («Documento de diseño técnico que detalle la arquitectura del sistema, definiendo la ontología de comunicación interna y la especialización de funciones»). Describe lo que **existe en el código hoy**, no lo planeado. Donde algo está pendiente, incompleto o sin fuente, se dice. Los puntos que dependen de una decisión del director están en la sección 12.
 
@@ -139,7 +139,7 @@ Cada criterio tiene su registro de procedencia (`nucleo/procedencia.py`). Resume
 | Condicionada | Disparidad tras controlar por los factores legítimos que declara la persona (modelo logístico, estandarización) | Paridad estadística condicional: Mehrabi Def. 10 y Corbett-Davies et al. (leídas). Paradoja de Simpson: caso Berkeley. Corrección de Firth y Krinsky–Robb: **fuentes sin leer** |
 | Faltantes | Si la ausencia de Y depende del grupo o de lo observado | Suresh y Guttag §3.2 y Lakkaraju et al. (leídas). Tipos MCAR/MAR/MNAR (Rubin): **sin leer**. Umbrales (AUC 0,60, razón 1,25): **sin fuente** |
 | Disparidad de errores | TPR/FPR por grupo frente a un resultado real declarado; aviso de incompatibilidad con la paridad predictiva | Igualdad de oportunidades y *equalized odds*: Mehrabi Def. 1 y 2 (leídas). Chouldechova (2016) (leída). Umbral 0,8 sobre tasas de error: **criterio del autor** |
-| Reidentificación | k-anonimato sobre cuasi-identificadores; k ≥ 5 | NIST SP 800-188 y El Emam y Dankar (2008) (leídas). Sweeney (2002): **sin leer** |
+| Reidentificación | k-anonimato sobre cuasi-identificadores; k ≥ 5 por defecto, **declarable** por quien audita (entero ≥ 2; campo `k_threshold`) | NIST SP 800-188 y El Emam y Dankar (2008) (leídas). Sweeney (2002): **sin leer** |
 | Minimización | Columnas sin necesidad declarada; indicios de dato personal | Hoyos (2025) y Reglamento de IA, considerando 69 (leídos). Lista de nombres de identificadores: **criterio del autor** |
 
 ### 6.4 Coordinación entre dimensiones (orquestador raíz)
@@ -257,7 +257,7 @@ Estados: **Implementado** = hay un verificador que evalúa el criterio con datos
 | Privacidad | Protección de la privacidad de los datos | Parcial | identificadores directos y k-anonimato; no evalúa inferencia de atributos |
 | Privacidad | Minimización de datos | Implementado | `minimization_agent` |
 | Privacidad | Anonimización | Parcial | mide k-anonimato; no aplica ninguna técnica |
-| Privacidad | No reidentificación | Implementado | `reidentification_agent` (k ≥ 5); sin privacidad diferencial |
+| Privacidad | No reidentificación | Implementado | `reidentification_agent` (k ≥ 5 o el declarado); sin privacidad diferencial |
 | Gobernanza | Rendición de cuentas | Parcial | módulo de gobernanza: comprueba que el responsable esté declarado |
 | Gobernanza | Cumplimiento normativo | Parcial | la Capa 1 clasifica el uso (Anexo III); el módulo comprueba que se hayan declarado las condiciones del art. 10(5) |
 | Gobernanza | Gestión de riesgos éticos | Parcial | el módulo arma un registro de riesgos con los hallazgos con brecha; no es una evaluación de impacto ético |

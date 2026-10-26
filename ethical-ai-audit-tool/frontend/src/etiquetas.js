@@ -19,6 +19,7 @@ export const FIELD_LABELS = {
   human_oversight: "Supervisión humana prevista",
   policies: "Políticas internas aplicables (separadas por comas)",
   audit_scope: "Esta auditoría es",
+  k_threshold: "Umbral de k-anonimato (opcional)",
   art10_5_conditions: "Condiciones del art. 10(5) del Reglamento de IA que declaras cumplidas",
 };
 

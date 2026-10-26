@@ -10,7 +10,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 
 | Línea de evaluación | Estado | Resultado |
 |---|---|---|
-| Pruebas automáticas | Hecha | 516 de 516 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
+| Pruebas automáticas | Hecha | 525 de 525 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas con el código actual (2026-10-25) | Las tres terminan sin errores; una sola repetición por caso |
@@ -30,7 +30,7 @@ Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si 
 ## 3. Resultados
 
 ### 3.1 Pruebas automáticas
-516 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+525 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
 
 ### 3.2 Validación con auditorías publicadas
 Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
@@ -95,6 +95,8 @@ Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publ
 
 **Cómo leerlo.** Las 6 etiquetas son todas positivas (ningún auditor publicó «aquí no hay sesgo»), así que **no hay negativos**: la precisión de 1,00 es vacía (no hubo ocasión de dar un falso positivo) y no debe citarse. Lo que sí dice la tabla: solo con reglas, el sistema recupera 1 de 6 sesgos documentados (el encuadre de Obermeyer). Con 6 etiquetas las cifras son exploratorias. Nota de procedimiento: antes de esta corrida oficial se hizo una corrida de humo de las reglas para comprobar que los casos cargaban; se vio su resultado, se borró y no se cambió ninguna regla.
 
+**Intento del 26-oct (`evaluacion/resultados/20261026-101852/`): INVÁLIDO, no usar sus cifras.** Se ejecutó con 2 repeticiones, pero la cuota de Gemini se agotó a mitad de la corrida: 7 de 10 ejecuciones de «LLM sin normas» y 6 de 10 de «LLM con normas» fallaron (429 y 503) y cayeron a las reglas, de modo que las filas «resultado final» mezclan modelo y reglas. Las filas «solo el LLM» se calculan con muy pocas respuestas reales. Hay que repetir solo lo que falló cuando haya cuota.
+
 **Las configuraciones «LLM sin normas» y «LLM con normas» no se ejecutaron.** Sin ellas no se puede afirmar qué aportan el modelo de lenguaje ni la recuperación de normas, que era el objetivo de la ablación. Necesitan cuota de Gemini: con 5 casos, 2 configuraciones y 5 repeticiones son unas 50 generaciones, y el nivel gratuito permite unas 20 al día (se podría hacer con 2 repeticiones en un día, o repartir en varios).
 
 ### 3.6 Métricas de la propuesta
@@ -125,7 +127,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 4. Varios umbrales son convención o criterio del autor (su sensibilidad está en 3.4) y varias fuentes originales están sin leer (`evaluacion/REFERENCIAS.md`).
 5. El dictamen se calcula con el plan de la Capa 1 y el reporte del evaluador cuantitativo, no con los hallazgos de los verificadores: pueden discrepar.
 6. Dependencia de Gemini (cuota diaria y errores 503).
-7. **Inconsistencia sin conciliar:** el resumen del arnés cuenta 844 pasajes por norma (485, 69, 174, 45 y 71), mientras el índice vectorial tiene 2 225 fragmentos (Reglamento de IA 1 626, NIST 244, Hoyos 240, IEEE 7000 61 e ISO 24027 54). Hay que averiguar a qué cuenta cada cifra antes de citar una.
+7. **Dos conteos de pasajes, conciliados en parte (2026-10-26):** son dos corpus distintos, no un error de cuenta. El arnés cuenta 844 pasajes (485, 69, 174, 45 y 71) con `conocimiento.recuperador.corpus()`, que trocea los textos de `datos/normas/` (identificadores legibles, p. ej. `AIACT-ART-60-p1`). El índice vectorial `datos/indice_vectorial/` (colección `capa1_gemini_embedding_001`, definida en `agente_capa1.py`) tiene 2 225 fragmentos con identificadores tipo hash y **ninguno coincide con los 844**, es decir, otro troceo. **No verifiqué todavía cuál de los dos respalda las citas validadas de extremo a extremo;** hasta saberlo, no citar una sola cifra de «pasajes» como la base de conocimiento del agente.
 
 ## 6. Qué falta para cerrar la evaluación (en este orden)
 1. **Revisión del director** de las etiquetas de los 5 casos, y un segundo etiquetador si es posible.
@@ -135,7 +137,7 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 
 ## 7. Cómo reproducir
 ```
-python -m pytest -q                                        # 516 pruebas
+python -m pytest -q                                        # 525 pruebas
 python utilidades/validar_publicadas.py                    # COMPAS y Berkeley
 python utilidades/validar_lequy.py                         # cinco datasets de Le Quy (datos en evaluacion/fuentes/lequy/)
 python -m backend.arnes_evaluacion --configs reglas --casos evaluacion/casos          # línea base sin modelo
