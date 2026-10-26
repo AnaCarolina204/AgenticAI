@@ -121,7 +121,7 @@ Dimensiones (dos valores), tipos de sesgo (tres), estados de hallazgo (tres), ro
 
 ### 6.1 Capa 1 — contexto con RAG
 1. **Jerarquía de conocimiento** (se respeta al recuperar y en el *system prompt*): (1) ley obligatoria, el Reglamento (UE) 2024/1689; (2) estándares técnicos: NIST AI RMF, ISO/IEC TR 24027, IEEE 7000-2021; (3) soporte académico: Hoyos (2025), que **nunca se cita como norma o ley**.
-2. **Recuperación:** índice vectorial (Chroma, `gemini-embedding-001`, 2.225 fragmentos de las normas en `datos/normas/`) con metadatos. Código en `capa1_contexto/conocimiento/`.
+2. **Recuperación:** el agente con modelo recupera de un índice vectorial (Chroma, `gemini-embedding-001`, 2.225 fragmentos de 600 caracteres; código en `agente_capa1.py`), y la parte determinista (reglas, piso de riesgo, línea base) de otro índice sobre las mismas fuentes con otro troceo (844 pasajes; código en `capa1_contexto/conocimiento/`). Son dos bases distintas: verificado el 2026-10-26; unificarlas queda como trabajo futuro.
 3. **Razonamiento:** el modelo produce el análisis estructurado con un resumen de su cadena de razonamiento (`chain_of_thought_summary`) y las tres hipótesis.
 4. **Validación por código, no por el modelo:** las citas deben corresponder a pasajes realmente recuperados (un `chunk_id` inexistente rechaza la decisión), la coherencia de las hipótesis se revisa, y `suspected_biases` se recalcula siempre desde las hipótesis, así que no puede contradecirlas.
 5. **Respaldo sin modelo:** si el LLM no responde, `analizador.py` y `fundamentacion.py` aplican reglas deterministas y el resultado queda marcado como tal.
