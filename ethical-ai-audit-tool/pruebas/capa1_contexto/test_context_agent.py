@@ -502,6 +502,7 @@ def test_coverage_declares_the_two_hoyos_dimensions_it_covers_and_the_two_it_doe
         assert h["especializacion"] == ["Detección y mitigación de sesgos", "Privacidad diferencial y anonimización"]
         assert h["no_cubiertas"] == ["Explicabilidad de la IA (XAI)", "Gobernanza y gestión de riesgos de IA"]
         assert "no cubre «Explicabilidad de la IA (XAI)» ni «Gobernanza y gestión de riesgos de IA»" in analysis["plain_language"]["coverage_note"]
+        assert "solo tienen módulos opcionales en la Capa 2" in analysis["plain_language"]["coverage_note"] and h["modulos_opcionales"]
     assert out_of_scope["affected_dimensions"] == []
 
 

@@ -301,7 +301,7 @@ Casi todos los criterios de Hoyos aquí son **organizacionales**: ni el CSV ni e
 | Dos nodos nuevos como ramas del grafo que confluyen en el orquestador raíz | **Hecho** (14.7); la gobernanza corre después de las demás ramas para armar el registro de riesgos |
 | Campos de declaración nuevos (roles, políticas, condiciones del art. 10(5)) con validación | **Hecho** en `interfaz/chat/sesion.py` (`esquemas/declaraciones.py` sigue siendo solo un marcador) |
 | Tarjetas en la interfaz y formulario de declaraciones | **Hecho**, más un panel para conectar y desconectar los módulos |
-| Ampliar `HoyosDimension` y vaciar `NOT_COVERED_DIMENSIONS` en la Capa 1 | **No hecho**: la Capa 1 es de otra autoría; se añadieron constantes aparte (`DIM_XAI`, `DIM_GOV`) |
+| Ampliar `HoyosDimension` y vaciar `NOT_COVERED_DIMENSIONS` en la Capa 1 | **No hecho a propósito**: ampliarlo cambiaría el esquema de salida del modelo; se añadieron constantes aparte (`DIM_XAI`, `DIM_GOV`) y la declaración de cobertura de la Capa 1 menciona los módulos |
 | Calcular el TCD del dictamen por criterios, y que el dictamen use los hallazgos de las cuatro dimensiones | **No hecho** (Capa 3 de otra autoría); la cobertura por criterios se calcula en el orquestador raíz |
 | Explicabilidad con un modelo entrenado (SHAP, LIME) | **No hecho**: fuera de alcance |
 | Validación de los módulos contra fuentes publicadas | **No hecha**: no hay referencia publicada para estos criterios |
@@ -330,6 +330,6 @@ Desconectado, el nodo **no emite hallazgos** y el resto del sistema no se entera
 **Límites que el sistema declara en cada hallazgo:** no explica modelos; comprueba que las declaraciones existan, no que sean ciertas ni que se cumplan; las cuatro secciones de documentación y los roles y políticas que se piden son criterio del autor; el art. 10(5) se usa por analogía. **No hay validación contra fuentes publicadas** para estos módulos: se prueban como código (38 pruebas), no contra una referencia.
 
 **Efectos secundarios a tener en cuenta**
-- La Capa 1 (de otra autoría) sigue declarando explicabilidad y gobernanza como fuera de su alcance; no se modificó. Con los módulos conectados, el informe muestra hallazgos de esas dimensiones aunque la ficha de la Capa 1 las dé por no cubiertas.
+- La Capa 1 (de otra autoría) sigue sin analizar explicabilidad ni gobernanza: su vocabulario cerrado de hipótesis (`HoyosDimension`) sigue siendo sesgos y privacidad, y no lo ampliamos porque cambiaría el esquema de salida que se le pide al modelo y con ello lo ya medido. Lo que sí cambió (2026-10-26, `analizador.py`) es su declaración de cobertura: ahora dice que esas dos dimensiones solo tienen módulos opcionales en la Capa 2, de alcance limitado, en vez de darlas por simplemente no cubiertas. Con los módulos conectados, el informe muestra hallazgos de esas dimensiones junto a esa declaración.
 - El dictamen (Capa 3) no consume los hallazgos de estos módulos, igual que no consume los de sesgos y privacidad.
 - Las pruebas del núcleo (`test_bias_orchestrator.py`) desconectan los módulos con `AUDIT_OPTIONAL_MODULES=none` para seguir probando solo sesgos y privacidad.

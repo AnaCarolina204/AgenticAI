@@ -430,6 +430,13 @@ _STANDARD_OF_SOURCE = {
 }
 
 
+# Esas dos dimensiones no las analiza la Capa 1 (su vocabulario de hipótesis sigue siendo sesgos y privacidad), pero el sistema tiene módulos de la Capa 2 que las tocan.
+OPTIONAL_MODULES_NOTE = (
+    "Esas dos dimensiones solo tienen módulos opcionales en la Capa 2, de alcance limitado: comprueban documentación, trazabilidad y declaraciones, "
+    "no explican modelos ni verifican que algo se cumpla, y se pueden conectar o desconectar."
+)
+
+
 def _coverage_audit(
     decision: ScopeDecision, bundle: Optional[GroundingBundle], extra_consulted: Optional[set[str]] = None
 ) -> dict[str, Any]:
@@ -446,7 +453,7 @@ def _coverage_audit(
         "La validación de citas comprueba que el pasaje exista entre los recuperados, no que respalde la afirmación.",
         "El agente emite una ficha de contexto con hipótesis a verificar con los datos, no un veredicto sobre el dataset.",
         "Del marco de Hoyos (2025) el agente solo se especializa en «" + FOCUS_DIMENSIONS[0] + "» y «" + FOCUS_DIMENSIONS[1]
-        + "»; no cubre «" + NOT_COVERED_DIMENSIONS[0] + "» ni «" + NOT_COVERED_DIMENSIONS[1] + "».",
+        + "»; no cubre «" + NOT_COVERED_DIMENSIONS[0] + "» ni «" + NOT_COVERED_DIMENSIONS[1] + "». " + OPTIONAL_MODULES_NOTE,
     ]
     limitations += [f"{a['label']}: {a['note']}" for a in snapshot["available"] if a["note"].upper().startswith("ADVERTENCIA")]
     limitations += [f"No disponible en disco: {m['label']}." for m in snapshot["missing_from_disk"]]
@@ -459,7 +466,7 @@ def _coverage_audit(
         "norms_consulted": consulted,
         "norms_missing_from_disk": snapshot["missing_from_disk"],
         "norms_not_yet_indexed": snapshot["not_yet_indexed"],
-        "hoyos_dimensions": {"especializacion": list(FOCUS_DIMENSIONS), "no_cubiertas": list(NOT_COVERED_DIMENSIONS)},
+        "hoyos_dimensions": {"especializacion": list(FOCUS_DIMENSIONS), "no_cubiertas": list(NOT_COVERED_DIMENSIONS), "modulos_opcionales": OPTIONAL_MODULES_NOTE},
         "limitations": limitations,
     }
 
@@ -482,7 +489,7 @@ def _coverage_note(audit: dict[str, Any]) -> str:
     h = audit["hoyos_dimensions"]
     text += (
         f" Del marco de Hoyos, el agente se especializa en «{h['especializacion'][0]}» y «{h['especializacion'][1]}»; "
-        f"no cubre «{h['no_cubiertas'][0]}» ni «{h['no_cubiertas'][1]}»."
+        f"no cubre «{h['no_cubiertas'][0]}» ni «{h['no_cubiertas'][1]}». {h['modulos_opcionales']}"
     )
     text += " Aún no incorporadas: " + "; ".join(audit["norms_not_yet_indexed"]) + "."
     return text
