@@ -1,0 +1,134 @@
+# Informe de evaluación de la prueba de concepto
+
+**Trabajo de grado:** Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de IA · **Autora:** Ana Carolina Henao Villota · **Fecha:** 2026-10-25 · **Código evaluado:** commit `0ea8d44` (salvo donde se indique otra versión)
+
+Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y lo dice:** la evaluación de la Capa 1 con modelo de lenguaje (la ablación) no se ha ejecutado y las corridas completas de punta a punta son de versiones anteriores del código. Cada sección separa lo que se midió de lo que no.
+
+---
+
+## 1. Resumen
+
+| Línea de evaluación | Estado | Resultado |
+|---|---|---|
+| Pruebas automáticas | Hecha | 478 de 478 en verde (herméticas, sin red ni Gemini) |
+| Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
+| Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
+| Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas, **con versión anterior** | Los tres terminan sin errores; hay que repetirlas con el código actual |
+| Ablación de la Capa 1 (reglas, LLM sin normas, LLM con normas) | **Solo la línea base sin modelo** | 5 casos, 6 etiquetas verdaderas; las dos configuraciones con modelo **no se ejecutaron** |
+| ICA, TCD y latencia | Parcial | ICA provisional (no es acierto frente a expertos); TCD máximo 50 %; latencia medida solo con Gemini |
+| Comparación con una auditoría manual propia | **No hecha** | No existe una línea base manual |
+
+**Conclusión honesta.** La evidencia disponible sostiene que los verificadores de la Capa 2 **calculan lo mismo que fuentes publicadas** sobre siete conjuntos de datos, y que el sistema completo corre de punta a punta. **No sostiene** todavía que el agente de contexto (Capa 1) acierte, ni que el sistema sea más eficiente que una auditoría manual, ni que detecte sesgos mejor que una alternativa. El ICA actual no mide eso.
+
+## 2. Qué se compara con qué
+
+La propuesta pide comparar el sistema con «una auditoría de control manual» y reportar precisión, exhaustividad y F1. No se hizo una auditoría manual propia. Como estándar de comparación se usaron **auditorías ya publicadas** (ProPublica, Bickel et al., Le Quy et al., Fabris et al., Obermeyer et al.), por dos razones: están fundamentadas en literatura y no dependen de mi criterio. Eso cambia lo que se puede afirmar: se evaluó si el sistema **reproduce lo que esos auditores publicaron**, no si encuentra riesgos que ellos no vieron.
+
+Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si fallaban se reportaron sin ajustar umbrales; las enmiendas llevan fecha y los criterios originales siguen visibles (`evaluacion/validacion_publicada/criterios.md`).
+
+## 3. Resultados
+
+### 3.1 Pruebas automáticas
+478 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+
+### 3.2 Validación con auditorías publicadas
+Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
+
+| Fuente y conjunto | Criterios cumplidos | No cumplidos |
+|---|---|---|
+| COMPAS, archivo completo (7 214 filas; ProPublica 2016) | 12 de 12 | — |
+| COMPAS, muestra filtrada (6 172 filas) | 9 de 12 | 3 criterios originales con una premisa errónea sobre de qué muestra salían las cifras publicadas (enmienda 1) |
+| Berkeley 1973 (4 526 filas; Bickel et al. 1975) | 9 de 10 | 1 criterio mal planteado, un estimador distinto (enmienda 2) |
+| Dutch census 2001 (60 420; Le Quy §3.1.4) | 8 de 8 | — |
+| Credit Card Clients, Taiwán (30 000; §3.1.6) | 11 de 11 | — |
+| Communities and Crime (1 994; §3.2.2) | 10 de 10 | — |
+| Ricci v. DeStefano (118; §3.3.2) | 6 de 6 | — (**no ciego**: las tasas se vieron antes de fijar el criterio) |
+| Bank Marketing (45 211; §3.1.5) | 6 de 8, más 2 comprobaciones agregadas | **2** criterios de la condicionada (enmienda 3) |
+
+Lo que **sí** se reproduce: los conteos por grupo y las tasas publicadas dentro de la tolerancia fijada (por ejemplo, COMPAS: tasas de falsos positivos de 44,85 % y 23,45 % y de falsos negativos de 27,99 % y 47,72 %; Dutch: 62,6 % de los hombres y 32,7 % de las mujeres con ocupación de alto nivel).
+
+Lo que **no** se cumplió, y por qué importa:
+- **Bank Marketing.** Le Quy afirma que edad y estado civil «no tienen efecto» sobre la suscripción; el criterio esperaba que la disparidad condicionada no se sostuviera. El verificador la sostuvo, y una regresión independiente (scikit-learn) coincide con su coeficiente (diferencia ≤ 0,01). El cálculo es correcto; la premisa era débil. **Consecuencia:** no hay un control negativo publicado utilizable.
+- **Dos límites de la regla de los cuatro quintos**, visibles en Communities and Crime (razón 0,896 con una diferencia de 15 veces en la tasa adversa) y en Credit Card (razón 0,957 con una diferencia estadísticamente grande en 30 000 filas): la regla es insensible cuando el resultado favorable es muy frecuente.
+
+**Lo que esta validación no cubre:** la Capa 1, la reidentificación, la minimización, el verificador de faltantes y el dictamen.
+
+### 3.3 Corridas completas de punta a punta (con Gemini)
+Archivos en `evaluacion/resultados/`. Las declaraciones de cada conjunto **las escribí yo** (no son independientes).
+
+| | Adult (2026-10-19) | Berkeley (2026-10-21) | COMPAS (2026-10-21) |
+|---|---|---|---|
+| Errores del grafo | ninguno | ninguno | ninguno |
+| Uso clasificado por la Capa 1 | alto riesgo, en alcance | alto riesgo, en alcance | alto riesgo, en alcance |
+| Sesgos sospechados por la Capa 1 | encuadre, histórico | encuadre, histórico | encuadre |
+| Histórico (veredicto del consolidador) | confirmado | confirmado (ver nota) | **encontrado solo por los datos** (la Capa 1 no lo sospechó) |
+| Encuadre | no verificable (sin resultado real) | no verificable | **confirmado** |
+| Selección | no verificable (sin filas sin Y) | no verificable | no verificable |
+| Estado del dictamen | REPROBADO | REPROBADO | REPROBADO |
+| Latencia | 0,0001 s (**medición inválida**, ver nota) | 57,6 s | 106,9 s |
+
+**Notas que cambian cómo leer esta tabla**
+1. **Versión anterior del código.** Estas corridas son anteriores a correcciones posteriores: el veredicto `explained_by_factors` (Berkeley hoy diría «la brecha desaparece al controlar por departamento», no «confirmado»), la verificación de minimización, el tope de 50 % del TCD y la corrección de la latencia. El archivo de Adult además reporta TCD de 100 % con cuatro dimensiones y latencia de 0,0001 s: valores que el código actual no produce. **Hay que repetir las tres con el código actual** para reportar su comportamiento real.
+2. En COMPAS el primer intento falló por un error 503 de Gemini: el sistema lo dijo, usó solo reglas y los verificadores respaldaron igual lo que los datos muestran.
+3. Una sola corrida por caso, con un modelo no determinista: no se pueden afirmar frecuencias.
+4. Lo que muestra de la Capa 1: en COMPAS acertó una sospecha de encuadre plausible y **no** sospechó el sesgo histórico que los datos respaldan. Es un ejemplo, no una medida de desempeño.
+
+### 3.4 Ablación de la Capa 1
+Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publicados (COMPAS, Berkeley, Adult, German Credit y Obermeyer, con cita textual en cada uno); donde ningún auditor dijo nada la etiqueta es «indeterminado», nunca «no». La traducción de cada afirmación a las tres categorías (encuadre, histórico, selección) es mía y está pendiente de revisión del director.
+
+**Solo se ejecutó la línea base sin modelo** (`evaluacion/resultados/20261025-211657/`, configuración «reglas»):
+
+| | n etiquetas | Precisión | Exhaustividad | F1 |
+|---|---|---|---|---|
+| Encuadre | 3 | 1,00 | 0,33 | 0,50 |
+| Histórico | 2 | — | 0,00 | — |
+| Selección | 1 | — | 0,00 | — |
+| **Global** | **6** | **1,00** | **0,17** | **0,29** |
+
+**Cómo leerlo.** Las 6 etiquetas son todas positivas (ningún auditor publicó «aquí no hay sesgo»), así que **no hay negativos**: la precisión de 1,00 es vacía (no hubo ocasión de dar un falso positivo) y no debe citarse. Lo que sí dice la tabla: solo con reglas, el sistema recupera 1 de 6 sesgos documentados (el encuadre de Obermeyer). Con 6 etiquetas las cifras son exploratorias. Nota de procedimiento: antes de esta corrida oficial se hizo una corrida de humo de las reglas para comprobar que los casos cargaban; se vio su resultado, se borró y no se cambió ninguna regla.
+
+**Las configuraciones «LLM sin normas» y «LLM con normas» no se ejecutaron.** Sin ellas no se puede afirmar qué aportan el modelo de lenguaje ni la recuperación de normas, que era el objetivo de la ablación. Necesitan cuota de Gemini: con 5 casos, 2 configuraciones y 5 repeticiones son unas 50 generaciones, y el nivel gratuito permite unas 20 al día (se podría hacer con 2 repeticiones en un día, o repartir en varios).
+
+### 3.5 Métricas de la propuesta
+- **ICA (Índice de Coincidencia de Auditoría).** En las tres corridas vale 100 %. **No debe leerse como acierto:** es la coincidencia entre lo que la Capa 1 preveía y lo que la Capa 2 reprobó, y la Capa 1 elige las pruebas que la Capa 2 ejecuta. La propuesta lo define frente a una validación experta, que no existe todavía; el dictamen lo rotula como provisional.
+- **TCD (Tasa de Cobertura de Dimensiones).** 50 % en Berkeley y COMPAS: dos de las cuatro dimensiones del marco están implementadas, y ese es su máximo. (El 100 % de la corrida de Adult es de una versión anterior.)
+- **Latencia.** 57,6 s (Berkeley) y 106,9 s (COMPAS), **dominadas por las llamadas a Gemini**. No se midió ninguna auditoría manual, así que **no se puede afirmar eficiencia frente a procesos manuales**, que es lo que la propuesta pedía evaluar con esta métrica. Los verificadores deterministas por sí solos son rápidos; no se cronometraron por separado.
+
+## 4. Qué demuestra y qué no
+
+**Sí sostiene:**
+- Los verificadores de disparidad calculan lo mismo que COMPAS, Berkeley y cinco conjuntos de Le Quy (43 de 45 y los criterios originales fallidos visibles).
+- El sistema corre de punta a punta, tolera la caída del modelo de lenguaje y lo dice.
+- Cada umbral y criterio tiene su fuente y su estado de respaldo registrados.
+
+**No sostiene (todavía):**
+- Que la Capa 1 acierte, ni qué aportan el modelo o las normas (falta la ablación).
+- Que el sistema sea más rápido o mejor que una auditoría manual.
+- Que el ICA mida acierto; que el sistema no dé falsos positivos (no hay negativos publicados).
+- Nada sobre reidentificación, minimización, faltantes ni dictamen como método validado: se prueban como código, no contra una referencia publicada.
+
+## 5. Limitaciones
+1. No hay etiquetas negativas publicadas para las categorías de la Capa 1.
+2. Las etiquetas de los casos de ablación son traducciones mías de afirmaciones de auditores; falta revisión y un segundo etiquetador.
+3. Las declaraciones de las corridas completas las escribí yo.
+4. Varios umbrales son convención o criterio del autor, y varias fuentes originales están sin leer (`evaluacion/REFERENCIAS.md`).
+5. El dictamen se calcula con el plan de la Capa 1 y el reporte del evaluador cuantitativo, no con los hallazgos de los verificadores: pueden discrepar.
+6. Dependencia de Gemini (cuota diaria y errores 503).
+7. **Inconsistencia sin conciliar:** el resumen del arnés cuenta 844 pasajes por norma (485, 69, 174, 45 y 71), mientras el índice vectorial tiene 2 225 fragmentos (Reglamento de IA 1 626, NIST 244, Hoyos 240, IEEE 7000 61 e ISO 24027 54). Hay que averiguar a qué cuenta cada cifra antes de citar una.
+
+## 6. Qué falta para cerrar la evaluación (en este orden)
+1. **Repetir las tres corridas completas** con el código actual y reemplazar la tabla 3.3 (necesita Gemini; 3 generaciones).
+2. **Revisión del director** de las etiquetas de los 5 casos, y un segundo etiquetador si es posible.
+3. **Ejecutar la ablación** con modelo (2 configuraciones) y completar la sección 3.4.
+4. **Decidir con el director cómo se obtiene un ICA validado por expertos**, o declararlo trabajo futuro.
+5. Cronometrar por separado la parte determinista si se quiere hablar de eficiencia, y decidir si se compara con una auditoría manual o se declara que no se hizo.
+
+## 7. Cómo reproducir
+```
+python -m pytest -q                                        # 478 pruebas
+python utilidades/validar_publicadas.py                    # COMPAS y Berkeley
+python utilidades/validar_lequy.py                         # cinco datasets de Le Quy (datos en evaluacion/fuentes/lequy/)
+python -m backend.arnes_evaluacion --configs reglas --casos evaluacion/casos          # línea base sin modelo
+python -m backend.arnes_evaluacion --casos evaluacion/casos --repeticiones 2          # ablación completa (necesita Gemini)
+```
+Fuentes y su grado de lectura: `evaluacion/REFERENCIAS.md`. Criterios y enmiendas: `evaluacion/validacion_publicada/criterios.md`.
