@@ -28,6 +28,7 @@ from typing import Any, Optional
 import pandas as pd
 
 from ..esquemas.contexto import ProblemContextInput
+from ..herramientas.lectura_csv import leer_csv
 
 SCOPES = {"IN_SCOPE", "OUT_OF_SCOPE"}
 RISKS = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
@@ -112,7 +113,7 @@ def load_case(path: Path) -> tuple[Optional[EvalCase], list[str]]:
     if raw.get("dataset"):
         csv = (path.parent / raw["dataset"]).resolve()
         if csv.is_file():
-            columns = list(pd.read_csv(csv, nrows=0).columns)
+            columns = list(leer_csv(csv, nrows=0).columns)
         else:
             errors.append(f"dataset: no existe {csv}.")
     elif raw.get("columnas"):

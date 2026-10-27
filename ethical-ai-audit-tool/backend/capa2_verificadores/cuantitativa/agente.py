@@ -15,6 +15,7 @@ from .evaluador_cuantitativo import Capa2EvaluadorCuantitativo
 from ...nucleo.enumeraciones import AgentRole
 from ...grafo.estado import AuditState
 from ...nucleo.guarda_nodos import audit_node_guard
+from ...herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ def quantitative_evaluator_node(state: AuditState) -> dict:
     if not plan:
         logger.info("QUANTITATIVE_EVALUATOR: sin plan de la Capa 1, nodo omitido.")
         return {}
-    df = pd.read_csv(Path(state.dataset_reference))  # un CSV ilegible lo registra audit_node_guard en error_log
+    df = leer_csv(Path(state.dataset_reference))  # un CSV ilegible lo registra audit_node_guard en error_log
     raw = state.dataset_metadata.get("quasi_identifiers")
     declarados = [c.strip() for c in raw.split(",") if c.strip()] if isinstance(raw, str) else [str(c) for c in (raw or [])]
     report = Capa2EvaluadorCuantitativo(df).ejecutar_plan_auditoria(plan, cuasi_identificadores=declarados)

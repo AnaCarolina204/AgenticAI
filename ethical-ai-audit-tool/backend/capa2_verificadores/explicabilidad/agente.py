@@ -11,6 +11,7 @@ from ...nucleo.enumeraciones import AgentRole
 from ...nucleo.guarda_nodos import audit_node_guard
 from ...nucleo.modulos import is_enabled
 from .verificador import check_explainability, inconclusive
+from ...herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ def explainability_agent_node(state: AuditState) -> dict:
         return {}
     path = Path(state.dataset_reference)
     try:
-        df = pd.read_csv(path)
+        df = leer_csv(path)
     except Exception as exc:  # noqa: BLE001 - un archivo ilegible es una respuesta INCONCLUSIVE, no un fallo mudo
         finding = inconclusive(f"no se pudo leer el dataset '{path.name}' como CSV ({type(exc).__name__}).")
     else:

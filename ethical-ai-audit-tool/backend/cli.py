@@ -29,12 +29,13 @@ import pandas as pd
 from .nucleo import rutas
 from .capa1_contexto.presentacion import render_context_markdown, render_context_text
 from .interfaz.perfilado import propose_context
+from .herramientas.lectura_csv import leer_csv
 
 REQUIRED = ("application_domain", "intended_objective", "target_column", "target_description")
 
 
 def _cmd_profile(args: argparse.Namespace) -> int:
-    df = pd.read_csv(args.dataset)
+    df = leer_csv(args.dataset)
     spec = propose_context(df)
     text = json.dumps(spec, indent=2, ensure_ascii=False)
     if args.output:

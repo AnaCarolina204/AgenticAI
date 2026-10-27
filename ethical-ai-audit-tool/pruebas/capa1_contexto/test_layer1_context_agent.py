@@ -131,6 +131,9 @@ def test_entrada_rechaza_columnas_no_declaradas():
 def test_se_indexan_las_cinco_fuentes_con_su_jerarquia(store):
     encontrados = store.get(include=["metadatas"])["metadatas"]
     por_fuente = {m["fuente"]: m["jerarquia"] for m in encontrados}
+    ausentes = {f.archivo for f in l1.FUENTES} - set(por_fuente)
+    if ausentes:
+        pytest.skip(f"faltan fuentes con derechos de autor que no se redistribuyen: {sorted(ausentes)}")
     assert por_fuente == {
         "ReglamentoIAUE.md": Jerarquia.LEY.value,
         "NIST.AI.100-1.md": Jerarquia.ESTANDAR.value,

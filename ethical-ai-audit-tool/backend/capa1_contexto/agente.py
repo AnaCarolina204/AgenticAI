@@ -11,6 +11,7 @@ from ..esquemas.contexto import ProblemContextInput
 from ..nucleo.enumeraciones import AgentRole
 from ..grafo.estado import AuditState
 from ..nucleo.guarda_nodos import MissingAuditVariable, audit_node_guard
+from ..herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +61,7 @@ def _unknown_columns(dataset_reference: str, metadata: dict) -> list[str]:
     if not path.is_file():
         return []
     try:
-        header = set(pd.read_csv(path, nrows=0).columns)
+        header = set(leer_csv(path, nrows=0).columns)
     except Exception:  # noqa: BLE001 - un formato no legible no es un error de contexto
         return []
     declared = {
@@ -83,7 +84,7 @@ def _column_types(dataset_reference: str) -> dict[str, str]:
     if not path.is_file():
         return {}
     try:
-        return {str(col): str(dtype) for col, dtype in pd.read_csv(path, nrows=200).dtypes.items()}
+        return {str(col): str(dtype) for col, dtype in leer_csv(path, nrows=200).dtypes.items()}
     except Exception:  # noqa: BLE001 - un formato no legible no es un error de contexto
         return {}
 

@@ -249,6 +249,8 @@ cp .env.example .env     # opcional: GOOGLE_API_KEY
 python -m pytest -q
 ```
 
+**Qué trae un clon limpio y qué no.** El repositorio no incluye las fuentes con derechos de autor: IEEE 7000-2021, la síntesis de ISO/IEC TR 24027 y la tesis de Hoyos (2025) (ver `.gitignore`). Sin ellas la Capa 1 funciona con el Reglamento (UE) 2024/1689 y el NIST AI RMF, y por eso se saltan las pruebas que necesitan esas fuentes (ninguna falla). Para reproducir la ablación y la validación completas hay que colocarlas en `datos/normas/` (ver `evaluacion/REFERENCIAS.md`). Tampoco se incluye la interfaz compilada: `./iniciar.sh` la compila la primera vez y necesita Node. Los datos públicos de `evaluacion/fuentes/` se descargan aparte.
+
 ## Principios clave de la arquitectura
 
 - **Privacidad de los datos por diseño.** El modelo de lenguaje nunca procesa filas individuales: solo analiza metadatos, declaraciones de la persona auditora y estadísticas agregadas calculadas por herramientas deterministas (Pandas, Fairlearn, SciPy). Los valores de columnas identificadoras ni siquiera se le muestran.

@@ -107,7 +107,7 @@ def test_too_short_objective_is_rejected():
         propose_targets(_df(), "pagar", llm=None)
 
 
-@pytest.mark.skipif(not corpus(), reason="faltan las normativas en disco")
+@pytest.mark.skipif(not any(c.standard == "HOYOS_2025" for c in corpus().values()), reason="falta HOYOS_2025.md (documento con derechos de autor, no se redistribuye)")
 def test_norm_citations_are_validated_against_the_retrieved_passages(monkeypatch):
     monkeypatch.setenv("NORMS_RETRIEVER", "tfidf")
     from backend.capa1_contexto.conocimiento.recuperador import get_retriever

@@ -23,6 +23,7 @@ from ...esquemas.declaraciones import (  # noqa: F401 (se reexportan: la API, la
     NUMERIC_FIELDS, OTHER_FIELDS, as_list, normalize_module_value, normalize_text,
 )
 from ..perfilado import propose_context, quick_profile
+from ...herramientas.lectura_csv import leer_csv
 
 # El vocabulario de declaraciones (campos, tipos, normalización) vive en `esquemas/declaraciones.py`; aquí se valida contra los datos y se confirma con la persona.
 _norm = normalize_text
@@ -33,7 +34,7 @@ class ChatSession:
     def __init__(self, dataset_path: str, confirm: Callable[[str, Any], bool], llm: Any = None):
         self.dataset_path = str(dataset_path)
         self.llm = llm  # cliente de chat para proponer columnas candidatas; None → el de la configuración, si hay clave
-        self.df = pd.read_csv(dataset_path)
+        self.df = leer_csv(dataset_path)
         self.confirm = confirm  # la PERSONA confirma cada declaración; el LLM no puede saltarse este paso
         self.declarations: dict[str, Any] = {}
         self.user_messages: list[str] = []
