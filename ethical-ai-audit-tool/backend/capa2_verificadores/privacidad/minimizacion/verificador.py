@@ -25,7 +25,7 @@ from ....herramientas.calculo_privacidad import direct_identifier_columns
 AGENT = "MINIMIZATION_AGENT"
 _LIMITS = [
     "Si una columna es necesaria para el objetivo lo declara la persona auditora; el sistema no puede decidirlo. Hoyos pide «analizar rigurosamente si cada dato es realmente necesario»: esto solo contrasta esa declaración con lo que hay en el archivo.",
-    "No sabe si una columna contiene datos personales: solo reconoce identificadores directos por el nombre de la columna o por su forma (correos, criterio del autor), fechas de nacimiento por el nombre y los cuasi-identificadores que se hayan declarado. Una columna «no reconocida» puede ser un dato personal.",
+    "No sabe si una columna contiene datos personales: solo reconoce identificadores directos por el nombre de la columna o por la forma de los valores (correo, teléfono móvil colombiano, documento con puntos, IP; criterio del autor, no reconoce nombres de personas por su contenido), fechas de nacimiento por el nombre y los cuasi-identificadores que se hayan declarado. Una columna «no reconocida» puede ser un dato personal.",
     "El atributo protegido y el resultado real se conservan porque la auditoría los necesita (el Reglamento, art. 10, permite tratar categorías especiales de datos «en la medida en que sea estrictamente necesario» para detectar y corregir sesgos); eso no prueba que el modelo los necesite.",
     "No verifica base legal, finalidad ni consentimiento: son declaraciones, no se ven en las filas. Tampoco prueba cumplimiento del Reglamento ni de la ley de protección de datos.",
 ]

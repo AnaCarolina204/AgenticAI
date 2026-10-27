@@ -4,7 +4,7 @@ Aquí solo se mide (clases de equivalencia, unicidad, homogeneidad, identificado
 —el umbral k, los textos, el estado del hallazgo— lo hacen los verificadores de `capa2_verificadores/privacidad/`.
 
 Definiciones: k-anonimato y clases de equivalencia, NIST SP 800-188 (2023); k = tamaño de la clase más pequeña (El Emam y Dankar, 2008).
-Las listas de nombres de columna que delatan un identificador directo o una fecha de nacimiento son criterio del autor (sin fuente; ver `nucleo/procedencia.py`).
+Las listas de nombres de columna, las excepciones (tipo, conteo, verificado…) y las formas de contenido (correo, teléfono móvil colombiano, documento con puntos, IP) que delatan un identificador directo son criterio del autor (sin fuente; ver `nucleo/procedencia.py`). No reconoce nombres de personas por su contenido ni números sin formato.
 """
 from __future__ import annotations
 
@@ -13,32 +13,79 @@ from typing import Any
 
 import pandas as pd
 
+# Palabras que, en el nombre de una columna, señalan un identificador personal por sí solas.
 DIRECT_ID_NAME_PARTS = {
-    "name", "nombre", "nombres", "apellido", "email", "mail", "correo", "phone", "telefono", "teléfono", "celular", "movil",
-    "document", "documento", "cedula", "cédula", "dni", "passport", "pasaporte", "ssn", "address", "direccion", "dirección",
+    "apellido", "apellidos", "email", "mail", "correo", "phone", "telefono", "teléfono", "celular", "movil",
+    "cedula", "cédula", "dni", "passport", "pasaporte", "ssn", "address", "direccion", "dirección",
 }
+# «name»/«nombre» y «document»/«documento» solo cuentan en ciertas combinaciones: «country_name», «nombre_curso» o «tipo_documento» no identifican a nadie.
+_NAME_WORDS = {"name", "nombre", "nombres"}
+_PERSON_WORDS = {"full", "first", "last", "user", "student", "customer", "client", "employee", "patient", "person", "completo", "estudiante", "usuario", "cliente", "paciente", "persona", "de", "del"}
+_DOCUMENT_WORDS = {"document", "documento"}
+_DOCUMENT_ID_WORDS = {"numero", "número", "num", "number", "nro", "id", "identidad", "identificacion", "identificación"}
+# Palabras que indican que la columna describe el dato (su tipo, si está verificado, cuántas veces…) y no es el dato.
+_METADATA_WORDS = {"type", "tipo", "kind", "clase", "verified", "verificado", "valid", "validado", "count", "conteo", "calls", "llamadas", "flag", "status", "estado", "is", "has", "es", "tiene", "total"}
 # Nombres de columna que, por sí solos (no como parte de otra palabra: «last_login» no lo es), designan nombre o apellido de una persona.
 DIRECT_ID_EXACT_NAMES = {"first", "last", "firstname", "lastname", "fullname", "surname", "given", "middle"}
 BIRTH_NAME_PARTS = {"dob", "birth", "birthdate", "birthday", "born", "nacimiento"}  # la fecha de nacimiento es un cuasi-identificador clásico
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_PHONE = re.compile(r"^(\+?57[\s-]?)?3\d{9}$")  # móvil colombiano: 10 dígitos que empiezan por 3 (criterio del autor; otros países no se reconocen)
+_CEDULA = re.compile(r"^\d{1,3}(\.\d{3}){2,3}$")  # número de documento con puntos de miles, como se escribe en Colombia
+_IPV4 = re.compile(r"^(\d{1,3}\.){3}\d{1,3}$")
+_CONTENT_PATTERNS = (
+    (_EMAIL, "la mayoría de los valores tienen forma de correo electrónico"),
+    (_PHONE, "la mayoría de los valores tienen forma de teléfono móvil"),
+    (_CEDULA, "la mayoría de los valores tienen forma de número de documento con puntos de miles"),
+    (_IPV4, "la mayoría de los valores tienen forma de dirección IP"),
+)
 
 
 def _name_parts(column: Any) -> set[str]:
     return set(re.split(r"[^a-záéíóúñü]+", str(column).lower())) - {""}
 
 
+def _name_suggests_identifier(column: Any) -> bool:
+    parts = _name_parts(column)
+    if str(column).strip().lower() in DIRECT_ID_EXACT_NAMES:
+        return True
+    if parts & _METADATA_WORDS:
+        return False
+    if parts & DIRECT_ID_NAME_PARTS:
+        return True
+    if parts & _NAME_WORDS:
+        return parts <= _NAME_WORDS | _PERSON_WORDS
+    if parts & _DOCUMENT_WORDS:
+        return bool(parts & _DOCUMENT_ID_WORDS) or parts <= _DOCUMENT_WORDS
+    return False
+
+
+def _content_reason(series: pd.Series) -> str | None:
+    """Razón si la mayoría de los valores (primeros 500) tienen forma de correo, teléfono, documento con puntos o IP. Solo texto, y enteros para teléfonos."""
+    series = series.dropna()
+    if not len(series):
+        return None
+    sample = series.head(500)
+    if pd.api.types.is_numeric_dtype(sample):
+        if pd.api.types.is_integer_dtype(sample) and sample.astype(str).map(lambda v: bool(_PHONE.match(v))).mean() >= 0.5:
+            return "la mayoría de los valores tienen forma de teléfono móvil"
+        return None
+    text = sample.astype(str)
+    for pattern, reason in _CONTENT_PATTERNS:
+        if text.map(lambda v: bool(pattern.match(v.strip()))).mean() >= 0.5:
+            return reason
+    return None
+
+
 def direct_identifier_columns(df: pd.DataFrame) -> list[dict[str, str]]:
-    """Columnas que parecen identificar directamente a una persona: por nombre (palabras completas) o por contenido (correos)."""
+    """Columnas que parecen identificar directamente a una persona: por nombre (palabras completas, descartando las que describen el dato) o por contenido."""
     found = []
     for column in df.columns:
-        if _name_parts(column) & DIRECT_ID_NAME_PARTS or str(column).strip().lower() in DIRECT_ID_EXACT_NAMES:
+        if _name_suggests_identifier(column):
             found.append({"column": str(column), "reason": "el nombre de la columna sugiere un identificador personal"})
             continue
-        series = df[column].dropna()
-        if not pd.api.types.is_numeric_dtype(series) and len(series):
-            sample = series.astype(str).head(500)
-            if sample.map(lambda v: bool(_EMAIL.match(v))).mean() >= 0.5:
-                found.append({"column": str(column), "reason": "la mayoría de los valores tienen forma de correo electrónico"})
+        reason = _content_reason(df[column])
+        if reason:
+            found.append({"column": str(column), "reason": reason})
     return found
 
 

@@ -52,7 +52,7 @@ PROVENANCE: dict[str, list[dict[str, str]]] = {
         {"element": "La minimización de datos y la protección de datos desde el diseño y por defecto se aplican cuando se tratan datos personales", "source": "Reglamento de IA de la UE, considerando 69 (leída)", "status": LEIDA},
         {"element": "El atributo protegido y el resultado real se conservan por necesidad de la auditoría", "source": "Reglamento de IA de la UE, art. 10 (tratamiento excepcional de categorías especiales «en la medida en que sea estrictamente necesario» para detectar y corregir sesgos) (leída)", "status": LEIDA},
         {"element": "Qué columnas necesita el modelo", "source": "Lo declara la persona auditora; el sistema no lo decide", "status": CRITERIO},
-        {"element": "Indicios de dato personal: identificador directo por nombre de columna o forma de correo; cuasi-identificador solo si se declaró", "source": "Sin fuente (lista de nombres del autor)", "status": CRITERIO},
+        {"element": "Indicios de dato personal: identificador directo por nombre de columna o por la forma de los valores (correo, teléfono móvil colombiano, documento con puntos, IP); cuasi-identificador solo si se declaró", "source": "Sin fuente (lista de nombres del autor)", "status": CRITERIO},
         {"element": "Columnas constantes o idénticas a otra como redundancia", "source": "Hecho observable en los datos, sin umbral", "status": CONVENCION},
     ],
     "EXPLAINABILITY_AGENT": [
@@ -81,7 +81,7 @@ PROVENANCE: dict[str, list[dict[str, str]]] = {
         {"element": "k declarable: el umbral se puede declarar (entero ≥ 2); sin declaración rige k = 5", "source": "NIST SP 800-188 y El Emam y Dankar (2008), arriba (leídas): el custodio de los datos fija el umbral. El mínimo de 2 es criterio del autor (k = 1 no exige nada)", "status": LEIDA},
         {"element": "El umbral de riesgo lo fija quien custodia los datos, de forma conservadora", "source": "NIST SP 800-188: «Determine the re-identification risk threshold»; elegir «the most conservative threshold possible that achieves the utility goals» (leída); El Emam y Dankar: el custodio elige k según el riesgo que tolera", "status": LEIDA},
         {"element": "Regla del umbral en tablas de frecuencias (cinco o tres casos por celda)", "source": "Glosario de OECD citado en NIST SP 800-188 (leída): «some agencies require at least five respondents in a cell, others require three»", "status": CONVENCION},
-        {"element": "Lista de identificadores directos por nombre de columna", "source": "Sin fuente", "status": CRITERIO},
+        {"element": "Lista de identificadores directos por nombre de columna, excepciones (tipo, conteo, verificado…) y formas de contenido", "source": "Sin fuente", "status": CRITERIO},
     ],
 }
 
