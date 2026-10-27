@@ -38,7 +38,7 @@ def build_context_graph():
 
 def build_audit_graph():
     """
-    START -> context_agent -> bias_planner -> [disparity_agent | conditional_disparity_agent | missingness_agent | error_disparity_agent] (en paralelo) -> bias_consolidator, y en paralelo reidentification_agent, minimization_agent y quantitative_evaluator; y explainability_agent y mitigation_agent (módulos opcionales); las seis ramas confluyen en governance_risk_agent (módulo opcional) -> root_orchestrator -> governance_reporter -> END.
+    START -> context_agent -> bias_planner -> [disparity_agent | conditional_disparity_agent | missingness_agent | error_disparity_agent] (en paralelo) -> bias_consolidator, y en paralelo reidentification_agent, minimization_agent y quantitative_evaluator; y explainability_agent (módulo opcional); mitigation_agent corre después de bias_consolidator (módulo opcional); las cinco ramas confluyen en governance_risk_agent (módulo opcional) -> root_orchestrator -> governance_reporter -> END.
 
     Capa 1 (contexto, sin mirar datos) y dimensión de sesgos de la Capa 2 (verificadores con los datos). El orquestador
     planifica, y al final contrasta lo que sospechaba la Capa 1 con lo que midieron los verificadores. Los verificadores
@@ -69,13 +69,13 @@ def build_audit_graph():
     graph.add_edge("context_agent", "reidentification_agent")  # dimensión de privacidad, en paralelo con la de sesgos
     graph.add_edge("context_agent", "minimization_agent")
     graph.add_edge("context_agent", "explainability_agent")  # módulo opcional de explicabilidad, en paralelo
-    graph.add_edge("context_agent", "mitigation_agent")  # módulo opcional de mitigación, en paralelo (usa los mismos datos y declaraciones que el agente de disparidad)
     graph.add_conditional_edges("bias_planner", route_checks, CHECK_NODES)
     for node in CHECK_NODES:
         graph.add_edge(node, "bias_consolidator")
     graph.add_edge("context_agent", "quantitative_evaluator")  # ejecuta con los datos el plan de la Capa 1 (si lo hay)
     # Orquestador raíz y Capa 3: confluencia de las ramas (espera a TODAS, así la latencia que mide cubre toda la auditoría).
-    graph.add_edge(["bias_consolidator", "reidentification_agent", "minimization_agent", "quantitative_evaluator", "explainability_agent", "mitigation_agent"], "governance_risk_agent")
+    graph.add_edge("bias_consolidator", "mitigation_agent")  # la mitigación va después de la disparidad condicionada: si la brecha se explica por factores legítimos, lo dice
+    graph.add_edge(["mitigation_agent", "reidentification_agent", "minimization_agent", "quantitative_evaluator", "explainability_agent"], "governance_risk_agent")
     graph.add_edge("governance_risk_agent", "root_orchestrator")  # gobernanza arma el registro de riesgos con los hallazgos de todas las ramas
     graph.add_edge("root_orchestrator", "governance_reporter")
     graph.add_edge("governance_reporter", END)

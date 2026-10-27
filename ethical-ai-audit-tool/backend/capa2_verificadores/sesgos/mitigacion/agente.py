@@ -47,6 +47,7 @@ def mitigation_agent_node(state: AuditState) -> dict:
         except Exception as exc:  # noqa: BLE001 - un archivo ilegible es una respuesta INCONCLUSIVE, no un fallo mudo
             finding = inconclusive(f"no se pudo leer el dataset '{path.name}' como CSV ({type(exc).__name__}).")
         else:
-            finding = check_mitigation(df, target, sensitive, favorable, _text(metadata.get("reference_group")) or None)
+            conditional = next((f["status"] for f in state.findings if f.get("agent") == "CONDITIONAL_DISPARITY_AGENT"), None)  # corre antes: este nodo va después del consolidador de sesgos
+            finding = check_mitigation(df, target, sensitive, favorable, _text(metadata.get("reference_group")) or None, conditional)
     logger.info("MITIGATION_AGENT: estado=%s", finding.status.value)
     return {"findings": [finding.model_dump(mode="json")]}

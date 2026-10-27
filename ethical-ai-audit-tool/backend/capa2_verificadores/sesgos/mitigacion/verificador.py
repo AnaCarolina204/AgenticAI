@@ -50,8 +50,10 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
 
 
 def check_mitigation(
-    df: pd.DataFrame, target_column: str, sensitive_attribute: str, favorable_outcome: Any, reference_group: Optional[str] = None
+    df: pd.DataFrame, target_column: str, sensitive_attribute: str, favorable_outcome: Any, reference_group: Optional[str] = None,
+    conditional_status: Optional[str] = None,
 ) -> Finding:
+    """`conditional_status`: estado del hallazgo de disparidad condicionada (NOT_SUPPORTED = la brecha desaparece al controlar por los factores legítimos declarados), si lo hubo."""
     disparity = check_disparity(df, target_column, sensitive_attribute, favorable_outcome, reference_group)
     if disparity.status == FindingStatus.INCONCLUSIVE:
         return inconclusive(f"la disparidad que se querría mitigar no se pudo medir ({disparity.reason})")
@@ -82,13 +84,18 @@ def check_mitigation(
     small = [str(r["group"]) for r in plan["groups"] if not r["usable"]]
     if small:
         limits.append(f"Los grupos con menos de {MIN_GROUP_SIZE} registros ({', '.join(small)}) quedan en el cálculo, pero sus pesos son inestables: no los uses sin revisarlos.")
+    explained = conditional_status == "NOT_SUPPORTED"
+    if explained:
+        limits.insert(0, "La brecha desaparece al controlar por los factores legítimos que declaraste: reponderar la eliminaría también, y si alguno de esos factores es a su vez consecuencia de la discriminación (paradoja de Simpson), corregirla puede ocultar el problema.")
     summary = (
         f"Hay una brecha ({_pct(measured['rate_lowest'])} en «{low}» frente a {_pct(measured['rate_highest'])} en «{high}») y se puede proponer reponderar los registros "
         f"por grupo y resultado antes de entrenar. Con esos pesos la tasa favorable de todos los grupos queda en {_pct(plan['overall_rate'])} (la global). "
         f"Los pesos van de {_num(plan['min_weight'])} a {_num(plan['max_weight'])} y el tamaño efectivo de la muestra queda en {_pct(plan['effective_n_share'])} del original. "
         "Es una propuesta: no se aplica ni se mide su efecto en un modelo."
     )
+    if explained:
+        summary = ("Atención: la brecha desaparece al controlar por los factores legítimos que declaraste, así que quizá no sea algo que corregir. " + summary)
     return Finding(
         agent=AGENT, bias_type=BiasType.HISTORICAL, status=FindingStatus.SUPPORTED, summary=summary,
-        measurements={"method": "reweighing", "disparity": disparity_summary, "reweighing": plan}, thresholds=_thresholds(), limits=limits,
+        measurements={"method": "reweighing", "disparity": disparity_summary, "reweighing": plan, "conditional_disparity_status": conditional_status, "explained_by_legitimate_factors": explained}, thresholds=_thresholds(), limits=limits,
     )

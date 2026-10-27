@@ -134,3 +134,23 @@ def test_avisa_de_los_grupos_pequenos_que_quedan_con_pesos_inestables():
 
     assert finding.status == FindingStatus.SUPPORTED
     assert any("C" in limite and "inestables" in limite for limite in finding.limits)
+
+
+def test_si_la_brecha_se_explica_por_los_factores_legitimos_la_propuesta_lo_dice_primero():
+    df = disparity_dataset({"A": 1000, "B": 1000}, {"A": 0.6, "B": 0.3}, seed=8)
+
+    con = check_mitigation(df, "resultado", "grupo", 1, None, "NOT_SUPPORTED")
+    sin = check_mitigation(df, "resultado", "grupo", 1, None, "SUPPORTED")
+
+    assert con.status == FindingStatus.SUPPORTED and con.summary.startswith("Atención: la brecha desaparece")
+    assert con.measurements["explained_by_legitimate_factors"] is True and "Simpson" in con.limits[0]
+    assert not sin.summary.startswith("Atención") and sin.measurements["explained_by_legitimate_factors"] is False
+
+
+def test_el_nodo_lee_el_hallazgo_de_disparidad_condicionada_del_estado(tmp_path):
+    estado = _state(tmp_path, {"mitigation": True})
+    estado.findings = [{"agent": "CONDITIONAL_DISPARITY_AGENT", "status": "NOT_SUPPORTED"}]
+
+    finding = mitigation_agent_node(estado)["findings"][0]
+
+    assert finding["measurements"]["explained_by_legitimate_factors"] is True

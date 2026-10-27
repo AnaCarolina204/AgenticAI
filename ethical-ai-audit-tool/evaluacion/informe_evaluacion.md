@@ -142,6 +142,20 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 
 **Módulo de mitigación (reponderación, 26-oct).** Se añadió como tercer módulo opcional (documento de diseño, sección 14.9). Se evaluó **solo como código**: 13 pruebas con conteos conocidos (la fórmula del peso, tasas ponderadas iguales por construcción, pesos que suman N, grupos sin un resultado, grupos pequeños, desconexión) y una corrida real sobre COMPAS (con la brecha de 41,2 % frente a 79,0 % propone pesos de 0,68 a 2,19 y un tamaño efectivo de muestra de 92,1 %). **No se midió que mejore la equidad de ningún modelo** (no se entrena ninguno) y no tiene validación publicada; el artículo original de Kamiran y Calders no se leyó.
 
+**Corridas completas con el módulo de mitigación sobre los nueve datasets (26-oct, con modelo, sin errores del grafo).**
+
+| Dataset | Disparidad | Condicionada | Mitigación | Pesos | Tamaño efectivo |
+|---|---|---|---|---|---|
+| Adult | brecha | brecha | propuesta | 0,79 a 2,19 | 93,4 % |
+| Berkeley | brecha | **sin brecha (explicada por el departamento)** | propuesta **con advertencia** | 0,87 a 1,28 | 97,9 % |
+| COMPAS | brecha | brecha | propuesta | 0,68 a 2,19 | 92,1 % |
+| credit_scoring_sample_v1 | brecha | no concluyente | propuesta | 0,75 a 1,50 | 88,9 % |
+| 5 casos sintéticos de desarrollo | no concluyente | no concluyente | no concluyente (falta `favorable_outcome`) | — | — |
+
+1. **Falla encontrada y corregida con estas corridas.** En Berkeley el módulo proponía reponderar como si la brecha fuera algo a corregir, aunque el verificador de disparidad condicionada dice que se explica por el departamento (Bickel et al.). Ahora el módulo corre después del consolidador de sesgos, lee ese hallazgo y, si la brecha desaparece al controlar por los factores declarados, antepone la advertencia («quizá no sea algo que corregir») y la paradoja de Simpson entre sus límites. Dos pruebas lo cubren.
+2. Los cinco casos sintéticos no declaran el resultado favorable: la mitigación sale no concluyente por la misma causa que la disparidad, sin inventar el valor.
+3. **Validación publicada sin cambios:** al repetir `validar_publicadas.py` y `validar_lequy.py` tras estos cambios, el resultado es 43 de 45 criterios, con los mismos fallos conocidos, y los archivos de resultados no cambiaron ni un byte.
+
 ## 4. Qué demuestra y qué no
 
 **Sí sostiene:**
