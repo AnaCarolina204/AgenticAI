@@ -294,11 +294,20 @@ def test_los_nulos_de_un_cuasi_identificador_forman_su_propia_clase():
     assert _privacidad(df).k_anonymity_minimo == 3
 
 
-def test_cuasi_identificador_numerico_continuo_se_agrupa_antes_de_contar():
-    df = pd.DataFrame({"a": np.arange(100, dtype=float), "y": 1})  # sin agrupar, todos serían únicos
+def test_cuasi_identificador_numerico_continuo_no_se_agrupa_para_el_k():
+    df = pd.DataFrame({"a": np.arange(100, dtype=float), "y": 1})  # todos los valores son únicos
     p = _privacidad(df)
-    assert p.k_anonymity_minimo == 25 and p.proporcion_registros_unicos == 0.0
-    assert any("cuartiles" in a for a in p.datasheet_resumen["advertencias"])
+    assert p.k_anonymity_minimo == 1 and p.proporcion_registros_unicos == 1.0
+    assert not any("cuartiles" in a for a in p.datasheet_resumen["advertencias"])
+
+
+def test_el_k_del_evaluador_coincide_con_el_de_la_herramienta_del_verificador():
+    from backend.herramientas.calculo_privacidad import equivalence_class_profile
+
+    df = pd.DataFrame({"edad": np.arange(200, dtype=float) % 37, "genero": ["F", "M"] * 100, "y": 1})
+    esperado = equivalence_class_profile(df, ["edad", "genero"], 5)["k"]
+    p = _privacidad(df, sensibles=("edad", "genero"))
+    assert p.k_anonymity_minimo == esperado
 
 
 def test_cuasi_identificador_ausente_del_dataframe_se_advierte_sin_fallar():

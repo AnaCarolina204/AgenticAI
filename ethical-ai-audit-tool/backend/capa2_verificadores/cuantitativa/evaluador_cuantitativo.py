@@ -227,6 +227,13 @@ def _discretizar(serie: pd.Series) -> tuple[pd.Series, bool]:
     return serie.astype("string"), False
 
 
+def _valores_exactos(serie: pd.Series) -> pd.Series:
+    """Serie categórica sin agrupar (dtype string, vacíos como nulos); para contar clases de equivalencia."""
+    if serie.dtype == object:
+        serie = serie.replace(r"^\s*$", np.nan, regex=True)
+    return serie.astype("string")
+
+
 def _pct(valor: float) -> str:
     return f"{valor:.1%}"
 
@@ -451,13 +458,9 @@ class Capa2EvaluadorCuantitativo:
             ficha["advertencias"] = advertencias
             return ResultadoPrivacidad(k_anonymity_minimo=0, proporcion_registros_unicos=0.0, riesgo_reidentificacion="NO_EVALUABLE", datasheet_resumen=ficha)
 
-        columnas, agrupadas = {}, []
-        for c in presentes:
-            columnas[c], agrupado = _discretizar(df[c])
-            if agrupado:
-                agrupadas.append(c)
-        if agrupadas:
-            advertencias.append(f"columnas numéricas agrupadas en cuartiles antes de contar clases de equivalencia: {agrupadas}")
+        # Valores exactos, como el verificador de reidentificación: agrupar un cuasi-identificador numérico es una
+        # generalización (una mitigación) y haría ver un riesgo menor que el de los datos tal como se entregan.
+        columnas = {c: _valores_exactos(df[c]) for c in presentes}
         tamanos = pd.DataFrame(columnas).groupby(list(columnas), dropna=False, observed=True).size()
         k_min = int(tamanos.min())
         unicos = float(tamanos[tamanos == 1].sum() / n)
