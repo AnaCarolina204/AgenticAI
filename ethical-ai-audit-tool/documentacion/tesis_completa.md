@@ -368,7 +368,7 @@ Tres módulos se conectan y desconectan sin tocar el resto: explicabilidad, gobe
 
 ### 3.3.5 Tecnologías y pruebas
 
-Python 3.12; LangGraph para el grafo; Pydantic para los contratos; pandas, SciPy, scikit-learn y Fairlearn para los cálculos; Chroma como índice vectorial; Gemini como modelo de lenguaje y de embeddings; FastAPI y React 18 con Vite para la interfaz; git para el control de versiones. Hay **632 pruebas automáticas** herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; no prueban que las conclusiones sean correctas, y para eso sirve la evaluación de 3.5.
+Python 3.12; LangGraph para el grafo; Pydantic para los contratos; pandas, SciPy, scikit-learn y Fairlearn para los cálculos; Chroma como índice vectorial; Gemini como modelo de lenguaje y de embeddings; FastAPI y React 18 con Vite para la interfaz; git para el control de versiones. Hay **675 pruebas automáticas** herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; no prueban que las conclusiones sean correctas, y para eso sirve la evaluación de 3.5.
 
 ### 3.3.6 Límites del núcleo
 
@@ -422,7 +422,7 @@ Reglas que se siguieron: los criterios de aceptación se escribieron **antes** d
 
 ### 3.5.2 Pruebas automáticas
 
-632 pruebas, todas herméticas (no llegan a Gemini ni a la red), pasan. Comprueban que el código se comporta como está especificado, por ejemplo que cada verificador devuelva «no concluyente» con su motivo cuando falta una declaración, o que ningún módulo distinto del de configuración lea el entorno. **No prueban que las conclusiones sean correctas.**
+675 pruebas, todas herméticas (no llegan a Gemini ni a la red), pasan. Comprueban que el código se comporta como está especificado, por ejemplo que cada verificador devuelva «no concluyente» con su motivo cuando falta una declaración, o que ningún módulo distinto del de configuración lea el entorno. **No prueban que las conclusiones sean correctas.**
 
 ### 3.5.3 Validación con auditorías publicadas
 
@@ -576,7 +576,7 @@ Las conclusiones se formulan por objetivo y solo con lo que la evidencia del cap
 
 **Objetivo específico 2: protocolos y criterios.** El razonamiento de cada agente está documentado, y cada umbral y criterio tiene su fuente y su estado de respaldo registrados. Nueve umbrales o criterios son decisión de la autora sin fuente; el análisis de sensibilidad indica que 9 de 11 hallazgos sobre datos reales no cambian de estado al mover el umbral principal entre 0,7 y 0,9. La lógica de decisión del sistema es determinista y trazable; lo que la propuesta llama cadenas de pensamiento se concreta en un resumen del razonamiento del modelo, validado por código, más esa lógica determinista, lo que constituye una desviación respecto de la propuesta que debe acordarse con el director.
 
-**Objetivo específico 3: núcleo de ejecución y orquestación.** El sistema corre de punta a punta, ejecuta en paralelo las comprobaciones, tolera fallos (incluida la caída del modelo de lenguaje, de lo cual informa) y coordina las dimensiones con una regla con fuente, el artículo 10(5) del Reglamento de IA, aplicada por analogía. Hay 632 pruebas automáticas y las corridas completas toman de 24 a 28 segundos. Los límites son que el flujo es fijo (no hay planificación dinámica en sentido fuerte), que el estado del dictamen no se calcula con los hallazgos de los verificadores sino que se contrasta con ellos, y que hay dos bases de conocimiento en lugar de una.
+**Objetivo específico 3: núcleo de ejecución y orquestación.** El sistema corre de punta a punta, ejecuta en paralelo las comprobaciones, tolera fallos (incluida la caída del modelo de lenguaje, de lo cual informa) y coordina las dimensiones con una regla con fuente, el artículo 10(5) del Reglamento de IA, aplicada por analogía. Hay 675 pruebas automáticas y las corridas completas toman de 24 a 28 segundos. Los límites son que el flujo es fijo (no hay planificación dinámica en sentido fuerte), que el estado del dictamen no se calcula con los hallazgos de los verificadores sino que se contrasta con ellos, y que hay dos bases de conocimiento en lugar de una.
 
 **Objetivo específico 4: visualización e indicadores.** La interfaz y el informe traducen los hallazgos a un dictamen y a tres métricas, con los límites y la procedencia de cada hallazgo. El ICA es provisional, porque mide la coincidencia entre capas y no el acierto frente a una validación experta; el TCD admite tres lecturas (50 % por dimensiones, 76 % a 82 % por criterios con parciales, 18 % a 24 % solo completos), y la latencia se midió, pero sin una auditoría manual de referencia.
 
