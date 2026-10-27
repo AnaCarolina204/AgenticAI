@@ -22,6 +22,13 @@ def _findings_section(title: str, findings: list[dict[str, Any]]) -> list[str]:
     out = [f"## {title}", ""]
     for f in findings:
         out += [f"### {f['agent']} · {_STATUS.get(str(f['status']), f['status'])}", "", f.get("summary", ""), ""]
+        plan = (f.get("measurements") or {}).get("reweighing")
+        if f.get("agent") == "MITIGATION_AGENT" and plan:
+            num = lambda x: "—" if x is None else f"{x:.2f}".replace(".", ",")  # noqa: E731
+            pct = lambda x: "—" if x is None else f"{x * 100:.1f} %".replace(".", ",")  # noqa: E731
+            out += ["| Grupo | Registros | Tasa favorable observada | Peso si fue favorable | Peso si no lo fue | Tasa ponderada |", "|---|---|---|---|---|---|"]
+            out += [f"| {_cell(g['group'])} | {g['n']} | {pct(g['rate'])} | {num(g['weight_favorable'])} | {num(g['weight_unfavorable'])} | {pct(g['weighted_rate'])} |" for g in plan["groups"]]
+            out += ["", f"Pesos de {num(plan['min_weight'])} a {num(plan['max_weight'])}; tamaño efectivo de la muestra: {pct(plan['effective_n_share'])} del original. Es una propuesta: no se aplicó a los datos ni se midió su efecto en un modelo.", ""]
         if f.get("limits"):
             out += ["**Qué este cálculo no puede decir:**", ""] + [f"- {x}" for x in f["limits"]] + [""]
         th = f.get("thresholds") or {}

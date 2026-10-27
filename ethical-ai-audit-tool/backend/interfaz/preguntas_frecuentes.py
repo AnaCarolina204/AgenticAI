@@ -29,7 +29,7 @@ FAQ: list[dict[str, Any]] = [
         "respuesta": (
             "En tres capas más un orquestador. Capa 1: entiende el contexto del problema, apoyándose en normas y marcos publicados. "
             "Capa 2: verificadores que miden sobre tus datos (sesgos, re-identificación, minimización de datos y, si están conectados, "
-            "explicabilidad y gobernanza). Orquestador raíz: reúne lo que dicen las dimensiones y señala las tensiones entre ellas. "
+            "explicabilidad, gobernanza y mitigación). Orquestador raíz: reúne lo que dicen las dimensiones y señala las tensiones entre ellas. "
             "Capa 3: redacta el dictamen y el informe."
         ),
         "donde": "documentacion/diseno_tecnico.md, secciones 4 y 5; documentacion/diagramas/plano_sistema.pdf",
@@ -69,7 +69,7 @@ FAQ: list[dict[str, Any]] = [
         "id": "limites",
         "pregunta": "¿Qué NO hace el sistema?",
         "respuesta": (
-            "No prueba que haya discriminación, solo indicios. No audita el modelo, sino el dataset. No arregla ni mitiga los sesgos que encuentra. "
+            "No prueba que haya discriminación, solo indicios. No audita el modelo, sino el dataset. No arregla tus datos ni los sesgos que encuentra: como máximo, si el módulo de mitigación está conectado, propone reponderar los registros, sin aplicarlo ni medir su efecto en un modelo. "
             "No verifica privacidad diferencial. No comprueba que lo que declaras sea cierto. Y asume que el dataset ya está limpio."
         ),
         "donde": "documentacion/diseno_tecnico.md, sección 14; evaluacion/informe_evaluacion.md",
@@ -88,9 +88,10 @@ FAQ: list[dict[str, Any]] = [
         "id": "modulos",
         "pregunta": "¿Qué son los módulos opcionales?",
         "respuesta": (
-            "Explicabilidad y gobernanza. Se pueden conectar o desconectar sin afectar sesgos ni privacidad. El primero mide qué tan documentado "
-            "está el dataset y deja la huella de la auditoría; el segundo comprueba que estén declarados responsables, políticas y condiciones "
-            "del art. 10(5) del Reglamento de IA de la UE. Ninguno explica un modelo ni verifica que algo se cumpla: solo comprueban declaraciones."
+            "Explicabilidad, gobernanza y mitigación. Se pueden conectar o desconectar sin afectar las comprobaciones de sesgos ni de privacidad. La primera mide qué tan documentado "
+            "está el dataset y deja la huella de la auditoría; la segunda comprueba que estén declarados responsables, políticas y condiciones "
+            "del art. 10(5) del Reglamento de IA de la UE; la tercera, si hay una brecha, propone reponderar los registros por grupo y resultado antes de entrenar. "
+            "Ninguna explica un modelo ni verifica que algo se cumpla: las dos primeras comprueban declaraciones, y la tercera solo propone, no aplica."
         ),
         "donde": "README.md, «Módulos opcionales»; documentacion/diseno_tecnico.md, sección 14.7",
     },

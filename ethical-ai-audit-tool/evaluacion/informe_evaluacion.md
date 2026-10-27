@@ -140,6 +140,8 @@ Se redactaron **5 casos** con etiquetas tomadas de lo que afirman auditores publ
 ### 3.7 Módulos opcionales de explicabilidad y gobernanza (añadidos después de las corridas anteriores)
 Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucleo/modulos.py`; detalle en la sección 14.7 del documento de diseño). Se evaluaron **solo como código**: 38 pruebas herméticas, una corrida de la línea de comandos sobre Berkeley y una corrida completa en la interfaz real (sin Gemini) con módulos conectados, un módulo desconectado y una declaración inválida rechazada. **No tienen validación contra fuentes publicadas** (no hay una referencia publicada para sus criterios) **y las corridas completas con Gemini de la sección 3.3 son anteriores a ellos**: no incluyen estos hallazgos. Con ellos, la cobertura de la taxonomía de Hoyos por criterio sube de 6 a 13 de 17 criterios evaluados en la corrida de Berkeley (con módulos conectados y declaraciones parciales). Alcance limitado: no explican modelos y solo comprueban que las declaraciones existan.
 
+**Módulo de mitigación (reponderación, 26-oct).** Se añadió como tercer módulo opcional (documento de diseño, sección 14.9). Se evaluó **solo como código**: 13 pruebas con conteos conocidos (la fórmula del peso, tasas ponderadas iguales por construcción, pesos que suman N, grupos sin un resultado, grupos pequeños, desconexión) y una corrida real sobre COMPAS (con la brecha de 41,2 % frente a 79,0 % propone pesos de 0,68 a 2,19 y un tamaño efectivo de muestra de 92,1 %). **No se midió que mejore la equidad de ningún modelo** (no se entrena ninguno) y no tiene validación publicada; el artículo original de Kamiran y Calders no se leyó.
+
 ## 4. Qué demuestra y qué no
 
 **Sí sostiene:**

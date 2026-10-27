@@ -1,4 +1,4 @@
-"""Texto en palabras simples de los módulos opcionales (explicabilidad y gobernanza) y de la cobertura por criterio, para la línea de comandos."""
+"""Texto en palabras simples de los módulos opcionales (explicabilidad, gobernanza y mitigación) y de la cobertura por criterio, para la línea de comandos."""
 from __future__ import annotations
 
 from typing import Any
@@ -12,7 +12,7 @@ def render_modules_text(state: dict[str, Any]) -> str:
     for m in coordination.get("modules", []):
         lines.append(f"  · {m['label']}: {'conectado' if m['enabled'] else 'DESCONECTADO (sus criterios no se evaluaron)'}")
     for f in state.get("findings", []):
-        if f.get("agent") in ("EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT"):
+        if f.get("agent") in ("EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT", "MITIGATION_AGENT"):
             lines.append(f"\n  [{f['agent']}] {f['status']}: {f['summary']}")
             for c in (f.get("measurements") or {}).get("criteria", []):
                 lines.append(f"     - {c['criterion']}: {c['status']}. {c['detail']}")

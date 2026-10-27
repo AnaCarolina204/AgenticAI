@@ -91,18 +91,19 @@ es un vocabulario **cerrado** (Pydantic rechaza cualquier otra cadena) con sus n
 Las dos no cubiertas se declaran en `coverage_audit.hoyos_dimensions` y en la nota de cobertura del informe. Si nada en la
 declaración amenaza una dimensión, la lista queda vacía: no se inventan.
 
-## Módulos opcionales: explicabilidad y gobernanza (se conectan y desconectan)
+## Módulos opcionales: explicabilidad, gobernanza y mitigación (se conectan y desconectan)
 
-Las otras dos dimensiones de Hoyos (2025) están implementadas **a bajo nivel y con alcance limitado**, como módulos que no afectan a sesgos ni privacidad:
+Las otras dos dimensiones de Hoyos (2025), y la parte de mitigación de la dimensión de sesgos, están implementadas **a bajo nivel y con alcance limitado**, como módulos que no afectan a las comprobaciones de sesgos ni de privacidad:
 
 - **Explicabilidad** (`backend/capa2_verificadores/explicabilidad/`): qué tan documentado está el dataset y la huella de la auditoría (SHA-256, versión del código, umbrales). **No explica modelos**: eso necesita un modelo entrenado.
 - **Gobernanza y gestión de riesgos** (`backend/capa2_verificadores/gobernanza/`): comprueba que estén declarados roles, políticas y las condiciones del art. 10(5) del Reglamento de IA, y arma un registro de riesgos. **No verifica que se cumplan.**
+- **Mitigación de sesgos: reponderación** (`backend/capa2_verificadores/sesgos/mitigacion/`, cálculo en `backend/herramientas/calculo_mitigacion.py`): si el agente de disparidad encuentra una brecha, propone pesos por (grupo, resultado) para usar al entrenar, una técnica de pre-procesamiento descrita por Bellamy et al. (2018, §8.2) y respaldada por Hoyos (2025). **No cambia los datos, no entrena modelos y no mide el efecto en un modelo**; las otras dos familias (durante y después del entrenamiento) necesitan un modelo y no se implementan.
 
 Cómo conectarlos o desconectarlos (por defecto están conectados):
 
 ```
-AUDIT_OPTIONAL_MODULES=none                      # variable de entorno: all | none | explainability,governance
-python -m backend.cli audit datos.csv --spec contexto.json --disable governance     # por corrida, en la línea de comandos
+AUDIT_OPTIONAL_MODULES=none                      # variable de entorno: all | none | explainability,governance,mitigation
+python -m backend.cli audit datos.csv --spec contexto.json --disable governance mitigation     # por corrida, en la línea de comandos
 ```
 En la interfaz web, el panel «Módulos opcionales» (`PUT /api/sessions/{id}/modules`). Desconectado, un módulo no emite hallazgos y el orquestador raíz lo registra. **No tienen validación contra fuentes publicadas.** Detalle: `documentacion/diseno_tecnico.md`, sección 14.
 

@@ -384,6 +384,40 @@ function Dictamen({ governance, tension, dataset }) {
   );
 }
 
+function MitigationCard({ finding }) {
+  const m = finding.measurements || {};
+  const plan = m.reweighing;
+  const n2 = (x) => (x == null ? "—" : x.toLocaleString("es-CO", { maximumFractionDigits: 2 }));
+  const pct = (x) => (x == null ? "—" : `${(x * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`);
+  const label = finding.status === "SUPPORTED" ? "Propuesta disponible" : finding.status === "NOT_SUPPORTED" ? "No hace falta" : undefined;
+  return (
+    <article className="card stack">
+      <div className="row between">
+        <h3>Mitigación sugerida: reponderar los registros</h3>
+        <StatusChip status={finding.status} label={label} />
+      </div>
+      <p style={{ maxWidth: 820 }}>{finding.summary}</p>
+      {plan && (
+        <div className="table-wrap"><table>
+          <thead><tr><th>Grupo</th><th>Registros</th><th>Tasa favorable observada</th><th>Peso si fue favorable</th><th>Peso si no lo fue</th><th>Tasa ponderada</th></tr></thead>
+          <tbody>
+            {plan.groups.map((g) => (
+              <tr key={g.group}><td>{g.group}</td><td>{g.n.toLocaleString("es-CO")}</td><td>{pct(g.rate)}</td><td>{n2(g.weight_favorable)}</td><td>{n2(g.weight_unfavorable)}</td><td>{pct(g.weighted_rate)}</td></tr>
+            ))}
+          </tbody>
+        </table></div>
+      )}
+      {plan && <p className="small muted">Pesos de {n2(plan.min_weight)} a {n2(plan.max_weight)} · tamaño efectivo de la muestra: {pct(plan.effective_n_share)} del original. Es una propuesta: no se aplicó a tus datos ni se midió su efecto en un modelo.</p>}
+      {(finding.limits || []).length > 0 && (
+        <details className="small">
+          <summary>Lo que esta propuesta no hace</summary>
+          <ul>{finding.limits.map((l, i) => <li key={i}>{l}</li>)}</ul>
+        </details>
+      )}
+    </article>
+  );
+}
+
 export default function Report({ session, onDetail, onBack, onRerun }) {
   const { report } = session;
   const { context, bias_report: biasReport, findings } = report;
@@ -392,6 +426,7 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
   const explained = rows.filter((r) => r.verdict === "explained_by_factors").length;
   const privacy = findings.filter((f) => f.dimension === DIM_PRIVACY);
   const moduleFindings = findings.filter((f) => f.dimension === DIM_XAI || f.dimension === DIM_GOV);
+  const mitigation = findings.find((f) => f.agent === "MITIGATION_AGENT");
 
   const download = () => {
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
@@ -471,13 +506,15 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
           <span className="small muted">La Capa 1 sospecha, la Capa 2 verifica con los datos</span>
         </div>
         {rows.map((row) => <BiasCard key={row.bias_type} row={row} findings={findings} onDetail={onDetail} />)}
-        <article className="todo stack" style={{ gap: 8 }}>
-          <div className="row between">
-            <h3 style={{ color: "var(--green-dark)" }}>Mitigación sugerida</h3>
-            <span className="tag green">Por construir · fuentes por verificar</span>
-          </div>
-          <p className="small">Todavía no se generan recomendaciones de mitigación. Este espacio las mostrará con su fuente, sin aplicarlas.</p>
-        </article>
+        {mitigation ? <MitigationCard finding={mitigation} /> : (
+          <article className="todo stack" style={{ gap: 8 }}>
+            <div className="row between">
+              <h3 style={{ color: "var(--green-dark)" }}>Mitigación sugerida</h3>
+              <span className="tag green">Módulo desconectado</span>
+            </div>
+            <p className="small">El módulo de mitigación está desconectado en esta corrida; se conecta en el panel «Módulos opcionales».</p>
+          </article>
+        )}
       </section>
 
       <section className="stack">

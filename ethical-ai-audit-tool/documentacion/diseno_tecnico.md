@@ -14,7 +14,7 @@ La herramienta audita, **antes del entrenamiento**, un conjunto de datos tabular
 
 | Dimensión de Hoyos (2025) | Estado |
 |---|---|
-| Detección y mitigación de sesgos | **Cubierta**: detección. La *mitigación* no está construida (sección 12) |
+| Detección y mitigación de sesgos | **Cubierta**: detección. La *mitigación* es un módulo opcional de alcance limitado: propone reponderar los registros, sin aplicarlo (sección 14.9) |
 | Privacidad diferencial y anonimización | **Cubierta**: reidentificación (k-anonimato) y minimización de datos. No hay privacidad diferencial |
 | Explicabilidad de la IA (XAI) | **Módulo opcional de alcance limitado** (documentación y trazabilidad; no explica modelos; sección 14) |
 | Gobernanza y gestión de riesgos de IA | **Módulo opcional de alcance limitado** (comprueba declaraciones; no verifica cumplimiento; sección 14) |
@@ -192,7 +192,7 @@ Los criterios se fijaron antes de ejecutar y los fallos se reportan sin ajustar 
 ## 12. Decisiones pendientes con el director
 1. **Alcance:** acordar dos dimensiones implementadas (sesgos y privacidad) y dos diseñadas (sección 14) frente a las cuatro de la propuesta, y reflejarlo en el título y los objetivos.
    1b. **Definición del TCD:** la propuesta lo define por *criterios* del marco de Hoyos evaluados sobre el total de la taxonomía; hoy el código lo calcula por *dimensiones* (máximo 50 %). La tabla de la sección 14.2 da dos lecturas posibles (18 % y 71 %); hay que elegir una.
-2. **Mitigación:** ocultarla como trabajo futuro, marcarla «sin fuente», o construirla solo con fuentes leídas (recomendación: trabajo futuro).
+2. **Mitigación:** hay una versión limitada (reponderación, sección 14.9) como módulo opcional con fuentes leídas salvo el artículo original de Kamiran y Calders; decidir si se conserva, se amplía (otras familias, que necesitan un modelo) o se elimina.
 3. **ICA real:** cómo conseguir una validación experta y quién la hace.
 4. **Etiquetas de ablación:** revisión del director y, si es posible, un segundo etiquetador.
 5. **Autoría de componentes** (sección 4).
@@ -248,7 +248,7 @@ Estados: **Implementado** = hay un verificador que evalúa el criterio con datos
 |---|---|---|---|
 | Sesgos | Equidad | Implementado | disparidad, condicionada y errores (validados con siete conjuntos) |
 | Sesgos | No discriminación | Parcial | los mismos verificadores, pero dan indicios, no prueba |
-| Sesgos | Reducción de prejuicios | Parcial | identifica fuentes de sesgo; no corrige (mitigación pendiente) |
+| Sesgos | Reducción de prejuicios | Parcial | identifica fuentes de sesgo; el módulo opcional de mitigación solo propone pesos (sección 14.9) y no se cuenta en este criterio |
 | Sesgos | Justicia algorítmica | No cubierto | es un principio de todo el ciclo de vida; un CSV no lo mide |
 | Explicabilidad | Transparencia | Parcial | módulo de explicabilidad: completitud de la documentación declarada (4 secciones, criterio del autor) |
 | Explicabilidad | Auditabilidad | Implementado | módulo de explicabilidad: huella SHA-256 del dataset, versión del código, parámetros y umbrales con su procedencia |
@@ -346,3 +346,14 @@ Cuatro piezas que cierran huecos que el diseño tenía declarados. Ninguna cambi
 | **Informe completo exportable** | Markdown autocontenido con declaraciones, dictamen, coordinación, plan, cada hallazgo con sus límites y la procedencia de sus umbrales, y tiempos. Solo reordena lo que ya tiene el informe | `interfaz/exportar_informe.py`; botón de la interfaz; `GET /api/sessions/{id}/report.md`; `--informe-md` en la línea de comandos |
 
 **Qué esto NO es.** El plan previo no es la «planificación dinámica» de la propuesta en sentido fuerte: no decide qué agentes corren según el caso (el flujo del grafo sigue siendo fijo; solo el orden de las comprobaciones de sesgos depende de la Capa 1). Anticipa y explica. La Capa 3 es de otra autoría: estos cambios son aditivos (campos opcionales, sin alterar el cálculo del estado, el ICA ni el datasheet).
+
+### 14.9 Módulo de mitigación: reponderación (2026-10-26)
+La dimensión de Hoyos se llama «detección y mitigación de sesgos». El sistema detectaba y no proponía nada; se agregó un tercer módulo opcional (`mitigation`, `MITIGATION_AGENT`) de **alcance limitado y declarado**.
+
+- **Qué hace.** Si el agente de disparidad encuentra una brecha, calcula pesos por cada combinación (grupo, resultado), `w(g, y) = n_g · n_y / (N · n_gy)`, para usar al entrenar. Con esos pesos la tasa favorable ponderada es la misma en todos los grupos (la global). Informa el rango de pesos y el tamaño efectivo de la muestra (cuánta información se pierde). Usa el hallazgo del agente de disparidad (mismo umbral, mismos grupos y misma medición), de modo que las dos cifras no pueden contradecirse.
+- **Qué no hace.** No cambia los datos, no entrena ningún modelo y **no mide cuánto mejora la equidad de un modelo**: que las tasas ponderadas queden iguales es cierto por construcción y no prueba que un modelo entrenado con ellos sea justo. Solo trata un atributo protegido y un resultado binario; no corrige variables proxy ni errores de medición de Y (sesgo de encuadre). Las otras dos familias (durante y después del entrenamiento) necesitan un modelo y no se implementan.
+- **Fuentes.** La técnica la describe Bellamy et al. (2018, arXiv:1810.01943, §8.2; leída): «Reweighing (Kamiran & Calders, 2012) generates weights for the training examples in each (group, label) combination differently to ensure fairness before classification». Hoyos (2025) dice que a veces hay que «ajustar los datos de entrenamiento mediante técnicas de re-muestreo o ponderación». **El artículo original de Kamiran y Calders (2012) no se leyó**: no se cita como respaldo de la fórmula, que es la definición de independencia estadística y se comprueba con una prueba. El tamaño efectivo de muestra (Σw)²/Σw² es una fórmula estándar sin fuente leída. Ver `nucleo/procedencia.py`.
+- **Dónde está.** `herramientas/calculo_mitigacion.py` (cálculo), `capa2_verificadores/sesgos/mitigacion/` (verificador y nodo), tarjeta «Mitigación sugerida» en el informe y tabla de pesos en el informe en Markdown.
+- **Cómo quitarlo.** Se desconecta en el panel «Módulos opcionales», con `--disable mitigation` o con `AUDIT_OPTIONAL_MODULES`. No cuenta en el contraste del dictamen con los hallazgos, ni en el registro de riesgos, ni en las dimensiones del orquestador raíz.
+- **No cambia las cifras ya validadas.** No se tocó la cobertura por criterios de Hoyos: «Reducción de prejuicios» sigue como estaba en la tabla de la sección 14.2 y el TCD por criterios no cambia. Si el director acepta este módulo, queda por decidir si ese criterio pasa a contarse.
+- **Validación.** Pruebas con conteos conocidos (la fórmula, las tasas ponderadas iguales, los pesos suman N, grupos sin un resultado). Sin validación publicada.

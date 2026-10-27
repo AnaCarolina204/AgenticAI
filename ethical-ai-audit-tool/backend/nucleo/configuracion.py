@@ -20,7 +20,7 @@ TEMPERATURA_POR_DEFECTO = 0.0
 # nombre -> (valor por defecto, para qué sirve). Es la documentación viva de la configuración.
 VARIABLES_DE_ENTORNO: dict[str, tuple[str, str]] = {
     "GOOGLE_API_KEY": ("", "Clave de Gemini. Sin ella la Capa 1 cae a reglas, el chat no funciona y no hay propuesta de columnas con modelo."),
-    "AUDIT_OPTIONAL_MODULES": ("all", "Módulos opcionales conectados: all, none o una lista (explainability, governance). Ver nucleo/modulos.py."),
+    "AUDIT_OPTIONAL_MODULES": ("all", "Módulos opcionales conectados: all, none o una lista (explainability, governance, mitigation). Ver nucleo/modulos.py."),
     "AUDIT_LLM_CACHE": ("off", "on guarda y reutiliza en disco las respuestas del modelo (datos/cache_llm/). Ver nucleo/llm/cache.py."),
     "NORMS_RETRIEVER": ("auto", "tfidf fuerza el recuperador local de normas (sin red ni embeddings); auto usa Chroma si se puede."),
 }

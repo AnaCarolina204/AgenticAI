@@ -152,7 +152,7 @@ Una por objetivo, **solo con lo que la evidencia sostiene**:
 - **Sobre el objetivo general:** se implementó una herramienta que evalúa dos dimensiones con validación y dos con alcance limitado; **no** se demostró superioridad frente a una auditoría manual.
 
 ### 4.2 Recomendaciones y trabajo futuro — ✅ (la lista ya está hecha)
-1. Mitigación de sesgos (no implementada; requiere fuentes aún no leídas).
+1. Mitigación de sesgos más allá de la reponderación (módulo opcional que solo propone pesos; faltan las familias durante y después del entrenamiento, que necesitan un modelo, y leer el artículo original de Kamiran y Calders).
 2. Explicabilidad real con un modelo entrenado (SHAP, LIME) y verificación de que las políticas se cumplan.
 3. Validación publicada de los módulos opcionales.
 4. ICA validado por expertos y segundo etiquetador (`utilidades/etiquetado_ciego.py`).
@@ -188,7 +188,7 @@ Una por objetivo, **solo con lo que la evidencia sostiene**:
 |---|---|---|
 | 1 | Alcance: 2 dimensiones núcleo + 2 módulos opcionales | Resumen, 1.4, 3.1, 4.1 |
 | 2 | Definición del TCD | 3.4, 3.5.8, 4.1 |
-| 3 | Mitigación como trabajo futuro | 4.2 |
+| 3 | Mitigación: conservar, ampliar o eliminar el módulo limitado de reponderación | 3.1, 4.2 |
 | 4 | Quién revisa las etiquetas y hace de segundo etiquetador | 3.5.7 |
 | 5 | Autoría de los componentes (`agente_capa1.py`, `evaluador_cuantitativo.py`, `reportero_capa3.py`) | 3.3 |
 | 6 | Comparación con auditoría manual: ¿se hace o se declara límite? | 1.4, 3.5, 4.2 |

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../servicios/api.js";
 
-// Conecta o desconecta los módulos opcionales (explicabilidad y gobernanza) para las próximas auditorías de la sesión.
+// Conecta o desconecta los módulos opcionales (explicabilidad, gobernanza y mitigación) para las próximas auditorías de la sesión.
 const INFO = {
   explainability: { label: "Explicabilidad: documentación y trazabilidad", text: "Mide qué tan documentado está el dataset y deja la huella de la auditoría. No explica modelos." },
   governance: { label: "Gobernanza y gestión de riesgos", text: "Comprueba que estén declarados roles, políticas y condiciones del art. 10(5), y arma un registro de riesgos. No verifica que se cumplan." },

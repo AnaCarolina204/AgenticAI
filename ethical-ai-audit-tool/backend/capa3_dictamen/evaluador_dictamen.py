@@ -138,7 +138,7 @@ def _acciones(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, estado: str) -> l
 # ---------------------------------------------------------------------------------------------
 
 # Los hallazgos de los módulos opcionales miden documentación y declaraciones: no son una brecha de datos y no cuentan para el contraste del estado.
-_MODULOS = ("EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT")
+_MODULOS = ("EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT", "MITIGATION_AGENT")
 _NOTA_CONSISTENCIA = (
     "El estado global se calcula con el reporte del evaluador cuantitativo y el plan de la Capa 1, no con estos hallazgos; este contraste no lo cambia. "
     "Las dos reglas de alerta (APROBADO con una brecha observada; REPROBADO sin ninguna) son criterio de la autora."

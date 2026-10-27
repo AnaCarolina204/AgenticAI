@@ -63,6 +63,7 @@ export const AGENT_TITLES = {
   MINIMIZATION_AGENT: "Minimización de datos",
   EXPLAINABILITY_AGENT: "Explicabilidad: documentación y trazabilidad",
   GOVERNANCE_RISK_AGENT: "Gobernanza y gestión de riesgos",
+  MITIGATION_AGENT: "Mitigación de sesgos: reponderación",
 };
 
 export const STATUS = {

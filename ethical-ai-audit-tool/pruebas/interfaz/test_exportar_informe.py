@@ -60,3 +60,21 @@ def test_the_api_serves_it_only_after_an_audit(client):
     assert client.get(f"/api/sessions/{sid}/report.md").status_code == 409  # todavía no se ejecutó la auditoría
     plan = client.get(f"/api/sessions/{sid}/audit-plan").json()
     assert plan["can_run"] is False and "context_agent" in {s["agent"] for s in plan["steps"]}
+
+
+def test_el_markdown_trae_la_propuesta_de_mitigacion_con_sus_pesos_y_su_procedencia(tmp_path, monkeypatch):
+    from utilidades.sesgo_plantado import disparity_dataset
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    path = tmp_path / "d.csv"
+    disparity_dataset({"A": 400, "B": 400}, {"A": 0.6, "B": 0.3}, seed=7).to_csv(path, index=False)
+    s = ChatSession(str(path), confirm=lambda f, v: True)
+    s.declarations.update({"application_domain": "employment", "intended_objective": "Seleccionar personal", "target_column": "resultado",
+                           "target_description": "contratado", "sensitive_attribute": "grupo", "favorable_outcome": "1"})
+    assert s.run_audit()["ok"]
+    report = s.report()
+
+    assert any(f["agent"] == "MITIGATION_AGENT" and f["provenance"] for f in report["findings"])
+    md = render_report_markdown(report, "d.csv")
+    for expected in ("### MITIGATION_AGENT", "Peso si fue favorable", "Es una propuesta: no se aplicó a los datos", "Bellamy et al."):
+        assert expected in md, expected

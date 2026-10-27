@@ -67,6 +67,13 @@ PROVENANCE: dict[str, list[dict[str, str]]] = {
         {"element": "Registro de riesgos a partir de los hallazgos", "source": "Hoyos (2025), gestión de riesgos éticos (leída); el formato del registro es criterio del autor", "status": CRITERIO},
         {"element": "Qué roles y políticas se piden declarar", "source": "Sin fuente: tomado de la descripción de Hoyos, selección del autor", "status": CRITERIO},
     ],
+    "MITIGATION_AGENT": [
+        {"element": "La técnica: reponderar los registros por (grupo, resultado) antes de entrenar, una técnica de pre-procesamiento", "source": "Bellamy et al., AI Fairness 360, arXiv:1810.01943, §8.2 (leída): «Reweighing (Kamiran & Calders, 2012) generates weights for the training examples in each (group, label) combination differently to ensure fairness before classification»; Hoyos (2025), «ajustar los datos de entrenamiento mediante técnicas de re-muestreo o ponderación para que los resultados de la IA no dependan de esos atributos protegidos» (leída)", "status": LEIDA},
+        {"element": "Peso w(g, y) = n_g · n_y / (N · n_gy), que hace independientes el grupo y el resultado", "source": "Kamiran y Calders (2012), artículo original SIN LEER: la fórmula es la definición de independencia estadística (frecuencia esperada entre observada) y una prueba comprueba que las tasas ponderadas quedan iguales; no se cita el artículo como respaldo de ella", "status": NO_LEIDA},
+        {"element": "Tamaño efectivo de muestra (Σw)² / Σw²", "source": "Fórmula estándar de muestreo por encuestas (atribuida a Kish, 1965); fuente sin leer", "status": NO_LEIDA},
+        {"element": "Cuándo se propone: la misma brecha, el mismo umbral 0,8 y los mismos grupos que el agente de disparidad", "source": "Ver DISPARITY_AGENT: el umbral es una convención", "status": CONVENCION},
+        {"element": "Quedan fuera la mitigación durante el entrenamiento y la posterior a él", "source": "Bellamy et al. (2018), §8.2 (leída): las tres familias; las otras dos necesitan un modelo entrenado", "status": LEIDA},
+    ],
     "REIDENTIFICATION_AGENT": [
         {"element": "k-anonimato y riesgo de reidentificación", "source": "Sweeney (2002), sin leer", "status": NO_LEIDA},
         {"element": "Definición de k-anonimato, clases de equivalencia, l-diversidad y t-closeness", "source": "NIST SP 800-188 (2023), sección de modelos formales de privacidad (leída)", "status": LEIDA},

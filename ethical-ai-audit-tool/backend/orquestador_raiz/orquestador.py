@@ -48,7 +48,7 @@ def _names(value: Any) -> list[str]:
 
 
 def _dimension_row(dimension: str, findings: list[dict[str, Any]]) -> dict[str, Any]:
-    mine = [f for f in findings if f.get("dimension") == dimension]
+    mine = [f for f in findings if f.get("dimension") == dimension and f.get("agent") != "MITIGATION_AGENT"]  # la propuesta de mitigación no es un verificador del núcleo
     return {
         "dimension": dimension, "executed": bool(mine),
         "agents": [{"agent": f["agent"], "status": f["status"]} for f in mine],
@@ -61,7 +61,7 @@ def _sensitive_attribute_decision(state: AuditState, findings: list[dict[str, An
     sensitive = str(metadata.get("sensitive_attribute") or "").strip()
     if not sensitive:
         return [], []
-    bias_used = any(f.get("dimension") == DIM_BIAS and f["status"] != "INCONCLUSIVE" for f in findings)
+    bias_used = any(f.get("dimension") == DIM_BIAS and f.get("agent") != "MITIGATION_AGENT" and f["status"] != "INCONCLUSIVE" for f in findings)
     minimization = next((f for f in findings if f.get("agent") == "MINIMIZATION_AGENT"), None)
     counted_needed = bool(minimization and sensitive in (minimization.get("measurements", {}).get("needed_by_audit") or {}))
     quasi = sensitive in _names(metadata.get("quasi_identifiers"))
