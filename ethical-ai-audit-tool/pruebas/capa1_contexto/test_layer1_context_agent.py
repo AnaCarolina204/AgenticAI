@@ -465,3 +465,57 @@ def test_el_grupo_de_referencia_declarado_debe_ser_de_un_atributo_sensible():
 def test_el_prompt_explica_como_proponer_o_no_los_parametros():
     for needle in ("PARÁMETROS DE EVALUACIÓN", "se copian tal cual por código", "origen=NO_DEFINIDO", "PROPUESTO_POR_LLM", "mayor tasa favorable"):
         assert needle in l1.SYSTEM_PROMPT, needle
+
+
+# --- fallas pasajeras del servicio ----------------------------------------------------------------
+
+
+class _ErrorServicio(Exception):
+    def __init__(self, mensaje, code=None):
+        super().__init__(mensaje)
+        self.code = code
+
+
+class _LLMQueFalla(LLMFalso):
+    def __init__(self, errores, *respuestas):
+        super().__init__(*respuestas)
+        self.errores = list(errores)
+
+    def invoke(self, mensajes):
+        if self.errores:
+            self.llamadas.append(list(mensajes))
+            raise self.errores.pop(0)
+        return super().invoke(mensajes)
+
+
+def _agente_que_falla(errores, *respuestas):
+    esperas = []
+    llm = _LLMQueFalla(errores, *respuestas)
+    return llm, esperas, ContextAgentLayer1(llm=llm, vector_store=StoreFalso(), dormir=esperas.append)
+
+
+def test_si_el_servicio_esta_saturado_espera_y_reintenta():
+    llm, esperas, agente = _agente_que_falla([_ErrorServicio("503 UNAVAILABLE. high demand", 503)] * 2, _plan_valido())
+    plan = agente.ejecutar_auditoria_contextual(l1._solicitud_ejemplo())
+    assert plan.evaluacion_sesgo_medicion.idc == 60 and esperas == [5.0, 15.0]
+
+
+def test_si_la_saturacion_no_cede_se_rinde_con_el_error_original():
+    _, esperas, agente = _agente_que_falla([_ErrorServicio("503 UNAVAILABLE", 503)] * 5)
+    with pytest.raises(_ErrorServicio):
+        agente.ejecutar_auditoria_contextual(l1._solicitud_ejemplo())
+    assert esperas == [5.0, 15.0, 30.0, 45.0]
+
+
+@pytest.mark.parametrize("error", [_ErrorServicio("400 INVALID_ARGUMENT", 400), _ErrorServicio("429 RESOURCE_EXHAUSTED quota PerDay", 429), ValueError("otro")])
+def test_los_errores_que_no_son_pasajeros_no_se_reintentan(error):
+    _, esperas, agente = _agente_que_falla([error])
+    with pytest.raises(type(error)):
+        agente.ejecutar_auditoria_contextual(l1._solicitud_ejemplo())
+    assert esperas == []
+
+
+def test_respeta_la_espera_que_sugiere_el_servicio_con_un_tope():
+    _, esperas, agente = _agente_que_falla([_ErrorServicio("429 RESOURCE_EXHAUSTED. Please retry in 22.5s.", 429), _ErrorServicio("429 RESOURCE_EXHAUSTED. Please retry in 500s.", 429)], _plan_valido())
+    agente.ejecutar_auditoria_contextual(l1._solicitud_ejemplo())
+    assert esperas == [22.5, 60.0]

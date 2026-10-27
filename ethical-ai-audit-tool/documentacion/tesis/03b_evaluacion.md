@@ -11,7 +11,7 @@ Reglas que se siguieron: los criterios de aceptación se escribieron **antes** d
 
 ### 3.5.2 Pruebas automáticas
 
-669 pruebas, todas herméticas (no llegan a Gemini ni a la red), pasan. Comprueban que el código se comporta como está especificado, por ejemplo que cada verificador devuelva «no concluyente» con su motivo cuando falta una declaración, o que ningún módulo distinto del de configuración lea el entorno. **No prueban que las conclusiones sean correctas.**
+675 pruebas, todas herméticas (no llegan a Gemini ni a la red), pasan. Comprueban que el código se comporta como está especificado, por ejemplo que cada verificador devuelva «no concluyente» con su motivo cuando falta una declaración, o que ningún módulo distinto del de configuración lea el entorno. **No prueban que las conclusiones sean correctas.**
 
 ### 3.5.3 Validación con auditorías publicadas
 

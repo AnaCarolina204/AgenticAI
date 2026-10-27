@@ -99,6 +99,20 @@ FUENTES: tuple[FuenteConocimiento, ...] = (
 )
 
 
+ESPERAS_TRANSITORIAS = (5.0, 15.0, 30.0, 45.0)  # segundos entre reintentos si el servicio está saturado o se agotó la cuota por minuto (criterio del autor, sin fuente)
+ESPERA_MAXIMA = 60.0  # tope si el error indica cuánto esperar
+_CODIGOS_TRANSITORIOS = {500, 502, 503, 504}
+
+
+def _es_transitorio(error: Exception) -> bool:
+    """Saturación o falla pasajera del servicio. El tope diario de cuota («PerDay») no lo es: esperar segundos no lo resuelve."""
+    texto = str(error)
+    if "PerDay" in texto:
+        return False
+    codigo = getattr(error, "code", None) or getattr(getattr(error, "__cause__", None), "code", None)
+    return codigo in _CODIGOS_TRANSITORIOS or any(m in texto for m in ("UNAVAILABLE", "RESOURCE_EXHAUSTED", "high demand", "overloaded", "Timeout", "timed out"))
+
+
 def _ubicar_fuente(fuente: FuenteConocimiento, base_dir: Path) -> Optional[Path]:
     """Los `.md` viven en `normas/` o en `normas/normativas/texto_limpio/`."""
     for carpeta in (base_dir, base_dir / "normativas" / "texto_limpio"):
@@ -824,8 +838,11 @@ class ContextAgentLayer1:
     """
 
     def __init__(
-        self, llm=None, vector_store=None, *, k: int = K_FRAGMENTOS, max_reintentos: int = 1, usar_rag: bool = True
+        self, llm=None, vector_store=None, *, k: int = K_FRAGMENTOS, max_reintentos: int = 1, usar_rag: bool = True,
+        esperas_transitorias: tuple[float, ...] = ESPERAS_TRANSITORIAS, dormir: Callable[[float], None] = time.sleep,
     ):
+        self._esperas_transitorias = esperas_transitorias
+        self._dormir = dormir
         self._llm = llm
         self._vector_store = vector_store
         self.k = k
@@ -834,6 +851,20 @@ class ContextAgentLayer1:
         self.ultima_recuperacion: list[FragmentoCitable] = []
         self.ultimas_citas: list[dict[str, str]] = []
         self.ultimas_citas_invalidas: list[str] = []
+
+    def _invocar(self, estructurado, mensajes):
+        """Llama al modelo y, si el servicio está saturado o falla de forma pasajera (500/502/503/504, cuota por minuto), espera y reintenta.
+        Cualquier otro error, o agotar las esperas, se propaga: quien llama degrada al análisis determinista."""
+        for intento, espera in enumerate((*self._esperas_transitorias, None)):
+            try:
+                return estructurado.invoke(mensajes)
+            except Exception as error:  # noqa: BLE001 - solo se reintenta lo transitorio
+                if espera is None or not _es_transitorio(error):
+                    raise
+                sugerida = re.search(r"retry(?: in|Delay\W+)\s*([\d.]+)s", str(error))
+                espera = min(max(espera, float(sugerida.group(1)) if sugerida else 0.0), ESPERA_MAXIMA)
+                logger.warning("El servicio del modelo falló de forma pasajera (%s); reintento %d en %.0fs.", type(error).__name__, intento + 1, espera)
+                self._dormir(espera)
 
     # -- construcción perezosa: importar el módulo no exige claves ni red --------------------------
 
@@ -899,7 +930,7 @@ class ContextAgentLayer1:
         for intento in range(self.max_reintentos + 1):
             plan: Optional[OutputLayer1AuditPlan] = None
             try:
-                bruto = estructurado.invoke(mensajes)
+                bruto = self._invocar(estructurado, mensajes)
                 plan = bruto if isinstance(bruto, OutputLayer1AuditPlan) else OutputLayer1AuditPlan.model_validate(bruto)
                 problemas = _validar_coherencia(request, plan, citables, exigir_citas=self.usar_rag)
             except ValidationError as error:

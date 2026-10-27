@@ -182,7 +182,7 @@ Tres módulos se conectan y desconectan sin tocar el resto: explicabilidad, gobe
 
 ### 3.3.5 Tecnologías y pruebas
 
-Python 3.12; LangGraph para el grafo; Pydantic para los contratos; pandas, SciPy, scikit-learn y Fairlearn para los cálculos; Chroma como índice vectorial; Gemini como modelo de lenguaje y de embeddings; FastAPI y React 18 con Vite para la interfaz; git para el control de versiones. Hay **669 pruebas automáticas** herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; no prueban que las conclusiones sean correctas, y para eso sirve la evaluación de 3.5.
+Python 3.12; LangGraph para el grafo; Pydantic para los contratos; pandas, SciPy, scikit-learn y Fairlearn para los cálculos; Chroma como índice vectorial; Gemini como modelo de lenguaje y de embeddings; FastAPI y React 18 con Vite para la interfaz; git para el control de versiones. Hay **675 pruebas automáticas** herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; no prueban que las conclusiones sean correctas, y para eso sirve la evaluación de 3.5.
 
 ### 3.3.6 Límites del núcleo
 
