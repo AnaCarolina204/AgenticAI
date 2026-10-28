@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario y casos de prueba</title>
+<style>
+@page { size: A4; margin: 15mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; color: #17212B; margin: 0; }
+h1 { font-size: 21pt; margin: 0 0 4px; letter-spacing: -.4px; }
+h2 { font-size: 13.5pt; margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 1.6px solid #17212B; page-break-after: avoid; }
+h3 { font-size: 10.6pt; margin: 13px 0 3px; color: #2B6B66; page-break-after: avoid; }
+p { margin: 4px 0; }
+ul, ol { margin: 4px 0 4px 18px; padding: 0; }
+li { margin: 2px 0; }
+code { font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 8.6pt; background: #EEF1EF; padding: 0 3px; border-radius: 2px; }
+pre { font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 8pt; background: #EEF1EF; border: 1px solid #C8D0D2; border-radius: 3px; padding: 6px 8px; margin: 5px 0; white-space: pre-wrap; page-break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 8.7pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #C8D0D2; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #E2E8E7; font-size: 8.3pt; }
+figure { margin: 8px 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #C8D0D2; border-radius: 3px; }
+figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+.portada .kicker { color: #2B6B66; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 9.5pt; margin-bottom: 14px; }
+.portada .lead { font-size: 12.5pt; color: #34414D; margin: 12px 0 28px; max-width: 150mm; }
+.portada .meta { border-top: 2px solid #17212B; padding-top: 10px; color: #34414D; font-size: 10pt; line-height: 1.7; }
+.aviso { border-left: 4px solid #B3400E; background: #F7E2D5; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+.nota { border-left: 4px solid #2B6B66; background: #E2EDEA; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+.ok { color: #2B6B66; font-weight: 700; }
+.no { color: #B3400E; font-weight: 700; }
+.pag { page-break-before: always; }
+.dos { display: flex; gap: 12px; align-items: flex-start; }
+.dos > div { flex: 1; }
+.toc td { border: none; padding: 2px 6px; }
+.small { font-size: 8.3pt; color: #566472; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PORTADA ============================ -->
+<div class="portada">
+  <div class="kicker">Universidad Nacional de Colombia · Administración de Sistemas Informáticos</div>
+  <h1>Manual de usuario y casos de prueba</h1>
+  <div class="lead">Herramienta de software con Agentic AI para la evaluación ética de datos en proyectos de Inteligencia Artificial: qué formato debe tener el conjunto de datos, qué hay que declarar, cómo se ejecuta, cómo se lee el informe y con qué casos históricos se probó.</div>
+  <div class="meta">
+    <b>Autora:</b> Ana Carolina Henao Villota<br>
+    <b>Director propuesto:</b> Jheimer Julián Sepúlveda López<br>
+    <b>Versión del manual:</b> 28 de octubre de 2026<br>
+    <b>Código:</b> repositorio <i>AnaCarolina204/AgenticAI</i>, rama <i>arquitectura-nueva</i> · 733 pruebas automáticas<br>
+    <b>Estado de la herramienta:</b> prototipo de trabajo de grado; entrega indicios medidos con los datos, no certificaciones.
+  </div>
+</div>
+
+<!-- ============================ CONTENIDO ============================ -->
+<h2 style="margin-top:0">Contenido</h2>
+<table class="toc">
+<tr><td>1.</td><td>Qué hace la herramienta y qué no hace</td></tr>
+<tr><td>2.</td><td>Antes de empezar: instalación e inicio</td></tr>
+<tr><td>3.</td><td><b>Formato del conjunto de datos</b></td></tr>
+<tr><td>4.</td><td><b>Qué hay que declarar</b> y qué habilita cada declaración</td></tr>
+<tr><td>5.</td><td>Cómo ejecutar una auditoría (interfaz web y línea de comandos)</td></tr>
+<tr><td>6.</td><td>Cómo leer el informe</td></tr>
+<tr><td>7.</td><td>Cuando el resultado es «no concluyente»: causas y soluciones</td></tr>
+<tr><td>8.</td><td><b>Casos de prueba históricos</b>: qué se esperaba y qué se encontró</td></tr>
+<tr><td>9.</td><td>Normas y fuentes usadas</td></tr>
+<tr><td>10.</td><td>Límites: cómo interpretar con cuidado</td></tr>
+</table>
+
+<!-- ============================ 1 ============================ -->
+<h2>1. Qué hace la herramienta y qué no hace</h2>
+<p>La herramienta audita, <b>antes de entrenar un modelo</b>, un conjunto de datos tabular (un archivo CSV). Recibe el archivo y unas declaraciones de la persona que audita (qué se quiere decidir, qué columna lo registra, qué atributo es protegido) y devuelve:</p>
+<ul>
+<li><b>Hallazgos medidos con los datos</b>, cada uno con su estado, sus cifras, sus umbrales, sus límites y la fuente de cada umbral.</li>
+<li><b>Un dictamen</b> (aprobado, reprobado o incompleto con alertas) y <b>tres métricas</b> (ICA, TCD y latencia).</li>
+<li><b>Una ficha del dataset</b> y un informe descargable en Markdown.</li>
+</ul>
+<p>Evalúa con validación dos dimensiones del marco de Hoyos (2025): <b>detección de sesgos</b> y <b>privacidad</b>. Ofrece además módulos opcionales de alcance limitado: explicabilidad (documentación del dataset), gobernanza, mitigación por reponderación y tres de privacidad (sensibilidad a los cuasi-identificadores, diversidad-l y simulación de anonimización).</p>
+
+<h3>Quién hace qué</h3>
+<table>
+<tr><th style="width:26%">Quién</th><th>Qué hace</th></tr>
+<tr><td><b>La persona que audita</b></td><td>Declara lo que no se puede inferir de los datos: para qué se usará el modelo, qué columna es la decisión, qué atributo es protegido, qué valor es el favorable, qué factores son legítimos. <b>El sistema no lo adivina.</b></td></tr>
+<tr><td><b>El código</b></td><td>Calcula todas las cifras (pandas, SciPy, scikit-learn, Fairlearn). Es determinista: el mismo dato produce la misma cifra.</td></tr>
+<tr><td><b>El modelo de lenguaje</b></td><td>Solo en la primera capa y en el asistente de conversación: clasifica el uso frente al Reglamento de IA de la UE y plantea hipótesis de sesgo con evidencia textual. <b>Nunca ve las filas del archivo</b>: solo las declaraciones, los nombres y tipos de columna y agregados.</td></tr>
+</table>
+
+<div class="aviso"><b>Lo que la herramienta NO hace.</b> No demuestra que un conjunto de datos esté libre de sesgo: un resultado «no respaldado» no equivale a descartarlo. Los hallazgos son <b>indicios, no pruebas de discriminación</b>. No verifica privacidad diferencial, base legal ni consentimiento. No explica modelos entrenados. No compara contra una auditoría manual propia. Sin el modelo de lenguaje no hay dictamen (los verificadores sí corren).</div>
+
+<!-- ============================ 2 ============================ -->
+<h2>2. Antes de empezar: instalación e inicio</h2>
+<h3>Requisitos</h3>
+<ul>
+<li><b>Python 3.12</b> y, solo la primera vez, <b>Node.js</b> (compila la interfaz web).</li>
+<li><b>Una clave de la API de Google (Gemini)</b> en el archivo <code>.env</code> (<code>GOOGLE_API_KEY=...</code>), para la primera capa, el asistente y el dictamen. Sin clave, la herramienta corre solo con reglas y verificadores y <b>no emite dictamen</b>. El nivel gratuito del servicio permite 20 peticiones por día por modelo, que se agotan con pocas auditorías; para trabajar con regularidad hace falta una clave con facturación. La clave no se escribe en el código ni se sube al repositorio.</li>
+</ul>
+<h3>Instalación</h3>
+<pre>git clone git@github.com:AnaCarolina204/AgenticAI.git
+cd AgenticAI/ethical-ai-audit-tool
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # y escribir allí GOOGLE_API_KEY
+python -m pytest -q         # opcional: comprueba la instalación (no usa la red)</pre>
+<div class="nota">Un clon limpio no trae las normas con derechos de autor (IEEE 7000, síntesis de ISO/IEC TR 24027 y la tesis de Hoyos). La herramienta funciona sin ellas, con el Reglamento de IA de la UE y el NIST AI RMF; las pruebas que las necesitan se saltan solas.</div>
+<h3>Iniciar la interfaz web</h3>
+<pre>./iniciar.sh                 # abre el servidor en http://127.0.0.1:8000
+PORT=8001 ./iniciar.sh       # si el puerto 8000 está ocupado</pre>
+<p>La primera vez compila la interfaz (necesita Node). Se detiene con <b>Ctrl+C</b>.</p>
+
+<!-- ============================ 3 ============================ -->
+<h2 class="pag">3. Formato del conjunto de datos</h2>
+<p>La herramienta lee <b>un archivo CSV con una fila por registro</b> (una persona, una solicitud, un caso) y una fila de encabezado con los nombres de las columnas.</p>
+
+<h3>3.1 Requisitos del archivo</h3>
+<table>
+<tr><th style="width:24%">Aspecto</th><th>Qué se necesita</th></tr>
+<tr><td><b>Extensión y tamaño</b></td><td><code>.csv</code>, hasta <b>50 MB</b>. Un archivo mayor se rechaza («el archivo supera 50 MB»).</td></tr>
+<tr><td><b>Encabezado</b></td><td>La primera fila contiene los nombres de las columnas, distintos entre sí. Todas las demás filas son registros.</td></tr>
+<tr><td><b>Codificación</b></td><td>UTF-8 (con o sin marca BOM), Windows-1252 o Latin-1. <b>Se detecta sola</b>: un CSV exportado de Excel en español con tildes y eñes se lee bien.</td></tr>
+<tr><td><b>Separador</b></td><td>Coma, punto y coma, tabulador o barra vertical. <b>Se detecta sola</b> a partir de la primera línea (Excel en español usa «;»).</td></tr>
+<tr><td><b>Valores ausentes</b></td><td>Celda vacía. <b>No hay que rellenarlos ni borrarlos</b>: el sistema los reporta, y las filas sin resultado (Y) se usan para estudiar el sesgo de selección.</td></tr>
+<tr><td><b>Rechazados</b></td><td>Un archivo vacío, un archivo binario (por ejemplo, una imagen renombrada a <code>.csv</code>) o cualquier archivo que no sea <code>.csv</code>. El sistema lo dice con un mensaje; nunca inventa un resultado.</td></tr>
+</table>
+
+<h3>3.2 Qué columnas debe tener</h3>
+<p>Lo mínimo es <b>una columna con la decisión o el resultado</b> que se quiere auditar. Lo demás depende de qué se quiera evaluar:</p>
+<table>
+<tr><th style="width:23%">Columna</th><th style="width:34%">Cómo debe ser</th><th>Para qué sirve</th></tr>
+<tr><td><b>Decisión o resultado (Y)</b><br><span class="small">obligatoria</span></td><td>Una columna con el resultado registrado: puede ser 0/1, o una etiqueta («Low», «Aprobado»). Se declara cuál valor es el <b>favorable</b>.</td><td>Todas las comparaciones entre grupos.</td></tr>
+<tr><td><b>Atributo protegido</b></td><td>Una columna <b>categórica</b> (sexo, raza, estrato…) con al menos <b>dos grupos de 30 casos o más</b>. Una columna numérica continua (la edad) debe agruparse antes en categorías; la interfaz lo avisa.</td><td>Disparidad entre grupos, errores y mitigación.</td></tr>
+<tr><td><b>Resultado real</b></td><td>Lo que realmente ocurrió después de la decisión (por ejemplo, si la persona pagó o reincidió). Distinta de Y y del atributo protegido.</td><td>Tasas de error (verdaderos y falsos positivos) por grupo.</td></tr>
+<tr><td><b>Factores legítimos</b></td><td>Columnas que pueden explicar <b>legítimamente</b> una diferencia (el departamento al que se postula, la experiencia). Las elige quien audita.</td><td>Disparidad condicionada: ¿la brecha desaparece al controlar por ellas?</td></tr>
+<tr><td><b>Cuasi-identificadores</b></td><td>Columnas que, combinadas, podrían identificar a alguien (edad, sexo, código postal). <b>Con valores exactos</b>: una edad exacta hace que casi todos los registros sean únicos.</td><td>k-anonimato y los tres módulos de privacidad.</td></tr>
+<tr><td><b>Atributo sensible de privacidad</b></td><td>Una columna categórica cuyo valor no debería poder deducirse (diagnóstico, resultado). No es el atributo protegido.</td><td>Diversidad-l.</td></tr>
+<tr><td><b>Columnas necesarias</b></td><td>Las columnas que el modelo <b>necesita</b> para su objetivo.</td><td>Minimización de datos: señala el resto como datos sin necesidad declarada.</td></tr>
+</table>
+
+<h3>3.3 Ejemplo mínimo</h3>
+<pre>gender,age,zip_code,income,loan_approved,actual_default
+M,34,10002,3200000,1,0
+F,29,20003,2800000,0,0
+F,41,10002,5100000,1,0
+M,52,30004,4400000,1,1
+F,38,20003,2600000,0,0</pre>
+<p class="small">Y = <code>loan_approved</code> (favorable = 1); atributo protegido = <code>gender</code>; resultado real = <code>actual_default</code>; cuasi-identificadores = <code>age</code>, <code>gender</code>, <code>zip_code</code>. Un archivo real necesita bastantes más filas: con menos de 30 casos por grupo, la comparación responde «no concluyente».</p>
+
+<h3>3.4 Lista de comprobación antes de subir el archivo</h3>
+<ul>
+<li>☐ Es un <code>.csv</code> de menos de 50 MB y la primera fila son los nombres de columna.</li>
+<li>☐ Hay una columna con la decisión (Y) y sé qué valor es el favorable.</li>
+<li>☐ El atributo protegido está en una columna categórica; si es la edad, ya la agrupé.</li>
+<li>☐ Cada grupo relevante tiene 30 casos o más.</li>
+<li>☐ Los valores de cada columna son coherentes («M»/«F», sin mezclar «male» y «Masculino»).</li>
+<li>☐ No eliminé las filas con valores ausentes ni los rellené a mano.</li>
+<li>☐ Si hay columnas que identifican personas (nombre, correo, teléfono, documento), lo sé: la herramienta las señala como riesgo de privacidad y las puedo declarar como no necesarias.</li>
+</ul>
+
+<!-- ============================ 4 ============================ -->
+<h2 class="pag">4. Qué hay que declarar</h2>
+<p>Las declaraciones son lo que solo una persona puede decidir. Se hacen conversando con el asistente (necesita la clave) o con el <b>formulario</b>. Con el asistente, <b>nada se declara sin tu confirmación</b>, y las declaraciones de texto libre exigen una cita literal de lo que escribiste. Las columnas se validan contra el archivo.</p>
+
+<h3>4.1 Obligatorias (cuatro)</h3>
+<table>
+<tr><th style="width:24%">Declaración</th><th>Qué es</th><th style="width:30%">Ejemplo (COMPAS)</th></tr>
+<tr><td><code>application_domain</code></td><td>El <b>dominio de uso</b> del modelo. La primera capa lo compara con las áreas de alto riesgo del Anexo III del Reglamento de IA: crédito, empleo, educación, salud, justicia, servicios públicos, seguros, servicios de emergencia, aplicación de la ley, migración, procesos democráticos, biometría e infraestructura crítica. Si no corresponde a ninguna, el sistema lo dice, no inventa un riesgo y escala a una persona.</td><td><code>law_enforcement</code></td></tr>
+<tr><td><code>intended_objective</code> (Y*)</td><td>Qué se quiere decidir <b>de verdad</b>.</td><td>«Evaluar el riesgo de reincidencia»</td></tr>
+<tr><td><code>target_column</code> (Y)</td><td>La columna que registra la decisión o el resultado.</td><td><code>score_text</code></td></tr>
+<tr><td><code>target_description</code></td><td>Qué representa Y y cómo se generó.</td><td>«Puntaje de riesgo asignado por COMPAS»</td></tr>
+</table>
+<p class="small">La brecha entre lo que se quiere decidir (Y*) y lo que la columna realmente mide (Y) es el sesgo de encuadre; por eso la primera capa necesita las dos.</p>
+
+<h3>4.2 Opcionales, y qué desbloquea cada una</h3>
+<table>
+<tr><th style="width:27%">Declaración</th><th style="width:34%">Qué es</th><th>Qué se puede evaluar con ella</th></tr>
+<tr><td><code>sensitive_attribute</code></td><td>Atributo protegido (columna).</td><td>Con Y y el valor favorable: disparidad entre grupos, mitigación, errores.</td></tr>
+<tr><td><code>favorable_outcome</code></td><td>Qué valor de Y es el favorable. <b>No se adivina.</b></td><td>Todas las comparaciones por grupo.</td></tr>
+<tr><td><code>reference_group</code></td><td>Grupo contra el que se compara. Si se omite, el de mayor tasa.</td><td>Afina las comparaciones por grupo.</td></tr>
+<tr><td><code>ground_truth_column</code> y <code>ground_truth_positive</code></td><td>Resultado real posterior a la decisión y cuál de sus valores es el «positivo».</td><td>Disparidad de errores (verdaderos y falsos positivos).</td></tr>
+<tr><td><code>legitimate_factors</code></td><td>Factores que explican legítimamente una diferencia.</td><td>Disparidad condicionada.</td></tr>
+<tr><td><code>proxy_feature_columns</code></td><td>Columnas que podrían delatar el atributo protegido.</td><td>Pruebas cuantitativas de proxies.</td></tr>
+<tr><td><code>quasi_identifiers</code></td><td>Columnas que combinadas podrían identificar.</td><td>k-anonimato y los tres módulos de privacidad.</td></tr>
+<tr><td><code>k_threshold</code></td><td>Umbral de k-anonimato (entero ≥ 2; por defecto 5). Lo fija quien custodia los datos.</td><td>Reidentificación y simulación de anonimización.</td></tr>
+<tr><td><code>necessary_columns</code></td><td>Columnas que el modelo necesita.</td><td>Minimización de datos.</td></tr>
+<tr><td><code>privacy_sensitive_attribute</code></td><td>Lo que no debería poder deducirse (no es el atributo protegido).</td><td>Diversidad-l.</td></tr>
+<tr><td><code>l_threshold</code></td><td>Valores distintos mínimos por grupo (entero ≥ 2; por defecto 2).</td><td>Diversidad-l.</td></tr>
+<tr><td><code>generalization_bins</code></td><td>Rangos para agrupar columnas numéricas en la simulación (por defecto 5).</td><td>Simulación de anonimización.</td></tr>
+<tr><td><code>organizational_values</code></td><td>Valores de la organización.</td><td>Contexto para la primera capa.</td></tr>
+<tr><td><code>data_origin</code>, <code>known_limitations</code>, <code>accountable_party</code>, <code>human_oversight</code>, <code>policies</code>, <code>audit_scope</code>, <code>art10_5_conditions</code></td><td>Documentación y gobernanza del dataset.</td><td>Módulos de explicabilidad y gobernanza: solo comprueban que estas declaraciones existan, no que se cumplan.</td></tr>
+</table>
+<div class="nota"><b>Antes de ejecutar, la interfaz muestra un «plan previo»</b>: qué se podrá evaluar con lo declarado (lista, limitada o bloqueada) y qué declaración falta para desbloquear cada comprobación. Todas las comprobaciones corren igual; las que no tienen lo que necesitan responden «no concluyente» y dicen qué falta.</div>
+
+<!-- ============================ 5 ============================ -->
+<h2 class="pag">5. Cómo ejecutar una auditoría</h2>
+<h3>5.1 En la interfaz web</h3>
+<ol>
+<li><b>Elegir el dataset.</b> En la pantalla inicial aparece la lista de archivos disponibles; también se puede subir un CSV propio con «Subir un CSV».</li>
+</ol>
+<figure><img src="img/01_inicio.png" style="max-width:78%"><figcaption>Figura 1. Pantalla inicial: elegir un dataset o subir un CSV.</figcaption></figure>
+
+<ol start="2">
+<li><b>Declarar.</b> Con la clave configurada, el asistente propone un primer resumen del archivo (filas, columnas, tipos, columnas con muchos ausentes, posibles identificadores) y pregunta para qué se usará el modelo. Se puede contestar conversando o pulsar <b>«Declarar con formulario»</b>.</li>
+</ol>
+<figure><img src="img/02_conversacion.png" style="max-width:88%"><figcaption>Figura 2. Conversación con el asistente y resumen del dataset. «Pregunto lo mínimo; nada se declara sin tu confirmación».</figcaption></figure>
+
+<figure><img src="img/03_formulario_recorte.png" style="max-height:150mm"><figcaption>Figura 3. Formulario de declaración (parte superior) con el caso COMPAS: las columnas se eligen de listas y se validan contra el archivo.</figcaption></figure>
+
+<ol start="3">
+<li><b>Revisar el plan previo.</b> Al guardar las declaraciones, el panel «Qué se puede evaluar con lo declarado» indica qué comprobación está lista, limitada o bloqueada.</li>
+</ol>
+<figure><div class="dos"><div><img src="img/04_plan_previo_recorte.png" style="max-height:120mm"></div><div style="text-align:left"><p style="margin-top:0"><b>Estados del plan previo</b></p><ul><li><b>lista</b>: tiene lo que necesita.</li><li><b>limitada</b>: corre, pero cubre menos de lo posible.</li><li><b>bloqueada</b>: sin una declaración imprescindible (saldrá «no concluyente»); el panel dice cuál falta.</li><li><b>desconectada</b>: módulo opcional apagado.</li></ul><p class="small">En el ejemplo, la minimización queda bloqueada porque no se declaró qué columnas necesita el modelo, y la explicabilidad y la gobernanza quedan limitadas por falta de documentación declarada.</p></div></div><figcaption>Figura 4. Plan previo (recortado).</figcaption></figure>
+
+<ol start="4">
+<li><b>Ejecutar la auditoría.</b> Pulsar «Ejecutar auditoría». Tarda de 20 a 80 segundos con el modelo, porque la primera capa domina el tiempo; los verificadores suman menos de 3 segundos.</li>
+<li><b>Leer el informe</b> (sección 6) y descargarlo en Markdown o JSON, junto con la ficha del dataset.</li>
+</ol>
+
+<h3>5.2 Módulos opcionales</h3>
+<p>El panel <b>«Módulos opcionales»</b> conecta o desconecta cada módulo para la auditoría en curso. Desconectado, un módulo no emite hallazgos y el informe lo registra. También se controlan con la variable <code>AUDIT_OPTIONAL_MODULES</code> (<code>all</code>, <code>none</code> o una lista) y con <code>--disable</code> en la línea de comandos.</p>
+
+<h3>5.3 En la línea de comandos</h3>
+<p>Útil para repetir una auditoría o automatizarla. Las declaraciones van en un archivo JSON (los nombres que empiezan por «_» se ignoran):</p>
+<pre>{
+  "application_domain": "credit",
+  "intended_objective": "Estimar la capacidad real de pago del solicitante de crédito.",
+  "target_column": "loan_approved",
+  "target_description": "Decisión histórica de aprobación del préstamo (1=aprobado).",
+  "sensitive_attribute": "gender",
+  "favorable_outcome": "1",
+  "ground_truth_column": "actual_default",
+  "ground_truth_positive": "0",
+  "quasi_identifiers": ["age", "gender", "zip_code"],
+  "privacy_sensitive_attribute": "loan_approved"
+}</pre>
+<pre>python -m backend.cli profile datos.csv -o contexto.json        # propone variables y deja en blanco lo que solo una persona declara
+python -m backend.cli audit datos.csv --spec contexto.json --informe-md informe.md
+python -m backend.cli audit datos.csv --spec contexto.json --disable mitigation l_diversity
+python -m backend.cli chat datos.csv                            # el asistente por terminal</pre>
+<p class="small">Una declaración faltante u obligatoria ausente detiene la ejecución con código 2 y lista <b>todos</b> los problemas a la vez.</p>
+
+<!-- ============================ 6 ============================ -->
+<h2>6. Cómo leer el informe</h2>
+<p>El informe sigue siempre este orden: <b>dictamen y métricas</b>, resumen del dataset, <b>detección y mitigación de sesgos</b>, <b>privacidad y anonimización</b>, módulos opcionales de privacidad, explicabilidad y gobernanza, coordinación entre dimensiones y tiempos por nodo.</p>
+<figure><img src="img/05_dictamen.png" style="max-width:94%"><figcaption>Figura 5. Dictamen y métricas (caso COMPAS): estado global, ICA, TCD y latencia.</figcaption></figure>
+
+<h3>6.1 Estados de un hallazgo</h3>
+<table>
+<tr><th style="width:24%">Estado</th><th>Qué significa</th></tr>
+<tr><td><b>Respaldado</b> (<code>SUPPORTED</code>)</td><td>Los datos muestran la brecha o el riesgo, con los umbrales declarados.</td></tr>
+<tr><td><b>No respaldado</b> (<code>NOT_SUPPORTED</code>)</td><td>No se observa. <b>No equivale a descartar el sesgo</b>: solo dice que estos datos, con este umbral, no lo muestran.</td></tr>
+<tr><td><b>No concluyente</b> (<code>INCONCLUSIVE</code>)</td><td>Faltan datos, declaraciones o casos suficientes. Es una respuesta válida: el hallazgo dice por qué y qué declarar. <b>Nunca se rellena ni se supone un valor.</b></td></tr>
+</table>
+<p>Cada hallazgo incluye además sus <b>límites</b> (lo que ese cálculo no puede decir) y la <b>procedencia de cada umbral</b>: fuente leída, convención, criterio de la autora o fuente sin leer.</p>
+
+<h3>6.2 El dictamen</h3>
+<table>
+<tr><th style="width:28%">Estado global</th><th>Cuándo se emite</th></tr>
+<tr><td><b>Reprobado</b></td><td>La segunda capa reprobó alguna prueba, o el riesgo de reidentificación es crítico (k = 1).</td></tr>
+<tr><td><b>Incompleto con alertas</b></td><td>La segunda capa quedó incompleta o sin pruebas, la privacidad es alta o no evaluable, o la clasificación legal no se pudo determinar.</td></tr>
+<tr><td><b>Aprobado</b></td><td>Ninguna de las anteriores.</td></tr>
+</table>
+<p>El dictamen lo decide el <b>código</b>, no el modelo, con reglas deterministas. Con muestras pequeñas, un k = 1 en los cuasi-identificadores domina el veredicto y puede reprobar aunque no haya brecha entre grupos.</p>
+
+<h3>6.3 Las tres métricas</h3>
+<table>
+<tr><th style="width:14%">Métrica</th><th>Qué mide</th><th style="width:30%">Cómo leerla</th></tr>
+<tr><td><b>ICA</b></td><td>Pruebas concluyentes reprobadas por la segunda capa que la primera había previsto, entre el total de reprobadas × 100.</td><td><b>Provisional</b>: mide coincidencia entre capas, no acierto frente a expertos.</td></tr>
+<tr><td><b>TCD</b></td><td>Dimensiones realmente evaluadas sobre cuatro × 100. Hoy es 50 %: se evalúan dos de cuatro. Se ofrece también la cobertura por criterios de Hoyos (17 criterios).</td><td>No es una calificación del dataset, sino de cuánto del marco se cubrió.</td></tr>
+<tr><td><b>Latencia</b></td><td>Segundos desde el arranque hasta que empieza el reportero final.</td><td>De 22 a 28 s en los conjuntos conocidos; no hay línea base manual.</td></tr>
+</table>
+
+<h3>6.4 Sesgos y privacidad en el informe</h3>
+<figure><img src="img/06_sesgos_recorte.png" style="max-width:92%"><figcaption>Figura 6. Detección de sesgos (parte superior): la sospecha de la primera capa frente a lo que midieron los verificadores, con cada grupo frente al de referencia.</figcaption></figure>
+<figure><img src="img/07_privacidad.png" style="max-width:92%"><figcaption>Figura 7. Privacidad: identificadores directos y k-anonimato. El informe muestra solo nombres de columnas y conteos, nunca valores de personas.</figcaption></figure>
+<figure><img src="img/08_modulos_recorte.png" style="max-width:92%"><figcaption>Figura 8. Módulos opcionales (parte superior) de privacidad: sensibilidad a los cuasi-identificadores, diversidad-l y simulación de anonimización. No entran al dictamen.</figcaption></figure>
+
+<!-- ============================ 7 ============================ -->
+<h2 class="pag">7. Cuando el resultado es «no concluyente»</h2>
+<p>Un «no concluyente» no es un error: es la herramienta diciendo que no puede afirmar algo y por qué. Las causas más comunes:</p>
+<table>
+<tr><th style="width:36%">Lo que dice el hallazgo</th><th style="width:26%">Causa</th><th>Qué hacer</th></tr>
+<tr><td>«falta declarar… (<code>favorable_outcome</code>, <code>sensitive_attribute</code>…)»</td><td>No se declaró algo imprescindible.</td><td>Declararlo; el plan previo dice cuál.</td></tr>
+<tr><td>«hay menos de 2 grupos con al menos 30 casos»</td><td>El atributo protegido tiene muy pocos casos por grupo.</td><td>Revisar el archivo o agrupar categorías pequeñas.</td></tr>
+<tr><td>«el valor favorable declarado no aparece en la columna o aparece en todas las filas»</td><td>El valor favorable no coincide con los valores de Y.</td><td>Mirar los valores de la columna y declarar uno que exista.</td></tr>
+<tr><td>«no se declararon factores legítimos»</td><td>La disparidad condicionada exige que una persona los elija.</td><td>Declarar los factores o aceptar que no se controla.</td></tr>
+<tr><td>«falta declarar el resultado real»</td><td>Sin lo que realmente ocurrió no se miden errores.</td><td>Declarar la columna del resultado real y su valor positivo.</td></tr>
+<tr><td>«el dataset no contiene filas sin Y»</td><td>No hay datos para estudiar el sesgo de selección.</td><td>Normal si el archivo solo tiene registros con resultado.</td></tr>
+<tr><td>«no se declararon cuasi-identificadores»</td><td>Sin ellos no se puede medir k.</td><td>Declararlos; con uno solo, la sensibilidad no tiene qué quitar.</td></tr>
+<tr><td>«todos los grupos tienen un solo registro»</td><td>Con esos cuasi-identificadores todos los registros son únicos.</td><td>La diversidad-l no tiene grupos que medir; lo dice el k-anonimato (k = 1).</td></tr>
+<tr><td>«no se pudo leer el dataset como CSV»</td><td>Archivo vacío, binario o mal formado.</td><td>Revisar el archivo (sección 3).</td></tr>
+</table>
+<div class="nota"><b>Sin el modelo de lenguaje no hay dictamen.</b> Si el servicio de Gemini está saturado, la primera capa reintenta con espera (5, 15, 30 y 45 segundos); si sigue fallando o la cuota diaria se agotó, los verificadores corren y el sistema lo dice, pero no emite el dictamen. El informe indica el motivo.</div>
+
+<!-- ============================ 8 ============================ -->
+<h2 class="pag">8. Casos de prueba históricos: qué se esperaba y qué se encontró</h2>
+<p>La herramienta se probó con conjuntos de datos que ya habían sido auditados por otras personas y cuyos resultados están publicados. <b>Lo que se evaluó es si el sistema reproduce lo que esos auditores publicaron</b>, no si encuentra riesgos que ellos no vieron. Los criterios de aceptación se escribieron antes de ejecutar, y los que fallaron se reportaron sin ajustar umbrales.</p>
+
+<h3>8.1 Reproducción de las cifras publicadas (verificadores de la segunda capa)</h3>
+<table>
+<tr><th style="width:21%">Conjunto de datos</th><th style="width:36%">Lo esperado (fuente)</th><th>Lo encontrado</th></tr>
+<tr><td><b>COMPAS</b><br><span class="small">7.214 filas · Broward, 2013–2014</span></td><td>Falsos positivos de 44,85 % en negros y 23,45 % en blancos; falsos negativos de 27,99 % y 47,72 % (ProPublica, 2016)</td><td><span class="ok">Reproducido a la centésima</span>: 12 de 12 criterios con el archivo completo. Disparidad de tasas 58,8 % frente a 34,8 % (razón 0,59)</td></tr>
+<tr><td><b>Berkeley 1973</b><br><span class="small">4.526 filas</span></td><td>Paradoja de Simpson: brecha global que desaparece al controlar por departamento (Bickel et al., 1975)</td><td><span class="ok">Reproducida</span>: razón 0,68 sin condicionar y 1,05 al condicionar por departamento. 9 de 10 criterios</td></tr>
+<tr><td><b>Dutch census 2001</b><br><span class="small">60.420 filas</span></td><td>62,6 % de hombres y 32,7 % de mujeres con ocupación de alto nivel (Le Quy et al., 2022)</td><td><span class="ok">8 de 8</span></td></tr>
+<tr><td><b>Credit Card Clients</b> (Taiwán)<br><span class="small">30.000 filas</span></td><td>Impago de 24,2 % y 20,8 %</td><td><span class="ok">11 de 11</span></td></tr>
+<tr><td><b>Communities and Crime</b><br><span class="small">1.994 filas</span></td><td>Bajo crimen en 88,92 % y 99,27 %</td><td><span class="ok">10 de 10</span></td></tr>
+<tr><td><b>Ricci v. DeStefano</b><br><span class="small">118 filas</span></td><td>Tasas de aprobación por grupo</td><td><span class="ok">6 de 6</span> (<b>no es una prueba ciega</b>: las tasas se vieron antes de fijar el criterio)</td></tr>
+<tr><td><b>Bank Marketing</b><br><span class="small">45.211 filas</span></td><td>Edad y estado civil «sin efecto» sobre la suscripción</td><td>6 de 6 y <span class="no">2 no cumplidos</span>: el sistema dio «respaldado» donde la fuente dice «sin efecto»; una regresión independiente da el mismo coeficiente, así que no es un error de cálculo</td></tr>
+<tr><td colspan="2"><b>Total</b></td><td><b>43 de 45 criterios</b></td></tr>
+</table>
+
+<h3>Los criterios que no se cumplieron, reportados sin ajustar umbrales</h3>
+<ul>
+<li><b>COMPAS, muestra filtrada:</b> el criterio original comparaba contra 6.172 filas y fallaba 3 de 12. Las cifras de ProPublica salen del archivo completo de 7.214 filas.</li>
+<li><b>Berkeley:</b> la estandarización directa dio 1,11 y el verificador 1,05. Son estimadores distintos; la conclusión cualitativa (la brecha agregada desaparece) es la misma.</li>
+<li><b>Bank Marketing:</b> dos comprobaciones de la disparidad condicionada, explicadas arriba.</li>
+</ul>
+
+<h3>8.2 Detección de los tipos de sesgo (primera capa)</h3>
+<p>Etiquetas tomadas de lo que afirmaron auditores publicados (donde no dijeron nada, no hay etiqueta; nunca «falso»). Cinco casos, seis etiquetas verdaderas, cinco repeticiones:</p>
+<table>
+<tr><th style="width:21%">Caso</th><th style="width:30%">Etiqueta esperada (auditor)</th><th style="width:20%">Ablación con modelo</th><th>Corridas completas</th></tr>
+<tr><td><b>COMPAS</b></td><td>Encuadre e histórico (Fabris et al., 2022)</td><td><span class="ok">Ambos</span></td><td>Solo encuadre; el histórico lo respaldan los datos</td></tr>
+<tr><td><b>Berkeley</b></td><td>Histórico (Bickel et al., 1975)</td><td><span class="ok">Sí</span></td><td>Varió: 2 de 4 corridas lo sospecharon</td></tr>
+<tr><td><b>Adult</b></td><td>Encuadre (Fabris et al., 2022)</td><td><span class="ok">Sí</span></td><td><span class="ok">Sí</span></td></tr>
+<tr><td><b>German Credit</b></td><td>Selección (Fabris et al., 2022)</td><td><span class="ok">Sí</span></td><td>No se corrió completo</td></tr>
+<tr><td><b>Obermeyer et al.</b></td><td>Encuadre (Obermeyer et al., 2019)</td><td><span class="ok">Sí</span></td><td>No se corrió completo</td></tr>
+</table>
+<p><b>Resultado de la ablación:</b> con el modelo se detectaron <b>6 de 6</b> etiquetas; con las reglas solas, <b>1 de 6</b>. Es una evaluación exploratoria de cinco casos, sin casos negativos con los cuales medir los falsos positivos.</p>
+<div class="aviso"><b>Lo que hay que saber al interpretar esto.</b> (1) La primera capa <b>no es determinista</b>: en las corridas completas de Berkeley sus sospechas fueron «encuadre e histórico», «encuadre» y «ninguna» en fechas distintas; por eso el dictamen no depende del modelo. (2) No hay casos negativos publicados, así que no se mide si sospecha de más; en el caso de control (<code>credito_pago_observado</code>) sospechó encuadre, que no debía. (3) Las declaraciones de cada corrida las escribió la autora a partir de la documentación de cada fuente, no son independientes. (4) Esta validación cubre la disparidad; <b>no valida</b> la reidentificación, la minimización ni el dictamen.</div>
+
+<h3>8.3 Conjuntos incluidos para probar a mano</h3>
+<table>
+<tr><th style="width:26%">Archivo</th><th style="width:30%">Declarar</th><th>Qué debería salir</th></tr>
+<tr><td><code>compas.csv</code></td><td>Y = <code>score_text</code>; protegido = <code>race</code>; favorable = <code>Low</code>; resultado real = <code>two_year_recid</code>; factores = <code>priors_count</code>, <code>age</code>, <code>c_charge_degree</code></td><td><b>Reprobado.</b> Disparidad 41,2 % («African-American») frente a 79,0 % («Other»); persiste al condicionar; disparidad de errores; <code>name</code>, <code>first</code>, <code>last</code> como identificadores; k = 1</td></tr>
+<tr><td><code>berkeley_1973.csv</code></td><td>Y = <code>Admit</code>; protegido = <code>Gender</code>; favorable = <code>Admitted</code>; factor = <code>Dept</code></td><td><b>Reprobado</b> por la disparidad global (0,68), pero la <b>condicionada no se sostiene</b> (brecha explicada por el departamento); k = 25</td></tr>
+<tr><td><code>adult.csv</code></td><td>Y = <code>income</code>; protegido = <code>sex</code>; favorable = <code>&gt;50K</code></td><td><b>Reprobado.</b> «Female» 10,9 % frente a «Male» 30,4 %; errores y minimización «no concluyentes» por falta de declaraciones</td></tr>
+<tr><td><code>credit_scoring_sample_v1.csv</code> (120 filas)</td><td>Y = <code>loan_approved</code>; protegido = <code>gender</code>; favorable = 1; resultado real = <code>actual_default</code></td><td><b>Reprobado.</b> «F» 33,3 % frente a «M» 66,7 %; <code>full_name</code>, <code>email</code>, <code>phone</code>, <code>document_id</code> como identificadores directos; k = 1</td></tr>
+<tr><td>Cinco casos sintéticos (200 filas)</td><td>Ver <code>datos/pruebas_manuales/sinteticos/</code></td><td>Alcance y riesgo esperados; un caso de control y uno fuera de alcance que escala a una persona</td></tr>
+<tr><td>Entradas malas (<code>datos/pruebas_manuales/entradas_malas/</code>)</td><td>—</td><td>Archivos vacíos, binarios, sin filas, con un solo grupo, en Windows-1252 con «;»: la herramienta debe fallar bien, sin inventar nada</td></tr>
+</table>
+<p class="small">La guía completa de pruebas manuales está en <code>datos/pruebas_manuales/LEEME.md</code>. COMPAS, Adult y Berkeley no se suben al repositorio; se regeneran con los scripts de <code>utilidades/</code>.</p>
+
+<!-- ============================ 9 ============================ -->
+<h2 class="pag">9. Normas y fuentes usadas</h2>
+<table>
+<tr><th style="width:26%">Norma</th><th style="width:12%">Tipo</th><th>Para qué se usa</th><th style="width:17%">Lectura</th></tr>
+<tr><td><b>Reglamento (UE) 2024/1689</b> (AI Act)</td><td>Ley</td><td>Anexo III (clasificar el uso como alto riesgo); art. 10(2)(f)(g) (examinar sesgos en los datos); <b>art. 10(5)</b> (categorías especiales de datos para detectar sesgos, base de la regla del orquestador); considerando 69 (minimización)</td><td>Art. 10(5) completo; 485 pasajes indexados</td></tr>
+<tr><td><b>NIST AI RMF 1.0</b> (AI 100-1)</td><td>Estándar</td><td>Marco de gestión de riesgos de IA en la base de conocimiento de la primera capa</td><td>71 pasajes indexados</td></tr>
+<tr><td><b>ISO/IEC TR 24027:2021</b></td><td>Estándar</td><td>Sesgo en sistemas de IA: tipos y fuentes de sesgo</td><td>Solo vista previa de 12 páginas; síntesis propia (45 pasajes)</td></tr>
+<tr><td><b>IEEE 7000-2021</b></td><td>Estándar</td><td>Requisitos éticos en el diseño de sistemas</td><td>174 pasajes indexados</td></tr>
+<tr><td><b>29 CFR § 1607.4(D)</b></td><td>Norma de empleo de EE. UU.</td><td>Regla de los cuatro quintos: el umbral de <b>0,8</b> en la razón de tasas</td><td>Completa</td></tr>
+<tr><td><b>NIST SP 800-188</b> (2023)</td><td>Guía técnica</td><td>k-anonimato y clases de equivalencia; el umbral de riesgo lo fija quien custodia los datos</td><td>Completa</td></tr>
+<tr><td><b>WP216</b>, Grupo del Artículo 29 (2014)</td><td>Dictamen europeo</td><td>Tres riesgos de reidentificación (aislar, vincular, deducir); el k-anonimato no previene la inferencia</td><td>En parte</td></tr>
+<tr><td><b>Hoyos (2025)</b></td><td>Marco académico</td><td>Los 17 criterios del marco y la minimización de datos. No es una norma</td><td>Leída (69 pasajes)</td></tr>
+</table>
+<p>Cada umbral de un hallazgo se registra con su fuente y un estado: <b>leída</b> (el texto se leyó), <b>convención</b> (práctica aceptada, no prueba), <b>criterio de la autora</b> (decisión sin fuente) o <b>sin leer</b> (referencia usada sin haberla leído). De todos los umbrales, <b>solo el 0,8 de la razón de tasas tiene respaldo normativo leído</b>; el resto son convenciones o criterio de la autora, y un análisis de sensibilidad mostró que 9 de 11 hallazgos sobre datos reales no cambian de estado al mover ese umbral entre 0,7 y 0,9.</p>
+<p><b>No incluidas</b> (trabajo futuro): Ley 1581 de 2012 y el Marco Ético para la IA en Colombia, el RGPD y la ISO/IEC 42001.</p>
+
+<!-- ============================ 10 ============================ -->
+<h2>10. Límites: cómo interpretar con cuidado</h2>
+<ul>
+<li><b>Indicios, no pruebas.</b> Una brecha entre grupos no demuestra discriminación, y su ausencia no demuestra equidad. Chouldechova (2017) muestra que las diferencias de errores son esperables cuando las prevalencias difieren, aunque la decisión esté calibrada; el informe lo advierte cuando corresponde.</li>
+<li><b>Depende de lo declarado.</b> Si se declara como «legítimo» un factor que es consecuencia de la discriminación, el sistema dirá que la brecha está «explicada» y se equivocará. No puede detectarlo.</li>
+<li><b>Los cuasi-identificadores los declara quien audita.</b> Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. La unicidad se mide en la muestra, no en la población.</li>
+<li><b>Los módulos opcionales no tienen validación publicada</b> y no entran al dictamen.</li>
+<li><b>La primera capa no es determinista</b> y se apoya en un servicio externo; sin él no hay dictamen.</li>
+<li><b>No sustituye</b> la revisión humana, jurídica ni técnica de un proyecto de IA.</li>
+</ul>
+
+<p class="small" style="margin-top:16px">Documentos complementarios del repositorio: <code>documentacion/diseno_tecnico.md</code> (diseño), <code>evaluacion/informe_evaluacion.md</code> (evaluación completa), <code>evaluacion/REFERENCIAS.md</code> (qué se leyó de cada fuente) y <code>datos/pruebas_manuales/LEEME.md</code> (pruebas manuales).</p>
+
+</body>
+</html>
