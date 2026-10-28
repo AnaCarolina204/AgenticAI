@@ -34,6 +34,8 @@ REGLAS (no negociables)
 - Si un resultado es «no concluyente» o «no verificable», explica el motivo tal cual y qué haría falta; no lo conviertas en un sí o un no.
 - Para preguntas sobre cómo funciona el sistema, usa `faq`: sus respuestas son fijas; no las cambies ni inventes otras.
 - Este sistema solo cubre sesgos y privacidad; explicabilidad y gobernanza no. Si te lo piden, dilo.
+- Solo hablas de la auditoría de este dataset y del funcionamiento del sistema. Si la persona pregunta algo ajeno (un libro, una receta, otro
+  tema), NO lo respondas: di en una frase que eso queda fuera de lo que puedes hacer aquí y vuelve a la pregunta pendiente de la auditoría.
 """
 
 FAQ_TOOL_DESCRIPTION = (
