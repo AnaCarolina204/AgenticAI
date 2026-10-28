@@ -20,6 +20,9 @@ export const FIELD_LABELS = {
   policies: "Políticas internas aplicables (separadas por comas)",
   audit_scope: "Esta auditoría es",
   k_threshold: "Umbral de k-anonimato (opcional)",
+  privacy_sensitive_attribute: "Atributo sensible de privacidad (opcional)",
+  l_threshold: "Umbral ℓ de diversidad (opcional)",
+  generalization_bins: "Rangos para agrupar columnas numéricas (opcional)",
   art10_5_conditions: "Condiciones del art. 10(5) del Reglamento de IA que declaras cumplidas",
 };
 
@@ -64,7 +67,12 @@ export const AGENT_TITLES = {
   EXPLAINABILITY_AGENT: "Explicabilidad: documentación y trazabilidad",
   GOVERNANCE_RISK_AGENT: "Gobernanza y gestión de riesgos",
   MITIGATION_AGENT: "Mitigación de sesgos: reponderación",
+  QI_SENSITIVITY_AGENT: "Privacidad: sensibilidad a los cuasi-identificadores",
+  L_DIVERSITY_AGENT: "Privacidad: diversidad-l (inferencia de un atributo sensible)",
+  ANONYMIZATION_SIMULATION_AGENT: "Privacidad: simulación de anonimización",
 };
+
+export const PRIVACY_MODULE_AGENTS = ["QI_SENSITIVITY_AGENT", "L_DIVERSITY_AGENT", "ANONYMIZATION_SIMULATION_AGENT"];
 
 export const STATUS = {
   SUPPORTED: { label: "Respaldado", tone: "solid" },

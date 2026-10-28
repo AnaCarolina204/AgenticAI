@@ -1,0 +1,1 @@
+"""Sensibilidad a los cuasi-identificadores (módulo OPCIONAL de privacidad; ver `nucleo/modulos.py`): cuánto depende k del conjunto declarado. `agente.py` es el nodo del grafo; `verificador.py` es la comprobación."""

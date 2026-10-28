@@ -20,11 +20,12 @@ from typing import Any, Optional
 
 from ...esquemas.contexto import DIM_GOV
 from ...esquemas.hallazgos import Finding, FindingStatus
+from ...nucleo.modulos import ALL_MODULE_AGENTS
 
 AGENT = "GOVERNANCE_RISK_AGENT"
 ART_10_5_LETTERS = ("a", "b", "c", "d", "e", "f")
 AUDIT_SCOPES = ("interna", "externa")
-OWN_AGENTS = {AGENT, "EXPLAINABILITY_AGENT", "MITIGATION_AGENT"}  # el registro de riesgos no se alimenta de sí mismo ni de una propuesta de mitigación (no es un riesgo)
+OWN_AGENTS = {AGENT} | ALL_MODULE_AGENTS  # el registro de riesgos no se alimenta de sí mismo ni de los módulos opcionales (documentación, propuestas y simulaciones no son un riesgo del dataset)
 _LIMITS = [
     "Comprueba que la declaración EXISTE, no que sea cierta ni que se cumpla: no verifica roles, políticas, supervisión humana ni las condiciones del art. 10(5).",
     "El registro de riesgos solo consolida los hallazgos de esta auditoría; no es una evaluación de impacto ético ni cubre riesgos que los verificadores no miden.",

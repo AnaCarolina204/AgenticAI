@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from ..capa2_verificadores.cuantitativa.evaluador_cuantitativo import ReporteCapa2Cuantitativo
 from ..esquemas.dictamen import ConsistenciaConHallazgos, CoberturaPorCriterios, _Plan1
+from ..nucleo.modulos import ALL_MODULE_AGENTS
 from .formato import _num, _recortar
 from .metricas_ica_tcd import IDC_PREVISTO, _familia, _reprobadas
 
@@ -138,7 +139,7 @@ def _acciones(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, estado: str) -> l
 # ---------------------------------------------------------------------------------------------
 
 # Los hallazgos de los módulos opcionales miden documentación y declaraciones: no son una brecha de datos y no cuentan para el contraste del estado.
-_MODULOS = ("EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT", "MITIGATION_AGENT")
+_MODULOS = ALL_MODULE_AGENTS
 _NOTA_CONSISTENCIA = (
     "El estado global se calcula con el reporte del evaluador cuantitativo y el plan de la Capa 1, no con estos hallazgos; este contraste no lo cambia. "
     "Las dos reglas de alerta (APROBADO con una brecha observada; REPROBADO sin ninguna) son criterio de la autora."

@@ -20,7 +20,7 @@ from ...grafo.cronometro import summarize as summarize_timings
 from ...nucleo.modulos import MODULES, normalize as normalize_modules
 from ...esquemas.declaraciones import (  # noqa: F401 (se reexportan: la API, la CLI y las pruebas los importan de aquí)
     COLUMN_FIELDS, COLUMN_LIST_FIELDS, FIELDS, FREE_TEXT, LAYER1_REQUIRED, MIN_QUOTE_CHARS, MODULE_ENUM, MODULE_FIELDS, MODULE_LIST, MODULE_TEXT,
-    NUMERIC_FIELDS, OTHER_FIELDS, as_list, normalize_module_value, normalize_text,
+    NUMERIC_FIELDS, OTHER_FIELDS, as_list, normalize_module_value, normalize_text, valid_numeric_declaration,
 )
 from ..perfilado import propose_context, quick_profile
 from ...herramientas.lectura_csv import leer_csv
@@ -163,12 +163,16 @@ class ChatSession:
                 return value, "el atributo protegido no puede ser la misma columna que Y."
             if field == "target_column" and column == self.declarations.get("sensitive_attribute"):
                 return value, "Y no puede ser la misma columna que el atributo protegido."
+            if field == "privacy_sensitive_attribute" and column in self.declarations.get("quasi_identifiers", []):
+                return value, "el atributo sensible de privacidad no puede ser también un cuasi-identificador: la diversidad-l mide qué se puede deducir de él a partir de los cuasi-identificadores."
             return column, None
         if field in COLUMN_LIST_FIELDS:
             names = _as_list(value)
             absent = [c for c in names if c not in columns]
             if absent or not names:
                 return value, f"columnas inexistentes o lista vacía: {absent or names}."
+            if field == "quasi_identifiers" and self.declarations.get("privacy_sensitive_attribute") in names:
+                return value, f"«{self.declarations['privacy_sensitive_attribute']}» es el atributo sensible de privacidad declarado y no puede ser también cuasi-identificador."
             return names, None
         # favorable_outcome (valor de Y), ground_truth_positive (valor positivo del resultado real) o reference_group (grupo contra el que se compara): se validan contra su columna
         owner, label = {"ground_truth_positive": ("ground_truth_column", "el resultado real"), "reference_group": ("sensitive_attribute", "el atributo protegido")}.get(field, ("target_column", "Y"))
@@ -182,9 +186,9 @@ class ChatSession:
     @staticmethod
     def _normalize_text_field(field: str, value: Any) -> tuple[Any, Optional[str]]:
         """Validaciones propias de las declaraciones de los módulos opcionales (el resto de campos de texto no tiene más reglas)."""
-        if field == "k_threshold":
+        if field in NUMERIC_FIELDS:
             try:
-                return valid_k_threshold(value), None
+                return valid_numeric_declaration(field, value), None
             except ValueError as exc:
                 return value, str(exc) + "."
         return normalize_module_value(field, value)

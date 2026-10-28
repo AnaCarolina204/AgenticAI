@@ -72,7 +72,7 @@ def build_tools(session: ChatSession) -> list:
     @tool
     def propose_declaration(field: str, value: str, user_quote: str = "") -> str:
         """Propone registrar una declaración; la persona la confirma. `field` es uno de: application_domain, intended_objective,
-        target_description, target_column, sensitive_attribute, favorable_outcome, ground_truth_column, ground_truth_positive, reference_group, legitimate_factors, quasi_identifiers, necessary_columns,
+        target_description, target_column, sensitive_attribute, privacy_sensitive_attribute, favorable_outcome, ground_truth_column, ground_truth_positive, reference_group, legitimate_factors, quasi_identifiers, necessary_columns,
         proxy_feature_columns, organizational_values. Las listas van separadas por comas. Para application_domain, intended_objective,
         target_description y organizational_values es OBLIGATORIO `user_quote`: una frase literal de lo que la persona escribió."""
         args = {"field": field, "value": value, "user_quote": user_quote}

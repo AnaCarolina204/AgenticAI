@@ -1,0 +1,1 @@
+"""Diversidad-l (módulo OPCIONAL de privacidad; ver `nucleo/modulos.py`): grupos que revelan un atributo sensible sin identificar a la persona. `agente.py` es el nodo del grafo; `verificador.py` es la comprobación."""

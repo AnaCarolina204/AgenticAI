@@ -10,6 +10,9 @@ from ..capa2_verificadores.sesgos.disparidad_tasas.agente import disparity_agent
 from ..capa2_verificadores.sesgos.mitigacion.agente import mitigation_agent_node
 from ..capa2_verificadores.sesgos.disparidad_errores.agente import error_disparity_agent_node
 from ..capa2_verificadores.privacidad.minimizacion.agente import minimization_agent_node
+from ..capa2_verificadores.privacidad.sensibilidad_qi.agente import qi_sensitivity_agent_node
+from ..capa2_verificadores.privacidad.diversidad_l.agente import l_diversity_agent_node
+from ..capa2_verificadores.privacidad.simulacion_anonimizacion.agente import anonymization_simulation_agent_node
 from ..capa3_dictamen.agente import governance_reporter_node, start_clock_node
 from ..capa2_verificadores.sesgos.faltantes.agente import missingness_agent_node
 from ..capa2_verificadores.cuantitativa.agente import quantitative_evaluator_node
@@ -59,6 +62,9 @@ def build_audit_graph():
     graph.add_node("quantitative_evaluator", timed("quantitative_evaluator", quantitative_evaluator_node))
     graph.add_node("explainability_agent", timed("explainability_agent", explainability_agent_node))  # módulo opcional (nucleo/modulos.py)
     graph.add_node("mitigation_agent", timed("mitigation_agent", mitigation_agent_node))  # módulo opcional: propone reponderar si hay brecha
+    graph.add_node("qi_sensitivity_agent", timed("qi_sensitivity_agent", qi_sensitivity_agent_node))  # módulos opcionales de privacidad: corren en paralelo con la reidentificación
+    graph.add_node("l_diversity_agent", timed("l_diversity_agent", l_diversity_agent_node))
+    graph.add_node("anonymization_simulation_agent", timed("anonymization_simulation_agent", anonymization_simulation_agent_node))
     graph.add_node("governance_risk_agent", timed("governance_risk_agent", governance_risk_agent_node))  # módulo opcional: corre después de las demás ramas
     graph.add_node("root_orchestrator", timed("root_orchestrator", root_orchestrator_node))
     graph.add_node("governance_reporter", timed("governance_reporter", governance_reporter_node))
@@ -68,6 +74,9 @@ def build_audit_graph():
     graph.add_edge("context_agent", "bias_planner")
     graph.add_edge("context_agent", "reidentification_agent")  # dimensión de privacidad, en paralelo con la de sesgos
     graph.add_edge("context_agent", "minimization_agent")
+    graph.add_edge("context_agent", "qi_sensitivity_agent")  # módulos opcionales de privacidad, en paralelo
+    graph.add_edge("context_agent", "l_diversity_agent")
+    graph.add_edge("context_agent", "anonymization_simulation_agent")
     graph.add_edge("context_agent", "explainability_agent")  # módulo opcional de explicabilidad, en paralelo
     graph.add_conditional_edges("bias_planner", route_checks, CHECK_NODES)
     for node in CHECK_NODES:
@@ -75,7 +84,7 @@ def build_audit_graph():
     graph.add_edge("context_agent", "quantitative_evaluator")  # ejecuta con los datos el plan de la Capa 1 (si lo hay)
     # Orquestador raíz y Capa 3: confluencia de las ramas (espera a TODAS, así la latencia que mide cubre toda la auditoría).
     graph.add_edge("bias_consolidator", "mitigation_agent")  # la mitigación va después de la disparidad condicionada: si la brecha se explica por factores legítimos, lo dice
-    graph.add_edge(["mitigation_agent", "reidentification_agent", "minimization_agent", "quantitative_evaluator", "explainability_agent"], "governance_risk_agent")
+    graph.add_edge(["mitigation_agent", "reidentification_agent", "minimization_agent", "quantitative_evaluator", "explainability_agent", "qi_sensitivity_agent", "l_diversity_agent", "anonymization_simulation_agent"], "governance_risk_agent")
     graph.add_edge("governance_risk_agent", "root_orchestrator")  # gobernanza arma el registro de riesgos con los hallazgos de todas las ramas
     graph.add_edge("root_orchestrator", "governance_reporter")
     graph.add_edge("governance_reporter", END)

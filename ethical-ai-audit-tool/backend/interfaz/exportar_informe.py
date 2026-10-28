@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..nucleo.modulos import MODULE_AGENTS_IN_CORE_DIMENSION
+
 _STATUS = {"SUPPORTED": "respaldado (se observa la brecha o el riesgo)", "NOT_SUPPORTED": "no respaldado (no se observa)", "INCONCLUSIVE": "no concluyente"}
 _PROV = {"leida": "fuente leída", "convencion": "convención", "criterio_autor": "criterio de la autora", "no_leida": "fuente sin leer"}
 _DICTAMEN = {"APROBADO": "Aprobado", "REPROBADO": "Reprobado", "INCOMPLETO_CON_ALERTAS": "Incompleto con alertas"}
@@ -14,6 +16,35 @@ _DICTAMEN = {"APROBADO": "Aprobado", "REPROBADO": "Reprobado", "INCOMPLETO_CON_A
 
 def _cell(text: Any) -> str:
     return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def _pct1(x: Any) -> str:
+    return "—" if x is None else f"{x * 100:.1f} %".replace(".", ",")
+
+
+def _module_tables(f: dict[str, Any]) -> list[str]:
+    """Tablas propias de los módulos opcionales de privacidad (el resto de hallazgos no las necesita)."""
+    m = f.get("measurements") or {}
+    if f.get("agent") == "QI_SENSITIVITY_AGENT" and m.get("leave_one_out"):
+        out = ["| Cuasi-identificador quitado | k que queda | Registros únicos | ¿Cumple el umbral? |", "|---|---|---|---|"]
+        out += [f"| {_cell(r['removed'])} | {r['k']} | {_pct1(r['share_unique'])} | {'sí' if r['reaches_threshold'] else 'no'} |" for r in m["leave_one_out"]]
+        return out + [""]
+    if f.get("agent") == "L_DIVERSITY_AGENT" and m.get("equivalence_classes") is not None:
+        return [f"Grupos: {m['equivalence_classes']} ({m['classes_with_two_or_more_records']} con dos o más registros) · valores distintos mínimos: {m['min_distinct_values']} · "
+                f"ℓ por entropía mínima: {str(m['min_entropy_l']).replace('.', ',')} · registros en grupos homogéneos: {_pct1(m['share_in_homogeneous_classes'])} · "
+                f"en grupos solos: {_pct1(m['share_in_single_record_classes'])}.", ""]
+    if f.get("agent") == "ANONYMIZATION_SIMULATION_AGENT" and m.get("scenarios"):
+        sc, names = m["scenarios"], {"baseline": "Sin cambios", "suppression_only": "Suprimir clases pequeñas", "generalization_only": "Generalizar en rangos", "generalization_and_suppression": "Generalizar y suprimir"}
+        rows = [("baseline", sc["baseline"]["k"], "0,0 %"), ("suppression_only", sc["suppression_only"]["k_after"], _pct1(sc["suppression_only"]["share_suppressed"]))]
+        if sc["generalization_only"]["applicable"]:
+            rows += [("generalization_only", sc["generalization_only"]["k"], _pct1(sc["generalization_only"]["share_in_small_classes"]) + " en clases pequeñas"),
+                     ("generalization_and_suppression", sc["generalization_and_suppression"]["k_after"], _pct1(sc["generalization_and_suppression"]["share_suppressed"]))]
+        out = ["| Escenario | k | Registros suprimidos |", "|---|---|---|"] + [f"| {names[k]} | {'—' if v is None else v} | {c} |" for k, v, c in rows]
+        cols = [c for c, v in (m.get("generalized_columns") or {}).items() if v["generalized"]]
+        gen = (m.get("generalized_columns") or {})
+        detalle = "; ".join(f"{c}: {gen[c]['distinct_before']} valores → {gen[c]['distinct_after']} rangos" for c in cols)
+        return out + ["", ("Columnas agrupadas en rangos de igual ancho (criterio de la autora): " + detalle + ". " if cols else "") + "Es una simulación: no se aplicó a los datos.", ""]
+    return []
 
 
 def _findings_section(title: str, findings: list[dict[str, Any]]) -> list[str]:
@@ -29,6 +60,7 @@ def _findings_section(title: str, findings: list[dict[str, Any]]) -> list[str]:
             out += ["| Grupo | Registros | Tasa favorable observada | Peso si fue favorable | Peso si no lo fue | Tasa ponderada |", "|---|---|---|---|---|---|"]
             out += [f"| {_cell(g['group'])} | {g['n']} | {pct(g['rate'])} | {num(g['weight_favorable'])} | {num(g['weight_unfavorable'])} | {pct(g['weighted_rate'])} |" for g in plan["groups"]]
             out += ["", f"Pesos de {num(plan['min_weight'])} a {num(plan['max_weight'])}; tamaño efectivo de la muestra: {pct(plan['effective_n_share'])} del original. Es una propuesta: no se aplicó a los datos ni se midió su efecto en un modelo.", ""]
+        out += _module_tables(f)
         if f.get("limits"):
             out += ["**Qué este cálculo no puede decir:**", ""] + [f"- {x}" for x in f["limits"]] + [""]
         th = f.get("thresholds") or {}
@@ -107,9 +139,11 @@ def render_report_markdown(report: dict[str, Any], dataset: str = "") -> str:
 
     findings = report.get("findings") or []
     bias = [f for f in findings if f["dimension"].startswith("Detección")]
-    priv = [f for f in findings if f["dimension"].startswith("Privacidad")]
+    priv = [f for f in findings if f["dimension"].startswith("Privacidad") and f["agent"] not in MODULE_AGENTS_IN_CORE_DIMENSION]
+    priv_mods = [f for f in findings if f["agent"] in MODULE_AGENTS_IN_CORE_DIMENSION and f["dimension"].startswith("Privacidad")]
     mods = [f for f in findings if f["dimension"].startswith(("Explicabilidad", "Gobernanza"))]
     out += _findings_section("Detección y mitigación de sesgos", bias) + _findings_section("Privacidad", priv)
+    out += _findings_section("Módulos opcionales de privacidad: sensibilidad a los cuasi-identificadores, diversidad-l y simulación de anonimización", priv_mods)
     out += _findings_section("Módulos opcionales: explicabilidad y gobernanza", mods)
 
     tim = report.get("timings") or {}

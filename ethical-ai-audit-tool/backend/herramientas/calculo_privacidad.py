@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 # Palabras que, en el nombre de una columna, señalan un identificador personal por sí solas.
@@ -126,3 +127,113 @@ def column_redundancy(df: pd.DataFrame, columns: list[str]) -> tuple[list[str], 
         else:
             seen[key] = column
     return constant, duplicated_of
+
+
+# --- módulos opcionales de privacidad: sensibilidad a los cuasi-identificadores, diversidad-l y simulación de anonimización -------------------------
+
+def _public(profile: dict[str, Any]) -> dict[str, Any]:
+    """Un perfil de clases de equivalencia sin la serie de tamaños (no se serializa)."""
+    return {k: v for k, v in profile.items() if k != "sizes"}
+
+
+def qi_sensitivity_profile(df: pd.DataFrame, quasi_identifiers: list[str], k_threshold: int) -> dict[str, Any]:
+    """k con el conjunto declarado y con cada cuasi-identificador quitado por vez. Quitar columnas solo puede subir k (las clases se fusionan): mide cuánto del riesgo
+    se concentra en cada columna. No ve los cuasi-identificadores que no se declararon."""
+    base = equivalence_class_profile(df, quasi_identifiers, k_threshold)
+    rows = []
+    for qi in quasi_identifiers:
+        rest = [c for c in quasi_identifiers if c != qi]
+        p = equivalence_class_profile(df, rest, k_threshold)
+        rows.append({"removed": qi, "remaining": rest, "k": p["k"], "share_unique": p["share_unique"], "share_in_small_classes": p["share_in_small_classes"],
+                     "reaches_threshold": p["k"] >= k_threshold})
+    return {"baseline": _public(base), "leave_one_out": rows}
+
+
+def diversity_profile(df: pd.DataFrame, quasi_identifiers: list[str], sensitive: str, ell: int) -> dict[str, Any]:
+    """Diversidad del atributo sensible dentro de cada clase de equivalencia (Machanavajjhala et al., 2007; WP216, §3.2.2).
+
+    · valores distintos por clase: «al menos ℓ valores distintos» (WP216); es una condición necesaria, no suficiente.
+    · ℓ por entropía (def. 4.1): exp(H) con H la entropía natural de la clase; exp(H) ≥ ℓ equivale a H ≥ log ℓ.
+    · clases con un solo registro: tienen un único valor por construcción; eso ya lo mide el k-anonimato y se cuenta aparte.
+    El veredicto usa las clases de al menos dos registros con menos de ℓ valores distintos."""
+    classes = df.groupby(quasi_identifiers, dropna=False).ngroup().to_numpy()
+    codes, _ = pd.factorize(df[sensitive], use_na_sentinel=False)
+    counts = pd.DataFrame({"c": classes, "s": codes}).groupby(["c", "s"]).size().reset_index(name="n")
+    counts["size"] = counts.groupby("c")["n"].transform("sum")
+    counts["p"] = counts["n"] / counts["size"]
+    counts["plogp"] = counts["p"] * np.log(counts["p"])
+    per_class = pd.DataFrame({
+        "size": counts.groupby("c")["n"].sum(), "distinct": counts.groupby("c").size(), "entropy": -counts.groupby("c")["plogp"].sum(),
+    })
+    n = int(per_class["size"].sum())
+    multi = per_class[per_class["size"] >= 2]
+    failing = multi[multi["distinct"] < ell]
+    homogeneous = multi[multi["distinct"] == 1]
+    meeting = multi[multi["distinct"] >= ell]
+    singletons = per_class[per_class["size"] == 1]
+    return {
+        "n": n, "equivalence_classes": int(len(per_class)), "classes_with_two_or_more_records": int(len(multi)),
+        "min_distinct_values": int(per_class["distinct"].min()),
+        "min_distinct_values_in_classes_with_two_or_more": int(multi["distinct"].min()) if len(multi) else None,
+        "min_entropy_l": round(float(np.exp(per_class["entropy"].min())), 3),
+        "min_entropy_l_in_classes_with_two_or_more": round(float(np.exp(multi["entropy"].min())), 3) if len(multi) else None,
+        "classes_meeting_distinct_l": int(len(meeting)),
+        "min_entropy_l_in_classes_meeting_distinct_l": round(float(np.exp(meeting["entropy"].min())), 3) if len(meeting) else None,
+        "classes_below_l": int(len(failing)), "records_in_classes_below_l": int(failing["size"].sum()),
+        "share_in_classes_below_l": round(int(failing["size"].sum()) / n, 4),
+        "homogeneous_classes": int(len(homogeneous)), "records_in_homogeneous_classes": int(homogeneous["size"].sum()),
+        "share_in_homogeneous_classes": round(int(homogeneous["size"].sum()) / n, 4),
+        "records_in_single_record_classes": int(singletons["size"].sum()), "share_in_single_record_classes": round(int(singletons["size"].sum()) / n, 4),
+    }
+
+
+def _is_generalizable(series: pd.Series, bins: int) -> bool:
+    return (pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_bool_dtype(series) and series.nunique(dropna=True) > bins)
+
+
+def generalize_numeric_columns(df: pd.DataFrame, columns: list[str], bins: int) -> tuple[pd.DataFrame, dict[str, dict[str, Any]]]:
+    """Agrupa las columnas numéricas con más de `bins` valores distintos en `bins` rangos de igual ancho (criterio de la autora: Sweeney, 2002, pide una jerarquía de
+    generalización por atributo y aquí no la hay). Los ausentes quedan como su propia clase; el resto de columnas no cambia."""
+    out = df[columns].copy()
+    info: dict[str, dict[str, Any]] = {}
+    for c in columns:
+        series = out[c]
+        before = int(series.nunique(dropna=True))
+        if _is_generalizable(series, bins):
+            out[c] = pd.cut(series, bins=bins).astype(object)
+            labels = sorted({str(v) for v in out[c].dropna().unique()}, key=lambda t: float(t.split(",")[0].strip("([")))
+            info[c] = {"generalized": True, "distinct_before": before, "distinct_after": len(labels), "ranges": labels}
+        else:
+            info[c] = {"generalized": False, "distinct_before": before, "distinct_after": before, "ranges": []}
+    return out, info
+
+
+def _suppression(sizes: pd.Series, n: int, k_threshold: int) -> dict[str, Any]:
+    small = int(sizes[sizes < k_threshold].sum())
+    kept = sizes[sizes >= k_threshold]
+    return {"suppressed_records": small, "share_suppressed": round(small / n, 4), "records_kept": int(kept.sum()),
+            "k_after": int(kept.min()) if len(kept) else None}
+
+
+def anonymization_scenarios(df: pd.DataFrame, quasi_identifiers: list[str], k_threshold: int, bins: int) -> dict[str, Any]:
+    """Qué k se alcanzaría con supresión de las clases pequeñas, con generalización de las columnas numéricas o con ambas. NO modifica los datos."""
+    n = int(len(df))
+    base = equivalence_class_profile(df, quasi_identifiers, k_threshold)
+    generalized, info = generalize_numeric_columns(df, quasi_identifiers, bins)
+    applicable = any(v["generalized"] for v in info.values())
+    gen = equivalence_class_profile(generalized, quasi_identifiers, k_threshold)
+    scenarios = {
+        "baseline": {**_public(base), "reaches_threshold": base["k"] >= k_threshold},
+        "suppression_only": _suppression(base["sizes"], n, k_threshold),
+        "generalization_only": {**_public(gen), "reaches_threshold": gen["k"] >= k_threshold, "applicable": applicable},
+        "generalization_and_suppression": {**_suppression(gen["sizes"], n, k_threshold), "applicable": applicable},
+    }
+    candidates = [("suppression_only", scenarios["suppression_only"]["share_suppressed"])]
+    if applicable:
+        if scenarios["generalization_only"]["reaches_threshold"]:
+            candidates.append(("generalization_only", 0.0))
+        candidates.append(("generalization_and_suppression", scenarios["generalization_and_suppression"]["share_suppressed"]))
+    best = min(candidates, key=lambda c: c[1])  # empate: gana el primero (supresión sola, que no toca los valores)
+    return {"k_threshold": k_threshold, "bins": bins, "n": n, "generalized_columns": info, "scenarios": scenarios,
+            "least_loss": {"scenario": best[0], "share_suppressed": best[1]}}
+

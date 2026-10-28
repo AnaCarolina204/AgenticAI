@@ -18,19 +18,26 @@ from pruebas.simulacro_capa1 import FakeAgent
 from utilidades.sesgo_plantado import disparity_dataset
 
 
+def _todos(valor: bool = True, **excepciones: bool) -> dict[str, bool]:
+    """Todos los módulos con el mismo valor, salvo las excepciones: el grafo trata un módulo ausente como desconectado."""
+    return {**{m: valor for m in MODULES}, **excepciones}
+
+
 # --- el interruptor -----------------------------------------------------------------------------------------------
 
 
 def test_por_defecto_estan_conectados(monkeypatch):
     monkeypatch.delenv("AUDIT_OPTIONAL_MODULES", raising=False)
 
-    assert default_modules() == {"explainability": True, "governance": True, "mitigation": True}
+    assert default_modules() == _todos(True)
+    assert {"qi_sensitivity", "l_diversity", "anonymization_simulation"} <= set(default_modules())
 
 
 @pytest.mark.parametrize("valor, esperado", [
-    ("none", {"explainability": False, "governance": False, "mitigation": False}), ("all", {"explainability": True, "governance": True, "mitigation": True}),
-    ("governance", {"explainability": False, "governance": True, "mitigation": False}), ("explainability, governance", {"explainability": True, "governance": True, "mitigation": False}),
-    ("mitigation", {"explainability": False, "governance": False, "mitigation": True}),
+    ("none", _todos(False)), ("all", _todos(True)),
+    ("governance", _todos(False, governance=True)), ("explainability, governance", _todos(False, explainability=True, governance=True)),
+    ("mitigation", _todos(False, mitigation=True)), ("qi_sensitivity,l_diversity", _todos(False, qi_sensitivity=True, l_diversity=True)),
+    ("anonymization_simulation", _todos(False, anonymization_simulation=True)),
 ])
 def test_la_variable_de_entorno_decide_el_valor_por_defecto(monkeypatch, valor, esperado):
     monkeypatch.setenv("AUDIT_OPTIONAL_MODULES", valor)
@@ -50,7 +57,7 @@ def test_un_modulo_desconocido_en_el_entorno_o_en_la_corrida_se_rechaza(monkeypa
 def test_la_corrida_pisa_el_valor_por_defecto(monkeypatch):
     monkeypatch.setenv("AUDIT_OPTIONAL_MODULES", "none")
 
-    assert normalize({"governance": True}) == {"explainability": False, "governance": True, "mitigation": False}
+    assert normalize({"governance": True}) == _todos(False, governance=True)
 
 
 # --- el grafo ------------------------------------------------------------------------------------------------------
@@ -64,7 +71,7 @@ def _correr(tmp_path, monkeypatch, modulos):
 
 
 def test_conectados_aportan_sus_hallazgos_y_el_registro_de_riesgos_ve_los_de_las_otras_ramas(tmp_path, monkeypatch):
-    result = _correr(tmp_path, monkeypatch, {"explainability": True, "governance": True, "mitigation": True})
+    result = _correr(tmp_path, monkeypatch, _todos(True))
 
     agentes = [f["agent"] for f in result["findings"]]
     assert "EXPLAINABILITY_AGENT" in agentes and "GOVERNANCE_RISK_AGENT" in agentes and result["error_log"] == []
@@ -74,7 +81,7 @@ def test_conectados_aportan_sus_hallazgos_y_el_registro_de_riesgos_ve_los_de_las
 
 
 def test_desconectados_no_dejan_hallazgos_y_el_orquestador_lo_registra(tmp_path, monkeypatch):
-    result = _correr(tmp_path, monkeypatch, {"explainability": False, "governance": False, "mitigation": False})
+    result = _correr(tmp_path, monkeypatch, _todos(False))
 
     assert not {"EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT", "MITIGATION_AGENT"} & {f["agent"] for f in result["findings"]}
     modulos = result["coordination_report"]["modules"]
@@ -83,7 +90,7 @@ def test_desconectados_no_dejan_hallazgos_y_el_orquestador_lo_registra(tmp_path,
 
 
 def test_desconectar_uno_solo_deja_el_otro(tmp_path, monkeypatch):
-    result = _correr(tmp_path, monkeypatch, {"explainability": True, "governance": False, "mitigation": True})
+    result = _correr(tmp_path, monkeypatch, _todos(True, governance=False))
 
     agentes = {f["agent"] for f in result["findings"]}
     assert "EXPLAINABILITY_AGENT" in agentes and "GOVERNANCE_RISK_AGENT" not in agentes
@@ -91,8 +98,8 @@ def test_desconectar_uno_solo_deja_el_otro(tmp_path, monkeypatch):
 
 
 def test_conectar_los_modulos_sube_la_cobertura_por_criterio(tmp_path, monkeypatch):
-    con = _correr(tmp_path, monkeypatch, {"explainability": True, "governance": True, "mitigation": True})["coordination_report"]["coverage"]
-    sin = _correr(tmp_path, monkeypatch, {"explainability": False, "governance": False, "mitigation": False})["coordination_report"]["coverage"]
+    con = _correr(tmp_path, monkeypatch, _todos(True))["coordination_report"]["coverage"]
+    sin = _correr(tmp_path, monkeypatch, _todos(False))["coordination_report"]["coverage"]
 
     assert con["evaluated"] > sin["evaluated"] and con["total"] == sin["total"] == 17
 
@@ -174,7 +181,7 @@ def test_la_api_lista_y_cambia_los_modulos(tmp_path, monkeypatch):
     sesion = client.post("/api/sessions", json={"name": "caso.csv"}).json()
 
     assert {m["module"] for m in client.get("/api/modules").json()["modules"]} == set(MODULES)
-    assert sesion["modules"] == {"explainability": True, "governance": True, "mitigation": True}
+    assert sesion["modules"] == _todos(True)
     r = client.put(f"/api/sessions/{sesion['id']}/modules", json={"module": "governance", "enabled": False})
     assert r.status_code == 200 and r.json()["modules"]["governance"] is False
     assert client.get(f"/api/sessions/{sesion['id']}").json()["modules"]["governance"] is False
@@ -185,7 +192,7 @@ def test_la_api_lista_y_cambia_los_modulos(tmp_path, monkeypatch):
 
 
 def test_la_mitigacion_corre_en_el_grafo_y_no_cuenta_como_brecha_ni_como_riesgo(tmp_path, monkeypatch):
-    result = _correr(tmp_path, monkeypatch, {"explainability": True, "governance": True, "mitigation": True})
+    result = _correr(tmp_path, monkeypatch, _todos(True))
 
     mitigacion = next(f for f in result["findings"] if f["agent"] == "MITIGATION_AGENT")
     assert mitigacion["status"] in ("SUPPORTED", "NOT_SUPPORTED", "INCONCLUSIVE") and result["error_log"] == []
@@ -198,7 +205,7 @@ def test_la_mitigacion_corre_en_el_grafo_y_no_cuenta_como_brecha_ni_como_riesgo(
 
 
 def test_desconectar_la_mitigacion_no_deja_hallazgo_y_el_resto_sigue(tmp_path, monkeypatch):
-    result = _correr(tmp_path, monkeypatch, {"explainability": True, "governance": True, "mitigation": False})
+    result = _correr(tmp_path, monkeypatch, _todos(True, mitigation=False))
 
     assert "MITIGATION_AGENT" not in {f["agent"] for f in result["findings"]}
     assert "DISPARITY_AGENT" in {f["agent"] for f in result["findings"]} and result["governance_report"] is not None and result["error_log"] == []

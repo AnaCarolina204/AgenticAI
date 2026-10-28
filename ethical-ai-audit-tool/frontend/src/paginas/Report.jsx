@@ -1,5 +1,5 @@
 import React from "react";
-import { AGENT_TITLES, BIAS_CHECKS, BIAS_LABELS, DICTAMEN, DIM_GOV, DIM_PRIVACY, DIM_XAI, MODULE_STATUS, RISK_LABELS, SCOPE_LABELS } from "../etiquetas.js";
+import { AGENT_TITLES, BIAS_CHECKS, BIAS_LABELS, DICTAMEN, DIM_GOV, DIM_PRIVACY, DIM_XAI, MODULE_STATUS, PRIVACY_MODULE_AGENTS, RISK_LABELS, SCOPE_LABELS } from "../etiquetas.js";
 import { StatusChip, num, pct } from "../componentes/ui.jsx";
 import ProfileCard from "../componentes/ProfileCard.jsx";
 
@@ -194,6 +194,74 @@ function PrivacyCard({ finding, onDetail }) {
           <div className="metric"><b>k = {m.k_min}</b><span className="small muted">k-anonimato (convención: k ≥ {finding.thresholds.k ?? 5})</span></div>
           <div className="metric"><b>{pct(m.share_unique)}</b><span className="small muted">filas únicas</span></div>
         </div>
+      )}
+      <div className="row between foot-row">
+        <span className="small muted">Solo se muestran columnas y conteos, nunca valores de personas.</span>
+        <button type="button" className="link" onClick={() => onDetail(finding.agent)}>Ver detalle y fuentes →</button>
+      </div>
+    </article>
+  );
+}
+
+const PRIVACY_MODULE_LABELS = {
+  QI_SENSITIVITY_AGENT: { SUPPORTED: "Riesgo concentrado", NOT_SUPPORTED: "Sin columna dominante" },
+  L_DIVERSITY_AGENT: { SUPPORTED: "Riesgo respaldado", NOT_SUPPORTED: "Sin grupos homogéneos" },
+  ANONYMIZATION_SIMULATION_AGENT: { SUPPORTED: "Simulación disponible", NOT_SUPPORTED: "No hace falta" },
+};
+const SCENARIO_NAMES = { baseline: "Sin cambios", suppression_only: "Suprimir clases pequeñas", generalization_only: "Generalizar en rangos", generalization_and_suppression: "Generalizar y suprimir" };
+
+function PrivacyModuleCard({ finding, onDetail }) {
+  const m = finding.measurements || {};
+  const sc = m.scenarios;
+  const k = (x) => (x == null ? "—" : x.toLocaleString("es-CO"));
+  const rows = sc && [
+    ["baseline", sc.baseline.k, "0 %"],
+    ["suppression_only", sc.suppression_only.k_after, pct(sc.suppression_only.share_suppressed)],
+    ...(sc.generalization_only.applicable ? [
+      ["generalization_only", sc.generalization_only.k, `${pct(sc.generalization_only.share_in_small_classes)} en clases pequeñas`],
+      ["generalization_and_suppression", sc.generalization_and_suppression.k_after, pct(sc.generalization_and_suppression.share_suppressed)],
+    ] : []),
+  ];
+  return (
+    <article className="card stack">
+      <div className="row between">
+        <h3>{AGENT_TITLES[finding.agent] || finding.agent}</h3>
+        <StatusChip status={finding.status} label={(PRIVACY_MODULE_LABELS[finding.agent] || {})[finding.status]} />
+      </div>
+      <p style={{ maxWidth: 820 }}>{finding.summary}</p>
+      {finding.agent === "QI_SENSITIVITY_AGENT" && m.leave_one_out && (
+        <div className="table-wrap"><table>
+          <thead><tr><th>Cuasi-identificador que se quita</th><th>k que queda</th><th>Registros únicos</th><th>¿Cumple el umbral?</th></tr></thead>
+          <tbody>
+            {m.leave_one_out.map((r) => <tr key={r.removed}><td><span className="mono">{r.removed}</span></td><td>{k(r.k)}</td><td>{pct(r.share_unique)}</td><td>{r.reaches_threshold ? "sí" : "no"}</td></tr>)}
+          </tbody>
+        </table></div>
+      )}
+      {finding.agent === "L_DIVERSITY_AGENT" && m.equivalence_classes !== undefined && (
+        <div className="row">
+          <div className="metric"><b>{pct(m.share_in_homogeneous_classes)}</b><span className="small muted">registros en grupos homogéneos</span></div>
+          <div className="metric"><b>{k(m.min_distinct_values_in_classes_with_two_or_more ?? m.min_distinct_values)}</b><span className="small muted">valores distintos mínimos por grupo (de 2 o más registros)</span></div>
+          <div className="metric"><b>{m.min_entropy_l_in_classes_meeting_distinct_l == null ? "—" : num(m.min_entropy_l_in_classes_meeting_distinct_l)}</b><span className="small muted">ℓ efectiva mínima por entropía, entre los grupos que cumplen</span></div>
+          <div className="metric"><b>{pct(m.share_in_single_record_classes)}</b><span className="small muted">registros solos en su grupo (lo mide k)</span></div>
+        </div>
+      )}
+      {rows && (
+        <div className="table-wrap"><table>
+          <thead><tr><th>Escenario</th><th>k</th><th>Registros suprimidos</th></tr></thead>
+          <tbody>{rows.map(([key, kk, cost]) => <tr key={key}><td>{SCENARIO_NAMES[key]}</td><td>{k(kk)}</td><td>{cost}</td></tr>)}</tbody>
+        </table></div>
+      )}
+      {sc && (
+        <p className="small muted">
+          Es una simulación: no se aplicó a los datos. Los rangos son de igual ancho ({m.bins}), criterio de la autora.
+          {Object.entries(m.generalized_columns || {}).filter(([, v]) => v.generalized).map(([c, v]) => ` ${c}: ${v.distinct_before} valores → ${v.distinct_after} rangos.`).join("")}
+        </p>
+      )}
+      {(finding.limits || []).length > 0 && (
+        <details className="small">
+          <summary>Lo que este módulo no hace</summary>
+          <ul>{finding.limits.map((l, i) => <li key={i}>{l}</li>)}</ul>
+        </details>
       )}
       <div className="row between foot-row">
         <span className="small muted">Solo se muestran columnas y conteos, nunca valores de personas.</span>
@@ -424,7 +492,8 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
   const rows = BIAS_ORDER.map((b) => biasReport.rows.find((r) => r.bias_type === b)).filter(Boolean);
   const supported = rows.filter((r) => r.verifier_status === "SUPPORTED" && r.verdict !== "explained_by_factors").length;
   const explained = rows.filter((r) => r.verdict === "explained_by_factors").length;
-  const privacy = findings.filter((f) => f.dimension === DIM_PRIVACY);
+  const privacy = findings.filter((f) => f.dimension === DIM_PRIVACY && !PRIVACY_MODULE_AGENTS.includes(f.agent));
+  const privacyModules = PRIVACY_MODULE_AGENTS.map((a) => findings.find((f) => f.agent === a)).filter(Boolean);
   const moduleFindings = findings.filter((f) => f.dimension === DIM_XAI || f.dimension === DIM_GOV);
   const mitigation = findings.find((f) => f.agent === "MITIGATION_AGENT");
 
@@ -522,6 +591,13 @@ export default function Report({ session, onDetail, onBack, onRerun }) {
         {privacy.length === 0 && <p className="muted">No se ejecutó la verificación de privacidad.</p>}
         {privacy.map((f) => f.agent === "MINIMIZATION_AGENT" ? <MinimizationCard key={f.agent} finding={f} onDetail={onDetail} /> : <PrivacyCard key={f.agent} finding={f} onDetail={onDetail} />)}
         <p className="small muted">Fuera del alcance: verificar técnicas de anonimización aplicadas y privacidad diferencial (son propiedades del procedimiento de publicación, no de un archivo).</p>
+      </section>
+
+      <section className="stack">
+        <h2 style={{ fontSize: 24 }}>Módulos opcionales de privacidad</h2>
+        <p className="small muted">Sensibilidad a los cuasi-identificadores, diversidad-l y simulación de anonimización. Alcance limitado y sin validación publicada; no entran al dictamen, al ICA ni al TCD.</p>
+        {privacyModules.length === 0 && <p className="muted">Los módulos opcionales de privacidad están desconectados en esta corrida; se conectan en el panel «Módulos opcionales».</p>}
+        {privacyModules.map((f) => <PrivacyModuleCard key={f.agent} finding={f} onDetail={onDetail} />)}
       </section>
 
       <section className="stack">

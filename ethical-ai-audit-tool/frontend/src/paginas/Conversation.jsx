@@ -9,7 +9,7 @@ import ModulesPanel from "../componentes/ModulesPanel.jsx";
 import ProfileCard from "../componentes/ProfileCard.jsx";
 import TargetStep from "../componentes/TargetStep.jsx";
 
-const SHOWN_FIELDS = [...REQUIRED, "sensitive_attribute", "reference_group", "favorable_outcome", "ground_truth_column", "ground_truth_positive", "legitimate_factors", "quasi_identifiers", "necessary_columns"];
+const SHOWN_FIELDS = [...REQUIRED, "sensitive_attribute", "reference_group", "favorable_outcome", "ground_truth_column", "ground_truth_positive", "legitimate_factors", "quasi_identifiers", "privacy_sensitive_attribute", "necessary_columns"];
 
 export default function Conversation({ session, overview, profile, refresh, onAudit }) {
   const [draft, setDraft] = useState("");

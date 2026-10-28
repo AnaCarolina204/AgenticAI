@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     audit.add_argument("-o", "--output", help="Archivo JSON donde guardar el resultado completo.")
     audit.add_argument("--technical", action="store_true", help="Mostrar umbrales y límites de cada comprobación.")
     audit.add_argument("--informe-md", metavar="ARCHIVO", help="Guarda el informe completo en Markdown (el mismo que descarga la interfaz).")
-    audit.add_argument("--disable", nargs="+", metavar="MÓDULO", help="Desconecta módulos opcionales: explainability, governance, mitigation (ver backend/nucleo/modulos.py).")
+    audit.add_argument("--disable", nargs="+", metavar="MÓDULO", help="Desconecta módulos opcionales: explainability, governance, mitigation, qi_sensitivity, l_diversity, anonymization_simulation (ver backend/nucleo/modulos.py).")
     audit.set_defaults(func=_cmd_audit)
 
     chat = sub.add_parser("chat", help="Conversar con el asistente para formular el contexto y ejecutar la auditoría.")

@@ -7,7 +7,7 @@ hallazgos y el orquestador raíz lo registra.
 
 Cómo se decide si están conectados (de menor a mayor prioridad):
   1. Por defecto, todos conectados.
-  2. La variable de entorno `AUDIT_OPTIONAL_MODULES`: `all`, `none` o una lista separada por comas (`explainability,governance,mitigation`).
+  2. La variable de entorno `AUDIT_OPTIONAL_MODULES`: `all`, `none` o una lista separada por comas (`explainability,governance,mitigation,qi_sensitivity,l_diversity,anonymization_simulation`).
   3. El estado de cada corrida (`AuditState.optional_modules`): la interfaz, `--disable` en la línea de comandos o quien invoque el grafo.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from __future__ import annotations
 import os
 from typing import Any, Mapping, Optional
 
-from ..esquemas.contexto import DIM_BIAS, DIM_GOV, DIM_XAI
+from ..esquemas.contexto import DIM_BIAS, DIM_GOV, DIM_PRIVACY, DIM_XAI
 from .configuracion import modulos_opcionales_entorno
 
 ENV_VAR = "AUDIT_OPTIONAL_MODULES"
@@ -35,7 +35,28 @@ MODULES: dict[str, dict[str, str]] = {
         "dimension": DIM_BIAS,
         "description": "Si hay una brecha, propone reponderar los registros por grupo y resultado antes de entrenar. No cambia los datos ni entrena modelos.",
     },
+    "qi_sensitivity": {
+        "label": "Privacidad: sensibilidad a los cuasi-identificadores",
+        "dimension": DIM_PRIVACY,
+        "description": "Recalcula k quitando un cuasi-identificador por vez, para ver cuánto depende el riesgo del conjunto declarado. No detecta cuasi-identificadores que no se declararon.",
+    },
+    "l_diversity": {
+        "label": "Privacidad: diversidad-l (inferencia de un atributo sensible)",
+        "dimension": DIM_PRIVACY,
+        "description": "Detecta grupos de registros que comparten el mismo valor de un atributo sensible (ataque de homogeneidad). Pide declarar cuál es el atributo sensible.",
+    },
+    "anonymization_simulation": {
+        "label": "Privacidad: simulación de anonimización (supresión y generalización)",
+        "dimension": DIM_PRIVACY,
+        "description": "Calcula qué k se alcanzaría suprimiendo las clases pequeñas o agrupando las columnas numéricas en rangos, y cuántos registros se pierden. No cambia los datos.",
+    },
 }
+
+# Agentes de módulos opcionales cuya dimensión es una del NÚCLEO (sesgos o privacidad): sus hallazgos NO cuentan como verificadores de esa dimensión, ni en las filas
+# de dimensión del orquestador raíz, ni en el contraste del dictamen, ni en el registro de riesgos de gobernanza.
+MODULE_AGENTS_IN_CORE_DIMENSION = frozenset({"MITIGATION_AGENT", "QI_SENSITIVITY_AGENT", "L_DIVERSITY_AGENT", "ANONYMIZATION_SIMULATION_AGENT"})
+# Todos los agentes de módulos opcionales (también los de las dimensiones propias de explicabilidad y gobernanza).
+ALL_MODULE_AGENTS = MODULE_AGENTS_IN_CORE_DIMENSION | {"EXPLAINABILITY_AGENT", "GOVERNANCE_RISK_AGENT"}
 
 
 def default_modules() -> dict[str, bool]:
