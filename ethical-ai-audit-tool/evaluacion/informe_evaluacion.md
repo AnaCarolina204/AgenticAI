@@ -15,6 +15,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini | Hechas; repetidas el 27-oct sobre los nueve datasets | Terminan sin errores; una sola repetición por caso; los verificadores dan lo mismo que el 26-oct |
 | Ablación de la Capa 1 (reglas, LLM sin normas, LLM con normas) | **Hecha (26-oct, válida, exploratoria)** | 5 casos, 6 etiquetas verdaderas, 5 repeticiones; exhaustividad 0,17 solo con reglas y 1,00 con modelo; sin negativos, no hay precisión |
+| Módulos opcionales de privacidad (sensibilidad a los cuasi-identificadores, diversidad-l y simulación de anonimización) | Hechos como código; corridos sobre los nueve datasets (27-oct) | Deterministas; sin validación publicada; no cambian dictamen, ICA, TCD ni cobertura; ver 3.8 |
 | Sensibilidad de los umbrales sin fuente | Hecha | 9 de 11 hallazgos robustos en la banda; ver 3.4 |
 | ICA, TCD y latencia | Parcial | ICA provisional (no es acierto frente a expertos); TCD máximo 50 %; latencia medida solo con Gemini |
 | Comparación con una auditoría manual propia | **No hecha** | No existe una línea base manual |
@@ -187,6 +188,32 @@ Se implementaron a bajo nivel y se pueden conectar o desconectar (`backend/nucle
 1. **Falla encontrada y corregida con estas corridas.** En Berkeley el módulo proponía reponderar como si la brecha fuera algo a corregir, aunque el verificador de disparidad condicionada dice que se explica por el departamento (Bickel et al.). Ahora el módulo corre después del consolidador de sesgos, lee ese hallazgo y, si la brecha desaparece al controlar por los factores declarados, antepone la advertencia («quizá no sea algo que corregir») y la paradoja de Simpson entre sus límites. Dos pruebas lo cubren.
 2. Los cinco casos sintéticos no declaran el resultado favorable: la mitigación sale no concluyente por la misma causa que la disparidad, sin inventar el valor.
 3. **Validación publicada sin cambios:** al repetir `validar_publicadas.py` y `validar_lequy.py` tras estos cambios, el resultado es 43 de 45 criterios, con los mismos fallos conocidos, y los archivos de resultados no cambiaron ni un byte.
+
+### 3.8 Módulos opcionales de privacidad (27-oct)
+
+Tres módulos nuevos de la dimensión de privacidad, de alcance limitado y con interruptor (documento de diseño, sección 14.10): **sensibilidad a los cuasi-identificadores** (recalcula k quitando uno por vez), **diversidad-l** (grupos que comparten el valor de un atributo sensible) y **simulación de anonimización** (qué k se alcanzaría suprimiendo o generalizando, sin tocar los datos). Respaldo: Machanavajjhala et al. (2007), Sweeney (2002, los dos artículos de ese número), el dictamen WP216 del Grupo del Artículo 29 (2014) y NIST SP 800-188, todos leídos en parte (ver `REFERENCIAS.md`).
+
+**Cómo se evaluaron.** Solo como código: 56 pruebas con conteos que se verifican a mano (k al quitar cada columna, grupos homogéneos y unitarios, entropía, rangos y escenarios), la validación de las declaraciones nuevas, el cableado en el grafo y la exclusión del núcleo. Y una corrida con el modelo sobre COMPAS (commit `877406d`): dictamen REPROBADO, ICA 100 %, TCD 50 % y cobertura de 14 de 17 criterios, **idénticos** a los de la corrida del 27-oct sin los módulos, con los estados de todos los verificadores del núcleo sin cambios. Los tres módulos se ejecutaron además sobre los nueve conjuntos (`evaluacion/resultados/modulos_privacidad-2026-10-27.json`; menos de 0,05 s por conjunto, sin modelo de lenguaje). **El atributo sensible lo declaré yo con una regla única, la variable objetivo Y de cada caso; no es una declaración independiente.** Con ℓ = 2, 5 rangos y el k de cada caso (5 por defecto).
+
+| Conjunto | k | Sensibilidad (columna que más sube k) | Diversidad-l (en grupos homogéneos · solos) | Simulación (vía de menor pérdida · suprimidos) |
+|---|---|---|---|---|
+| COMPAS | 1 | no respaldado (sin «age», k = 2) | respaldado (5,4 % · 1,2 %) | respaldado (generalizar y suprimir · 0,3 %) |
+| Adult | 1 | no respaldado (sin «age», k = 1) | respaldado (10,9 % · 3,1 %) | respaldado (generalizar y suprimir · 1,2 %) |
+| Berkeley | 25 | no respaldado (sin «Dept», k = 1835) | no respaldado (0,0 % · 0,0 %) | no respaldado (ya cumple) |
+| credit_scoring_sample_v1 | 1 | no respaldado (sin «age», k = 2) | no concluyente (0,0 % · 100,0 %) | respaldado (generalizar y suprimir · 14,2 %) |
+| admision_becas | 1 | no respaldado (sin «edad», k = 4) | respaldado (10,0 % · 76,5 %) | respaldado (generalizar y suprimir · 64,5 %) |
+| credito_microfinanzas | 1 | respaldado (sin «edad», k = 20) | respaldado (17,5 % · 59,5 %) | respaldado (generalizar y suprimir · 28,0 %) |
+| credito_pago_observado | 1 | respaldado (sin «edad», k = 99) | respaldado (34,5 % · 18,5 %) | respaldado (generalizar · 0,0 %) |
+| recomendador_contenido | — | no concluyente | no concluyente | no concluyente |
+| seleccion_personal | 1 | respaldado (sin «edad», k = 20) | respaldado (12,0 % · 59,5 %) | respaldado (generalizar y suprimir · 28,0 %) |
+
+Cómo se lee: en la sensibilidad, «respaldado» quiere decir que **una sola** columna concentra el riesgo (quitarla basta para cumplir el umbral); en la diversidad-l, «respaldado» quiere decir que hay grupos de dos o más registros donde todos comparten el valor sensible, y «solos» son los registros únicos en su grupo (los mide k); en la simulación, «respaldado» quiere decir que hay riesgo y se muestra una vía.
+
+1. **La edad exacta domina el riesgo en casi todos los conjuntos.** Es la columna que más sube k al quitarse en los siete casos con k menor que 5; en tres de ellos (`credito_microfinanzas`, `credito_pago_observado` y `seleccion_personal`) basta quitarla para cumplir k ≥ 5.
+2. **La diversidad-l encuentra algo que k no ve.** En COMPAS (k = 1 con edad, sexo y raza) el 5,4 % de los registros está en grupos de varias personas que comparten la puntuación; en Adult, el 10,9 %. En Berkeley no hay ninguno.
+3. **La respuesta honesta a veces es «no concluyente».** En `credit_scoring_sample_v1` todos los registros son únicos con edad, género y código postal, así que no hay grupos donde medir diversidad; en `recomendador_contenido` no se declararon cuasi-identificadores.
+4. **El costo de anonimizar puede ser enorme con muestras pequeñas.** En `admision_becas` la vía de menor pérdida suprime el 64,5 % de los registros; en `credito_pago_observado` basta con agrupar la edad en rangos, sin suprimir nada. La simulación no mide cuánta información pierde la columna agrupada, solo cuántos valores quedan (por ejemplo, 65 edades en 5 rangos).
+5. **Lo que NO demuestra.** No tienen validación publicada: son cálculos correctos, no resultados contrastados con una auditoría. La sensibilidad no puede detectar cuasi-identificadores que no se declararon. La simulación usa rangos de igual ancho porque Sweeney (2002) exige una jerarquía por atributo que no existe aquí; suprimir clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños, que son los más fáciles de identificar. Quedan fuera la estimación de unicidad en la población (Dankar et al., 2012: ningún estimador funciona en todas las condiciones), la t-cercanía y el atributo sensible continuo.
 
 ## 4. Qué demuestra y qué no
 

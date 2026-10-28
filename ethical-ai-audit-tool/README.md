@@ -91,7 +91,7 @@ es un vocabulario **cerrado** (Pydantic rechaza cualquier otra cadena) con sus n
 Las dos no cubiertas se declaran en `coverage_audit.hoyos_dimensions` y en la nota de cobertura del informe. Si nada en la
 declaración amenaza una dimensión, la lista queda vacía: no se inventan.
 
-## Módulos opcionales: explicabilidad, gobernanza y mitigación (se conectan y desconectan)
+## Módulos opcionales: explicabilidad, gobernanza, mitigación y tres de privacidad (se conectan y desconectan)
 
 Las otras dos dimensiones de Hoyos (2025), y la parte de mitigación de la dimensión de sesgos, están implementadas **a bajo nivel y con alcance limitado**, como módulos que no afectan a las comprobaciones de sesgos ni de privacidad:
 
@@ -99,11 +99,17 @@ Las otras dos dimensiones de Hoyos (2025), y la parte de mitigación de la dimen
 - **Gobernanza y gestión de riesgos** (`backend/capa2_verificadores/gobernanza/`): comprueba que estén declarados roles, políticas y las condiciones del art. 10(5) del Reglamento de IA, y arma un registro de riesgos. **No verifica que se cumplan.**
 - **Mitigación de sesgos: reponderación** (`backend/capa2_verificadores/sesgos/mitigacion/`, cálculo en `backend/herramientas/calculo_mitigacion.py`): si el agente de disparidad encuentra una brecha, propone pesos por (grupo, resultado) para usar al entrenar, una técnica de pre-procesamiento descrita por Bellamy et al. (2018, §8.2) y respaldada por Hoyos (2025). **No cambia los datos, no entrena modelos y no mide el efecto en un modelo**; las otras dos familias (durante y después del entrenamiento) necesitan un modelo y no se implementan.
 
+- **Privacidad: sensibilidad a los cuasi-identificadores** (`backend/capa2_verificadores/privacidad/sensibilidad_qi/`): recalcula k quitando un cuasi-identificador por vez, para ver cuánto depende el riesgo del conjunto declarado (el dictamen WP216 del Grupo del Artículo 29, 2014, señala como error frecuente subir k reduciendo los cuasi-identificadores). **No detecta los que no se declararon.**
+- **Privacidad: diversidad-l** (`.../privacidad/diversidad_l/`): grupos de registros que comparten el valor de un atributo sensible, de modo que se revela sin identificar a la persona (Machanavajjhala et al., 2007). Pide declarar `privacy_sensitive_attribute` (no es el atributo protegido de los sesgos); sin él, «no concluyente».
+- **Privacidad: simulación de anonimización** (`.../privacidad/simulacion_anonimizacion/`): qué k se alcanzaría suprimiendo las clases pequeñas o agrupando columnas numéricas en rangos, y cuántos registros se pierden, sin cambiar los datos (Sweeney, 2002; NIST SP 800-188). Los rangos son de igual ancho: criterio de la autora, porque Sweeney exige una jerarquía por atributo.
+
+Los tres de privacidad usan `l_threshold` (por defecto 2), `generalization_bins` (por defecto 5) y el k de quien audita, y quedan fuera del dictamen, del ICA y del TCD.
+
 Cómo conectarlos o desconectarlos (por defecto están conectados):
 
 ```
-AUDIT_OPTIONAL_MODULES=none                      # variable de entorno: all | none | explainability,governance,mitigation
-python -m backend.cli audit datos.csv --spec contexto.json --disable governance mitigation     # por corrida, en la línea de comandos
+AUDIT_OPTIONAL_MODULES=none                      # variable de entorno: all | none | explainability,governance,mitigation,qi_sensitivity,l_diversity,anonymization_simulation
+python -m backend.cli audit datos.csv --spec contexto.json --disable governance mitigation l_diversity     # por corrida, en la línea de comandos
 ```
 En la interfaz web, el panel «Módulos opcionales» (`PUT /api/sessions/{id}/modules`). Desconectado, un módulo no emite hallazgos y el orquestador raíz lo registra. **No tienen validación contra fuentes publicadas.** Detalle: `documentacion/diseno_tecnico.md`, sección 14.
 

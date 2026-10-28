@@ -7,6 +7,8 @@ Estilo APA 7. [PENDIENTE: confirmar con el director el estilo de citación; la p
 
 29 CFR § 1607.4(D). Uniform Guidelines on Employee Selection Procedures. Code of Federal Regulations, Estados Unidos.
 
+Article 29 Data Protection Working Party. (2014). *Opinion 05/2014 on anonymisation techniques* (WP216). European Commission.
+
 Bellamy, R. K. E., Dey, K., Hind, M., Hoffman, S. C., Houde, S., Kannan, K., Lohia, P., Martino, J., Mehta, S., Mojsilovic, A., Nagar, S., Natesan Ramamurthy, K., Richards, J., Saha, D., Sattigeri, P., Singh, M., Varshney, K. R., & Zhang, Y. (2018). *AI Fairness 360: An extensible toolkit for detecting, understanding, and mitigating unwanted algorithmic bias*. arXiv:1810.01943.
 
 Bickel, P. J., Hammel, E. A., & O'Connell, J. W. (1975). Sex bias in graduate admissions: Data from Berkeley. *Science, 187*(4175), 398-404.
@@ -14,6 +16,8 @@ Bickel, P. J., Hammel, E. A., & O'Connell, J. W. (1975). Sex bias in graduate ad
 Chouldechova, A. (2016). *Fair prediction with disparate impact: A study of bias in recidivism prediction instruments*. arXiv:1610.07524.
 
 Corbett-Davies, S., Pierson, E., Feller, A., Goel, S., & Huq, A. (2017). Algorithmic decision making and the cost of fairness. *Proceedings of the 23rd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*. arXiv:1701.08230.
+
+Dankar, F. K., El Emam, K., Neisa, A., & Roffey, T. (2012). Estimating the re-identification risk of clinical data sets. *BMC Medical Informatics and Decision Making, 12*, Article 66. https://doi.org/10.1186/1472-6947-12-66
 
 Dieterich, W., Mendoza, C., & Brennan, T. (2016). *COMPAS risk scales: Demonstrating accuracy equity and predictive parity*. Northpointe Inc. [VERIFICAR título y autores.]
 
@@ -39,6 +43,8 @@ Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J., & Mullainathan, S. (2017
 
 Le Quy, T., Roy, A., Iosifidis, V., Zhang, W., & Ntoutsi, E. (2022). A survey on datasets for fairness-aware machine learning. *WIREs Data Mining and Knowledge Discovery, 12*(3). https://doi.org/10.1002/widm.1452
 
+Machanavajjhala, A., Kifer, D., Gehrke, J., & Venkitasubramaniam, M. (2007). ℓ-diversity: Privacy beyond k-anonymity. *ACM Transactions on Knowledge Discovery from Data, 1*(1), Article 3. https://doi.org/10.1145/1217299.1217302
+
 Mehrabi, N., Morstatter, F., Saxena, N., Lerman, K., & Galstyan, A. (2021). A survey on bias and fairness in machine learning. *ACM Computing Surveys, 54*(6). arXiv:1908.09635. [VERIFICAR número de artículo.]
 
 National Institute of Standards and Technology. (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
@@ -59,13 +65,17 @@ Selbst, A. D., boyd, d., Friedler, S. A., Venkatasubramanian, S., & Vertesi, J. 
 
 Suresh, H., & Guttag, J. (2021). *A framework for understanding sources of harm throughout the machine learning life cycle*. arXiv:1901.10002 (v5). [VERIFICAR foro de publicación.]
 
+Sweeney, L. (2002a). k-anonymity: A model for protecting privacy. *International Journal on Uncertainty, Fuzziness and Knowledge-Based Systems, 10*(5), 557–570. https://doi.org/10.1142/S0218488502001648
+
+Sweeney, L. (2002b). Achieving k-anonymity privacy protection using generalization and suppression. *International Journal on Uncertainty, Fuzziness and Knowledge-Based Systems, 10*(5), 571–588.
+
 UNESCO. (2021). *Recomendación sobre la ética de la inteligencia artificial*. Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura. [VERIFICAR.]
 
 Veale, M., & Binns, R. (2017). Fairer machine learning in the real world: Mitigating discrimination without collecting sensitive data. *Big Data & Society, 4*(2). https://doi.org/10.1177/2053951717743530
 
 Wasserstein, R. L., & Lazar, N. A. (2016). The ASA statement on p-values: Context, process, and purpose. *The American Statistician, 70*(2), 129-133. [VERIFICAR.]
 
-**Mencionadas y no leídas** (no se usan como respaldo): Kamiran, F., & Calders, T. (2012), *Data preprocessing techniques for classification without discrimination*, citado en Bellamy et al. (2018); Sweeney (2002); Rubin (1976); Cohen (1988); y las fuentes de las correcciones de Firth, Krinsky–Robb, Katz y Heckman.
+**Mencionadas y no leídas** (no se usan como respaldo): Kamiran, F., & Calders, T. (2012), *Data preprocessing techniques for classification without discrimination*, citado en Bellamy et al. (2018); Rubin (1976); Cohen (1988); Li et al. (2007); Kearns et al. (2018); Foulds et al. (2018); y las fuentes de las correcciones de Firth, Krinsky–Robb, Katz y Heckman.
 
 ---
 

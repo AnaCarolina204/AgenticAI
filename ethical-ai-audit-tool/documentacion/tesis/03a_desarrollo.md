@@ -14,7 +14,7 @@ La herramienta audita, **antes del entrenamiento**, un conjunto de datos tabular
 El sistema se organiza en **tres capas y un orquestador raíz**, sobre un **grafo de estado compartido** construido con LangGraph (Figura 1):
 
 - **Capa 1, contexto.** Un agente que no ve las filas del dataset: lee solo lo declarado y los metadatos, clasifica el uso frente al Anexo III del Reglamento (UE) 2024/1689 y plantea tres hipótesis de sesgo con evidencia textual y citas a normas.
-- **Capa 2, verificadores.** Agentes deterministas que miden con los datos: cuatro comprobaciones de sesgos, dos de privacidad y un evaluador cuantitativo que ejecuta el plan de pruebas de la primera capa. Tres **módulos opcionales** (explicabilidad, gobernanza y mitigación) se conectan o desconectan.
+- **Capa 2, verificadores.** Agentes deterministas que miden con los datos: cuatro comprobaciones de sesgos, dos de privacidad y un evaluador cuantitativo que ejecuta el plan de pruebas de la primera capa. Seis **módulos opcionales** (explicabilidad, gobernanza, mitigación y tres de privacidad) se conectan o desconectan.
 - **Orquestador raíz.** Reúne lo que dicen las dimensiones, calcula la cobertura por criterios de Hoyos y aplica una regla de coordinación entre privacidad y sesgos.
 - **Capa 3, dictamen.** Emite el estado global, las tres métricas, la ficha del dataset y el informe.
 
@@ -51,6 +51,9 @@ Siete principios, que se verifican en el código y en las pruebas, ordenan el di
 | Explicabilidad (módulo opcional) | Documentación del dataset y huella de la auditoría; no explica modelos | No |
 | Gobernanza (módulo opcional) | Comprueba que existan las declaraciones de gobernanza y arma el registro de riesgos | No |
 | Mitigación (módulo opcional) | Si hay brecha, propone reponderar los registros; no los cambia ni mide su efecto en un modelo | No |
+| Sensibilidad a los cuasi-identificadores (módulo opcional) | Recalcula k quitando de a un cuasi-identificador; no detecta los no declarados | No |
+| Diversidad-l (módulo opcional) | Grupos que comparten el valor de un atributo sensible (ataque de homogeneidad); pide declararlo | No |
+| Simulación de anonimización (módulo opcional) | Qué k se alcanzaría suprimiendo o agrupando en rangos, y a qué costo; no cambia los datos | No |
 | Orquestador raíz | Registra qué corrió, calcula la cobertura por criterios y aplica la regla del atributo protegido | No |
 | Reportero de la Capa 3 | Estado global, ICA, TCD, latencia y ficha del dataset | No |
 | Agente conversacional | Conversa con la persona y usa las capas como herramientas | Sí |
@@ -124,7 +127,7 @@ El planificador lanza **todas** las comprobaciones de sesgos, porque cuestan poc
 | Condicionada | La disparidad tras controlar por los factores legítimos declarados (modelo logístico y estandarización) | Paridad estadística condicional: Mehrabi et al. def. 10 y Corbett-Davies et al. (2017), leídas. Paradoja de Simpson: caso Berkeley. Correcciones de Firth y de Krinsky–Robb: fuentes sin leer |
 | Faltantes | Si la ausencia de Y depende del grupo o de lo observado | Suresh y Guttag §3.2 y Lakkaraju et al., leídas. Tipos MCAR, MAR y MNAR (Rubin): sin leer. Umbrales (AUC 0,60; razón 1,25): sin fuente |
 | Disparidad de errores | TPR y FPR por grupo frente a un resultado real declarado; aviso de incompatibilidad con la paridad predictiva | Igualdad de oportunidades y probabilidades igualadas: Mehrabi et al. def. 1 y 2; Chouldechova (2016), leídas. Umbral 0,8 sobre tasas de error: criterio de la autora |
-| Reidentificación | k-anonimato sobre cuasi-identificadores; k ≥ 5 por defecto, declarable por quien audita (entero ≥ 2) | NIST SP 800-188 y El Emam y Dankar (2008), leídas. Sweeney (2002): sin leer |
+| Reidentificación | k-anonimato sobre cuasi-identificadores; k ≥ 5 por defecto, declarable por quien audita (entero ≥ 2) | NIST SP 800-188 y El Emam y Dankar (2008), leídas; Sweeney (2002a), leída en parte |
 | Minimización | Columnas sin necesidad declarada; indicios de dato personal | Hoyos (2025) y Reglamento de IA, considerando 69, leídos. Lista de nombres de identificadores: criterio de la autora |
 
 ### 3.2.4 Coordinación entre dimensiones: una regla con fuente
@@ -163,11 +166,16 @@ Una guarda envuelve cada nodo: si falla, el error se registra y el grafo contin�
 
 ### 3.3.3 Módulos opcionales
 
-Tres módulos se conectan y desconectan sin tocar el resto: explicabilidad, gobernanza y mitigación. Por defecto están conectados; la variable de entorno `AUDIT_OPTIONAL_MODULES`, el panel de la interfaz y la opción `--disable` de la línea de comandos los cambian. Desconectado, un módulo no emite hallazgos y el orquestador raíz lo registra, de modo que la cobertura baja en consecuencia.
+Seis módulos se conectan y desconectan sin tocar el resto: explicabilidad, gobernanza, mitigación y tres de privacidad. Por defecto están conectados; la variable de entorno `AUDIT_OPTIONAL_MODULES`, el panel de la interfaz y la opción `--disable` de la línea de comandos los cambian. Desconectado, un módulo no emite hallazgos y el orquestador raíz lo registra, de modo que la cobertura baja en consecuencia.
 
 - **Explicabilidad (alcance limitado).** Mide qué tan completa está la documentación del dataset (cuatro secciones: motivación, composición, origen y recolección, limitaciones; selección de la autora basada en Gebru et al., 2021) y deja la huella de la auditoría (SHA-256 del archivo, filas, columnas, versión del código y los umbrales usados con su procedencia). **No explica modelos**: la explicabilidad propia y la confianza del usuario necesitan un modelo entrenado y se informan como no evaluables.
 - **Gobernanza (alcance limitado).** Comprueba que estén declarados el responsable, las políticas, la supervisión humana, el alcance interno o externo de la auditoría y, si hay atributo protegido, las condiciones del artículo 10(5); arma un registro de riesgos con los hallazgos con brecha. **Comprueba que la declaración existe, no que sea cierta ni que se cumpla.**
 - **Mitigación por reponderación (alcance limitado).** La dimensión de Hoyos se llama «detección y mitigación de sesgos», y el sistema detectaba sin proponer nada. Si el agente de disparidad encuentra una brecha, este módulo calcula un peso para cada combinación de grupo y resultado, w(g, y) = n_g · n_y / (N · n_gy), para usar al entrenar. Con esos pesos la tasa favorable ponderada es la misma en todos los grupos. La técnica la describe Bellamy et al. (2018, §8.2), que atribuye el método a Kamiran y Calders (2012), y la respalda Hoyos (2025). El módulo informa el rango de pesos y el tamaño efectivo de la muestra. Usa el mismo umbral, los mismos grupos y la misma medición que el agente de disparidad, y lee la disparidad condicionada: si la brecha desaparece al controlar por los factores legítimos declarados, antepone una advertencia, porque reponderar eliminaría también una diferencia que esos factores explican. **No cambia los datos, no entrena modelos y no mide cuánto mejora la equidad de un modelo**: que las tasas ponderadas queden iguales es cierto por construcción y no prueba que un modelo entrenado con ellos sea justo. Las otras dos familias de mitigación (durante el entrenamiento y posterior a él) necesitan un modelo y no se implementan. El artículo original de Kamiran y Calders (2012) no se leyó y no se cita como respaldo de la fórmula, que es la definición de independencia estadística y se comprueba con una prueba automática.
+- **Sensibilidad a los cuasi-identificadores (privacidad, alcance limitado).** Recalcula k quitando de a uno los cuasi-identificadores que declaró la persona auditora, para ver cuánto del riesgo se concentra en cada columna. Existe porque el k depende de qué columnas se declaran, y el dictamen WP216 del Grupo del Artículo 29 (Article 29 Data Protection Working Party, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores. **No detecta los que no se declararon.** No agrega umbrales: usa el k de quien audita.
+- **Diversidad-l (privacidad, alcance limitado).** Busca grupos de registros que comparten el mismo valor de un atributo sensible, de modo que ese valor se revela sin identificar a la persona (ataque de homogeneidad; Machanavajjhala et al., 2007). Pide declarar cuál es el atributo sensible de privacidad, que no es el atributo protegido de los sesgos; sin esa declaración el hallazgo es no concluyente. El veredicto cuenta los registros en grupos de dos o más registros con menos de ℓ valores distintos (ℓ = 2 por defecto, el mínimo que fija el principio); la ℓ efectiva por entropía se informa aparte, porque contar valores distintos es una condición necesaria y no suficiente (Machanavajjhala et al., 2007; Article 29 Data Protection Working Party, 2014). No trata atributos sensibles continuos.
+- **Simulación de anonimización (privacidad, alcance limitado).** Calcula qué k se alcanzaría suprimiendo los registros de las clases menores que k, agrupando las columnas numéricas en rangos, o con ambas operaciones, y a qué costo en registros suprimidos, sin cambiar los datos (generalización y supresión según Sweeney, 2002b, y NIST SP 800-188). Sweeney define la generalización con una jerarquía por atributo, que aquí no existe: los rangos son de igual ancho (cinco por defecto) y ese número es criterio de la autora.
+
+Los tres módulos de privacidad quedan fuera del dictamen, del ICA, del TCD, del contraste con los hallazgos, de la cobertura de Hoyos y del registro de riesgos, como la mitigación: aparecen en el informe, pero no cambian las cifras del núcleo. Una corrida sobre COMPAS con el modelo de lenguaje dio el mismo dictamen, ICA, TCD y cobertura con ellos conectados que sin ellos.
 
 ### 3.3.4 Otras decisiones de ejecución
 
@@ -181,7 +189,7 @@ Tres módulos se conectan y desconectan sin tocar el resto: explicabilidad, gobe
 
 ### 3.3.5 Tecnologías y pruebas
 
-Python 3.12; LangGraph para el grafo; Pydantic para los contratos; pandas, SciPy, scikit-learn y Fairlearn para los cálculos; Chroma como índice vectorial; Gemini como modelo de lenguaje y de embeddings; FastAPI y React 18 con Vite para la interfaz; git para el control de versiones. Hay **675 pruebas automáticas** herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; no prueban que las conclusiones sean correctas, y para eso sirve la evaluación de 3.5.
+Python 3.12; LangGraph para el grafo; Pydantic para los contratos; pandas, SciPy, scikit-learn y Fairlearn para los cálculos; Chroma como índice vectorial; Gemini como modelo de lenguaje y de embeddings; FastAPI y React 18 con Vite para la interfaz; git para el control de versiones. Hay **733 pruebas automáticas** herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; no prueban que las conclusiones sean correctas, y para eso sirve la evaluación de 3.5.
 
 ### 3.3.6 Límites del núcleo
 
@@ -205,7 +213,7 @@ La interfaz web (FastAPI y React) guía a la persona en cuatro pasos: elegir o c
 
 ### 3.4.2 El informe
 
-El informe presenta, por secciones: la categoría de riesgo normativo del uso; un bloque por tipo de sesgo, con la sospecha de la Capa 1 frente a lo medido, cada grupo frente a la referencia y la propuesta de mitigación; la privacidad (minimización y reidentificación); la coordinación entre dimensiones; los módulos opcionales; los tiempos por nodo; y el dictamen con las métricas. Cada hallazgo muestra sus límites y la procedencia de sus umbrales. Se puede descargar el informe completo en Markdown y la ficha del dataset, y existe una línea de comandos equivalente.
+El informe presenta, por secciones: la categoría de riesgo normativo del uso; un bloque por tipo de sesgo, con la sospecha de la Capa 1 frente a lo medido, cada grupo frente a la referencia y la propuesta de mitigación; la privacidad (minimización y reidentificación) y sus módulos opcionales; la coordinación entre dimensiones; los módulos opcionales; los tiempos por nodo; y el dictamen con las métricas. Cada hallazgo muestra sus límites y la procedencia de sus umbrales. Se puede descargar el informe completo en Markdown y la ficha del dataset, y existe una línea de comandos equivalente.
 
 ![Figura 8. Informe de una auditoría de COMPAS: categoría de riesgo, dictamen y métricas.](img/fig8_informe_dictamen.png)
 

@@ -11,7 +11,7 @@ Reglas que se siguieron: los criterios de aceptación se escribieron **antes** d
 
 ### 3.5.2 Pruebas automáticas
 
-675 pruebas, todas herméticas (no llegan a Gemini ni a la red), pasan. Comprueban que el código se comporta como está especificado, por ejemplo que cada verificador devuelva «no concluyente» con su motivo cuando falta una declaración, o que ningún módulo distinto del de configuración lea el entorno. **No prueban que las conclusiones sean correctas.**
+733 pruebas, todas herméticas (no llegan a Gemini ni a la red), pasan. Comprueban que el código se comporta como está especificado, por ejemplo que cada verificador devuelva «no concluyente» con su motivo cuando falta una declaración, o que ningún módulo distinto del de configuración lea el entorno. **No prueban que las conclusiones sean correctas.**
 
 ### 3.5.3 Validación con auditorías publicadas
 
@@ -109,7 +109,7 @@ Se corrió el sistema completo, con modelo, sobre otros seis conjuntos: cinco si
 
 ### 3.5.8 Módulos opcionales
 
-Los tres módulos se evaluaron **solo como código**: pruebas con conteos y declaraciones conocidos (fórmulas, estados, desconexión, exclusión del contraste y del registro de riesgos) y corridas completas con modelo. **No tienen validación contra fuentes publicadas**, porque no existe una referencia publicada para sus criterios. Para el módulo de mitigación, en COMPAS (brecha de 41,2 % en «African-American» frente a 79,0 % en «Other») propone pesos de 0,68 a 2,19 y un tamaño efectivo de muestra de 92,1 %. En los cuatro conjuntos con brecha medible propone pesos entre 0,68 y 2,19 y conserva entre 88,9 % y 97,9 % del tamaño efectivo de la muestra. **No se midió que mejore la equidad de ningún modelo.**
+Los seis módulos se evaluaron **solo como código**: pruebas con conteos y declaraciones conocidos (fórmulas, estados, desconexión, exclusión del contraste y del registro de riesgos) y corridas completas con modelo. **No tienen validación contra fuentes publicadas**, porque no existe una referencia publicada para sus criterios. Para el módulo de mitigación, en COMPAS (brecha de 41,2 % en «African-American» frente a 79,0 % en «Other») propone pesos de 0,68 a 2,19 y un tamaño efectivo de muestra de 92,1 %. En los cuatro conjuntos con brecha medible propone pesos entre 0,68 y 2,19 y conserva entre 88,9 % y 97,9 % del tamaño efectivo de la muestra. **No se midió que mejore la equidad de ningún modelo.**
 
 <!-- tabla: Propuesta de mitigación por conjunto de datos -->
 | Conjunto | Disparidad | Condicionada | Mitigación | Pesos | Tamaño efectivo |
@@ -118,6 +118,8 @@ Los tres módulos se evaluaron **solo como código**: pruebas con conteos y decl
 | Berkeley | brecha | sin brecha (explicada por el departamento) | propuesta con advertencia | 0,87 a 1,28 | 97,9 % |
 | COMPAS | brecha | brecha | propuesta | 0,68 a 2,19 | 92,1 % |
 | credit_scoring_sample_v1 | brecha | no concluyente | propuesta | 0,75 a 1,50 | 88,9 % |
+
+**Módulos de privacidad (27 de octubre).** Los tres se ejecutaron sobre los nueve conjuntos del proyecto, sin modelo de lenguaje (son deterministas y tardan menos de 0,05 s por conjunto), con la variable objetivo Y de cada caso como atributo sensible: es una declaración de la autora con una regla única, no independiente. En COMPAS, con edad, sexo y raza como cuasi-identificadores, k = 1 y ninguna columna sola alcanza el umbral al quitarse (sin la edad, k = 2); el 5,4 % de los registros está en grupos de varias personas que comparten la puntuación (ataque de homogeneidad); y la vía de menor pérdida es agrupar la edad en cinco rangos y suprimir lo que aún no cumpla, con el 0,3 % de los registros suprimidos. En Adult, k = 1, el 10,9 % está en grupos homogéneos y se suprimiría el 1,2 %. En Berkeley (sexo y departamento) k = 25 y no hace falta anonimizar. En credit_scoring_sample_v1 todos los registros son únicos, así que la diversidad-l responde no concluyente (lo mide k). En los siete casos con k menor que 5, la edad es la columna que más sube k al quitarse; en tres de ellos basta quitarla para cumplir k ≥ 5. Estos módulos no tienen validación publicada: las cifras son cálculos correctos, no resultados contrastados con una auditoría. La sensibilidad no detecta cuasi-identificadores que no se declararon, y la simulación usa rangos de igual ancho porque Sweeney (2002b) exige una jerarquía por atributo que aquí no existe. La presencia de los módulos no alteró el dictamen, el ICA, el TCD ni la cobertura en la corrida con COMPAS y el modelo.
 
 ### 3.5.9 Métricas de la propuesta
 
