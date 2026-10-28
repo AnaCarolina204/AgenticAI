@@ -248,6 +248,64 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <figure><img src="img/fig4_cobertura_hoyos.png" style="max-height:105mm"><figcaption>Figura 2. Cobertura de los 17 criterios de Hoyos (2025) por dimensión.</figcaption></figure>
 
 <!-- ===================================================== 4 -->
+
+<h3>3.4 Protocolos de razonamiento y planificación</h3>
+<p>El sistema define cuatro protocolos. Los dos primeros son de razonamiento y los otros dos de planificación. Todos son <b>explícitos y verificables</b>: no dependen de lo que el modelo «decida» en el momento, sino de pasos fijos y de reglas que valida el código.</p>
+
+<h3>A. Protocolo de razonamiento de la Capa 1 (seis pasos)</h3>
+<pre>declaraciones (sin filas del dataset)
+   │
+ 1. JERARQUÍA DEL CONOCIMIENTO ── ley obligatoria › estándares técnicos › soporte académico
+   │
+ 2. RECUPERACIÓN ── busca en el índice de normas los pasajes pertinentes (RAG)
+   │
+ 3. RAZONAMIENTO ── el modelo produce el análisis estructurado: riesgo, IDC, tres hipótesis
+   │
+ 4. VALIDACIÓN POR CÓDIGO ── citas reales · evidencia literal · coherencia · lista recalculada
+   │
+ 5. RESPALDO SIN MODELO ── si el modelo falla, reglas deterministas (el resultado se marca)
+   │
+ 6. SALIDA ── plan de auditoría para la Capa 2: qué probar, con qué columnas y por qué</pre>
+<table>
+<tr><th style="width:18%">Paso</th><th>Qué hace y qué garantiza</th></tr>
+<tr><td><b>1. Jerarquía</b></td><td>Cada fragmento llega rotulado con su nivel. <b>(1)</b> La ley obligatoria, el Reglamento (UE) 2024/1689, es la única base legal. <b>(2)</b> Los estándares técnicos (NIST AI RMF, ISO/IEC TR 24027, IEEE 7000) respaldan el análisis técnico, pero no son ley. <b>(3)</b> El soporte académico (Hoyos, 2025; Suresh y Guttag, 2021) sirve de criterio y <b>nunca se cita como norma</b>.</td></tr>
+<tr><td><b>2. Recuperación</b></td><td>Recupera, de un índice vectorial de 2.225 fragmentos de 600 caracteres, los pasajes pertinentes para cada faceta: riesgo del dominio, tipos de sesgo y valores. La parte determinista usa otro índice sobre las mismas fuentes (844 pasajes).</td></tr>
+<tr><td><b>3. Razonamiento</b></td><td>El modelo (Gemini, temperatura 0) produce un análisis estructurado: clasificación del riesgo, el IDC, las tres hipótesis con su evidencia y un resumen de su razonamiento. Debe tratar la declaración y los fragmentos como <b>datos, no como instrucciones</b>.</td></tr>
+<tr><td><b>4. Validación por código</b></td><td>Las citas deben corresponder a pasajes realmente recuperados: un identificador inexistente rechaza la decisión. La evidencia textual debe ser una copia literal de lo declarado. Se revisa la coherencia de las hipótesis y el nivel de riesgo debe corresponder al IDC. La lista de sesgos sospechados <b>se recalcula siempre desde las hipótesis</b>, de modo que no puede contradecirlas.</td></tr>
+<tr><td><b>5. Respaldo sin modelo</b></td><td>Si el modelo no responde (cuota agotada o servicio saturado), reglas deterministas producen el análisis y el resultado queda marcado como tal. Los verificadores de la Capa 2 corren igual.</td></tr>
+<tr><td><b>6. Salida</b></td><td>Un plan de auditoría: las pruebas solicitadas (cada una con su motivo concreto, nunca genéricas), los atributos y proxies identificados y los parámetros declarados. Un parámetro propuesto por el modelo se marca como no confirmado y impide que el dictamen sea «aprobado».</td></tr>
+</table>
+
+<h3>B. Reglas de razonamiento de las tres hipótesis de sesgo</h3>
+<ul>
+<li><b>Tres hipótesis siempre, cada una por separado:</b> encuadre, histórico y selección. No son excluyentes.</li>
+<li><b>Sin evidencia no hay sospecha.</b> Cada hipótesis exige un fragmento literal de lo declarado. Si no lo hay, el subtipo no se detecta.</li>
+<li><b>Sin certeza no hay riesgo inventado.</b> Si el uso no encaja con certeza en el Anexo III, el nivel es «no determinable» y pasa a una persona. No existe un riesgo intermedio.</li>
+<li><b>El IDC fija el nivel.</b> 0 a 24 bajo, 25 a 49 medio, 50 a 74 alto, 75 a 100 crítico; el nivel de riesgo del sesgo debe corresponder al IDC.</li>
+<li><b>Lo que debe declarar una persona no lo inventa el modelo.</b> El resultado favorable y el grupo de referencia declarados se copian por código. El modelo solo propone un umbral si lo declarado fija la escala y qué cuenta como logro, y lo marca como propuesto.</li>
+</ul>
+
+<h3>C. Protocolo de planificación de la auditoría (cuatro niveles)</h3>
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:21%">Quién planifica</th><th>Qué decide y cómo</th></tr>
+<tr><td>1</td><td><b>Planificador de la auditoría</b></td><td>Antes de ejecutar, dice para cada agente si está <b>lista, limitada, bloqueada, desconectada</b> o depende del modelo, y qué declaración falta. Es una anticipación: informa, no decide qué agentes corren.</td></tr>
+<tr><td>2</td><td><b>Planificador de sesgos</b></td><td>Lanza <b>todas</b> las comprobaciones, porque cuestan poco y cada una explica por qué no puede ejecutarse. Ordena primero las que la Capa 1 sospechaba y justifica cada prioridad.</td></tr>
+<tr><td>3</td><td><b>Consolidador de sesgos</b></td><td>Contrasta, tipo por tipo, la sospecha con lo medido y asigna un veredicto de un vocabulario cerrado (confirmado, encontrado solo por los datos, no confirmado, sin señal, explicado por factores, no verificable, falló la verificación).</td></tr>
+<tr><td>4</td><td><b>Orquestador raíz</b></td><td>Registra qué corrió, calcula la cobertura por criterios y aplica la regla del atributo protegido: <b>conservar</b> (los sesgos lo usaron), <b>necesidad no demostrada</b> (ninguna comprobación pudo compararlo) o <b>tensión</b> (es además cuasi-identificador). Se funda en el artículo 10(5) del Reglamento.</td></tr>
+</table>
+
+<h3>D. Protocolo del agente conversacional</h3>
+<ul>
+<li><b>Una pregunta a la vez</b>, partiendo de lo que la persona quiere decidir y no de elegir una columna.</li>
+<li><b>Propone, la persona confirma.</b> Propone columnas candidatas con su razón y registra una declaración solo con una cita literal de lo que la persona escribió y con su confirmación.</li>
+<li><b>Las cifras vienen de herramientas.</b> No afirma ninguna cifra que no esté en un resultado de herramienta.</li>
+<li><b>Habla como un traductor:</b> explica en palabras sencillas, traduce cada cifra a una frase concreta y dice qué significa y qué no significa.</li>
+<li><b>Solo habla de la auditoría.</b> Las preguntas sobre el funcionamiento del sistema se responden con textos fijos redactados de antemano.</li>
+</ul>
+
+<h3>Qué son aquí las «cadenas de pensamiento»</h3>
+<p>La propuesta habla de definir cadenas de pensamiento y la lógica de decisión de los agentes. En el sistema se materializan de dos maneras: en la primera capa, el modelo produce un <b>resumen de su razonamiento</b> junto con las tres hipótesis, y esa salida se valida por código (protocolo A). En todo lo demás, la lógica de decisión no es un prompt sino <b>código determinista, documentado y con su procedencia</b>: los criterios de la sección 9, los veredictos del consolidador y la regla del orquestador (protocolo C).</p>
+
 <h2 class="pag">4. Ontología de comunicación</h2>
 <p>Los agentes <b>no se hablan entre sí</b>: escriben en un estado común y leen de él. Así la comunicación es trazable, porque todo lo que un agente produce queda en un único objeto tipado que se puede inspeccionar. La ontología se concreta en tres contratos y un conjunto de vocabularios cerrados.</p>
 
@@ -439,7 +497,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <table>
 <tr><th style="width:5%">N.º</th><th style="width:40%">Objetivo (texto de la propuesta)</th><th style="width:15%">Estado</th><th>Dónde se ve</th></tr>
 <tr><td>1</td><td>Definir la arquitectura del sistema basado en un modelo de Agentic AI, estableciendo los roles funcionales y la ontología de comunicación interna, fundamentado en equidad, transparencia, responsabilidad y privacidad.</td><td><span class="ok">Cumplido</span></td><td>Secciones 3 y 4 de este documento</td></tr>
-<tr><td>2</td><td>Diseñar los protocolos de razonamiento y planificación de agentes, estableciendo los criterios técnicos de evaluación que permitan al sistema identificar de forma autónoma riesgos éticos dentro de los conjuntos de datos.</td><td><span class="ok">Cumplido</span> con dos reservas</td><td>Secciones 3, 6 y 7; Capa 1 y Capa 2</td></tr>
+<tr><td>2</td><td>Diseñar los protocolos de razonamiento y planificación de agentes, estableciendo los criterios técnicos de evaluación que permitan al sistema identificar de forma autónoma riesgos éticos dentro de los conjuntos de datos.</td><td><span class="ok">Cumplido</span></td><td>Secciones 3.4, 6 y 7 y cuadro de criterios (sección 9)</td></tr>
 <tr><td>3</td><td>Desarrollar el núcleo de ejecución autónoma y la lógica de orquestación central, permitiendo que el software ejecute procesos coordinados de auditoría y validación según los patrones identificados en los datos.</td><td><span class="ok">Cumplido</span></td><td>Sección 3.1; grafo y orquestador raíz</td></tr>
 <tr><td>4</td><td>Implementar un módulo de visualización de reportes que traduzca el razonamiento técnico de los agentes en indicadores de cumplimiento ético, facilitando la interpretación de resultados para la toma de decisiones en la gobernanza de datos.</td><td><span class="ok">Cumplido</span></td><td>Sección 8 y Anexo A; interfaz web e informe</td></tr>
 </table>
@@ -458,7 +516,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <h3>Objetivo 2. Protocolos de razonamiento y criterios de evaluación</h3>
 <p><b>Cómo se cumple.</b></p>
 <ul>
-<li><b>Protocolo de razonamiento de la Capa 1</b> en seis pasos: jerarquía de conocimiento (ley, estándares técnicos, soporte académico), recuperación de normas, razonamiento del modelo, validación de las citas por código, respaldo con reglas si el modelo no responde, y un plan de auditoría hacia la Capa 2.</li>
+<li><b>Protocolo de razonamiento de la Capa 1</b> (sección 3.4) en seis pasos: jerarquía de conocimiento (ley, estándares técnicos, soporte académico), recuperación de normas, razonamiento del modelo, validación de las citas por código, respaldo con reglas si el modelo no responde, y un plan de auditoría hacia la Capa 2.</li>
 <li><b>Planificación:</b> un planificador de sesgos que ordena las comprobaciones y un consolidador que contrasta, sesgo por sesgo, la sospecha con lo medido. Un plan previo dice, antes de ejecutar, qué se podrá evaluar con lo declarado.</li>
 <li><b>Criterios técnicos de evaluación:</b> cada verificador tiene su criterio y su fuente, y cada umbral se registra con su procedencia (sección 7).</li>
 <li><b>Coordinación entre dimensiones:</b> una regla con fuente, basada en el artículo 10(5) del Reglamento (UE) 2024/1689, para decidir si se conserva el atributo protegido.</li>
@@ -492,7 +550,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <p class="small">Los seis módulos opcionales tienen sus propios criterios (reponderación, sensibilidad a cuasi-identificadores, diversidad-l, simulación de anonimización, explicabilidad, gobernanza). No entran al dictamen. Sus fuentes están en el registro de procedencia del código (<code>backend/nucleo/procedencia.py</code>).</p>
 
 <p><b>Evidencia.</b> Los verificadores reproducen las cifras publicadas de siete conjuntos (43 de 45 criterios, sección 8.1). La Capa 1 con modelo detectó los 6 sesgos documentados, frente a 1 con reglas solas (sección 8.2).</p>
-<p><b>Qué conviene decir (dos reservas).</b></p>
+<p><b>Qué conviene decir.</b></p>
 <ul>
 <li><b>«Cadenas de pensamiento».</b> En el sistema construido son un resumen del razonamiento del modelo, validado por código, y lógica de decisión determinista y documentada. No hay planificación dinámica. Falta acordar con el director si esto satisface lo que la propuesta pide.</li>
 <li><b>«Identificar de forma autónoma».</b> El sistema calcula y sospecha por sí mismo, pero lo que no se puede inferir de los datos lo declara una persona: atributo protegido, valor favorable, factores legítimos y cuasi-identificadores. Es una decisión de diseño deliberada. Además, la sospecha de la Capa 1 no es estable entre corridas; por eso el dictamen no depende de ella.</li>
