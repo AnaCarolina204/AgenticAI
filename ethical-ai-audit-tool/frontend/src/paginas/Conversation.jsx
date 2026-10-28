@@ -15,13 +15,23 @@ export default function Conversation({ session, overview, profile, refresh, onAu
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(!session.chat_enabled);
-  const logEnd = useRef(null);
+  const [tab, setTab] = useState("decl");
+  const logRef = useRef(null);
   const busy = session.status !== "idle";
   const missing = session.missing_required;
+  const doneRequired = REQUIRED.filter((f) => session.declarations[f] !== undefined).length;
+  const TABS = [
+    ["decl", `Declaraciones ${doneRequired}/${REQUIRED.length}`],
+    ["data", "Dataset"],
+    ["plan", "Plan"],
+    ["mods", "Módulos"],
+    ["help", "Ayuda"],
+  ];
 
   useEffect(() => {
-    logEnd.current?.scrollIntoView({ block: "end" });
-  }, [session.messages.length, session.pending]);
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [session.messages.length, session.pending, session.status]);
 
   const guard = async (action) => {
     setError("");
@@ -42,68 +52,71 @@ export default function Conversation({ session, overview, profile, refresh, onAu
   };
 
   return (
-    <main className="page">
+    <main className="page conv">
       <div className="layout">
         <aside className="side">
-          <section className="card">
-            <h2 style={{ fontSize: 17, marginBottom: 12 }}>Dataset</h2>
-            <div className="dataset-item" style={{ justifyContent: "flex-start" }}>
-              <div>
-                <strong>{session.dataset}</strong>
-                <div className="muted small">
-                  {overview ? `${overview.rows.toLocaleString("es-CO")} filas · ${overview.n_columns} columnas` : ""}
-                </div>
+          <div className="tabs" role="tablist" aria-label="Paneles de apoyo">
+            {TABS.map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} className={`tab ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="tabpane" role="tabpanel">
+            {tab === "decl" && (
+              <div className="stack">
+                {!session.chat_enabled && <TargetStep session={session} overview={overview} onChosen={refresh} />}
+                <p className="muted small">Solo cuentan las que tú confirmas o escribes.</p>
+                <ul className="decl-list">
+                  {SHOWN_FIELDS.map((field) => {
+                    const value = session.declarations[field];
+                    const required = REQUIRED.includes(field);
+                    const state = value !== undefined ? "done" : required ? "missing" : "optional";
+                    return (
+                      <li key={field} className="decl">
+                        <DeclDot state={state} />
+                        <div style={{ minWidth: 0 }}>
+                          <div className="eyebrow">{FIELD_LABELS[field]}</div>
+                          <div style={{ overflowWrap: "anywhere", color: state === "missing" ? "#6b5518" : undefined }}>
+                            {value !== undefined ? show(value) : required ? "Falta" : "Opcional: sin declarar"}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button type="button" className="btn ghost" style={{ width: "100%" }} onClick={() => setShowForm((v) => !v)}>
+                  {showForm ? "Ocultar formulario" : "Declarar con formulario"}
+                </button>
+                {showForm && <DeclarationForm session={session} overview={overview} onSaved={refresh} />}
               </div>
-            </div>
-            <p className="muted small" style={{ marginTop: 12 }}>
-              El archivo se lee en tu equipo; el modelo de lenguaje no recibe las filas.
-            </p>
-          </section>
+            )}
 
-          <TargetStep session={session} overview={overview} onChosen={refresh} />
+            {tab === "data" && (
+              <div className="stack">
+                <div>
+                  <strong>{session.dataset}</strong>
+                  <div className="muted small">{overview ? `${overview.rows.toLocaleString("es-CO")} filas · ${overview.n_columns} columnas` : ""}</div>
+                </div>
+                <p className="muted small">El archivo se lee en tu equipo; el modelo de lenguaje no recibe las filas.</p>
+                <ProfileCard profile={profile} />
+              </div>
+            )}
 
-          <ProfileCard profile={profile} />
-
-          <ModulesPanel session={session} onChanged={refresh} />
-          <PlanPanel session={session} />
-          <FaqPanel />
-
-          <section className="card">
-            <h2 style={{ fontSize: 17, marginBottom: 4 }}>Declaraciones</h2>
-            <p className="muted small" style={{ marginBottom: 14 }}>Solo cuentan las que tú confirmas o escribes.</p>
-            <ul className="decl-list">
-              {SHOWN_FIELDS.map((field) => {
-                const value = session.declarations[field];
-                const required = REQUIRED.includes(field);
-                const state = value !== undefined ? "done" : required ? "missing" : "optional";
-                return (
-                  <li key={field} className="decl">
-                    <DeclDot state={state} />
-                    <div style={{ minWidth: 0 }}>
-                      <div className="eyebrow">{FIELD_LABELS[field]}</div>
-                      <div style={{ overflowWrap: "anywhere", color: state === "missing" ? "#6b5518" : undefined }}>
-                        {value !== undefined ? show(value) : required ? "Falta" : "Opcional: sin declarar"}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            <button type="button" className="btn ghost" style={{ marginTop: 16, width: "100%" }} onClick={() => setShowForm((v) => !v)}>
-              {showForm ? "Ocultar formulario" : "Declarar con formulario"}
-            </button>
-          </section>
-
-          {showForm && <DeclarationForm session={session} overview={overview} onSaved={refresh} />}
+            {tab === "plan" && <PlanPanel session={session} />}
+            {tab === "mods" && <ModulesPanel session={session} onChanged={refresh} />}
+            {tab === "help" && <FaqPanel />}
+          </div>
         </aside>
 
         <section className="chat" aria-label="Conversación con el asistente">
           <div className="chat-head">
             <h1 style={{ fontSize: 22 }}>Cuéntame de tu proyecto</h1>
-            <p className="muted small">Pregunto lo mínimo; nada se declara sin tu confirmación.</p>
+            <p className="muted small">{session.dataset} · Pregunto lo mínimo; nada se declara sin tu confirmación.</p>
           </div>
 
-          <div className="chat-log" aria-live="polite">
+          <div className="chat-log" aria-live="polite" ref={logRef}>
             {session.messages.map((m, i) => (
               <div key={i} className={`msg ${m.role === "user" ? "user" : ""}`}>
                 {m.role !== "user" && <div className="avatar" aria-hidden="true">IA</div>}
@@ -129,7 +142,6 @@ export default function Conversation({ session, overview, profile, refresh, onAu
 
             {session.status === "thinking" && !session.pending && <div className="typing">El asistente está pensando…</div>}
             {session.status === "auditing" && <div className="typing">Ejecutando la auditoría… puede tardar unos segundos.</div>}
-            <div ref={logEnd} />
           </div>
 
           <div className="chat-foot">
