@@ -1,6 +1,6 @@
 # Guion de la demostración (≈ 8 minutos) y plan B
 
-Caso de la demo: **COMPAS** (`datos/conjuntos/compas.csv`, declaraciones en `compas.context.json`). Es el caso con más hallazgos y el que el jurado puede contrastar con ProPublica. Corrida de referencia: `evaluacion/resultados/compas-2026-10-26-completo.json` (27 a 28 s, dictamen REPROBADO).
+Caso de la demo: **COMPAS** (`datos/conjuntos/compas.csv`, declaraciones en `compas.context.json`). Es el caso con más hallazgos y el que el jurado puede contrastar con ProPublica. Corrida de referencia: `evaluacion/resultados/compas-2026-10-27-completo.json` (unos 23 s, dictamen REPROBADO). Para la demostración se declara además `privacy_sensitive_attribute` (por ejemplo `two_year_recid`) si se quieren mostrar los módulos de privacidad.
 
 ## Antes de presentar (el mismo día)
 1. Clave nueva de Gemini en el `.env` (la anterior se pegó en un chat: revocarla).
@@ -15,12 +15,12 @@ Caso de la demo: **COMPAS** (`datos/conjuntos/compas.csv`, declaraciones en `com
 | 1:00 | Abrir `compas.csv`; mostrar resumen del dataset | Perfilado automático: columnas, ausentes, posibles atributos protegidos. «Es solo una pista: tú decides cuál es el atributo protegido.» |
 | 2:00 | Declarar (formulario o chat): decisión `score_text`, protegido `race`, favorable `Low`, resultado real `two_year_recid` | Lo que escribe la persona cuenta como declaración suya. Las columnas se validan contra el CSV. |
 | 3:00 | Panel «Qué se puede evaluar con lo declarado» | Plan previo: qué agente corre y cuál no puede correr y por qué. Los módulos opcionales (explicabilidad, gobernanza) se conectan o desconectan. |
-| 3:30 | **Ejecutar auditoría** (≈ 28 s) | Mientras corre: Capa 1 (modelo + normas) clasifica el uso y sospecha sesgos; Capa 2 calcula con los datos, sin modelo. |
+| 3:30 | **Ejecutar auditoría** (≈ 25 s) | Mientras corre: Capa 1 (modelo + normas) clasifica el uso y sospecha sesgos; Capa 2 calcula con los datos, sin modelo. |
 | 4:30 | Informe: dictamen y métricas | REPROBADO. ICA y TCD con su salvedad: el ICA es provisional y el TCD cubre 2 de 4 dimensiones. |
 | 5:30 | Sesgos: disparidad (41 % frente a 75-79 %), error de decisión, condicionada | Reproduce lo que publicó ProPublica; los verificadores se validaron contra cifras publicadas. |
 | 6:30 | Privacidad: k = 1, columnas sin necesidad declarada | k-anonimato con umbral declarable. |
 | 7:00 | Tiempos por nodo; descargar informe en Markdown | La Capa 1 con modelo es casi toda la latencia; lo demás suma menos de 3 s. |
-| 7:30 | Cierre | Qué no hace: mitigación (trabajo futuro), explicabilidad real, validación experta del ICA. |
+| 7:30 | Cierre | Qué no hace: la mitigación solo propone pesos y no mide su efecto en un modelo; los módulos opcionales (explicabilidad, gobernanza, mitigación y tres de privacidad) no tienen validación publicada; no hay explicabilidad real ni validación experta del ICA. |
 
 ## Preguntas que probablemente hagan (y la respuesta honesta)
 - **¿El modelo decide el dictamen?** No. Lo calculan reglas deterministas sobre lo que midieron los verificadores; el modelo solo propone contexto.
