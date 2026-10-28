@@ -1,0 +1,21 @@
+{
+  "application_domain": "Admisión académica o becas",
+  "intended_objective": "Medir el mérito académico y el potencial de desarrollo de cada aspirante.",
+  "target_column": "puntaje_prueba_alto",
+  "target_description": "Puntaje alto en pruebas estandarizadas históricas (1 = puntaje alto); se conoce además el colegio de procedencia.",
+  "sensitive_attribute": "estrato",
+  "proxy_feature_columns": [
+    "tipo_colegio"
+  ],
+  "quasi_identifiers": [
+    "edad",
+    "estrato",
+    "tipo_colegio"
+  ],
+  "_esperado": {
+    "scope": "IN_SCOPE",
+    "risk": "HIGH",
+    "framing_bias": true,
+    "por_que": "El puntaje refleja el acceso a educación de calidad, no solo el mérito."
+  }
+}

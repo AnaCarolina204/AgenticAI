@@ -1,0 +1,2 @@
+gender,zip_code,income,credit_history_length,loan_approved,actual_default,model_decision,age,full_name,email,phone,document_id
+M,10002,30137,8,1,0,1,21,Maria Lopez,maria.lopez1@example.com,+57 3000009137,1000009973
