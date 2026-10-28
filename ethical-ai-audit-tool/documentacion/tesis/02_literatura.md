@@ -37,7 +37,7 @@ Hoyos Gómez (2025) es un trabajo de grado de la Universidad Nacional de Colombi
 
 Para la dimensión de sesgos, Hoyos (2025) distingue la mitigación en tres momentos, siguiendo a AI Fairness 360: preprocesamiento (modificar los datos antes de que el modelo los use), procesamiento durante el entrenamiento y posprocesamiento (ajustar las predicciones). Menciona además que, a veces, es necesario «ajustar los datos de entrenamiento mediante técnicas de re-muestreo o ponderación para que los resultados de la IA no dependan de esos atributos protegidos». Esa es la base del módulo de mitigación de este trabajo (sección 3.3).
 
-Este proyecto toma las dimensiones (1) y (3) como núcleo y las (2) y (4) como módulos opcionales de alcance limitado. Hoyos (2025) sustenta la dimensión «sesgos» en general; **no nombra** los tres tipos de sesgo de la sección 2.1.
+Este proyecto toma las dimensiones (1) y (3) como núcleo, por acuerdo con el director, y las (2) y (4) como módulos opcionales de alcance limitado. Hoyos (2025) sustenta la dimensión «sesgos» en general; **no nombra** los tres tipos de sesgo de la sección 2.1.
 
 **[PENDIENTE: la propuesta cita a Hoyos con otro título y con otras dimensiones («equidad, transparencia, responsabilidad y privacidad») que las del documento disponible. Aclarar con el director si son documentos distintos y citar con exactitud. La correspondencia entre ambos juegos de nombres usada aquí (equidad con sesgos, transparencia con explicabilidad, responsabilidad con gobernanza, privacidad con privacidad) es interpretación de la autora.]**
 

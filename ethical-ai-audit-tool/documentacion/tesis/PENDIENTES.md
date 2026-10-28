@@ -7,7 +7,6 @@ Lo que el documento deja marcado en amarillo. **PENDIENTE** = depende del direct
 | PENDIENTE | Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de Inteligencia Artificial | confirmar con el director el grupo de investigación y el texto exacto de la portada que pide la plantilla. |
 | VERIFICAR | 1.1 Planteamiento del problema o situación abordada | la propuesta apoya este punto en UNESCO (2021); confirmar la cita completa y el pasaje. |
 | VERIFICAR | 1.1 Planteamiento del problema o situación abordada | la propuesta apoya esta afirmación en Raji et al. (2020) sobre auditoría algorítmica interna; confirmar que el DOI y la afirmación coinciden. |
-| PENDIENTE | Desviaciones respecto de la propuesta (1) | acuerdo del director sobre el alcance de las dimensiones (pág. 3 y 6 de la propuesta) y sobre cómo se refleja en el título y los objetivos. |
 | PENDIENTE | Desviaciones respecto de la propuesta (5) | el director elige cuál lectura de la TCD adoptar y qué cuenta como «evaluado» (pág. 5). |
 | PENDIENTE | Desviaciones respecto de la propuesta (6) | acordar con el director cómo se nombra lo que la propuesta llama Chain-of-Thought (pág. 5, «actividad principal»). |
 | PENDIENTE | Desviaciones respecto de la propuesta (7) | confirmar con el director que declarar lo que no se puede inferir de los datos satisface «de forma autónoma» (pág. 3, objetivo 2). |
@@ -33,4 +32,4 @@ Lo que el documento deja marcado en amarillo. **PENDIENTE** = depende del direct
 | VERIFICAR | Bibliografía | . |
 | VERIFICAR | Bibliografía | . |
 
-Total: 13 pendientes y 15 verificaciones.
+Total: 12 pendientes y 15 verificaciones.
