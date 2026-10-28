@@ -50,7 +50,9 @@ columnas del dataset podrían registrarlo (Y). Reglas:
   (cómo se generó la columna, quién la registró), formúlala como posibilidad («puede que…»), nunca como un hecho.
 - No elijas columnas que identifican personas ni columnas con un valor único.
 - En `citations` cita SOLO ids de <pasajes> que respalden por qué importa esa brecha (no para justificar la elección de la columna). Si no hay, deja la lista vacía.
-- No decidas por ella: tus candidatas son propuestas que ella confirma."""
+- No decidas por ella: tus candidatas son propuestas que ella confirma.
+- Redacta `reason`, `gap_note` y `none_fits_reason` en español sencillo, como si se lo explicaras a alguien que no sabe estadística ni de datos: frases cortas,
+  sin jerga, y di qué significa la diferencia en la práctica (p. ej. «esta columna guarda lo que decidió una persona antes, no lo que realmente pasó»)."""
 
 
 class TargetCandidate(BaseModel):

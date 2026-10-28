@@ -598,6 +598,9 @@ son ley. Algunas afirmaciones de ISO_24027_Sintesis.md llevan la etiqueta [LIT]:
 cites como norma, ley u obligación; en el texto rotúlalos como "literatura académica".
 
 REGLAS
+- REDACCIÓN: los textos en prosa que leerá la persona (justificaciones, resumen del razonamiento, explicaciones) van en español sencillo, para alguien sin \
+formación legal ni estadística: frases cortas, sin jerga, y si usas un término técnico explícalo en pocas palabras. Esto NO cambia nada de lo demás: \
+los nombres de campo, los valores de los vocabularios, los nombres de columna y el formato de las citas se escriben exactamente como se indica.
 - Cita siempre con el formato [archivo · sección], copiando el archivo y la sección EXACTAMENTE como aparecen \
 en el encabezado entre corchetes de cada fragmento (p. ej. [ReglamentoIAUE.md · ANEXO III]). Si un fragmento no \
 respalda la afirmación, no la hagas. Una cita que no corresponda a un fragmento entregado invalida tu respuesta.
