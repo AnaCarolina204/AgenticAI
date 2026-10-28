@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estado del trabajo de grado y decisiones para la reunión</title>
+<style>
+@page { size: A4; margin: 11mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-size: 8.7pt; line-height: 1.32; color: #17212B; margin: 0; }
+h1 { font-size: 13.5pt; margin: 0 0 1px; letter-spacing: -.2px; }
+.sub { color: #566472; font-size: 8.2pt; margin-bottom: 7px; border-bottom: 1.5px solid #17212B; padding-bottom: 5px; }
+h2 { font-size: 9.2pt; margin: 8px 0 3px; text-transform: uppercase; letter-spacing: .5px; color: #2B6B66; }
+p { margin: 2px 0; }
+ul { margin: 2px 0 2px 14px; padding: 0; }
+li { margin: 1.5px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 3px; }
+th, td { border: 1px solid #C8D0D2; padding: 3px 5px; vertical-align: top; text-align: left; }
+th { background: #E2E8E7; font-size: 8pt; }
+td.n { width: 16px; text-align: center; font-weight: 700; }
+.ok { color: #2B6B66; font-weight: 700; }
+.mid { color: #B3400E; font-weight: 700; }
+.pag { color: #566472; white-space: nowrap; }
+.pie { margin-top: 7px; padding-top: 4px; border-top: 1px solid #C8D0D2; color: #566472; font-size: 7.8pt; }
+</style>
+</head>
+<body>
+
+<h1>Trabajo de grado: estado y decisiones para la reunión</h1>
+<div class="sub">Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de IA · Ana Carolina Henao Villota · Director propuesto: Jheimer Julián Sepúlveda López · 28 de octubre de 2026 · «Propuesta» = formato de registro del 6-may-2026</div>
+
+<h2>Qué hay, y se puede verificar</h2>
+<ul>
+<li><b>Sistema funcionando de punta a punta:</b> tres capas y un orquestador raíz, 20 roles, 733 pruebas automáticas, nueve conjuntos de datos corridos con el modelo, interfaz web e informe. Repositorio en GitHub (rama <i>arquitectura-nueva</i>).</li>
+<li><b>Núcleo, según lo acordado en la última reunión: sesgos y privacidad.</b> Los verificadores de disparidad reproducen COMPAS, Berkeley y cinco conjuntos de Le Quy et al. (43 de 45 criterios; los fallos se reportan sin ajustar umbrales). La primera capa con modelo detectó los 6 sesgos documentados frente a 1 solo con reglas (ablación exploratoria de 5 casos, sin casos negativos).</li>
+<li><b>Módulos opcionales</b> (alcance limitado, sin validación publicada, fuera del dictamen): explicabilidad, gobernanza, mitigación y tres de privacidad (sensibilidad a los cuasi-identificadores, diversidad-l, simulación de anonimización).</li>
+</ul>
+
+<h2>Frente a la propuesta</h2>
+<p><b>Objetivos (pág. 3):</b> <span class="ok">1, 3 y 4 cumplidos</span>; <span class="mid">2 cumplido con dos reservas</span> (cadenas de pensamiento y autonomía, abajo). <b>Resultados esperados (pág. 6):</b> los cinco entregados; el informe de evaluación compara con auditorías manuales <i>ya publicadas</i>, no con una propia.</p>
+<p><b>Lo que la propuesta pide y no se hizo tal cual:</b> auditoría de control manual (pág. 5; la pág. 6 dice «estándares de auditoría manual») · ICA frente a validación experta (pág. 5): el ICA es provisional · precisión (pág. 5): se midieron exhaustividad y F1, la precisión no, porque no hay casos negativos publicados · eficiencia frente a procesos manuales (pág. 5): se midió la latencia, sin línea base manual.</p>
+
+<h2>Decisiones que necesito de usted</h2>
+<table>
+<tr><th></th><th>Decisión</th><th>Qué dice la propuesta y qué hay</th></tr>
+<tr><td class="n">1</td><td><b>Texto del objetivo 1 y de los resultados esperados.</b> ¿Se dejan literales y se documenta la desviación, o se ajustan al alcance acordado?</td><td>Nombran cuatro dimensiones (equidad, transparencia, responsabilidad y privacidad) <span class="pag">págs. 3 y 6</span>. La plantilla pide que los objetivos sean los de la propuesta aprobada; hoy están literales.</td></tr>
+<tr><td class="n">2</td><td><b>Definición de la TCD.</b> ¿Cuál se adopta y qué cuenta como «evaluado»?</td><td>La propuesta la define por <b>criterios</b> de Hoyos <span class="pag">pág. 5</span>: 13 a 14 de 17 (76–82 %) contando parciales; 3 a 4 de 17 (18–24 %) solo completos. El dictamen muestra como principal 50 % por dimensiones.</td></tr>
+<tr><td class="n">3</td><td><b>«Cadenas de pensamiento» (Chain-of-Thought).</b> ¿Cómo se nombra lo implementado?</td><td>Son la «actividad principal» de la fase 2 <span class="pag">pág. 5</span>, que también habla de flujos de trabajo (<i>workflows</i>). Hay un flujo fijo, lógica de decisión determinista y documentada, y un resumen del razonamiento del modelo validado por código. No hay planificación dinámica.</td></tr>
+<tr><td class="n">4</td><td><b>«Identificar de forma autónoma» (objetivo 2).</b> ¿Basta con que el sistema calcule y la persona declare lo que no se puede inferir?</td><td>Objetivo 2 <span class="pag">pág. 3</span>. Por diseño el sistema no adivina atributo protegido, valor favorable ni cuasi-identificadores: los declara una persona.</td></tr>
+<tr><td class="n">5</td><td><b>Estilo de citación y nombres de las dimensiones.</b></td><td>Se usa APA 7 (la plantilla admite varios). La correspondencia entre los nombres de la propuesta y los de Hoyos (2025) es interpretación de la autora; además, varias referencias de la propuesta no coinciden con las fuentes reales y se corrigieron <span class="pag">págs. 6–7</span>.</td></tr>
+</table>
+
+<h2>Límites que el trabajo declara</h2>
+<p>Sin auditoría manual propia ni ICA experto · la primera capa no es determinista (en Berkeley las sospechas fueron «encuadre e histórico», «encuadre» y «ninguna» en distintas corridas), por eso el dictamen no depende del modelo · sin el modelo no hay dictamen · con muestras pequeñas k = 1 domina el veredicto de privacidad · los módulos opcionales no tienen validación publicada.</p>
+
+<h2>Lo que sigue de mi parte</h2>
+<p>Documento Word con 12 pendientes y 15 referencias por verificar (los pendientes dependen de las decisiones de arriba) · revisión del capítulo 3 · demostración de unos 8 minutos con COMPAS y plan de respaldo · congelar el código el 5 de noviembre · entrega el 10 de noviembre.</p>
+
+<div class="pie">Cifras y páginas verificadas contra el repositorio (commit <i>b56815e</i>) y contra el PDF de la propuesta.</div>
+</body>
+</html>
