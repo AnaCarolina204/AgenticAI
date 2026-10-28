@@ -7,9 +7,10 @@ Lo que el documento deja marcado en amarillo. **PENDIENTE** = depende del direct
 | PENDIENTE | Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de Inteligencia Artificial | confirmar con el director el grupo de investigación y el texto exacto de la portada que pide la plantilla. |
 | VERIFICAR | 1.1 Planteamiento del problema o situación abordada | la propuesta apoya este punto en UNESCO (2021); confirmar la cita completa y el pasaje. |
 | VERIFICAR | 1.1 Planteamiento del problema o situación abordada | la propuesta apoya esta afirmación en Raji et al. (2020) sobre auditoría algorítmica interna; confirmar que el DOI y la afirmación coinciden. |
-| PENDIENTE | Desviaciones respecto de la propuesta | acuerdo del director sobre este alcance y sobre cómo se refleja en el título y los objetivos. |
-| PENDIENTE | Desviaciones respecto de la propuesta | el director elige cuál adoptar. |
-| PENDIENTE | Desviaciones respecto de la propuesta | acordar con el director cómo se nombra lo que la propuesta llama Chain-of-Thought. |
+| PENDIENTE | Desviaciones respecto de la propuesta (1) | acuerdo del director sobre el alcance de las dimensiones (pág. 3 y 6 de la propuesta) y sobre cómo se refleja en el título y los objetivos. |
+| PENDIENTE | Desviaciones respecto de la propuesta (5) | el director elige cuál lectura de la TCD adoptar y qué cuenta como «evaluado» (pág. 5). |
+| PENDIENTE | Desviaciones respecto de la propuesta (6) | acordar con el director cómo se nombra lo que la propuesta llama Chain-of-Thought (pág. 5, «actividad principal»). |
+| PENDIENTE | Desviaciones respecto de la propuesta (7) | confirmar con el director que declarar lo que no se puede inferir de los datos satisface «de forma autónoma» (pág. 3, objetivo 2). |
 | VERIFICAR | 2.1 Fuentes de sesgo en los datos | el artículo tiene versiones con distinto número de categorías; se usó la v5 (arXiv:1901.10002) y debe citarse esa. |
 | PENDIENTE | 2.1 Fuentes de sesgo en los datos | decidir con el director si se renombra a «sesgo de medición (proxy de un constructo)». |
 | PENDIENTE | 2.4 El marco de Hoyos (2025) | la propuesta cita a Hoyos con otro título y con otras dimensiones («equidad, transparencia, responsabilidad y privacidad») que las del documento disponible. Aclarar con el director si son documentos distintos y citar con exactitud. La correspondencia entre ambos juegos de nombres usada aquí (equidad con sesgos, transparencia con… |
@@ -33,4 +34,4 @@ Lo que el documento deja marcado en amarillo. **PENDIENTE** = depende del direct
 | VERIFICAR | Bibliografía | . |
 | VERIFICAR | Bibliografía | . |
 
-Total: 12 pendientes y 16 verificaciones.
+Total: 13 pendientes y 16 verificaciones.
