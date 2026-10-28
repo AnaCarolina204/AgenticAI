@@ -10,7 +10,7 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 
 | Línea de evaluación | Estado | Resultado |
 |---|---|---|
-| Pruebas automáticas | Hecha | 675 de 675 en verde (herméticas, sin red ni Gemini; 663 pasan y 6 se saltan en un clon limpio, sin las normas con licencia) |
+| Pruebas automáticas | Hecha | 733 de 733 en verde (herméticas, sin red ni Gemini; en un clon limpio pasan 728 y se saltan 5, las que necesitan las normas con licencia) |
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
 | Corridas completas con Gemini | Hechas; repetidas el 27-oct sobre los nueve datasets | Terminan sin errores; una sola repetición por caso; los verificadores dan lo mismo que el 26-oct |
@@ -31,7 +31,7 @@ Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si 
 ## 3. Resultados
 
 ### 3.1 Pruebas automáticas
-675 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+733 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
 
 ### 3.2 Validación con auditorías publicadas
 Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
