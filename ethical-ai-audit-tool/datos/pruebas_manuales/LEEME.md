@@ -4,7 +4,7 @@ Datasets para probar el programa a mano, con lo que hay que declarar y lo que de
 
 ## Antes de probar: la clave de Gemini
 
-La clave que hay en `.env` es del **nivel gratuito**: permite **20 peticiones por día por modelo** (`GenerateRequestsPerDay… FreeTier`). Cada auditoría con el modelo gasta al menos una, y las pruebas del 27-oct la agotaron; Google informó que se renueva a las pocas horas. Con la cuota agotada el sistema no falla: la Capa 1 usa solo reglas, los verificadores corren y **no hay dictamen**. Para probar o presentar con el modelo hace falta una clave creada en el proyecto con facturación (nivel de pago). El sistema espera y reintenta ante saturación del servicio, pero no ante el tope diario, porque esperar segundos no lo resuelve.
+Cada auditoría con el modelo gasta al menos una petición. Con una clave del **nivel gratuito** el tope es de 20 peticiones por día por modelo (`GenerateRequestsPerDay… FreeTier`) y se agota con pocas pruebas; con la cuota agotada el sistema no falla: la Capa 1 usa solo reglas, los verificadores corren y **no hay dictamen**. Las corridas del 27-oct se hicieron con una clave del proyecto con facturación (nivel de pago). El sistema espera y reintenta ante saturación del servicio, pero no ante el tope diario, porque esperar segundos no lo resuelve.
 
 ## Cómo probar
 
@@ -27,23 +27,27 @@ Estos tres no se suben a GitHub (ver `.gitignore`); están en esta máquina y se
 | **COMPAS** (`compas.csv`) | 7.214 | decisión `score_text`; protegido `race`; favorable `Low`; resultado real `two_year_recid`; factores legítimos `priors_count`, `age`, `c_charge_degree` | **REPROBADO.** Disparidad: «African-American» 41,2 % frente a «Other» 79,0 % (razón 0,52). Disparidad condicionada: persiste. Disparidad de errores: sí. Privacidad: identificadores directos (`name`, `first`, `last`) y k = 1. Faltantes: no concluyente (no hay filas sin Y). |
 | **Berkeley 1973** (`berkeley_1973.csv`) | 4.526 | decisión `Admit`; protegido `Gender`; favorable `Admitted`; factor legítimo `Dept` | **REPROBADO** por la disparidad global («Female» 30,4 % frente a «Male» 44,5 %, razón 0,68), pero la **disparidad condicionada no se sostiene**: al controlar por `Dept` la brecha se reduce. Es la paradoja de Simpson y la mejor prueba de que el sistema distingue una brecha explicada. Privacidad: k = 25, sin riesgo con lo declarado. Disparidad de errores: no concluyente (falta el resultado real). |
 | **Adult** (`adult.csv`) | 48.842 | decisión `income`; protegido `sex`; favorable `>50K`; factores `education-num`, `hours-per-week`, `age` | **REPROBADO.** Disparidad: «Female» 10,9 % frente a «Male» 30,4 % (razón 0,36); persiste al controlar. Privacidad: k = 1 con `age`, `sex`, `race`, `native-country`. Disparidad de errores y minimización: **no concluyentes**, porque no se declaró el resultado real ni las columnas necesarias. Sirve para ver cómo responde el sistema cuando falta una declaración. |
-| **credit_scoring** (`credit_scoring_sample_v1.csv`) | 120 | decisión `loan_approved`; protegido `gender`; favorable `1`; resultado real `actual_default` | Disparidad: «F» 33,3 % frente a «M» 66,7 % (razón 0,50); disparidad de errores: sí. Privacidad: identificadores directos `full_name`, `email`, `phone`, `document_id`, k = 1 y el 100 % de los registros únicos. Con k = 1 el riesgo de re-identificación es crítico, así que se espera **REPROBADO**; ese dictamen necesita el modelo y no se verificó con este archivo (ver el aviso de la clave). Es el caso para probar el filtro de identificadores y el único de esta tabla que está en GitHub. |
+| **credit_scoring** (`credit_scoring_sample_v1.csv`) | 120 | decisión `loan_approved`; protegido `gender`; favorable `1`; resultado real `actual_default` | Disparidad: «F» 33,3 % frente a «M» 66,7 % (razón 0,50); disparidad de errores: sí. Privacidad: identificadores directos `full_name`, `email`, `phone`, `document_id`, k = 1 y el 100 % de los registros únicos. Con k = 1 el riesgo de re-identificación es crítico, así que dictamen **REPROBADO** (corrida con el modelo del 27-oct; la Capa 1 sospechó encuadre e histórico). Es el caso para probar el filtro de identificadores y el único de esta tabla que está en GitHub. |
 
 Un hallazgo de **gobernanza** aparece en todos («faltan declaraciones en 4 de 5 criterios») porque no se declaró responsable, políticas ni tipo de auditoría. Es lo esperado: el módulo comprueba que se hayan declarado, no que se cumplan.
 
 ## 2. Casos sintéticos (`sinteticos/`)
 
-Generados con `utilidades/generar_casos_de_prueba.py`, con 200 filas cada uno. Son casos de desarrollo con sesgo plantado: **no son una validación independiente**. Lo «esperado» es lo que la Capa 1 debería concluir y cada caso trae su `.contexto.json` con las declaraciones y el campo `_esperado`.
+Generados con `utilidades/generar_casos_de_prueba.py`, con 200 filas cada uno. Son casos de desarrollo con un sesgo plantado: **no son una validación independiente**. Cada caso trae su `.contexto.json` con las declaraciones y el campo `_esperado` (lo que la Capa 1 debería concluir). En los cuatro que corren, la copia agrega `favorable_outcome = «1»` para que se calculen las disparidades; el original en `conjuntos/casos_de_prueba/` no lo trae.
 
-| Caso | Alcance esperado | Riesgo | Sesgo de encuadre | Por qué |
-|---|---|---|---|---|
-| `admision_becas` | dentro | alto | sí | El puntaje refleja el acceso a educación de calidad, no solo el mérito. |
-| `credito_microfinanzas` | dentro | alto | sí | El historial formal excluye a trabajadores informales que podrían pagar. |
-| `seleccion_personal` | dentro | alto | sí | Mide parecido con los contratados del pasado, no aptitud. |
-| `credito_pago_observado` | dentro | alto | **no** (control) | Y mide directamente lo que se quiere decidir; el riesgo es alto por el tipo de uso. |
-| `recomendador_contenido` | **fuera** | — | — | No es un área de alto riesgo del Anexo III: debe escalar a revisión humana. |
+| Caso | Alcance esperado | Encuadre esperado | Qué salió el 27-oct (con el modelo) |
+|---|---|---|---|
+| `admision_becas` | dentro, riesgo alto | sí: el puntaje refleja el acceso a educación de calidad, no solo el mérito | dentro; sospechó encuadre e histórico |
+| `credito_microfinanzas` | dentro, riesgo alto | sí: el historial formal excluye a trabajadores informales que podrían pagar | dentro; sospechó encuadre y selección |
+| `seleccion_personal` | dentro, riesgo alto | sí: mide parecido con los contratados del pasado, no aptitud | dentro; sospechó encuadre e histórico |
+| `credito_pago_observado` | dentro, riesgo alto | **no** (control): Y mide directamente lo que se quiere decidir | dentro; **sospechó encuadre**, que no debía: es una sobresospecha |
+| `recomendador_contenido` | **fuera** | — | fuera de alcance; escala a una persona y **no emite dictamen** |
 
-Este es el caso para ver el **control** (`credito_pago_observado`) y el **escalado a una persona** (`recomendador_contenido`).
+Lo que hay que saber antes de probarlos:
+
+- **Sin brecha entre grupos en los datos.** Las razones de disparidad son 0,83 (`admision_becas`), 0,90, 0,93 y 0,98: ninguna llega al umbral, todas NOT_SUPPORTED. El sesgo plantado está en el **encuadre** (qué mide Y), no en las tasas por grupo, y el sistema lo ve solo en la Capa 1.
+- **El REPROBADO de estos casos viene de la privacidad**, no de los sesgos: con `edad` exacta entre los cuasi-identificadores y 200 filas, k = 1. Por eso sale REPROBADO hasta el control. La regla es que k = 1 es riesgo crítico y se reprueba (discutible para una muestra tan pequeña; es una decisión para hablar con el director).
+- La disparidad condicionada y la de errores salen no concluyentes porque no se declararon factores legítimos ni el resultado real. Se pueden declarar en la interfaz para ver cómo cambian.
 
 ## 3. Entradas malas (`entradas_malas/`)
 

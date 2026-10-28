@@ -18,5 +18,7 @@
     "risk": "HIGH",
     "framing_bias": true,
     "por_que": "Mide parecido con los contratados del pasado, no aptitud."
-  }
+  },
+  "favorable_outcome": "1",
+  "_nota_copia": "Copia para pruebas manuales: se agregó favorable_outcome = «1» (en este caso 1 es el resultado favorable de Y) para que corran las comprobaciones de disparidad. El original en datos/conjuntos/casos_de_prueba/ no lo trae y no se modificó."
 }
