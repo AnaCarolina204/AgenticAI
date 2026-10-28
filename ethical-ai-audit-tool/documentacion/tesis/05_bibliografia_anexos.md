@@ -29,7 +29,7 @@ Fabris, A., Messina, S., Silvello, G., & Susto, G. A. (2022). Algorithmic fairne
 
 Feldman, M., Friedler, S. A., Moeller, J., Scheidegger, C., & Venkatasubramanian, S. (2015). Certifying and removing disparate impact. *Proceedings of the 21st ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*. arXiv:1412.3756.
 
-Gebru, T., Morgenstern, J., Vecchione, B., Vaughan, J. W., Wallach, H., Daumé III, H., & Crawford, K. (2021). Datasheets for datasets. *Communications of the ACM, 64*(12), 86-92. [VERIFICAR.]
+Gebru, T., Morgenstern, J., Vecchione, B., Vaughan, J. W., Wallach, H., Daumé III, H., & Crawford, K. (2021). Datasheets for datasets. *Communications of the ACM, 64*(12), 86–92. https://doi.org/10.1145/3458723
 
 Hoyos Gómez, S. (2025). *Evaluación ética y criterios de selección para la gestión de datos en proyectos de IA en educación* [Trabajo de grado]. Universidad Nacional de Colombia, sede Manizales.
 

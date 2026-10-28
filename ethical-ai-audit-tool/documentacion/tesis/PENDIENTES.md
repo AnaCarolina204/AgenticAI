@@ -23,7 +23,6 @@ Lo que el documento deja marcado en amarillo. **PENDIENTE** = depende del direct
 | VERIFICAR | Bibliografía | título y autores. |
 | VERIFICAR | Bibliografía | páginas. |
 | VERIFICAR | Bibliografía | . |
-| VERIFICAR | Bibliografía | . |
 | VERIFICAR | Bibliografía | número de artículo. |
 | VERIFICAR | Bibliografía | título exacto. |
 | VERIFICAR | Bibliografía | volumen y páginas. |
@@ -34,4 +33,4 @@ Lo que el documento deja marcado en amarillo. **PENDIENTE** = depende del direct
 | VERIFICAR | Bibliografía | . |
 | VERIFICAR | Bibliografía | . |
 
-Total: 13 pendientes y 16 verificaciones.
+Total: 13 pendientes y 15 verificaciones.
