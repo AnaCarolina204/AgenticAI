@@ -38,6 +38,7 @@ Siete principios, que se verifican en el código y en las pruebas, ordenan el di
 <!-- tabla: Roles funcionales de los agentes del sistema -->
 | Agente | Rol | Usa modelo de lenguaje |
 |---|---|---|
+| Planificador de la auditoría | Plan previo: qué se podrá evaluar con lo declarado y qué falta; no decide qué agentes corren | No |
 | Agente de contexto (Capa 1) | Entiende el caso, clasifica el uso, plantea tres hipótesis de sesgo con evidencia textual y arma el plan de auditoría | Sí (con RAG) |
 | Planificador de sesgos | Ordena las comprobaciones, con las que la Capa 1 sospechaba primero | No |
 | Disparidad de tasas | Reparto del resultado favorable entre grupos (sesgo histórico) | No |
@@ -66,7 +67,7 @@ El modelo de lenguaje interviene solo en dos sitios: la primera capa y el agente
 
 Los agentes **no se hablan entre sí**: escriben en un estado común y leen de él. Esto hace la comunicación trazable, porque todo lo que un agente produce queda en un único objeto tipado (con Pydantic) que se puede inspeccionar. La ontología se concreta en tres contratos.
 
-**El estado compartido.** Cada campo lo escribe un agente concreto: las declaraciones y la ruta del dataset, quien invoca; el análisis de contexto, el agente de la Capa 1; la lista de hallazgos, cada verificador, que añade los suyos; el plan y el informe de sesgos, el planificador y el consolidador; el informe cuantitativo, el evaluador; el informe de coordinación, el orquestador raíz; el dictamen, el reportero de la Capa 3; y el registro de errores, la guarda de cada nodo. Otros campos guardan qué módulos opcionales están conectados, el plan previo de la auditoría y los tiempos de cada nodo.
+**El estado compartido.** Cada campo lo escribe un agente concreto: las declaraciones y la ruta del dataset, quien invoca; el análisis de contexto, el agente de la Capa 1; la lista de hallazgos, cada verificador, que añade los suyos; el plan y el informe de sesgos, el planificador y el consolidador; el informe cuantitativo, el evaluador; el informe de coordinación, el orquestador raíz; el dictamen, el reportero de la Capa 3; y el registro de errores, la guarda de cada nodo. Otros campos guardan qué módulos opcionales están conectados (los fija quien invoca), el plan previo de la auditoría (lo escribe el planificador de la auditoría) y los tiempos de cada nodo (los escribe el cronómetro que envuelve a cada nodo); estos dos últimos solo los lee la interfaz.
 
 **El contrato de un hallazgo.** Un hallazgo es una **medición con un estado**, no un veredicto de discriminación. Sus campos son el agente, la dimensión, el tipo de sesgo que verifica, el estado, un resumen en palabras simples generado de forma determinista, las mediciones, los umbrales, los límites (lo que ese cálculo no puede decir), el motivo si no fue concluyente y si la Capa 1 lo sospechaba. El estado tiene tres valores con significado fijo:
 
