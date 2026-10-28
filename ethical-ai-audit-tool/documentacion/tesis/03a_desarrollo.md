@@ -20,7 +20,6 @@ El sistema se organiza en **tres capas y un orquestador raíz**, sobre un **graf
 
 ![Figura 1. Arquitectura del sistema: capas, agentes y orquestador raíz.](img/fig1_arquitectura.png)
 
-*Nota: la Figura 1 se elaboró antes de agregar el módulo opcional de mitigación; este corre después del consolidador de sesgos y confluye con las demás ramas en el módulo de gobernanza.*
 
 ### 3.1.2 Principios de diseño
 
@@ -218,7 +217,7 @@ El informe presenta, por secciones: la categoría de riesgo normativo del uso; u
 
 **TCD, Tasa de Cobertura de Dimensiones.** La propuesta la define como la proporción de criterios del marco de Hoyos evaluados sobre el total de la taxonomía. El dictamen la calcula por dimensiones: las realmente evaluadas con datos sobre cuatro. Con dos dimensiones núcleo, el máximo es 50 %. Como segunda lectura, el dictamen añade la proporción por criterios (de 17): con los módulos conectados y las declaraciones del caso, entre 76 % y 82 % contando los criterios parcialmente cubiertos, y entre 18 % y 24 % contando solo los completos (sección 3.5.4). Son tres cifras para la misma idea. [PENDIENTE: el director elige la definición.]
 
-**Latencia.** Segundos desde el arranque del pipeline hasta que empieza el reportero final; cubre toda la auditoría salvo ese último paso. En las corridas con Gemini fue de 24 a 28 segundos, dominada por el modelo (sección 3.5.4). No se midió una auditoría manual, por lo que **no se puede afirmar eficiencia frente a procesos manuales**.
+**Latencia.** Segundos desde el arranque del pipeline hasta que empieza el reportero final; cubre toda la auditoría salvo ese último paso. En las corridas con Gemini fue de 22 a 28 segundos en los tres conjuntos conocidos, dominada por el modelo (sección 3.5.4). No se midió una auditoría manual, por lo que **no se puede afirmar eficiencia frente a procesos manuales**.
 
 ### 3.4.4 Dictamen y contraste con los hallazgos
 

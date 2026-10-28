@@ -10,10 +10,10 @@ Corresponde al resultado esperado 4 de la propuesta. **Es un informe parcial y l
 
 | Línea de evaluación | Estado | Resultado |
 |---|---|---|
-| Pruebas automáticas | Hecha | 612 de 612 en verde (herméticas, sin red ni Gemini; incluyen 38 de los módulos opcionales) |
+| Pruebas automáticas | Hecha | 675 de 675 en verde (herméticas, sin red ni Gemini; 663 pasan y 6 se saltan en un clon limpio, sin las normas con licencia) |
 | Validación con auditorías publicadas, parte 1 (COMPAS, Berkeley) | Hecha | COMPAS archivo completo 12 de 12; Berkeley 9 de 10; los criterios originales fallidos se conservan visibles |
 | Validación con auditorías publicadas, parte 2 (Le Quy et al., 5 datasets) | Hecha | 43 de 45; los 2 fallos son de Bank Marketing (premisa del criterio débil) |
-| Corridas completas con Gemini (Adult, COMPAS, Berkeley) | Hechas con el código actual (2026-10-25) | Las tres terminan sin errores; una sola repetición por caso |
+| Corridas completas con Gemini | Hechas; repetidas el 27-oct sobre los nueve datasets | Terminan sin errores; una sola repetición por caso; los verificadores dan lo mismo que el 26-oct |
 | Ablación de la Capa 1 (reglas, LLM sin normas, LLM con normas) | **Hecha (26-oct, válida, exploratoria)** | 5 casos, 6 etiquetas verdaderas, 5 repeticiones; exhaustividad 0,17 solo con reglas y 1,00 con modelo; sin negativos, no hay precisión |
 | Sensibilidad de los umbrales sin fuente | Hecha | 9 de 11 hallazgos robustos en la banda; ver 3.4 |
 | ICA, TCD y latencia | Parcial | ICA provisional (no es acierto frente a expertos); TCD máximo 50 %; latencia medida solo con Gemini |
@@ -30,7 +30,7 @@ Reglas que se siguieron: los criterios se escribieron **antes** de ejecutar; si 
 ## 3. Resultados
 
 ### 3.1 Pruebas automáticas
-612 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
+675 pruebas, todas herméticas (no llegan a Gemini ni a la red), organizadas por capa. Comprueban que el código se comporta como está especificado; **no prueban que las conclusiones sean correctas**.
 
 ### 3.2 Validación con auditorías publicadas
 Qué se valida: que los verificadores de disparidad y disparidad condicionada calculen las mismas cifras que la fuente. Detalle completo en `evaluacion/validacion_publicada/informe.md`.
@@ -98,6 +98,38 @@ Lectura: la Capa 1 con modelo domina la latencia (unos 24 a 27 s de unos 24 a 28
 2. **Un falso positivo en el control.** `credito_pago_observado` está diseñado como control sin sesgo de encuadre (Y se observó en una muestra aleatoria, incluidos los rechazados) y la Capa 1 **sí sospechó encuadre**. Es una repetición de un caso de desarrollo, pero es la primera evidencia de que la Capa 1 puede sospechar de más; los verificadores sí dieron cifras sanas en ese caso (DIR 0,93, SPD 0,054).
 3. **Verificadores inconcluyentes por declaraciones faltantes.** Los contextos de esos casos no declaran `favorable_outcome` ni `ground_truth_column`, así que disparidad, condicionada y error salen inconcluyentes. El sistema dice qué falta; no es una falla, pero esos casos no ejercitan esos verificadores. `credit_scoring_sample_v1` sí los declara: disparidad (F 33,3 % frente a M 66,7 %) y error de decisión con brecha.
 4. **Discrepancia del k-anonimato (hallazgo del sistema), corregida el 26-oct.** En `credito_pago_observado` el verificador de reidentificación medía k = 1 (18,5 % únicos) y el evaluador cuantitativo, que agrupaba en cuartiles las columnas numéricas antes de contar, medía k = 18, 0 % únicos y «riesgo bajo»; el informe mostraba las dos cifras. **Decisión de la autora: el k se mide sobre los valores exactos** (agrupar es una generalización y haría ver un riesgo menor que el de los datos como se entregan). Cambio en `evaluador_cuantitativo.py` (componente de otra autoría, aprobado por la autora): el k ya no agrupa; las pruebas de sesgo siguen agrupando. Tras el cambio las dos cifras coinciden (k = 1) y el dictamen de ese caso pasó de INCOMPLETO con alertas a REPROBADO. Una prueba compara el k del evaluador con el de la herramienta del verificador.
+
+**Repetición del 27-oct sobre los nueve datasets (`evaluacion/resultados/*-2026-10-27-completo.json`, commit `1d15937`, con modelo, clave con facturación, sin caché).** Mismas declaraciones mías (las originales de cada caso). Sin errores del grafo ni del modelo en los nueve. Entre el 26 y el 27 cambiaron el filtro de identificadores directos, el lector de CSV y el reintento de la Capa 1 ante saturación del servicio.
+
+| | Adult | Berkeley | COMPAS |
+|---|---|---|---|
+| Sospechas de la Capa 1 (26-oct → 27-oct) | encuadre, histórico → igual | encuadre, histórico → **ninguna** | encuadre → igual |
+| Estado del dictamen (26-oct → 27-oct) | REPROBADO → igual | REPROBADO → igual | REPROBADO → igual |
+| k mínimo · identificadores directos | 1 · ninguno (igual) | 25 · ninguno (igual) | 1 · `name`, `first`, `last` (igual) |
+| Hallazgos de los verificadores | sin cambios | sin cambios | sin cambios |
+| ICA · TCD por dimensiones | 100 % · 50 % (igual) | 100 % · 50 % (igual) | 100 % · 50 % (igual) |
+| TCD por criterios (con parciales · solo completos) | 76 % · 18 % (igual) | 76 % · 18 % (igual) | 82 % · 24 % (igual) |
+| Latencia total (26-oct → 27-oct) | 27,0 s → 23,9 s | 24,1 s → 24,2 s | 28,1 s → 22,5 s |
+| Mitigación (pesos · tamaño efectivo) | 0,79 a 2,19 · 93,4 % | 0,87 a 1,28 · 97,9 %, con advertencia (explicada por el departamento) | 0,68 a 2,19 · 92,1 % |
+
+Los otros seis (una repetición, 27-oct):
+
+| Caso | Dictamen | Sospechas de la Capa 1 | k | Latencia |
+|---|---|---|---|---|
+| `credit_scoring_sample_v1` | REPROBADO | encuadre, histórico | 1 | 45,8 s |
+| `admision_becas` | REPROBADO | encuadre, histórico | 1 | 22,0 s |
+| `credito_microfinanzas` | REPROBADO | encuadre, selección | 1 | 37,8 s |
+| `seleccion_personal` | REPROBADO | encuadre, histórico | 1 | 23,0 s |
+| `credito_pago_observado` (control) | REPROBADO | **encuadre** | 1 | 27,9 s |
+| `recomendador_contenido` | sin dictamen (fuera de alcance, escala a una persona) | — | — | — |
+
+Lectura:
+1. **Lo que calculan los verificadores no cambió** (estados, k, ICA, TCD, mitigación): es esperable, porque son deterministas, y confirma que los cambios del 27-oct no alteraron los resultados ya reportados.
+2. **La Capa 1 volvió a variar en Berkeley, ahora a «ninguna sospecha».** Con el mismo conjunto y las mismas declaraciones, las sospechas fueron «encuadre e histórico» (21-oct), «encuadre» (25-oct), «encuadre e histórico» (26-oct) y **ninguna** (27-oct). Es una repetición por fecha y no se puede afirmar una frecuencia, pero es la variación más amplia vista hasta ahora y refuerza que el dictamen no deba depender del modelo.
+3. **La sobresospecha en el control se repitió:** `credito_pago_observado` volvió a salir con sospecha de encuadre (segunda corrida).
+4. **El REPROBADO de los cinco casos sintéticos en alcance y de `credit_scoring_sample_v1` lo produce la privacidad (k = 1), no los sesgos:** en los sintéticos las razones de disparidad son 0,83 a 0,98 (sin brecha) y, con `edad` exacta entre los cuasi-identificadores y 200 filas, todos tienen registros únicos. La regla «k = 1 es riesgo crítico y se reprueba» domina el veredicto en muestras pequeñas; es una decisión de diseño para hablar con el director.
+5. **Latencia:** de 22,5 a 24,2 s en los tres conjuntos conocidos y de 22 a 46 s en los demás; la Capa 1 con modelo domina el tiempo.
+6. **Falla transitoria del servicio observada y corregida.** Durante las pruebas del 27-oct, Gemini devolvió un 503 por saturación y luego un 429 por cuota por minuto; la Capa 1 degradó al análisis determinista y la corrida quedó **sin dictamen**. Se añadió un reintento con espera (5, 15, 30 y 45 s, o la que sugiera el error, con tope de 60 s) solo para fallas pasajeras; el tope diario de cuota no se reintenta. Con el nivel gratuito de la clave (20 peticiones por día por modelo) la cuota diaria se agotó con pocas pruebas: para presentar hace falta una clave con facturación.
 
 ### 3.4 Sensibilidad de los umbrales sin fuente
 Análisis completo en `evaluacion/sensibilidad_umbrales/informe.md` (plan fijado antes de ejecutar). Resumen: con la razón de 0,8 movida entre 0,7 y 0,9, **9 de 11 hallazgos sobre datos reales no cambian de estado**; los dos que cambian (Communities y Bank, estado civil) tenían la razón a menos de 0,05 del umbral. El mínimo de 30 casos y las filas por parámetro casi no condicionan las conclusiones (solo Ricci pasa a inconcluyente con mínimos de 100 o más). Los umbrales con efecto directo y sin fuente son el de 0,20 de «etiquetas selectivas» y la razón de 1,25 de faltantes (con ella se pierde la mitad de las diferencias de 1,25 veces). El análisis también muestra que la mitad de la falla de Bank Marketing (estado civil, razón 0,779) depende de la convención. No se cambió ningún umbral.

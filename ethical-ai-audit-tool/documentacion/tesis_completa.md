@@ -206,7 +206,6 @@ El sistema se organiza en **tres capas y un orquestador raíz**, sobre un **graf
 
 ![Figura 1. Arquitectura del sistema: capas, agentes y orquestador raíz.](img/fig1_arquitectura.png)
 
-*Nota: la Figura 1 se elaboró antes de agregar el módulo opcional de mitigación; este corre después del consolidador de sesgos y confluye con las demás ramas en el módulo de gobernanza.*
 
 ### 3.1.2 Principios de diseño
 
@@ -404,7 +403,7 @@ El informe presenta, por secciones: la categoría de riesgo normativo del uso; u
 
 **TCD, Tasa de Cobertura de Dimensiones.** La propuesta la define como la proporción de criterios del marco de Hoyos evaluados sobre el total de la taxonomía. El dictamen la calcula por dimensiones: las realmente evaluadas con datos sobre cuatro. Con dos dimensiones núcleo, el máximo es 50 %. Como segunda lectura, el dictamen añade la proporción por criterios (de 17): con los módulos conectados y las declaraciones del caso, entre 76 % y 82 % contando los criterios parcialmente cubiertos, y entre 18 % y 24 % contando solo los completos (sección 3.5.4). Son tres cifras para la misma idea. [PENDIENTE: el director elige la definición.]
 
-**Latencia.** Segundos desde el arranque del pipeline hasta que empieza el reportero final; cubre toda la auditoría salvo ese último paso. En las corridas con Gemini fue de 24 a 28 segundos, dominada por el modelo (sección 3.5.4). No se midió una auditoría manual, por lo que **no se puede afirmar eficiencia frente a procesos manuales**.
+**Latencia.** Segundos desde el arranque del pipeline hasta que empieza el reportero final; cubre toda la auditoría salvo ese último paso. En las corridas con Gemini fue de 22 a 28 segundos en los tres conjuntos conocidos, dominada por el modelo (sección 3.5.4). No se midió una auditoría manual, por lo que **no se puede afirmar eficiencia frente a procesos manuales**.
 
 ### 3.4.4 Dictamen y contraste con los hallazgos
 
@@ -454,7 +453,7 @@ La validación se repitió después de los últimos cambios al sistema (módulo 
 
 ### 3.5.4 Corridas completas de punta a punta
 
-Se corrió el sistema completo, con Gemini, sobre tres conjuntos. Las declaraciones de cada uno **las escribió la autora** y no son independientes. La tabla muestra la corrida del 26 de octubre de 2026 con todos los módulos conectados (sin errores del grafo ni del modelo en ninguna).
+Se corrió el sistema completo, con Gemini, sobre tres conjuntos (y, el 27 de octubre, sobre los nueve del proyecto; ver la lectura 7). Las declaraciones de cada uno **las escribió la autora** y no son independientes. La tabla muestra la corrida del 26 de octubre de 2026 con todos los módulos conectados (sin errores del grafo ni del modelo en ninguna).
 
 <!-- tabla: Corridas completas con Gemini del 26 de octubre de 2026 -->
 | | Adult | Berkeley | COMPAS |
@@ -471,11 +470,12 @@ Se corrió el sistema completo, con Gemini, sobre tres conjuntos. Las declaracio
 **Lectura.**
 
 1. **Las correcciones llegan de punta a punta.** En Berkeley el sistema dice que la brecha se explica por el departamento, que es lo que reportan Bickel et al.
-2. **La primera capa no es determinista, y se ve.** En Berkeley las sospechas fueron «encuadre e histórico» en una corrida del 21 de octubre, solo «encuadre» en la del 25 y de nuevo «encuadre e histórico» el 26, con el mismo conjunto y las mismas declaraciones. Es una repetición por caso, así que no se puede afirmar una frecuencia, pero sí que la salida del modelo varía.
-3. **La latencia la domina el modelo:** de 24 a 28 segundos, de los cuales el nodo de la primera capa toma 24 a 27; los verificadores y el dictamen suman menos de 3 segundos. Las corridas del 25 de octubre tardaron entre 34 y 90 segundos, pero cambió el nivel de la cuenta del servicio y no se separó el efecto de la cuota.
+2. **La primera capa no es determinista, y se ve.** En Berkeley las sospechas fueron «encuadre e histórico» en una corrida del 21 de octubre, solo «encuadre» en la del 25, de nuevo «encuadre e histórico» el 26 y ninguna sospecha el 27, con el mismo conjunto y las mismas declaraciones. Es una repetición por caso, así que no se puede afirmar una frecuencia, pero sí que la salida del modelo varía.
+3. **La latencia la domina el modelo:** de 24 a 28 segundos el 26 de octubre y de 22 a 24 el 27, de los cuales el nodo de la primera capa toma de 20 a 27; los verificadores y el dictamen suman menos de 3 segundos. Las corridas del 25 de octubre tardaron entre 34 y 90 segundos, pero cambió el nivel de la cuenta del servicio y no se separó el efecto de la cuota.
 4. **El contraste no generó alertas:** los estados reprobados son coherentes con brechas observadas.
 5. **En COMPAS** la primera capa acertó una sospecha de encuadre plausible y **no** sospechó el sesgo histórico que los datos respaldan. Es un ejemplo, no una medida de desempeño.
 6. **La minimización sale no concluyente** en los casos donde no se declararon las columnas que el modelo necesita: el sistema no elige por su cuenta.
+7. **Repetición del 27 de octubre.** Con el código actual, repetir la corrida sobre los nueve conjuntos del proyecto no cambió ningún estado de los verificadores, el k, el ICA ni el TCD; cambió solo la salida de la primera capa (Berkeley, ver 2). En el control credito_pago_observado la primera capa volvió a sospechar encuadre. Los casos sintéticos y credit_scoring_sample_v1 salen reprobados por la privacidad (k = 1) y no por los sesgos. Durante esas pruebas el servicio del modelo falló de forma transitoria (errores 503 y 429) y una corrida quedó sin dictamen; por eso se añadió un reintento con espera.
 
 ### 3.5.5 Sensibilidad de los umbrales sin fuente
 
@@ -533,14 +533,14 @@ Los tres módulos se evaluaron **solo como código**: pruebas con conteos y decl
 
 - **ICA.** Vale 100 % en las corridas completas. **No debe leerse como acierto:** es la coincidencia interna entre capas (3.4.3).
 - **TCD.** 50 % por dimensiones (el máximo con dos dimensiones núcleo), y entre 76 % y 82 % por criterios con parciales (18 % a 24 % solo completos).
-- **Latencia.** De 24 a 28 segundos. No se midió ninguna auditoría manual, así que no hay línea base para hablar de eficiencia.
+- **Latencia.** De 22 a 28 segundos en los tres conjuntos conocidos (hasta 46 en los demás casos). No se midió ninguna auditoría manual, así que no hay línea base para hablar de eficiencia.
 
 ### 3.5.10 Qué demuestra y qué no
 
 **Sí sostiene:**
 
 - Los verificadores de disparidad calculan lo mismo que COMPAS, Berkeley y cinco conjuntos de Le Quy et al. (43 de 45 criterios, con los criterios originales fallidos visibles).
-- El sistema corre de punta a punta, tolera la caída del modelo de lenguaje y lo dice, y lo hace en 24 a 28 segundos en tres conjuntos conocidos.
+- El sistema corre de punta a punta, tolera la caída del modelo de lenguaje y lo dice, y lo hace en 22 a 28 segundos en tres conjuntos conocidos.
 - Con modelo, la primera capa detectó las seis etiquetas de sesgo documentado por auditores publicados, frente a una detectada solo con reglas.
 - Cada umbral y criterio tiene su fuente y su estado de respaldo registrados.
 
@@ -576,13 +576,13 @@ Las conclusiones se formulan por objetivo y solo con lo que la evidencia del cap
 
 **Objetivo específico 2: protocolos y criterios.** El razonamiento de cada agente está documentado, y cada umbral y criterio tiene su fuente y su estado de respaldo registrados. Nueve umbrales o criterios son decisión de la autora sin fuente; el análisis de sensibilidad indica que 9 de 11 hallazgos sobre datos reales no cambian de estado al mover el umbral principal entre 0,7 y 0,9. La lógica de decisión del sistema es determinista y trazable; lo que la propuesta llama cadenas de pensamiento se concreta en un resumen del razonamiento del modelo, validado por código, más esa lógica determinista, lo que constituye una desviación respecto de la propuesta que debe acordarse con el director.
 
-**Objetivo específico 3: núcleo de ejecución y orquestación.** El sistema corre de punta a punta, ejecuta en paralelo las comprobaciones, tolera fallos (incluida la caída del modelo de lenguaje, de lo cual informa) y coordina las dimensiones con una regla con fuente, el artículo 10(5) del Reglamento de IA, aplicada por analogía. Hay 675 pruebas automáticas y las corridas completas toman de 24 a 28 segundos. Los límites son que el flujo es fijo (no hay planificación dinámica en sentido fuerte), que el estado del dictamen no se calcula con los hallazgos de los verificadores sino que se contrasta con ellos, y que hay dos bases de conocimiento en lugar de una.
+**Objetivo específico 3: núcleo de ejecución y orquestación.** El sistema corre de punta a punta, ejecuta en paralelo las comprobaciones, tolera fallos (incluida la caída del modelo de lenguaje, de lo cual informa) y coordina las dimensiones con una regla con fuente, el artículo 10(5) del Reglamento de IA, aplicada por analogía. Hay 675 pruebas automáticas y las corridas completas toman de 22 a 28 segundos en los tres conjuntos conocidos. Los límites son que el flujo es fijo (no hay planificación dinámica en sentido fuerte), que el estado del dictamen no se calcula con los hallazgos de los verificadores sino que se contrasta con ellos, y que hay dos bases de conocimiento en lugar de una.
 
 **Objetivo específico 4: visualización e indicadores.** La interfaz y el informe traducen los hallazgos a un dictamen y a tres métricas, con los límites y la procedencia de cada hallazgo. El ICA es provisional, porque mide la coincidencia entre capas y no el acierto frente a una validación experta; el TCD admite tres lecturas (50 % por dimensiones, 76 % a 82 % por criterios con parciales, 18 % a 24 % solo completos), y la latencia se midió, pero sin una auditoría manual de referencia.
 
 **Sobre el objetivo general.** Se implementó una herramienta de software con Agentic AI que evalúa, antes del entrenamiento, un conjunto de datos en dos dimensiones del marco de Hoyos con validación, y en otras tres piezas con alcance limitado y sin validación publicada. Lo que la evidencia sostiene es lo siguiente. Los verificadores de disparidad reproducen las cifras de COMPAS, Berkeley y cinco conjuntos de Le Quy et al. (43 de 45 criterios, con los fallos reportados sin ajustar umbrales). Con modelo de lenguaje, la primera capa detectó las seis etiquetas de sesgo documentado por auditores publicados, frente a una que detectaron las reglas solas. El sistema dice cuándo no puede evaluar algo y por qué.
 
-**Lo que el trabajo no demuestra.** No demuestra que el sistema sea más eficiente ni mejor que una auditoría manual, porque no se hizo una; no demuestra que el ICA mida acierto; no demuestra que la primera capa no sospeche de más, porque no hay casos negativos publicados con los que medirlo y hay un primer indicio de sobresospecha en un control; no demuestra que la recuperación de normas mejore la detección (el modelo ya llegaba al techo sin ellas en cinco casos); y no demuestra que la reponderación propuesta mejore la equidad de un modelo.
+**Lo que el trabajo no demuestra.** No demuestra que el sistema sea más eficiente ni mejor que una auditoría manual, porque no se hizo una; no demuestra que el ICA mida acierto; no demuestra que la primera capa no sospeche de más, porque no hay casos negativos publicados con los que medirlo y hay indicios de sobresospecha en un control (repetida en dos corridas); no demuestra que la recuperación de normas mejore la detección (el modelo ya llegaba al techo sin ellas en cinco casos); y no demuestra que la reponderación propuesta mejore la equidad de un modelo.
 
 **Hallazgos del propio proceso de evaluación.** Evaluar el sistema contra datos de varios tipos permitió encontrar fallas que las pruebas unitarias no habían mostrado: una discrepancia entre dos cálculos del k-anonimato, que podía hacer decir «riesgo bajo» a un dictamen mientras un verificador decía «no cumple», y una propuesta de mitigación que no distinguía una brecha explicada por factores legítimos. Ambas se corrigieron y quedaron documentadas. La salida de la primera capa varía entre corridas con las mismas entradas, lo que justifica que la decisión final no dependa del modelo.
 
