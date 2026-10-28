@@ -61,6 +61,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <tr><td>6.</td><td>Qué declara la persona y qué calcula el sistema</td></tr>
 <tr><td>7.</td><td>Fundamentación: en qué estudios se basa cada decisión, de qué año son y por qué se eligieron</td></tr>
 <tr><td>8.</td><td>Pruebas y evaluación realizadas</td></tr>
+<tr><td>9.</td><td><b>Cumplimiento de los objetivos específicos</b></td></tr>
 <tr><td>A.</td><td><b>Anexo: resultados de las pruebas</b> (corridas completas, módulos de privacidad, entradas defectuosas y sensibilidad de umbrales)</td></tr>
 </table>
 
@@ -429,6 +430,73 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 </table>
 
 <!-- ===================================================== 9 -->
+
+<!-- ===================================================== 9 -->
+<h2 class="pag">9. Cumplimiento de los objetivos específicos</h2>
+<p><b>Objetivo general.</b> Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de Inteligencia Artificial. Se cumple con un prototipo funcional de punta a punta: recibe un conjunto de datos y las declaraciones de quien audita, y devuelve hallazgos medidos, un dictamen, tres métricas y una ficha del dataset.</p>
+<p>Los cuatro objetivos específicos se transcriben literalmente de la propuesta de trabajo de grado. Para cada uno se indica qué se hizo, dónde está y con qué evidencia, y qué reserva conviene decir.</p>
+
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:40%">Objetivo (texto de la propuesta)</th><th style="width:15%">Estado</th><th>Dónde se ve</th></tr>
+<tr><td>1</td><td>Definir la arquitectura del sistema basado en un modelo de Agentic AI, estableciendo los roles funcionales y la ontología de comunicación interna, fundamentado en equidad, transparencia, responsabilidad y privacidad.</td><td><span class="ok">Cumplido</span></td><td>Secciones 3 y 4 de este documento</td></tr>
+<tr><td>2</td><td>Diseñar los protocolos de razonamiento y planificación de agentes, estableciendo los criterios técnicos de evaluación que permitan al sistema identificar de forma autónoma riesgos éticos dentro de los conjuntos de datos.</td><td><span class="ok">Cumplido</span> con dos reservas</td><td>Secciones 3, 6 y 7; Capa 1 y Capa 2</td></tr>
+<tr><td>3</td><td>Desarrollar el núcleo de ejecución autónoma y la lógica de orquestación central, permitiendo que el software ejecute procesos coordinados de auditoría y validación según los patrones identificados en los datos.</td><td><span class="ok">Cumplido</span></td><td>Sección 3.1; grafo y orquestador raíz</td></tr>
+<tr><td>4</td><td>Implementar un módulo de visualización de reportes que traduzca el razonamiento técnico de los agentes en indicadores de cumplimiento ético, facilitando la interpretación de resultados para la toma de decisiones en la gobernanza de datos.</td><td><span class="ok">Cumplido</span></td><td>Sección 8 y Anexo A; interfaz web e informe</td></tr>
+</table>
+
+<h3>Objetivo 1. Arquitectura, roles y ontología de comunicación</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Arquitectura:</b> tres capas y un orquestador raíz sobre un grafo de estado compartido (sección 3, Figura 1). La Capa 1 plantea hipótesis con normas, la Capa 2 verifica con los datos y la Capa 3 emite el dictamen.</li>
+<li><b>Roles funcionales:</b> veinte roles, cada uno con su responsabilidad y con la indicación de si usa el modelo de lenguaje (sección 3.2). El modelo interviene solo en la primera capa y en el agente conversacional.</li>
+<li><b>Ontología de comunicación interna:</b> los agentes no se hablan entre sí; escriben y leen en un estado común tipado. Se concreta en un contrato de hallazgo, un contrato de la Capa 1 y vocabularios cerrados (sección 4, Figuras 3 y 4).</li>
+<li><b>Dimensiones éticas:</b> equidad (detección de sesgos), transparencia (explicabilidad), responsabilidad (gobernanza) y privacidad. La cobertura se mide con los 17 criterios del marco de Hoyos (2025), en la Figura 2.</li>
+</ul>
+<p><b>Evidencia.</b> El diseño está implementado y 733 pruebas automáticas comprueban los contratos y los roles. Los diagramas corresponden al código.</p>
+<p><b>Qué conviene decir.</b> La propuesta nombra cuatro dimensiones y el sistema valida dos con datos (sesgos y privacidad, por acuerdo con el director); explicabilidad y gobernanza son módulos opcionales de alcance limitado. La correspondencia entre los nombres de la propuesta y los de Hoyos es interpretación de la autora y queda por confirmar con el director.</p>
+
+<h3>Objetivo 2. Protocolos de razonamiento y criterios de evaluación</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Protocolo de razonamiento de la Capa 1</b> en seis pasos: jerarquía de conocimiento (ley, estándares técnicos, soporte académico), recuperación de normas, razonamiento del modelo, validación de las citas por código, respaldo con reglas si el modelo no responde, y un plan de auditoría hacia la Capa 2.</li>
+<li><b>Planificación:</b> un planificador de sesgos que ordena las comprobaciones y un consolidador que contrasta, sesgo por sesgo, la sospecha con lo medido. Un plan previo dice, antes de ejecutar, qué se podrá evaluar con lo declarado.</li>
+<li><b>Criterios técnicos de evaluación:</b> cada verificador tiene su criterio y su fuente, y cada umbral se registra con su procedencia (sección 7).</li>
+<li><b>Coordinación entre dimensiones:</b> una regla con fuente, basada en el artículo 10(5) del Reglamento (UE) 2024/1689, para decidir si se conserva el atributo protegido.</li>
+</ul>
+<p><b>Evidencia.</b> Los verificadores reproducen las cifras publicadas de siete conjuntos (43 de 45 criterios, sección 8.1). La Capa 1 con modelo detectó los 6 sesgos documentados, frente a 1 con reglas solas (sección 8.2).</p>
+<p><b>Qué conviene decir (dos reservas).</b></p>
+<ul>
+<li><b>«Cadenas de pensamiento».</b> En el sistema construido son un resumen del razonamiento del modelo, validado por código, y lógica de decisión determinista y documentada. No hay planificación dinámica. Falta acordar con el director si esto satisface lo que la propuesta pide.</li>
+<li><b>«Identificar de forma autónoma».</b> El sistema calcula y sospecha por sí mismo, pero lo que no se puede inferir de los datos lo declara una persona: atributo protegido, valor favorable, factores legítimos y cuasi-identificadores. Es una decisión de diseño deliberada. Además, la sospecha de la Capa 1 no es estable entre corridas; por eso el dictamen no depende de ella.</li>
+</ul>
+
+<h3>Objetivo 3. Núcleo de ejecución y orquestación</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Núcleo de ejecución:</b> un grafo construido con LangGraph. Tras el arranque corre la Capa 1 y después, en paralelo, los verificadores de sesgos y privacidad y los módulos opcionales. Todas las ramas confluyen en el orquestador raíz y la Capa 3.</li>
+<li><b>Lógica de orquestación central:</b> el orquestador raíz registra qué corrió, calcula la cobertura por criterios y aplica la regla de coordinación entre privacidad y sesgos.</li>
+<li><b>Ejecución coordinada según los datos:</b> el planificador pone primero las comprobaciones que la Capa 1 sospechaba, y el evaluador cuantitativo ejecuta con los datos el plan que ella pidió.</li>
+<li><b>Tolerancia a fallos:</b> cada nodo está envuelto en una guarda; si el modelo no responde, la Capa 1 cae a reglas y los verificadores corren igual. Se observó con errores reales del servicio de Gemini.</li>
+</ul>
+<p><b>Evidencia.</b> Nueve conjuntos auditados de punta a punta con el modelo (Anexo A.1), con una latencia de 22 a 46 segundos, y 733 pruebas automáticas.</p>
+<p><b>Qué conviene decir.</b> La autonomía es acotada: el flujo del grafo es fijo y el plan previo informa pero no decide qué agentes corren. Es una decisión coherente con el objeto que audita: un dictamen ético debe poder rastrearse.</p>
+
+<h3>Objetivo 4. Visualización de reportes e indicadores</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Interfaz web:</b> subir el dataset, declarar con un chat o un formulario, ver el plan previo, conectar o desconectar módulos y leer el informe.</li>
+<li><b>Informe:</b> por secciones, con la sospecha de la Capa 1 frente a lo medido, cada grupo frente a la referencia, la privacidad y la mitigación sugerida. Cada hallazgo muestra sus límites y la procedencia de sus umbrales. Se descarga en Markdown junto con la ficha del dataset, y hay una línea de comandos equivalente.</li>
+<li><b>Indicadores:</b> dictamen (aprobado, reprobado o incompleto con alertas), ICA, TCD y latencia.</li>
+<li><b>Traducción del razonamiento técnico:</b> cada hallazgo trae un resumen en palabras simples generado de forma determinista, y el asistente explica los resultados en lenguaje sencillo, sin jerga.</li>
+</ul>
+<p><b>Evidencia.</b> Interfaz funcionando, con capturas del flujo completo, e informes guardados de nueve corridas (Anexo A.1).</p>
+<p><b>Qué conviene decir (reservas sobre los indicadores).</b></p>
+<ul>
+<li>El <b>ICA</b> es provisional: la propuesta lo define frente a una validación experta que no existe. Lo que se calcula es la coincidencia entre la Capa 1 y la Capa 2.</li>
+<li>El <b>TCD</b> se calcula por dimensiones (50 %); la propuesta lo define por criterios de Hoyos (entre 76 % y 82 % contando parciales). La definición está por acordar con el director.</li>
+<li>La <b>latencia</b> se midió, pero no hay una línea base manual, así que no se puede afirmar eficiencia frente a procesos manuales.</li>
+</ul>
+
 <!-- ===================================================== ANEXO -->
 <h2 class="pag">Anexo A. Resultados de las pruebas</h2>
 <p>Resultados guardados en <code>evaluacion/resultados/</code> y <code>evaluacion/sensibilidad_umbrales/</code>. Aquí se resumen sin volver a ejecutar nada. Los términos técnicos se explican en una frase al lado de cada cifra.</p>
