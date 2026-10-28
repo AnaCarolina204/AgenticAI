@@ -2,40 +2,33 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "../servicios/api.js";
 
 export default function Start({ onOpen }) {
-  const [datasets, setDatasets] = useState(null);
   const [health, setHealth] = useState(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
   const fileInput = useRef(null);
 
-  const load = () => api.datasets().then(setDatasets).catch((e) => setError(e.message));
   useEffect(() => {
-    load();
     api.health().then(setHealth).catch(() => setError("No se pudo conectar con el servidor local."));
   }, []);
 
-  const open = async (name) => {
-    setBusy(name);
+  const send = async (file) => {
+    if (!file) return;
     setError("");
+    setBusy(true);
     try {
+      const { name } = await api.upload(file);
       await onOpen(name);
     } catch (e) {
       setError(e.message);
-      setBusy("");
+      setBusy(false);
     }
   };
 
-  const upload = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setError("");
-    try {
-      const { name } = await api.upload(file);
-      await load();
-      await open(name);
-    } catch (e) {
-      setError(e.message);
-    }
+  const drop = (event) => {
+    event.preventDefault();
+    setOver(false);
+    send(event.dataTransfer.files?.[0]);
   };
 
   return (
@@ -57,26 +50,25 @@ export default function Start({ onOpen }) {
       {error && <div className="error" role="alert">{error}</div>}
 
       <section className="card stack">
-        <h2 style={{ fontSize: 22 }}>Elige un dataset</h2>
-        {datasets === null && <p className="muted">Cargando…</p>}
-        {datasets?.length === 0 && <p className="muted">No hay archivos CSV en la carpeta datos/conjuntos/. Sube uno.</p>}
-        <ul className="dataset-list">
-          {datasets?.map((d) => (
-            <li key={d.name} className="dataset-item">
-              <div>
-                <strong>{d.name}</strong> <span className="muted small">· {d.size_kb} KB</span>
-              </div>
-              <button type="button" className="btn primary" disabled={!!busy} onClick={() => open(d.name)}>
-                {busy === d.name ? "Abriendo…" : "Abrir"}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="row foot-row">
-          <input ref={fileInput} type="file" accept=".csv" onChange={upload} hidden aria-label="Subir un archivo CSV" />
-          <button type="button" className="btn ghost" onClick={() => fileInput.current?.click()}>Subir un CSV</button>
-          <span className="muted small">El archivo se queda en tu equipo (carpeta datos/auditorias_guardadas/subidas).</span>
+        <h2 style={{ fontSize: 22 }}>Sube tu dataset</h2>
+        <input ref={fileInput} type="file" accept=".csv" onChange={(e) => send(e.target.files?.[0])} hidden aria-label="Subir un archivo CSV" />
+        <div
+          className={`dropzone ${over ? "over" : ""}`}
+          role="button"
+          tabIndex={0}
+          onClick={() => !busy && fileInput.current?.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !busy && fileInput.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={drop}
+        >
+          <strong>{busy ? "Subiendo…" : "Arrastra aquí tu archivo CSV o haz clic para elegirlo"}</strong>
+          <span className="muted small">Un archivo .csv de hasta 50 MB, con los nombres de columna en la primera fila.</span>
         </div>
+        <p className="muted small">
+          La codificación y el separador se detectan solos. El archivo se queda en tu equipo (carpeta datos/auditorias_guardadas/subidas);
+          el modelo de lenguaje no recibe las filas.
+        </p>
       </section>
     </main>
   );
