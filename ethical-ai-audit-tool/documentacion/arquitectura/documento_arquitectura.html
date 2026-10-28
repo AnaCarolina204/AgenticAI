@@ -463,6 +463,34 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <li><b>Criterios técnicos de evaluación:</b> cada verificador tiene su criterio y su fuente, y cada umbral se registra con su procedencia (sección 7).</li>
 <li><b>Coordinación entre dimensiones:</b> una regla con fuente, basada en el artículo 10(5) del Reglamento (UE) 2024/1689, para decidir si se conserva el atributo protegido.</li>
 </ul>
+
+<h3>Cuadro de los criterios técnicos de evaluación definidos (objetivo 2)</h3>
+<p>Estos son los criterios que el sistema aplica para identificar riesgos éticos. Cada uno se registra con su fuente y con un estado de respaldo: <b>leída</b> (el texto de la fuente se leyó), <b>convención</b> (práctica aceptada, no prueba), <b>criterio de la autora</b> (decisión de diseño sin fuente) o <b>sin leer</b> (referencia usada sin haberla leído).</p>
+
+<h3>A. Verificadores de la Capa 2 (con los datos)</h3>
+<table>
+<tr><th style="width:12%">Verificador</th><th style="width:17%">Qué decide</th><th style="width:25%">Criterio o umbral</th><th style="width:26%">Fuente</th><th>Respaldo</th></tr>
+<tr><td><b>Diferencia entre grupos</b></td><td>¿Todos los grupos reciben igual el resultado favorable?</td><td>Razón de tasas ≥ 0,8; α = 0,05; chi-cuadrado, o prueba exacta si la frecuencia esperada es baja; Bonferroni; mínimo 30 casos por grupo</td><td>29 CFR 1607.4(D) y Feldman et al. (2015); Kim (2017); Mehrabi et al. (2021), def. 3</td><td>0,8: <b>leída</b> (extensión a otros usos, criterio de la autora). α: convención. Supuestos de la prueba: leída. Mínimo 30: <b>criterio de la autora</b></td></tr>
+<tr><td><b>Controlando por factores</b></td><td>¿La brecha persiste al comparar personas parecidas?</td><td>La misma razón 0,8 tras controlar por los factores declarados; mínimo 10 filas por parámetro</td><td>Mehrabi et al. (2021), def. 10; Corbett-Davies et al. (2017); caso Berkeley</td><td>Definición: <b>leída</b>. Correcciones de Firth y Krinsky–Robb: <b>sin leer</b>. 10 filas: criterio de la autora</td></tr>
+<tr><td><b>Datos faltantes</b></td><td>¿Que exista la respuesta depende del grupo?</td><td>Razón de ausencia ≥ 1,25; área bajo la curva ≥ 0,60; mínimo 50 casos</td><td>Suresh y Guttag (2021), §3.2; Lakkaraju et al. (2017); Rubin (1976)</td><td>Hipótesis: <b>leída</b>. Umbrales: <b>criterio de la autora, sin fuente</b>. Rubin: sin leer</td></tr>
+<tr><td><b>Errores por grupo</b></td><td>¿El sistema se equivoca más con unos grupos que con otros?</td><td>Razón ≥ 0,8 en verdaderos y falsos positivos; avisos por diferencia de prevalencias ≥ 0,05 y de ausencias ≥ 0,20</td><td>Mehrabi et al. (2021), def. 1 y 2; Chouldechova (2017); Suresh y Guttag, §3.3</td><td>Definiciones: <b>leídas</b>. El 0,8 sobre errores y los dos avisos: <b>criterio de la autora</b></td></tr>
+<tr><td><b>Reidentificación</b></td><td>¿Se podría reconocer a una persona?</td><td>k ≥ 5 (declarable); niveles de riesgo: crítico k = 1, alto k &lt; 5, medio k &lt; 10, bajo k ≥ 10; identificadores directos por nombre y por contenido</td><td>NIST SP 800-188 (2023); El Emam y Dankar (2008); Sweeney (2002)</td><td>k = 5: convención. Definiciones: <b>leídas</b>. Cortes de los niveles: convención. Lista de identificadores: criterio de la autora</td></tr>
+<tr><td><b>Minimización</b></td><td>¿Hay datos que el modelo no necesita?</td><td>Columnas sin necesidad declarada; indicios de dato personal; columnas constantes o repetidas</td><td>Hoyos (2025); Reglamento (UE) 2024/1689, considerando 69 y art. 10</td><td><b>Leídas.</b> Qué necesita el modelo lo declara la persona</td></tr>
+<tr><td><b>Evaluador cuantitativo</b></td><td>Ejecuta el plan de pruebas de la Capa 1</td><td>DIR ≥ 0,8; diferencia de tasas ≤ 0,10; información mutua &lt; 0,10; V de Cramér &lt; 0,30; faltantes ≤ 0,05</td><td>29 CFR 1607.4(D); Kim (2017) para la V, que reproduce a Cohen (1988, sin leer)</td><td>0,8: <b>leída</b>. V: convención. Los otros tres: <b>criterio de la autora</b></td></tr>
+</table>
+
+<h3>B. Capa 1, orquestador y dictamen (reglas de decisión)</h3>
+<table>
+<tr><th style="width:20%">Pieza</th><th style="width:42%">Criterio</th><th>Fuente y respaldo</th></tr>
+<tr><td><b>Capa 1: clasificación del uso</b></td><td>El uso se compara con las áreas de alto riesgo del Anexo III. El modelo puede subir el riesgo, nunca bajarlo. Si no encaja con certeza, queda «no determinable» y pasa a una persona.</td><td>Reglamento (UE) 2024/1689, Anexo III: <b>leída</b></td></tr>
+<tr><td><b>Capa 1: sospecha de sesgos</b></td><td>Tres hipótesis independientes (encuadre, histórico, selección). Cada una exige una frase literal de lo declarado; sin evidencia, se descarta. Las citas se verifican por código.</td><td>Suresh y Guttag (2021): <b>leída</b>. El nombre «encuadre» es formulación propia</td></tr>
+<tr><td><b>Capa 1: IDC</b></td><td>Índice de 0 a 100 de cuánto se aleja lo que mide Y de lo que se quiere decidir. Bandas: 0–24 bajo, 25–49 medio, 50–74 alto, 75–100 crítico.</td><td>Supuesto de diseño: <b>criterio de la autora</b></td></tr>
+<tr><td><b>Consolidador de sesgos</b></td><td>Contrasta, por tipo de sesgo, la sospecha con lo medido: confirmado, encontrado solo por los datos, no confirmado, sin señal, explicado por factores, no verificable o falló la verificación.</td><td>Diseño de la autora, determinista</td></tr>
+<tr><td><b>Regla del atributo protegido</b></td><td>Si los sesgos lo usaron para comparar, se conserva con las condiciones del artículo 10(5); si ninguna comprobación pudo compararlo, la necesidad no está demostrada.</td><td>Reglamento art. 10(5): <b>leída</b>; Veale y Binns (2017), en parte</td></tr>
+<tr><td><b>Dictamen</b></td><td><b>Reprobado</b> si la Capa 2 reprobó o el riesgo de reidentificación es crítico. <b>Incompleto con alertas</b> si quedó incompleta, la privacidad es alta o no evaluable, o el uso no es determinable. <b>Aprobado</b> en los demás casos. Nunca se aprueba si hay parámetros propuestos por el modelo sin confirmar.</td><td>Reglas deterministas: <b>criterio de la autora</b>. Las dos alertas de contraste con los hallazgos también</td></tr>
+</table>
+<p class="small">Los seis módulos opcionales tienen sus propios criterios (reponderación, sensibilidad a cuasi-identificadores, diversidad-l, simulación de anonimización, explicabilidad, gobernanza). No entran al dictamen. Sus fuentes están en el registro de procedencia del código (<code>backend/nucleo/procedencia.py</code>).</p>
+
 <p><b>Evidencia.</b> Los verificadores reproducen las cifras publicadas de siete conjuntos (43 de 45 criterios, sección 8.1). La Capa 1 con modelo detectó los 6 sesgos documentados, frente a 1 con reglas solas (sección 8.2).</p>
 <p><b>Qué conviene decir (dos reservas).</b></p>
 <ul>
