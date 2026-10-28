@@ -6,7 +6,7 @@ negocio (Y\*) y la variable objetivo registrada en el dataset (Y), según ISO/IE
 encuadre), IEEE 7000-2021, el marco de Hoyos (2025) y la clasificación de riesgo del Reglamento (UE)
 2024/1689 (EU AI Act) y el NIST AI RMF.
 
-> Estado (2026-10-26): este documento nació describiendo solo la Capa 1. El sistema completo tiene tres capas más un orquestador raíz y dos módulos opcionales; para el panorama actual, ver `documentacion/diseno_tecnico.md` y `documentacion/resumen_para_director.md`.
+> Estado (2026-10-26): este documento nació describiendo solo la Capa 1. El sistema completo tiene tres capas más un orquestador raíz y dos módulos opcionales; para el panorama actual, ver `documentacion/documento_arquitectura.pdf`.
 
 ## Cómo se usa (con cualquier dataset)
 
@@ -111,7 +111,7 @@ Cómo conectarlos o desconectarlos (por defecto están conectados):
 AUDIT_OPTIONAL_MODULES=none                      # variable de entorno: all | none | explainability,governance,mitigation,qi_sensitivity,l_diversity,anonymization_simulation
 python -m backend.cli audit datos.csv --spec contexto.json --disable governance mitigation l_diversity     # por corrida, en la línea de comandos
 ```
-En la interfaz web, el panel «Módulos opcionales» (`PUT /api/sessions/{id}/modules`). Desconectado, un módulo no emite hallazgos y el orquestador raíz lo registra. **No tienen validación contra fuentes publicadas.** Detalle: `documentacion/diseno_tecnico.md`, sección 14.
+En la interfaz web, el panel «Módulos opcionales» (`PUT /api/sessions/{id}/modules`). Desconectado, un módulo no emite hallazgos y el orquestador raíz lo registra. **No tienen validación contra fuentes publicadas.** Detalle: `documentacion/documento_arquitectura.pdf`.
 
 ## Alcance y cobertura: el agente dice cuándo NO sabe
 
@@ -361,4 +361,4 @@ Solo se guardan respuestas correctas (un 429 o un 503 se reintenta la próxima v
 - `esquemas/declaraciones.py` tiene el vocabulario de declaraciones (campos, tipos, normalización); `ChatSession` lo usa sin copiarlo y sigue validando contra los datos.
 - **Comprobación:** antes y después se guardó el resultado completo de todos los verificadores sobre COMPAS, Berkeley, Adult y un conjunto sintético con faltantes; las dos fotos son idénticas byte a byte, y las 612 pruebas pasan. No se sabe nada nuevo sobre el sistema: cambió dónde vive el código, no lo que calcula.
 
-**Mejoras del 2026-10-26.** Cronómetro de nodos (tiempo de la Capa 1 frente al de los verificadores), contraste del dictamen con los hallazgos y segunda lectura del TCD por criterios, plan previo de la auditoría (panel «Qué se puede evaluar con lo declarado», `GET /api/sessions/{id}/audit-plan`) e informe completo en Markdown (botón de la interfaz, `GET /api/sessions/{id}/report.md`, `python -m backend.cli audit ... --informe-md informe.md`). Detalle y límites en `documentacion/diseno_tecnico.md`, sección 14.8.
+**Mejoras del 2026-10-26.** Cronómetro de nodos (tiempo de la Capa 1 frente al de los verificadores), contraste del dictamen con los hallazgos y segunda lectura del TCD por criterios, plan previo de la auditoría (panel «Qué se puede evaluar con lo declarado», `GET /api/sessions/{id}/audit-plan`) e informe completo en Markdown (botón de la interfaz, `GET /api/sessions/{id}/report.md`, `python -m backend.cli audit ... --informe-md informe.md`). Detalle y límites en `documentacion/documento_arquitectura.pdf`.

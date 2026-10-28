@@ -21,7 +21,7 @@ FAQ: list[dict[str, Any]] = [
             "calcula, con pruebas estadísticas deterministas, si en tus datos se observa una brecha o un riesgo. "
             "Termina con un informe que muestra las cifras, los límites de cada comprobación y qué no se pudo evaluar."
         ),
-        "donde": "documentacion/diseno_tecnico.md, sección 1",
+        "donde": "documentacion/documento_arquitectura.pdf",
     },
     {
         "id": "capas",
@@ -32,7 +32,7 @@ FAQ: list[dict[str, Any]] = [
             "explicabilidad, gobernanza y mitigación). Orquestador raíz: reúne lo que dicen las dimensiones y señala las tensiones entre ellas. "
             "Capa 3: redacta el dictamen y el informe."
         ),
-        "donde": "documentacion/diseno_tecnico.md, secciones 4 y 5; documentacion/diagramas/plano_sistema.pdf",
+        "donde": "documentacion/documento_arquitectura.pdf",
     },
     {
         "id": "quien_decide",
@@ -52,7 +52,7 @@ FAQ: list[dict[str, Any]] = [
             "No es un «sí» ni un «no»: el informe dice qué haría falta. Del mismo modo, «no se observa» una brecha NO equivale a «no hay»: "
             "solo quiere decir que, con estos datos y estas declaraciones, no se vio."
         ),
-        "donde": "documentacion/diseno_tecnico.md, sección 5; informe (límites de cada hallazgo)",
+        "donde": "documentacion/documento_arquitectura.pdf; informe (límites de cada hallazgo)",
     },
     {
         "id": "umbrales",
@@ -72,7 +72,7 @@ FAQ: list[dict[str, Any]] = [
             "No prueba que haya discriminación, solo indicios. No audita el modelo, sino el dataset. No arregla tus datos ni los sesgos que encuentra: como máximo, si el módulo de mitigación está conectado, propone reponderar los registros, sin aplicarlo ni medir su efecto en un modelo. "
             "No verifica privacidad diferencial. No comprueba que lo que declaras sea cierto. Y asume que el dataset ya está limpio."
         ),
-        "donde": "documentacion/diseno_tecnico.md, sección 14; evaluacion/informe_evaluacion.md",
+        "donde": "documentacion/documento_arquitectura.pdf; evaluacion/informe_evaluacion.md",
     },
     {
         "id": "plan",
@@ -82,7 +82,7 @@ FAQ: list[dict[str, Any]] = [
             "(por ejemplo, sin factores legítimos no se puede controlar la disparidad, y sin cuasi-identificadores solo se buscan identificadores directos). Es una anticipación, no una promesa: "
             "todos los agentes corren y cada uno explica por qué no puede si no puede, y algunos resultados dependen de los datos."
         ),
-        "donde": "backend/orquestador_raiz/planificador.py; documentacion/diseno_tecnico.md, sección 14.8",
+        "donde": "backend/orquestador_raiz/planificador.py; documentacion/documento_arquitectura.pdf",
     },
     {
         "id": "modulos",
@@ -93,7 +93,7 @@ FAQ: list[dict[str, Any]] = [
             "del art. 10(5) del Reglamento de IA de la UE; la tercera, si hay una brecha, propone reponderar los registros por grupo y resultado antes de entrenar. "
             "Ninguna explica un modelo ni verifica que algo se cumpla: las dos primeras comprueban declaraciones, y la tercera solo propone, no aplica."
         ),
-        "donde": "README.md, «Módulos opcionales»; documentacion/diseno_tecnico.md, sección 14.7",
+        "donde": "README.md, «Módulos opcionales»; documentacion/documento_arquitectura.pdf",
     },
     {
         "id": "validacion",

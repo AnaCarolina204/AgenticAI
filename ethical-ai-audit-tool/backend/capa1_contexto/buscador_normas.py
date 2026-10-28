@@ -1,5 +1,5 @@
 """Punto de entrada único para buscar en las normas. No contiene lógica propia: reexporta, con nombres que dicen para qué sirve cada una, las
-dos bases de conocimiento que conviven en la Capa 1 (son distintas, con troceo distinto; ver `documentacion/diseno_tecnico.md`, sección 5/6).
+dos bases de conocimiento que conviven en la Capa 1 (son distintas, con troceo distinto; ver `documentacion/documento_arquitectura.pdf`).
 
 - **Base de las reglas (844 pasajes):** corpus, recuperador (Chroma con respaldo TF-IDF) y búsqueda de un pasaje por identificador.
   La usan el piso determinista, la línea base y la propuesta de variable objetivo.
