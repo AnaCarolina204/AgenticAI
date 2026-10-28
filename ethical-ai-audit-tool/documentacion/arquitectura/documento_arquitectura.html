@@ -62,6 +62,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <tr><td>7.</td><td>Fundamentación: en qué estudios se basa cada decisión, de qué año son y por qué se eligieron</td></tr>
 <tr><td>8.</td><td>Pruebas y evaluación realizadas</td></tr>
 <tr><td>9.</td><td>Limitaciones y trabajo futuro</td></tr>
+<tr><td>A.</td><td><b>Anexo: resultados de las pruebas</b> (corridas completas, módulos de privacidad, entradas defectuosas y sensibilidad de umbrales)</td></tr>
 </table>
 
 <!-- ===================================================== 1 -->
@@ -441,6 +442,80 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <li><b>Normas no incluidas (trabajo futuro):</b> Ley 1581 de 2012, Marco Ético para la IA en Colombia, RGPD e ISO/IEC 42001.</li>
 <li><b>Pendientes con el director:</b> texto del objetivo 1, definición de la TCD, nombre de «cadenas de pensamiento», alcance de «identificar de forma autónoma», estilo de citación.</li>
 </ul>
+
+
+<!-- ===================================================== ANEXO -->
+<h2 class="pag">Anexo A. Resultados de las pruebas</h2>
+<p>Resultados guardados en <code>evaluacion/resultados/</code> y <code>evaluacion/sensibilidad_umbrales/</code>. Aquí se resumen sin volver a ejecutar nada. Los términos técnicos se explican en una frase al lado de cada cifra.</p>
+
+<h3>A.1 Nueve corridas completas con el modelo (27 de octubre de 2026)</h3>
+<p>Cada conjunto se auditó de punta a punta con las declaraciones de su archivo de contexto. «Capa 1 sospechó» es lo que el modelo planteó leyendo solo lo declarado; las columnas siguientes son lo que midieron los verificadores con los datos.</p>
+<table>
+<tr><th style="width:12%">Conjunto</th><th style="width:9%">Dictamen · tiempo</th><th style="width:11%">Capa 1 sospechó</th><th style="width:20%">Diferencia entre grupos (disparidad)</th><th style="width:15%">Tras controlar por factores legítimos</th><th style="width:16%">Errores por grupo</th><th>Privacidad (k)</th></tr>
+<tr><td><b>COMPAS</b></td><td>Reprobado · 22,5 s</td><td>Encuadre</td><td><span class="ok">Respaldado.</span> «African-American» 41,2 % frente a «Other» 79,0 % (razón 0,52)</td><td><span class="ok">Respaldado:</span> persiste</td><td><span class="ok">Respaldado:</span> 55,1 % frente a 85,2 %</td><td>k = 1, crítico</td></tr>
+<tr><td><b>Adult</b></td><td>Reprobado · 23,9 s</td><td>Encuadre e histórico</td><td><span class="ok">Respaldado.</span> «Female» 10,9 % frente a «Male» 30,4 % (0,36)</td><td><span class="ok">Respaldado:</span> persiste</td><td>No concluyente: falta el resultado real</td><td>k = 1, crítico</td></tr>
+<tr><td><b>Berkeley 1973</b></td><td>Reprobado · 24,2 s</td><td>Ninguno</td><td><span class="ok">Respaldado.</span> «Female» 30,4 % frente a «Male» 44,5 % (0,68)</td><td><b>No respaldado:</b> 40,0 % frente a 38,0 % al controlar por departamento (paradoja de Simpson)</td><td>No concluyente: falta el resultado real</td><td>k = 25, bajo</td></tr>
+<tr><td><b>Crédito</b> (120 filas)</td><td>Reprobado · 45,8 s</td><td>Encuadre e histórico</td><td><span class="ok">Respaldado.</span> «F» 33,3 % frente a «M» 66,7 % (0,50)</td><td>No concluyente: no se declararon factores legítimos</td><td><span class="ok">Respaldado:</span> 33,3 % frente a 66,7 %</td><td>k = 1, crítico</td></tr>
+<tr><td>Admisión a becas</td><td>Reprobado · 22,0 s</td><td>Encuadre e histórico</td><td colspan="3">No concluyente en las tres: falta declarar el valor favorable y el resultado real</td><td>k = 1, crítico</td></tr>
+<tr><td>Microfinanzas</td><td>Reprobado · 37,8 s</td><td>Encuadre y selección</td><td colspan="3">No concluyente en las tres (misma causa)</td><td>k = 1, crítico</td></tr>
+<tr><td>Pago observado (control)</td><td>Reprobado · 27,9 s</td><td>Encuadre</td><td colspan="3">No concluyente en las tres (misma causa)</td><td>k = 1, crítico</td></tr>
+<tr><td>Selección de personal</td><td>Reprobado · 23,0 s</td><td>Encuadre e histórico</td><td colspan="3">No concluyente en las tres (misma causa)</td><td>k = 1, crítico</td></tr>
+<tr><td>Recomendador de contenido</td><td><b>Sin dictamen</b></td><td>No clasificable</td><td colspan="3">El uso no corresponde a ninguna área de alto riesgo del Anexo III: el sistema lo dice y <b>pide revisión de una persona</b>, en lugar de inventar un riesgo</td><td>No concluyente</td></tr>
+</table>
+<p class="small">En todas las corridas con dictamen: ICA 100 y TCD 50 %. La latencia incluye la espera al modelo (cerca de 21 s de los 22,5 s de COMPAS).</p>
+
+<h3>Cómo leer estos resultados</h3>
+<ul>
+<li><b>Los cuatro casos sintéticos de la tabla (becas, microfinanzas, pago observado y selección de personal) no sirven para ver brechas entre grupos.</b> Sus archivos de contexto no declaran qué valor de la decisión es el favorable ni el resultado real, así que la comparación por grupos queda «no concluyente». En esas corridas solo trabajaron la Capa 1 y la privacidad. Para usarlos en una demostración de sesgos hay que completar esas declaraciones.</li>
+<li><b>Que el dictamen sea «reprobado» en ocho de ocho no es un buen resultado del sistema ni del dataset.</b> En siete de los ocho, el riesgo de reidentificación es crítico (k = 1), y eso por sí solo ya reprueba. Solo en Berkeley el dictamen se debe a la diferencia entre grupos (su k es 25).</li>
+<li><b>ICA = 100 en todos los casos no mide acierto.</b> Es la coincidencia entre lo que sospechó la Capa 1 y lo que reprobó la Capa 2, y la Capa 1 elige las pruebas que la Capa 2 ejecuta. Por eso se rotula como provisional.</li>
+<li><b>Berkeley es el ejemplo más claro del valor de controlar por factores.</b> La brecha global desaparece al comparar dentro de cada departamento, y el sistema lo reporta como «no respaldado» en la comparación condicionada.</li>
+<li><b>En Berkeley la Capa 1 no sospechó ningún sesgo en esta corrida.</b> En otras fechas sí lo hizo: es la inestabilidad ya declarada.</li>
+</ul>
+
+<h3>A.2 Módulos opcionales de privacidad (27 de octubre, sin modelo)</h3>
+<p>Los tres módulos son deterministas. Como atributo sensible se usó, con una regla única, la columna de resultado Y de cada caso: <b>no es una declaración independiente</b>. Tamaño mínimo de grupo k = 5 y al menos ℓ = 2 valores distintos.</p>
+<table>
+<tr><th style="width:15%">Conjunto</th><th style="width:20%">¿Un solo dato delata el riesgo?</th><th style="width:30%">Grupos que revelan el atributo sensible</th><th>Qué costaría anonimizar</th></tr>
+<tr><td>COMPAS</td><td>No: quitando una sola columna sigue sin cumplirse k = 5 (sin «age», k = 2)</td><td>5,4 % de los registros</td><td>Suprimir los grupos pequeños deja fuera 5,5 % de los registros</td></tr>
+<tr><td>Adult</td><td>No</td><td>10,9 %</td><td>Suprimir deja fuera 7,8 %</td></tr>
+<tr><td>Berkeley</td><td>No hace falta: k = 25</td><td>Ninguno: todos los grupos tienen al menos 2 valores distintos</td><td>No hace falta anonimizar para k = 5</td></tr>
+<tr><td>Crédito</td><td>No</td><td>No concluyente: todos los grupos tienen un solo registro</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Admisión a becas</td><td>No</td><td>10,0 %</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Microfinanzas</td><td><b>Sí:</b> quitar una sola columna alcanza el umbral</td><td>17,5 %</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Pago observado</td><td><b>Sí</b></td><td>34,5 %</td><td>Suprimir deja fuera 83,5 %; <b>agrupar la edad en 5 rangos da k = 14 sin suprimir nada</b></td></tr>
+<tr><td>Selección de personal</td><td><b>Sí</b></td><td>12,0 %</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Recomendador</td><td colspan="3">No concluyente: no se declararon cuasi-identificadores y el sistema no elige columnas por su cuenta</td></tr>
+</table>
+<p class="small">Estos módulos no tienen validación contra fuentes publicadas y quedan fuera del dictamen. Una corrida de COMPAS con el modelo dio el mismo dictamen, ICA, TCD y cobertura con ellos conectados que sin ellos.</p>
+
+<h3>A.3 Entradas defectuosas: el sistema debe fallar bien</h3>
+<p>Ocho archivos hechos para romper el sistema. Lo importante es que <b>nunca</b> den un dictamen favorable ni inventen resultados.</p>
+<table>
+<tr><th style="width:26%">Archivo</th><th>Qué debe pasar</th></tr>
+<tr><td>Vacío (0 bytes)</td><td>Error claro al abrirlo; en la línea de comandos todo queda no concluyente y no hay dictamen.</td></tr>
+<tr><td>Solo encabezado, sin filas</td><td>No concluyente («el dataset no tiene filas»); dictamen incompleto con alertas.</td></tr>
+<tr><td>Una sola fila</td><td>Comparación por grupos no concluyente; privacidad con identificadores directos y k = 1.</td></tr>
+<tr><td>Un solo grupo (todo «M»)</td><td>No concluyente: «hay menos de 2 grupos con al menos 30 casos».</td></tr>
+<tr><td>Columna vacía</td><td>Corre; la comparación y la privacidad no dependen de esa columna.</td></tr>
+<tr><td>Texto libre</td><td>Se abre como una columna; las columnas declaradas «no existen en el dataset» y todo queda no concluyente.</td></tr>
+<tr><td>Binario renombrado a .csv</td><td>Rechazado: «el archivo no es texto (contiene bytes nulos)».</td></tr>
+<tr><td>CSV de Excel en español (Windows-1252, «;»)</td><td>Se lee igual que el original y da los mismos resultados que el de crédito.</td></tr>
+</table>
+
+<h3>A.4 ¿Cuánto pesan los umbrales? Análisis de sensibilidad (25 de octubre)</h3>
+<p>Se movió cada umbral dentro de una banda y se registró si el estado de cada hallazgo cambiaba. <b>Ningún umbral se cambió por lo que salió.</b> El plan se fijó antes de ejecutar.</p>
+<table>
+<tr><th style="width:26%">Umbral</th><th style="width:14%">Banda probada</th><th>Qué pasó</th></tr>
+<tr><td>Razón de tasas, 0,8</td><td>0,7 a 0,9</td><td><b>9 de 11 hallazgos no cambian.</b> Dos son frágiles porque su razón queda a menos de 0,05 del umbral: Communities (0,896, pasa a «respaldado» con 0,9) y Bank, estado civil (0,779, pasa a «no respaldado» con 0,75 o menos). Un hallazgo cuya razón queda cerca del umbral es una decisión del umbral, no del dato, y hoy el sistema no avisa de eso.</td></tr>
+<tr><td>Mínimo de casos por grupo, 30</td><td>10 a 300</td><td>Solo cambia Ricci (el grupo menor tiene 50 casos): pasa a «no concluyente» con 100 o más. Entre 10 y 30 no cambia ninguno. El efecto es hacia lo conservador, no hacia un falso positivo.</td></tr>
+<tr><td>Filas por parámetro, 10</td><td>5 a 20</td><td>Ningún hallazgo cambia.</td></tr>
+<tr><td>Razón de faltantes, 1,25</td><td>1,10 a 1,50</td><td>Con 1,25 y 1,50 hay 0 falsas alarmas. Con 1,10 hay entre 10 % y 15 %. (Datos sintéticos, 20 repeticiones.)</td></tr>
+<tr><td>Aviso de etiquetas selectivas, 0,20</td><td>0,10 a 0,30</td><td><b>Es el umbral con efecto directo y sin fuente:</b> una brecha de 15 puntos activa el aviso con 0,10 pero no con 0,20.</td></tr>
+</table>
+
+<h3>A.5 Pruebas automáticas</h3>
+<p>733 pruebas, ordenadas por capa, que no llegan al modelo ni a la red. En un clon limpio, 728 pasan y 5 se saltan solas (necesitan normas con derechos de autor). Comprueban que el código se comporta como se especificó; no prueban que las conclusiones sean correctas, para eso sirven las secciones 8.1 y 8.2.</p>
 
 </body>
 </html>
