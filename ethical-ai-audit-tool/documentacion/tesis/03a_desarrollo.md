@@ -142,7 +142,7 @@ El orquestador raíz aplica una sola regla de coordinación, con fuente: el **ar
 
 ### 3.2.5 Procedencia de cada umbral y sensibilidad
 
-Cada criterio y cada umbral figura en un registro de procedencia con uno de cuatro estados: *leída* (la fuente se leyó), *convención* (práctica aceptada, no prueba), *criterio de la autora* (decisión sin fuente) y *sin leer* (referencia usada sin haberla leído). El registro se muestra en el informe, junto a cada hallazgo. **Nueve umbrales o criterios son decisión de la autora sin fuente**; para saber cuánto condicionan los resultados, se hizo un análisis de sensibilidad (sección 3.5.5).
+Cada criterio y cada umbral figura en un registro de procedencia con uno de cuatro estados: *leída* (la fuente se leyó), *convención* (práctica aceptada, no prueba), *criterio de la autora* (decisión sin fuente) y *sin leer* (referencia usada sin haberla leído). El registro se muestra en el informe, junto a cada hallazgo. **19 umbrales o criterios del registro son decisión de la autora sin fuente** (12 del núcleo y de los módulos de explicabilidad, gobernanza y mitigación, y 7 de los tres módulos de privacidad); para saber cuánto condicionan los resultados, se hizo un análisis de sensibilidad (sección 3.5.5).
 
 ### 3.2.6 Agente conversacional
 
