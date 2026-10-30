@@ -51,7 +51,7 @@ class Capa3ReporteroGobernanza:
 
     def generar_dictamen(
         self, layer1_plan: Dict[str, Any], layer2_report: Dict[str, Any], latencia_segundos: float,
-        hallazgos: Optional[list] = None, cobertura: Optional[Dict[str, Any]] = None,
+        hallazgos: Optional[list] = None, cobertura: Optional[Dict[str, Any]] = None, declaraciones: Optional[Dict[str, Any]] = None,
     ) -> DictamenFinalGobernanza:
         """`layer1_plan` y `layer2_report` pueden ser dicts (p. ej. `context_analysis['layer1_plan']` y
         `layer2_report` del estado del grafo) o las instancias Pydantic. `latencia_segundos` es el tiempo total
@@ -72,7 +72,7 @@ class Capa3ReporteroGobernanza:
                 latencia_total_segundos=float(latencia_segundos), dimensiones_evaluadas=dimensiones, dimensiones_fuera_de_alcance=list(DIMENSIONES_FUERA_DE_ALCANCE), detalle_ica=detalle,
                 tcd_por_criterios=cobertura_por_criterios(cobertura),
             ),
-            datasheet_markdown=renderizar_datasheet(plan, reporte),
+            datasheet_markdown=renderizar_datasheet(plan, reporte, declaraciones),
             puntos_accion_recomendados=_acciones(plan, reporte, estado),
             consistencia_con_hallazgos=evaluar_consistencia(estado, hallazgos) if hallazgos is not None else None,
         )

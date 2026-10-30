@@ -225,9 +225,25 @@ def _secciones(md):
 def test_datasheet_tiene_las_secciones_pedidas_en_orden():
     md = _dictamen(reporte=_reporte([_prueba(DIR)])).datasheet_markdown
     assert _secciones(md) == [
-        "# Datasheet for Dataset", "## 1. Motivation & Intended Use", "## 2. Dataset Composition & Completeness",
-        "## 3. Bias & Fairness Evaluation", "## 4. Privacy & Anonymity Analysis", "## 5. Notas y límites",
+        "# Datasheet for Dataset", "## 1. Motivation & Intended Use",
+        "## 2. Dataset Composition & Completeness", "## 3. Proceso de recolección (declarado por la persona, no verificado)", "## 4. Usos (Uses)",
+        "## 5. Bias & Fairness Evaluation", "## 6. Privacy & Anonymity Analysis", "## 7. Notas y límites",
     ]
+
+
+def test_datasheet_origen_marca_declarado_no_se_sabe_y_sin_declarar():
+    decl = {"collection_consent": "consentimiento informado", "dataset_creator": "Oficina de admisiones", "dataset_funder": "No sé", "known_limitations": "solo seis departamentos"}
+    md = Capa3ReporteroGobernanza().generar_dictamen(_plan(), _reporte(), 1.5, declaraciones=decl).datasheet_markdown
+    assert "**Quién creó el dataset:** Oficina de admisiones" in md
+    assert "**Quién lo financió:** ❔ la persona declaró que no se sabe" in md
+    assert "**Dónde está documentado:** ⚪ sin declarar" in md
+    assert "no evalúa si la organización es confiable" in md
+
+
+def test_datasheet_riesgos_cita_la_prueba_que_los_respalda():
+    md = _dictamen(reporte=_reporte([_prueba(DIR, valor=0.6)])).datasheet_markdown
+    riesgos = md.split("### Riesgos")[1].split("## 5.")[0]
+    assert "| DIR" in riesgos or DIR in riesgos
 
 
 def test_datasheet_incluye_los_valores_de_cada_seccion():
@@ -444,3 +460,12 @@ def test_el_resumen_ejecutivo_dice_de_donde_salieron_los_cuasi_identificadores()
     texto = Capa3ReporteroGobernanza().generar_dictamen(plan, reporte, 1.0).resumen_ejecutivo
 
     assert "Cuasi-identificadores declarados por quien audita:" in texto
+
+
+def test_datasheet_recoleccion_y_usos_marcan_lo_declarado_y_lo_que_falta():
+    decl = {"collection_consent": "consentimiento informado por escrito", "dataset_unsuitable_uses": "decisiones de libertad condicional"}
+    md = Capa3ReporteroGobernanza().generar_dictamen(_plan(), _reporte(), 1.5, declaraciones=decl).datasheet_markdown
+    assert "**Consentimiento de las personas:** consentimiento informado por escrito" in md
+    assert "**Revisión ética:** ⚪ sin declarar" in md
+    assert "**Para qué NO debería usarse:** decisiones de libertad condicional" in md
+    assert "no se puede juzgar si los datos se obtuvieron de forma aceptable" in md

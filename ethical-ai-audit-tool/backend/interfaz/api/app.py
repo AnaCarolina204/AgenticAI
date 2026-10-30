@@ -70,7 +70,7 @@ class WebSession:
                 "id": self.id, "dataset": self.dataset_name, "status": self.status, "pending": self.pending,
                 "chat_enabled": self.agent is not None, "messages": list(self.messages),
                 "declarations": dict(self.chat.declarations), "missing_required": self.chat.missing_required(), "modules": dict(self.chat.modules),
-                "audit_error": self.audit_error, "report": self.chat.report(),
+                "audit_error": self.audit_error, "report": self.chat.report(), "reception": self.chat.reception, "ficha_pendiente": self.chat.ficha_pendiente(),
             }
 
     def persist(self) -> None:
@@ -142,8 +142,8 @@ def create_app(llm_factory=None) -> FastAPI:
     @app.post("/api/datasets/upload")
     async def upload(file: UploadFile = File(...)) -> dict[str, str]:
         name = Path(file.filename or "").name
-        if not name.lower().endswith(".csv"):
-            raise HTTPException(400, "solo se aceptan archivos .csv")
+        if not name.lower().endswith((".csv", ".ficha.json")):
+            raise HTTPException(400, "solo se aceptan el dataset (.csv) y su ficha (.ficha.json)")
         data = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, "el archivo supera 50 MB")
@@ -166,6 +166,14 @@ def create_app(llm_factory=None) -> FastAPI:
     @app.get("/api/sessions/{session_id}")
     def get_session(session_id: str) -> dict[str, Any]:
         return jsonable_encoder(_get(session_id).snapshot())
+
+    @app.put("/api/sessions/{session_id}/ficha")
+    def load_ficha(session_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Recibe la ficha del dataset (columnas, origen, antecedentes, limpieza). Con errores no se aplica nada y se devuelven en `errores`."""
+        result = _get(session_id).chat.load_ficha(body)
+        if not result["ok"] and "reception" not in result:
+            raise HTTPException(422, result["reason"])
+        return jsonable_encoder(result)
 
     @app.get("/api/sessions/{session_id}/overview")
     def overview(session_id: str) -> dict[str, Any]:
@@ -278,6 +286,8 @@ def create_app(llm_factory=None) -> FastAPI:
         missing = session.chat.missing_required()
         if missing:
             raise HTTPException(422, f"faltan declaraciones: {', '.join(missing)}")
+        if session.chat.ficha_pendiente():
+            raise HTTPException(422, "falta la ficha del dataset: " + "; ".join(session.chat.ficha_pendiente()))
         with session.lock:
             if session.status not in ("idle",):
                 raise HTTPException(409, "hay otra operación en curso")

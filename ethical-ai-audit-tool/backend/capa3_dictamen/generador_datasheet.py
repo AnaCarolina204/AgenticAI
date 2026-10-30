@@ -18,7 +18,68 @@ def _tabla_pruebas(pruebas: list[ResultadoMetricaSesgo]) -> list[str]:
     return filas
 
 
-def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo) -> str:
+_RESPONSABLES = (("dataset_original_purpose", "Para qué se creó"), ("creator_track_record", "Antecedentes documentados de quien lo creó"), ("dataset_creator", "Quién creó el dataset"), ("dataset_funder", "Quién lo financió"), ("dataset_source_reference", "Dónde está documentado"))
+_RECOLECCION = (
+    ("data_origin", "De dónde salen los datos y cómo se recogieron"), ("collection_period", "Período de recolección"),
+    ("collection_consent", "Consentimiento de las personas"), ("collection_ethics_review", "Revisión ética"), ("known_limitations", "Limitaciones conocidas"),
+    ("cleaning_applied", "Limpieza aplicada antes de entregarlo"),
+)
+_USOS = (("dataset_prior_uses", "Usos previos del dataset"), ("dataset_unsuitable_uses", "Para qué NO debería usarse"))
+_NO_SABE = ("no sé", "no se sabe", "no sabe", "desconoc", "n/d")
+_NOTA_NO_JUZGA = "Nota: el sistema registra lo declarado, pero no evalúa si la organización es confiable ni comprueba la fuente. Que no haya antecedentes declarados no prueba que no haya riesgo."
+
+
+def _lineas_declaradas(decl: dict, campos: tuple) -> list[str]:
+    """Una línea por pregunta de *Datasheets for Datasets* (Gebru et al., 2021): lo que la persona declaró, «no se sabe» o sin declarar. Nunca se rellena por el usuario."""
+    out = []
+    for campo, titulo in campos:
+        valor = str(decl.get(campo) or "").strip()
+        if not valor:
+            out.append(f"- **{titulo}:** ⚪ sin declarar")
+        elif valor.lower().startswith(_NO_SABE):
+            out.append(f"- **{titulo}:** ❔ la persona declaró que no se sabe")
+        else:
+            out.append(f"- **{titulo}:** {_celda(valor)}")
+    return out
+
+
+def _sin_respuesta(decl: dict, campos: tuple) -> list[str]:
+    return [t for c, t in campos if not str(decl.get(c) or "").strip() or str(decl.get(c)).strip().lower().startswith(_NO_SABE)]
+
+
+def _responsables(decl: dict) -> list[str]:
+    out = ["", "### Responsables (declarado por la persona, no verificado)", ""] + _lineas_declaradas(decl, _RESPONSABLES)
+    faltan = _sin_respuesta(decl, _RESPONSABLES[2:])
+    if faltan:
+        out.append(f"- ⚠️ Sin respuesta concreta sobre: {', '.join(faltan).lower()}. Sin responsables ni fuente no hay a quién consultar sobre el dataset.")
+    return out + [f"- {_NOTA_NO_JUZGA}"]
+
+
+def _recoleccion(decl: dict) -> list[str]:
+    out = ["## 3. Proceso de recolección (declarado por la persona, no verificado)", ""] + _lineas_declaradas(decl, _RECOLECCION)
+    faltan = _sin_respuesta(decl, _RECOLECCION[2:4])
+    if faltan:
+        out.append(f"- ⚠️ Sin respuesta concreta sobre: {', '.join(faltan).lower()}. Sin saber si hubo consentimiento y revisión ética, no se puede juzgar si los datos se obtuvieron de forma aceptable.")
+    return out + [""]
+
+
+def _usos(decl: dict, reporte: ReporteCapa2Cuantitativo, sesgo, priv) -> list[str]:
+    """Riesgos de usar este dataset para entrenar un modelo, SOLO los que salen de las pruebas de esta ejecución, cada uno con la prueba que lo respalda."""
+    filas = ["| Riesgo | Evidencia en esta auditoría | Prueba |", "|---|---|---|"]
+    for r in reporte.evaluaciones_sesgo:
+        if r.concluyente and not r.cumple_criterio:
+            filas.append(f"| El modelo podría repetir una diferencia entre grupos | {_celda(r.variable_evaluada)} ~ {_celda(r.atributo_sensible)}: {_num(r.valor_calculado)} frente al criterio {_celda(r.umbral_referencia)} | {_celda(r.prueba)} |")
+    if sesgo.subtipos_sesgo_detectados:
+        filas.append(f"| La columna objetivo no mide bien lo que se quiere decidir | subtipos de sesgo detectados: {', '.join(sesgo.subtipos_sesgo_detectados)} | divergencia Y\\* e Y |")
+    if str(priv.riesgo_reidentificacion).lower() not in ("bajo", "none", "n/d"):
+        filas.append(f"| Reidentificar personas con los datos | riesgo {_celda(priv.riesgo_reidentificacion)} | k-anonimato |")
+    out = ["## 4. Usos (Uses)", ""] + _lineas_declaradas(decl, _USOS) + ["", "### Riesgos de usar este dataset en aprendizaje automático", ""]
+    if len(filas) == 2:
+        return out + ["No se observaron riesgos con las pruebas ejecutadas. Eso no equivale a que no existan: solo se midió lo que las pruebas cubren.", ""]
+    return out + filas + ["", "Son indicios, no pruebas de discriminación; cada fila cita la prueba que la respalda.", ""]
+
+
+def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, declaraciones: dict | None = None) -> str:
     """Markdown determinista (sin fecha) con las cuatro secciones de la especificación y un apartado de límites."""
     sesgo, legal, atributos = plan.evaluacion_sesgo_medicion, plan.clasificacion_riesgo_eu_ai_act, plan.atributos_y_proxies_identificados
     ficha, priv, res = reporte.evaluacion_privacidad.datasheet_resumen, reporte.evaluacion_privacidad, reporte.resumen_ejecucion
@@ -39,6 +100,8 @@ def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo) -> str
     if atributos.proxies_sospechosas:
         out.append("- **Proxies sospechosos:** " + ", ".join(f"`{p.variable}`" + (f" (→ `{p.atributo_sensible_relacionado}`)" if p.atributo_sensible_relacionado else "") for p in atributos.proxies_sospechosas))
     out.append("")
+
+    out += _responsables(declaraciones or {}) + [""]
 
     out += ["## 2. Dataset Composition & Completeness", ""]
     out += [
@@ -62,7 +125,10 @@ def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo) -> str
             out.append(f"- `{_celda(atributo)}`: " + ", ".join(f"{_celda(g)} = {n}" for g, n in grupos.items()))
     out.append("")
 
-    out += ["## 3. Bias & Fairness Evaluation", ""]
+    out += _recoleccion(declaraciones or {})
+    out += _usos(declaraciones or {}, reporte, sesgo, priv)
+
+    out += ["## 5. Bias & Fairness Evaluation", ""]
     secciones = (
         ("DIR", "Disparate Impact Ratio (DIR)"), ("SPD", "Statistical Parity Difference (SPD)"),
         ("PROXY", "Dependencia de variables proxy (información mutua y V de Cramér)"), ("FALTANTES", "Disparidad de datos faltantes"),
@@ -83,7 +149,7 @@ def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo) -> str
         "",
     ]
 
-    out += ["## 4. Privacy & Anonymity Analysis", ""]
+    out += ["## 6. Privacy & Anonymity Analysis", ""]
     out += [
         f"- **k-anonimato mínimo:** {priv.k_anonymity_minimo}",
         f"- **Registros únicos expuestos (k = 1):** {priv.proporcion_registros_unicos:.2%}",
@@ -97,7 +163,7 @@ def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo) -> str
         out.append(f"- ⚠️ {_celda(aviso)}")
     out.append("")
 
-    out += ["## 5. Notas y límites", ""]
+    out += ["## 7. Notas y límites", ""]
     out += [
         "- Este datasheet incluye solo los campos **cuantitativos** (Gebru et al., 2021). Proceso de recolección, preprocesamiento, usos previstos, distribución y mantenimiento los declara quien audita.",
         "- Los umbrales (DIR ≥ 0.80, SPD ≤ 0.10, MI < 0.10, V < 0.30, faltantes ≤ 0.05, k ≥ 5) son convenciones, no pruebas de discriminación.",

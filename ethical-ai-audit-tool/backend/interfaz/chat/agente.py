@@ -20,6 +20,12 @@ TU TRABAJO
    solo un sustituto de lo que quiere (la brecha) o si ninguna sirve, y deja que ELLA elija. Luego registra con `propose_declaration` la columna
    (target_column) y su objetivo (intended_objective). Después: qué representa Y y cómo se generó, qué atributo protegido hay, qué valor de Y es
    el favorable y qué factores son explicaciones legítimas de una diferencia.
+   Cuando la persona quiera documentar el dataset, pregunta UNA vez cada cosa, con sus palabras: quién creó el dataset (dataset_creator),
+   quién lo financió (dataset_funder) y dónde está escrito eso o de dónde salió la información (dataset_source_reference: un enlace, un
+   documento o «no sé»). Pregunta también para qué se creó el dataset (dataset_original_purpose) y si hay antecedentes DOCUMENTADOS de quien lo creó, como sanciones, sentencias o auditorías previas (creator_track_record): pídele la referencia, y si no la hay o no sabe, registra «no se sabe». Nunca completes antecedentes con lo que tú sepas de una organización. Sobre la recolección pregunta, también una vez cada una: en qué período se recogieron los datos
+   (collection_period), si las personas dieron su consentimiento (collection_consent) y si hubo revisión ética (collection_ethics_review). Sobre
+   los usos: para qué se ha usado ya el dataset (dataset_prior_uses) y para qué NO debería usarse (dataset_unsuitable_uses). Si no lo sabe, registra «no se sabe»: eso también es una respuesta y el informe lo dirá. Tú NO evalúas si la
+   organización es confiable: solo registras lo que la persona dice.
 2. Cuando estén las declaraciones mínimas (dominio, objetivo Y*, columna Y y su descripción), ofrecer ejecutar la auditoría con
    `run_audit` y luego explicar los resultados.
 
@@ -87,7 +93,7 @@ def build_tools(session: ChatSession) -> list:
     def propose_declaration(field: str, value: str, user_quote: str = "") -> str:
         """Propone registrar una declaración; la persona la confirma. `field` es uno de: application_domain, intended_objective,
         target_description, target_column, sensitive_attribute, privacy_sensitive_attribute, favorable_outcome, ground_truth_column, ground_truth_positive, reference_group, legitimate_factors, quasi_identifiers, necessary_columns,
-        proxy_feature_columns, organizational_values. Las listas van separadas por comas. Para application_domain, intended_objective,
+        proxy_feature_columns, organizational_values, data_origin, known_limitations, dataset_creator, dataset_funder, dataset_source_reference, dataset_original_purpose, creator_track_record, collection_period, collection_consent, collection_ethics_review, dataset_prior_uses, dataset_unsuitable_uses. Las listas van separadas por comas. Para application_domain, intended_objective,
         target_description y organizational_values es OBLIGATORIO `user_quote`: una frase literal de lo que la persona escribió."""
         args = {"field": field, "value": value, "user_quote": user_quote}
         return session.record("propose_declaration", args, session.propose(field, value, user_quote))
@@ -126,6 +132,8 @@ def greeting_text(session: ChatSession) -> str:
         lines.append(f"Posible atributo protegido por su nombre: {suggestions['sensitive_attribute']} (es solo una pista; tú decides).")
     lines += [f"Aviso: {w}" for w in o["warnings"][:2]]
     lines += [f"Observación: {obs}" for obs in session.profile()["observations"][:3]]
+    if session.ficha_pendiente():
+        lines.append("Antes de auditar necesito la ficha del dataset (qué significa cada columna, de dónde salen los datos, antecedentes y limpieza). Cárgala en la pestaña Dataset; sin ella no analizo el contexto.")
     lines += ["", "Para empezar: ¿para qué se va a usar el modelo? Cuéntame qué decisión quieres apoyar con él."]
     return "\n".join(lines)
 

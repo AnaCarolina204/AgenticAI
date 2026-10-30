@@ -17,6 +17,7 @@ import pandas as pd
 from ...capa2_verificadores.sesgos.disparidad_tasas.verificador import _favorable_mask
 from ...capa2_verificadores.privacidad.reidentificacion.verificador import valid_k_threshold
 from ...grafo.cronometro import summarize as summarize_timings
+from ...esquemas.ficha import FichaInvalida, descripciones_de_columnas, ficha_a_declaraciones, validar_ficha
 from ...nucleo.modulos import MODULES, normalize as normalize_modules
 from ...esquemas.declaraciones import (  # noqa: F401 (se reexportan: la API, la CLI y las pruebas los importan de aquí)
     COLUMN_FIELDS, COLUMN_LIST_FIELDS, FIELDS, FREE_TEXT, LAYER1_REQUIRED, MIN_QUOTE_CHARS, MODULE_ENUM, MODULE_FIELDS, MODULE_LIST, MODULE_TEXT,
@@ -31,7 +32,7 @@ _as_list = as_list
 
 
 class ChatSession:
-    def __init__(self, dataset_path: str, confirm: Callable[[str, Any], bool], llm: Any = None):
+    def __init__(self, dataset_path: str, confirm: Callable[[str, Any], bool], llm: Any = None, require_ficha: bool = True):
         self.dataset_path = str(dataset_path)
         self.llm = llm  # cliente de chat para proponer columnas candidatas; None → el de la configuración, si hay clave
         self.df = leer_csv(dataset_path)
@@ -41,17 +42,44 @@ class ChatSession:
         self.tool_log: list[dict[str, Any]] = []
         self.evidence: list[str] = []  # todo lo que devolvieron las utilidades: es lo único de donde pueden salir cifras
         self.state: Optional[dict[str, Any]] = None
+        self.ficha: Optional[dict[str, Any]] = None  # ficha de auditoría entregada con el CSV (esquemas/ficha.py)
+        self.reception: dict[str, Any] = validar_ficha(None, list(self.df.columns))
+        sidecar = Path(dataset_path).with_name(Path(dataset_path).stem + ".ficha.json")
+        if sidecar.exists():  # la ficha que se entregó junto al CSV
+            try:
+                self.load_ficha(json.loads(sidecar.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                pass  # una ficha ilegible no impide abrir el dataset: la recepción queda como «sin ficha»
+        self.require_ficha = require_ficha  # sin la ficha completa no se analiza el contexto (el motor, usado directamente, no lo exige)
         self.modules: dict[str, bool] = normalize_modules(None)  # módulos opcionales conectados (nucleo/modulos.py); la persona los cambia con `set_module`
+
+    def load_ficha(self, raw: Any) -> dict[str, Any]:
+        """Recibe la ficha del dataset (columnas, origen, antecedentes, limpieza). Con errores NO se aplica nada y se devuelve el informe; sin errores, lo respondido
+        pasa a las declaraciones (lo vacío no se inventa) y queda rotulada su fuente. Quien audita puede corregir después cualquier declaración."""
+        try:
+            report = validar_ficha(raw, list(self.df.columns))
+        except FichaInvalida as exc:
+            return {"ok": False, "reason": str(exc)}
+        if report["ok"]:
+            self.ficha, self.reception = raw, report
+            self.declarations.update(ficha_a_declaraciones(raw))
+        return {"ok": report["ok"], "reception": report}
+
+    def ficha_pendiente(self) -> list[str]:
+        """Lo que falta de la ficha para poder auditar; vacío si no se exige o ya está completa."""
+        return list(self.reception.get("pendientes", [])) if self.require_ficha and not self.reception.get("completa") else []
 
     # --- utilidades -----------------------------------------------------------------------------------------------
     def overview(self) -> dict[str, Any]:
         df = self.df
+        descriptions = descripciones_de_columnas(self.ficha)
         proposal = propose_context(df)
         proposals = proposal.get("_proposals", {})
         binary = [c for c in df.columns if df[c].nunique(dropna=True) == 2]
         return {
             "rows": int(len(df)), "n_columns": int(df.shape[1]),
-            "columns": [{"name": c, "dtype": str(df[c].dtype), "unique": int(df[c].nunique(dropna=True)), "missing": int(df[c].isna().sum())}
+            "columns": [{"name": c, "dtype": str(df[c].dtype), "unique": int(df[c].nunique(dropna=True)), "missing": int(df[c].isna().sum()),
+                         **({"description": descriptions[c]} if c in descriptions else {})}
                         for c in df.columns[:80]],
             "binary_columns_possible_outcomes": binary[:15],
             "suggestions_not_decisions": {
@@ -218,6 +246,8 @@ class ChatSession:
         missing = self.missing_required()
         if missing:
             return {"ok": False, "reason": "faltan declaraciones confirmadas.", "missing_required": missing}
+        if self.ficha_pendiente():
+            return {"ok": False, "reason": "falta la ficha del dataset: sin ella no se analiza el contexto.", "ficha_pendiente": self.ficha_pendiente()}
         from ...grafo.construir_grafo import build_audit_graph  # import tardío: carga LangGraph y el índice
 
         self.state = build_audit_graph().invoke({"dataset_reference": self.dataset_path, "dataset_metadata": dict(self.declarations), "optional_modules": dict(self.modules)})

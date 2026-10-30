@@ -13,7 +13,8 @@ COLUMN_FIELDS = ("target_column", "sensitive_attribute", "ground_truth_column", 
 COLUMN_LIST_FIELDS = ("legitimate_factors", "quasi_identifiers", "proxy_feature_columns", "necessary_columns")
 OTHER_FIELDS = ("favorable_outcome", "ground_truth_positive", "reference_group", "organizational_values")
 # Declaraciones de los módulos opcionales de explicabilidad y gobernanza (ver `nucleo/modulos.py`); todas son opcionales y por chat exigen cita literal.
-MODULE_TEXT = ("data_origin", "known_limitations", "accountable_party", "human_oversight")
+MODULE_TEXT = ("data_origin", "known_limitations", "accountable_party", "human_oversight", "dataset_creator", "dataset_funder", "dataset_source_reference",
+               "dataset_original_purpose", "creator_track_record", "cleaning_applied", "collection_period", "collection_consent", "collection_ethics_review", "dataset_prior_uses", "dataset_unsuitable_uses")
 MODULE_LIST = ("policies", "art10_5_conditions")
 MODULE_ENUM = ("audit_scope",)
 MODULE_FIELDS = MODULE_TEXT + MODULE_LIST + MODULE_ENUM

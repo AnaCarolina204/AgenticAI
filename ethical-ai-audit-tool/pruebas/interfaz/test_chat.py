@@ -38,7 +38,7 @@ def _csv(tmp_path, n=800):
 
 
 def _session(tmp_path, confirm=lambda f, v: True):
-    return ChatSession(_csv(tmp_path), confirm=confirm)
+    return ChatSession(_csv(tmp_path), confirm=confirm, require_ficha=False)
 
 
 # --- Lo que el modelo no puede inventar ------------------------------------------------------------------------------

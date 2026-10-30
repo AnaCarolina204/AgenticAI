@@ -38,6 +38,10 @@ class ProblemContextInput(BaseModel):
     proxy_feature_columns: list[str] = Field(default_factory=list)
     quasi_identifiers: list[str] = Field(default_factory=list)
     organizational_values: list[str] = Field(default_factory=list)
+    # Origen del dataset, declarado por la persona (Gebru et al. 2021, motivación y recolección). Texto libre: la Capa 1 solo lo cita, no lo juzga ni lo completa.
+    dataset_original_purpose: str = ""  # para qué se creó el dataset
+    dataset_provenance: str = ""  # quién lo creó, quién lo financió, dónde está documentado y cómo se recogió, ya unidos en un texto
+    creator_track_record: str = ""  # antecedentes documentados de la organización (sanciones, sentencias, auditorías previas) CON su referencia
     # Nombre de columna -> tipo de dato, tomado del dataset cuando se puede leer. Lo usa la Capa 1 (RAG) como metadata.
     column_types: dict[str, str] = Field(default_factory=dict)
     # Parámetros de evaluación que solo una persona puede declarar (la Capa 1 los copia al plan por código, sin LLM).

@@ -40,7 +40,7 @@ def governance_reporter_node(state: AuditState) -> dict:
         return {}
     cobertura = (state.coordination_report or {}).get("coverage")
     dictamen = Capa3ReporteroGobernanza().generar_dictamen(
-        plan, state.layer2_report, _latencia_segundos(state.pipeline_started_at or state.created_at), hallazgos=state.findings, cobertura=cobertura,
+        plan, state.layer2_report, _latencia_segundos(state.pipeline_started_at or state.created_at), hallazgos=state.findings, cobertura=cobertura, declaraciones=state.dataset_metadata,
     )
     logger.info(
         "GOVERNANCE_REPORTER: estado=%s ICA=%s TCD=%s", dictamen.estado_global,

@@ -29,6 +29,7 @@ export const api = {
   },
   createSession: (name) => fetch("/api/sessions", json("POST", { name })).then(parse),
   getSession: (id) => fetch(`/api/sessions/${id}`).then(parse),
+  loadFicha: (id, ficha) => fetch(`/api/sessions/${id}/ficha`, json("PUT", ficha)).then(parse),
   proposeTargets: (id, objective) => fetch(`/api/sessions/${id}/target-proposal`, json("POST", { objective })).then(parse),
   column: (id, column) => fetch(`/api/sessions/${id}/columns/${encodeURIComponent(column)}`).then(parse),
   send: (id, text) => fetch(`/api/sessions/${id}/messages`, json("POST", { text })).then(parse),

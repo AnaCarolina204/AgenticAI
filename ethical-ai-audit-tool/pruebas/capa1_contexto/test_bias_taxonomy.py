@@ -301,3 +301,20 @@ def test_inter_rater_agreement_is_reported_per_bias_type(tmp_path, monkeypatch):
     assert agreement["FRAMING"]["n"] == 3 and agreement["FRAMING"]["acuerdo"] == pytest.approx(2 / 3, abs=1e-3)
     assert agreement["HISTORICAL"]["acuerdo"] == pytest.approx(2 / 3, abs=1e-3)
     assert agreement["SELECTION"]["n"] == 0 and agreement["SELECTION"]["acuerdo"] is None
+
+
+def test_el_origen_declarado_cuenta_como_texto_declarado_y_llega_al_prompt():
+    from backend.capa1_contexto.analizador import _render_inputs
+    from backend.esquemas.contexto import ProblemContextInput
+
+    inputs = ProblemContextInput(
+        application_domain="credit", intended_objective="decidir créditos", target_column="y",
+        dataset_original_purpose="se creó para gestionar cobranza", creator_track_record="sanción de la superintendencia, resolución 123 de 2020",
+        dataset_provenance="quién lo creó: banco x",
+    )
+
+    assert _in_declared("gestionar cobranza", _declared_text(inputs))
+    assert _in_declared("resolución 123 de 2020", _declared_text(inputs))
+    rendered = _render_inputs(inputs)
+    assert "se creó para gestionar cobranza" in rendered and "banco x" in rendered and "resolución 123" in rendered
+    assert "(no declarados)" in _render_inputs(ProblemContextInput(application_domain="d", intended_objective="o", target_column="y"))

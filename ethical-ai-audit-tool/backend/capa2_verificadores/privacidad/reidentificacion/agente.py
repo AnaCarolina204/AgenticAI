@@ -9,7 +9,7 @@ import pandas as pd
 
 from ....nucleo.enumeraciones import AgentRole
 from ....grafo.estado import AuditState
-from .verificador import check_reidentification, inconclusive, valid_k_threshold
+from .verificador import check_reidentification, con_contexto_de_recoleccion, inconclusive, valid_k_threshold
 from ....nucleo.guarda_nodos import audit_node_guard
 from ....herramientas.lectura_csv import leer_csv
 
@@ -38,5 +38,6 @@ def reidentification_agent_node(state: AuditState) -> dict:
             finding = inconclusive(str(exc) + ". No se evaluó con un umbral distinto al declarado.")
         else:
             finding = check_reidentification(df, _columns(metadata.get("quasi_identifiers")), sensitive, k_threshold)
+    finding = con_contexto_de_recoleccion(finding, metadata)
     logger.info("REIDENTIFICATION_AGENT: estado=%s", finding.status.value)
     return {"findings": [finding.model_dump(mode="json")]}

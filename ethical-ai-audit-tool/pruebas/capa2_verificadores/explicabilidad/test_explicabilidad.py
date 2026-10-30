@@ -13,7 +13,9 @@ from backend.capa2_verificadores.explicabilidad.verificador import check_explain
 from backend.esquemas.contexto import DIM_XAI
 from backend.grafo.estado import AuditState
 
-DOCUMENTADO = {"intended_objective": "decidir admisiones", "data_origin": "registros de la oficina de admisiones, 1973", "known_limitations": "solo seis departamentos"}
+DOCUMENTADO = {"intended_objective": "decidir admisiones", "data_origin": "registros de la oficina de admisiones, 1973", "known_limitations": "solo seis departamentos",
+               "dataset_creator": "Oficina de admisiones", "dataset_funder": "Universidad", "dataset_source_reference": "Bickel et al., 1975",
+               "collection_consent": "no aplica, datos administrativos", "collection_ethics_review": "no hubo", "dataset_unsuitable_uses": "decisiones individuales"}
 
 
 def _csv(tmp_path):
@@ -22,7 +24,7 @@ def _csv(tmp_path):
     return path
 
 
-def test_con_las_cuatro_secciones_no_se_observa_brecha(tmp_path):
+def test_con_todas_las_secciones_no_se_observa_brecha(tmp_path):
     path = _csv(tmp_path)
 
     f = check_explainability(pd.read_csv(path), DOCUMENTADO, str(path))

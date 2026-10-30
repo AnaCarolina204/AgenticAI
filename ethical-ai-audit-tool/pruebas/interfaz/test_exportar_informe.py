@@ -17,7 +17,7 @@ def _audited_session(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_API_KEY", "")
     path = tmp_path / "d.csv"
     pd.DataFrame({"y": [1, 0, 1, 1] * 40, "g": ["a", "b"] * 80}).to_csv(path, index=False)
-    s = ChatSession(str(path), confirm=lambda f, v: True)
+    s = ChatSession(str(path), confirm=lambda f, v: True, require_ficha=False)
     s.declarations.update({"application_domain": "employment", "intended_objective": "Seleccionar personal", "target_column": "y",
                            "target_description": "contratado", "sensitive_attribute": "g", "favorable_outcome": "1"})
     assert s.run_audit()["ok"]
@@ -68,7 +68,7 @@ def test_el_markdown_trae_la_propuesta_de_mitigacion_con_sus_pesos_y_su_proceden
     monkeypatch.setenv("GOOGLE_API_KEY", "")
     path = tmp_path / "d.csv"
     disparity_dataset({"A": 400, "B": 400}, {"A": 0.6, "B": 0.3}, seed=7).to_csv(path, index=False)
-    s = ChatSession(str(path), confirm=lambda f, v: True)
+    s = ChatSession(str(path), confirm=lambda f, v: True, require_ficha=False)
     s.declarations.update({"application_domain": "employment", "intended_objective": "Seleccionar personal", "target_column": "resultado",
                            "target_description": "contratado", "sensitive_attribute": "grupo", "favorable_outcome": "1"})
     assert s.run_audit()["ok"]

@@ -6,6 +6,7 @@ import DeclarationForm from "../componentes/DeclarationForm.jsx";
 import FaqPanel from "../componentes/FaqPanel.jsx";
 import PlanPanel from "../componentes/PlanPanel.jsx";
 import ModulesPanel from "../componentes/ModulesPanel.jsx";
+import ReceptionPanel from "../componentes/ReceptionPanel.jsx";
 import ProfileCard from "../componentes/ProfileCard.jsx";
 import TargetStep from "../componentes/TargetStep.jsx";
 
@@ -14,18 +15,19 @@ const SHOWN_FIELDS = [...REQUIRED, "sensitive_attribute", "reference_group", "fa
 export default function Conversation({ session, overview, profile, refresh, onAudit }) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
-  const [showForm, setShowForm] = useState(!session.chat_enabled);
-  const [tab, setTab] = useState("decl");
+  const [tab, setTab] = useState(session.chat_enabled ? "decl" : "config");
   const logRef = useRef(null);
   const busy = session.status !== "idle";
   const missing = session.missing_required;
+  const fichaPendiente = session.ficha_pendiente || [];
   const doneRequired = REQUIRED.filter((f) => session.declarations[f] !== undefined).length;
   const TABS = [
     ["decl", `Declaraciones ${doneRequired}/${REQUIRED.length}`],
-    ["data", "Dataset"],
+    ["data", fichaPendiente.length ? "Dataset ●" : "Dataset"],
     ["plan", "Plan"],
     ["mods", "Módulos"],
     ["help", "Ayuda"],
+    ["config", "Configuración"],
   ];
 
   useEffect(() => {
@@ -86,10 +88,6 @@ export default function Conversation({ session, overview, profile, refresh, onAu
                     );
                   })}
                 </ul>
-                <button type="button" className="btn ghost" style={{ width: "100%" }} onClick={() => setShowForm((v) => !v)}>
-                  {showForm ? "Ocultar formulario" : "Declarar con formulario"}
-                </button>
-                {showForm && <DeclarationForm session={session} overview={overview} onSaved={refresh} />}
               </div>
             )}
 
@@ -100,6 +98,7 @@ export default function Conversation({ session, overview, profile, refresh, onAu
                   <div className="muted small">{overview ? `${overview.rows.toLocaleString("es-CO")} filas · ${overview.n_columns} columnas` : ""}</div>
                 </div>
                 <p className="muted small">El archivo se lee en tu equipo; el modelo de lenguaje no recibe las filas.</p>
+                <ReceptionPanel session={session} onLoaded={refresh} />
                 <ProfileCard profile={profile} />
               </div>
             )}
@@ -107,6 +106,15 @@ export default function Conversation({ session, overview, profile, refresh, onAu
             {tab === "plan" && <PlanPanel session={session} />}
             {tab === "mods" && <ModulesPanel session={session} onChanged={refresh} />}
             {tab === "help" && <FaqPanel />}
+            {tab === "config" && (
+              <div className="stack">
+                <div>
+                  <strong>Auditoría manual</strong>
+                  <p className="muted small">Declara con un formulario en lugar del chat. Úsalo si prefieres escribir tú las respuestas o si el asistente no está disponible.</p>
+                </div>
+                <DeclarationForm session={session} overview={overview} onSaved={refresh} />
+              </div>
+            )}
           </div>
         </aside>
 
@@ -155,14 +163,16 @@ export default function Conversation({ session, overview, profile, refresh, onAu
               </form>
             ) : (
               <div className="notice">
-                El chat no está disponible porque no hay clave del modelo de lenguaje. Usa «Declarar con formulario» en el panel de la izquierda.
+                El chat no está disponible porque no hay clave del modelo de lenguaje. Usa Configuración → Auditoría manual en el panel de la izquierda.
               </div>
             )}
             <div className="row between">
               <span className="small" style={{ color: "#6b5518" }}>
-                {missing.length ? `Para ejecutar faltan: ${missing.map((f) => FIELD_LABELS[f]).join("; ")}.` : "Ya puedes ejecutar la auditoría."}
+                {fichaPendiente.length
+                  ? `Sin la ficha completa no se analiza el contexto. Falta (pestaña Dataset): ${fichaPendiente.slice(0, 2).join("; ")}${fichaPendiente.length > 2 ? ` y ${fichaPendiente.length - 2} más` : ""}.`
+                  : missing.length ? `Para ejecutar faltan: ${missing.map((f) => FIELD_LABELS[f]).join("; ")}.` : "Ya puedes ejecutar la auditoría."}
               </span>
-              <button type="button" className="btn primary" disabled={missing.length > 0 || busy} onClick={() => guard(onAudit)}>
+              <button type="button" className="btn primary" disabled={missing.length > 0 || fichaPendiente.length > 0 || busy} onClick={() => guard(onAudit)}>
                 Ejecutar auditoría
               </button>
             </div>

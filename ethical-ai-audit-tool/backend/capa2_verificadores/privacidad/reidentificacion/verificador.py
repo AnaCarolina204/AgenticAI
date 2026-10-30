@@ -125,3 +125,47 @@ def check_reidentification(df: pd.DataFrame, quasi_identifiers: list[str], sensi
                    "lo que no garantiza que no pueda cruzarse con otras fuentes." + homogeneity)
     return Finding(agent=AGENT, dimension=DIM_PRIVACY, status=status, summary=summary, measurements=measurements,
                    thresholds=_thresholds(k_threshold), limits=_limits(k_threshold))
+
+
+_NO_SABE = ("no sé", "no se sabe", "no sabe", "desconoc", "n/d", "no encontré", "no encontre")
+_LIMPIEZA_DE_IDENTIFICADORES = re.compile(r"identificador|seudonim|pseudonim|anonimiz|anonimic|sin nombre|sin documento|eliminaron? (el )?(nombre|documento|correo|tel)", re.IGNORECASE)
+
+
+def _estado_declaracion(valor: Any) -> str:
+    texto = "" if valor is None else str(valor).strip()
+    if not texto:
+        return "sin declarar"
+    return "no se sabe" if texto.lower().startswith(_NO_SABE) else "declarado"
+
+
+def con_contexto_de_recoleccion(finding: Finding, metadata: dict[str, Any]) -> Finding:
+    """Contrasta los identificadores directos (datos personales) con lo declarado sobre la recolección. Solo actúa si hay identificadores directos.
+
+    Lo que respalda una fuente leída: Reglamento (UE) 2024/1689, art. 10(2)(b), pide documentar «los procesos de recogida de datos y el origen de los datos y, en el
+    caso de los datos personales, la finalidad original de la recogida de datos» (y el considerando 67, la transparencia sobre el fin original). Por eso se señala si
+    el proceso/origen o la finalidad original están sin declarar. El consentimiento y la revisión ética se MUESTRAN, sin alerta: el Reglamento no los exige para datos de
+    entrenamiento. NO verifica nada: señala lo que falta declarar o lo que se contradice."""
+    direct = [d["column"] for d in finding.measurements.get("direct_identifier_columns", [])]
+    if not direct:
+        return finding
+    declared = {k: _estado_declaracion(metadata.get(k)) for k in ("data_origin", "dataset_original_purpose", "collection_consent", "collection_ethics_review")}
+    cleaning = str(metadata.get("cleaning_applied") or "")
+    alerts = []
+    for etiqueta, clave in (("el proceso de recogida y el origen de los datos", "data_origin"), ("la finalidad original de la recogida", "dataset_original_purpose")):
+        if declared[clave] != "declarado":
+            alerts.append(f"el dataset trae identificadores directos y {etiqueta} está {declared[clave]}")
+    if _LIMPIEZA_DE_IDENTIFICADORES.search(cleaning):
+        alerts.append(f"la limpieza declarada menciona identificadores o anonimización, pero el archivo todavía trae columnas que identifican personas ({', '.join(direct)})")
+    context = {"identifiers": direct, "alerts": alerts, "declared": declared,
+               "shown_without_alert": {"consent": declared["collection_consent"], "ethics_review": declared["collection_ethics_review"]}}
+    summary = finding.summary
+    if alerts:
+        summary += " Contexto de recolección: " + "; ".join(alerts) + "."
+    else:
+        summary += " Contexto de recolección: se declararon el proceso de recogida y la finalidad original; el sistema los muestra, pero no los verifica."
+    limits = list(finding.limits) + [
+        "Se pide documentar la recogida y la finalidad original porque el Reglamento (UE) 2024/1689, art. 10(2)(b), lo exige a los sistemas de IA de alto riesgo para los datos personales; aquí solo se comprueba que estén declarados, no que sean ciertos. "
+        "El consentimiento y la revisión ética se muestran, pero no generan alertas: el Reglamento no los exige para datos de entrenamiento (su consentimiento informado es el de las pruebas en condiciones reales, art. 61).",
+        "La contradicción con la limpieza declarada se detecta por palabras en el texto («identificadores», «seudonimizados»…): es criterio del autor y puede fallar con otras formulaciones.",
+    ]
+    return finding.model_copy(update={"summary": summary, "limits": limits, "measurements": {**finding.measurements, "collection_context": context}})

@@ -1,0 +1,23 @@
+{
+  "_nota": "Plantilla de la ficha de auditoría. Se entrega junto al CSV ya limpio, con el mismo nombre: mi_dataset.csv + mi_dataset.ficha.json. Lo que no se sepa se deja vacío o se escribe «no sé»: el sistema no lo completa. «fuente» es creador (lo dice quien hizo el dataset), auditor (lo declara quien audita) o tercero (con referencia verificable).",
+  "columnas": [
+    {"nombre": "<nombre exacto de la columna en el CSV>", "descripcion": "<qué significa, en qué unidad>"}
+  ],
+  "origen": {
+    "proposito": {"valor": "", "fuente": "creador", "referencia": ""},
+    "creador": {"valor": "", "fuente": "creador", "referencia": ""},
+    "financiador": {"valor": "", "fuente": "creador", "referencia": ""},
+    "fuente_documentacion": {"valor": "", "fuente": "auditor", "referencia": ""},
+    "como_se_recogio": {"valor": "", "fuente": "creador", "referencia": ""},
+    "periodo": {"valor": "", "fuente": "creador", "referencia": ""},
+    "consentimiento": {"valor": "", "fuente": "creador", "referencia": ""},
+    "revision_etica": {"valor": "", "fuente": "creador", "referencia": ""},
+    "usos_previos": {"valor": "", "fuente": "creador", "referencia": ""},
+    "usos_no_recomendados": {"valor": "", "fuente": "creador", "referencia": ""},
+    "limitaciones_conocidas": {"valor": "", "fuente": "creador", "referencia": ""}
+  },
+  "antecedentes": [
+    {"hecho": "<sanción, sentencia o auditoría previa de quien creó el dataset>", "referencia": "<enlace o número de resolución>"}
+  ],
+  "limpieza": {"filas_eliminadas": null, "criterio": ""}
+}

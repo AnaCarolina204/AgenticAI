@@ -4,7 +4,8 @@ Esta herramienta audita datos ANTES de entrenar, y las herramientas que Hoyos su
 entrenados. Aquí no se explica ningún modelo. Lo que sí se puede hacer con un CSV y lo que la persona declara:
 
 - Transparencia (de los datos): ¿qué tan completa es la documentación del dataset? Cuatro secciones, tomadas de las de un *datasheet* (Gebru et al.):
-  motivación (Y*), composición (se saca del CSV), origen y recolección, y limitaciones conocidas. Es criterio del autor que sean estas cuatro.
+  motivación (Y*), composición (se saca del CSV), origen y recolección, limitaciones conocidas y, de la sección de motivación del datasheet, quién creó el dataset,
+  quién lo financió y dónde está documentado. Es criterio del autor que sean estas diez (además: consentimiento, revisión ética y usos no recomendados). NO se juzga a la organización: solo se comprueba que se declare.
 - Auditabilidad: ¿queda un registro trazable de la auditoría? Huella del dataset (SHA-256, filas, columnas), versión del código, y los umbrales usados
   con el estado de respaldo de cada uno. Hoyos: «registros detallados de los datos de entrada, las salidas, los parámetros del modelo y las versiones».
 - Confianza del usuario y explicabilidad propia: requieren un modelo entrenado y usuarios: se informan como NO EVALUABLES, con el motivo.
@@ -30,11 +31,17 @@ DOC_FIELDS = {  # sección del datasheet -> declaración que la llena (la compos
     "motivación": ("intended_objective", "qué se quiere decidir (Y*)"),
     "origen y recolección": ("data_origin", "de dónde salen los datos y cómo se recogieron"),
     "limitaciones conocidas": ("known_limitations", "limitaciones o sesgos de los datos que ya se conocen"),
+    "creador": ("dataset_creator", "quién creó el dataset"),
+    "financiación": ("dataset_funder", "quién financió el dataset"),
+    "fuente": ("dataset_source_reference", "dónde está documentado lo anterior (enlace, documento o «no sé»)"),
+    "consentimiento": ("collection_consent", "si las personas dieron su consentimiento"),
+    "revisión ética": ("collection_ethics_review", "si hubo revisión ética de la recolección"),
+    "usos no recomendados": ("dataset_unsuitable_uses", "para qué no debería usarse el dataset"),
 }
 _LIMITS = [
     "No explica ningún modelo: LIME, SHAP e InterpretML necesitan un modelo entrenado y esta herramienta audita antes de entrenar. Confianza del usuario y explicabilidad propia (Hoyos) quedan sin evaluar.",
     "Una documentación completa no prueba que los datos sean buenos ni que el modelo vaya a ser interpretable: solo comprueba que lo declarado existe. No se lee el contenido de la declaración.",
-    "Que sean cuatro las secciones de documentación exigidas es criterio del autor; el datasheet de Gebru et al. tiene muchas más preguntas.",
+    "Que sean diez las secciones de documentación exigidas es criterio del autor; el datasheet de Gebru et al. tiene muchas más preguntas.",
     "La huella (SHA-256) identifica el archivo, no lo valida: no dice si el archivo es el correcto ni si fue alterado antes de llegar aquí.",
 ]
 NOT_EVALUABLE = [
@@ -44,7 +51,7 @@ NOT_EVALUABLE = [
 
 
 def _thresholds() -> dict[str, Any]:
-    return {"secciones_de_documentacion": 4, "nota": "sin umbral numérico: cuenta cuántas de las cuatro secciones tienen contenido (criterio del autor)"}
+    return {"secciones_de_documentacion": 10, "nota": "sin umbral numérico: cuenta cuántas de las diez secciones tienen contenido (criterio del autor)"}
 
 
 def code_version() -> Optional[str]:

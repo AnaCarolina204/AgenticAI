@@ -26,6 +26,18 @@ def _open(client):
     return client.post("/api/sessions", json={"name": "caso.csv"}).json()
 
 
+FICHA_COMPLETA = {
+    "origen": {k: "no sé" for k in ("proposito", "creador", "financiador", "fuente_documentacion", "como_se_recogio", "periodo", "consentimiento",
+                                     "revision_etica", "usos_previos", "usos_no_recomendados", "limitaciones_conocidas")},
+    "antecedentes": "no encontré", "limpieza": {"filas_eliminadas": False},
+}
+
+
+def _con_ficha(client, sid):
+    ficha = {**FICHA_COMPLETA, "columnas": [{"nombre": c["name"], "descripcion": "columna de prueba"} for c in client.get(f"/api/sessions/{sid}/overview").json()["columns"]]}
+    assert client.put(f"/api/sessions/{sid}/ficha", json=ficha).json()["reception"]["completa"]
+
+
 def _wait_idle(client, session_id, timeout=60):
     end = time.time() + timeout
     while time.time() < end:
@@ -79,6 +91,8 @@ def test_full_audit_returns_a_structured_report_with_provenance(client):
                          ("sensitive_attribute", "grupo"), ("favorable_outcome", "1")]:
         assert client.put(f"/api/sessions/{sid}/declarations", json={"field": field, "value": value}).status_code == 200
 
+    assert client.post(f"/api/sessions/{sid}/audit").status_code == 422  # sin la ficha completa no se analiza el contexto
+    _con_ficha(client, sid)
     assert client.post(f"/api/sessions/{sid}/audit").status_code == 202
     snap = _wait_idle(client, sid)
 
@@ -186,3 +200,24 @@ def test_governance_connects_the_conditional_test_the_layer2_cannot_run_with_the
     assert resolved == [{"requested_test": "Análisis de Disparidad Condicional por Departamento", "status": "NOT_SUPPORTED", "summary": "la brecha se explica"}]
     session.state["findings"] = []  # sin la verificación condicionada no se inventa ninguna resolución
     assert session._governance()["conditional_resolution"] == []
+
+
+def test_la_ficha_entra_por_la_api_y_con_errores_no_aplica_nada(client):
+    session = _open(client)
+    sid = session["id"]
+    assert session["reception"]["presente"] is False
+
+    malo = client.put(f"/api/sessions/{sid}/ficha", json={"columnas": [{"nombre": "inventada", "descripcion": "x"}]}).json()
+    assert malo["ok"] is False and any("no existe en el CSV" in e for e in malo["reception"]["errores"])
+    assert client.get(f"/api/sessions/{sid}").json()["declarations"] == {}
+
+    ficha = {"origen": {"creador": {"valor": "Oficina X", "fuente": "creador"}}, "antecedentes": "no encontré"}
+    bueno = client.put(f"/api/sessions/{sid}/ficha", json=ficha).json()
+    snap = client.get(f"/api/sessions/{sid}").json()
+    assert bueno["ok"] and snap["reception"]["presente"] and snap["declarations"]["dataset_creator"].startswith("Oficina X [fuente: autodeclarado")
+
+
+def test_la_ficha_junto_al_csv_se_carga_al_abrir_la_sesion(client, tmp_path):
+    (tmp_path / "datasets" / "caso.ficha.json").write_text('{"origen": {"creador": "Oficina X"}}', encoding="utf-8")
+    snap = _open(client)
+    assert snap["reception"]["presente"] and "dataset_creator" in snap["declarations"]

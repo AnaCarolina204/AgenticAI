@@ -16,6 +16,13 @@ from ..herramientas.lectura_csv import leer_csv
 logger = logging.getLogger(__name__)
 
 
+# Declaraciones sobre el origen que la Capa 1 lee como texto declarado (clave, rótulo). El resto del origen (consentimiento, período) no cambia el análisis de Y* e Y.
+_PROVENANCE_FIELDS = (
+    ("dataset_creator", "quién lo creó"), ("dataset_funder", "quién lo financió"), ("dataset_source_reference", "dónde está documentado"),
+    ("data_origin", "cómo se recogieron los datos"), ("cleaning_applied", "limpieza aplicada antes de entregarlo"), ("known_limitations", "limitaciones conocidas"),
+)
+
+
 def _split_columns(raw: object) -> list[str]:
     """`proxy_feature_columns` llega como 'a,b,c' desde `AuditConfig`; `quasi_identifiers` como lista."""
     if isinstance(raw, str):
@@ -121,6 +128,9 @@ def context_agent_node(state: AuditState) -> dict:
         proxy_feature_columns=_split_columns(metadata.get("proxy_feature_columns")),
         quasi_identifiers=_split_columns(metadata.get("quasi_identifiers")),
         organizational_values=_split_columns(metadata.get("organizational_values")),
+        dataset_original_purpose=_text(metadata.get("dataset_original_purpose")),
+        dataset_provenance="; ".join(f"{label}: {_text(metadata.get(key))}" for key, label in _PROVENANCE_FIELDS if _text(metadata.get(key))),
+        creator_track_record=_text(metadata.get("creator_track_record")),
         column_types=_column_types(state.dataset_reference),
         favorable_outcome=_text(metadata.get("favorable_outcome")) or None,
         favorable_threshold=_number(metadata.get("favorable_threshold")),

@@ -6,7 +6,7 @@ import { ART10_5, FIELD_LABELS } from "../etiquetas.js";
 const ORDER = [
   "target_column", "application_domain", "intended_objective", "target_description",
   "sensitive_attribute", "reference_group", "favorable_outcome", "ground_truth_column", "ground_truth_positive", "legitimate_factors", "quasi_identifiers", "k_threshold", "privacy_sensitive_attribute", "l_threshold", "generalization_bins", "necessary_columns",
-  "data_origin", "known_limitations", "accountable_party", "human_oversight", "policies", "audit_scope", "art10_5_conditions",
+  "data_origin", "known_limitations", "dataset_creator", "dataset_funder", "dataset_source_reference", "dataset_original_purpose", "creator_track_record", "collection_period", "collection_consent", "collection_ethics_review", "dataset_prior_uses", "dataset_unsuitable_uses", "accountable_party", "human_oversight", "policies", "audit_scope", "art10_5_conditions",
 ];
 
 const initial = (declarations) => ({
@@ -28,6 +28,16 @@ const initial = (declarations) => ({
   necessary_columns: declarations.necessary_columns || [],
   data_origin: declarations.data_origin || "",
   known_limitations: declarations.known_limitations || "",
+  dataset_creator: declarations.dataset_creator || "",
+  dataset_funder: declarations.dataset_funder || "",
+  dataset_source_reference: declarations.dataset_source_reference || "",
+  dataset_original_purpose: declarations.dataset_original_purpose || "",
+  creator_track_record: declarations.creator_track_record || "",
+  collection_period: declarations.collection_period || "",
+  collection_consent: declarations.collection_consent || "",
+  collection_ethics_review: declarations.collection_ethics_review || "",
+  dataset_prior_uses: declarations.dataset_prior_uses || "",
+  dataset_unsuitable_uses: declarations.dataset_unsuitable_uses || "",
   accountable_party: declarations.accountable_party || "",
   human_oversight: declarations.human_oversight || "",
   policies: (declarations.policies || []).join(", "),
@@ -187,6 +197,16 @@ export default function DeclarationForm({ session, overview, onSaved }) {
       <p className="muted small">Las usan los módulos opcionales. Solo se comprueba que existan estas declaraciones, no que sean ciertas ni que se cumplan.</p>
       {textField("data_origin", true)}
       {textField("known_limitations", true)}
+      {textField("dataset_creator")}
+      {textField("dataset_funder")}
+      {textField("dataset_source_reference")}
+      {textField("dataset_original_purpose")}
+      {textField("creator_track_record", true)}
+      {textField("collection_period")}
+      {textField("collection_consent")}
+      {textField("collection_ethics_review")}
+      {textField("dataset_prior_uses")}
+      {textField("dataset_unsuitable_uses")}
       {textField("accountable_party")}
       {textField("human_oversight")}
       {textField("policies")}

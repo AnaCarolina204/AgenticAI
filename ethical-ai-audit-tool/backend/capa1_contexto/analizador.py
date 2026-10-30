@@ -115,6 +115,7 @@ def _declared_text(inputs: ProblemContextInput) -> str:
     parts = [
         inputs.application_domain, inputs.intended_objective, inputs.target_column, inputs.target_description,
         inputs.sensitive_attribute, *inputs.proxy_feature_columns, *inputs.quasi_identifiers, *inputs.organizational_values,
+        inputs.dataset_original_purpose, inputs.dataset_provenance, inputs.creator_track_record,
     ]
     return _normalize_text(" ".join(p for p in parts if p))
 
@@ -358,6 +359,9 @@ def _render_inputs(inputs: ProblemContextInput) -> str:
             f"Columnas proxy candidatas: {', '.join(inputs.proxy_feature_columns) or '(ninguna)'}",
             f"Cuasi-identificadores: {', '.join(inputs.quasi_identifiers) or '(ninguno)'}",
             f"Valores organizacionales: {'; '.join(inputs.organizational_values) or '(no declarados)'}",
+            f"Para qué se creó el dataset (declarado): {inputs.dataset_original_purpose or '(no declarado)'}",
+            f"Origen del dataset (declarado): {inputs.dataset_provenance or '(no declarado)'}",
+            f"Antecedentes documentados de la organización (declarado): {inputs.creator_track_record or '(no declarados)'}",
         ]
     )
 
