@@ -109,3 +109,31 @@ def test_un_csv_ilegible_es_inconcluyente_y_lo_dice(tmp_path):
     finding = explainability_agent_node(state)["findings"][0]
 
     assert finding["status"] == "INCONCLUSIVE" and finding["reason"]
+
+
+def test_las_citas_del_reglamento_son_textuales_y_cada_seccion_con_norma_la_trae():
+    import re
+    from pathlib import Path
+
+    from backend.capa2_verificadores.explicabilidad.verificador import DOC_NORMS
+    from backend.nucleo import rutas
+
+    corpus = Path(rutas.RAIZ) / "datos" / "normas" / "normativas" / "texto_limpio" / "ReglamentoIAUE.md"
+    if not corpus.exists():
+        pytest.skip("el texto del Reglamento no está instalado")
+    texto = re.sub(r"\s+", " ", corpus.read_text(encoding="utf-8"))
+    for seccion, citas in DOC_NORMS.items():
+        for c in citas:
+            assert re.sub(r"\s+", " ", c["quote"]) in texto, f"la cita de «{seccion}» ({c['ref']}) no está en el Reglamento"
+
+
+def test_el_hallazgo_dice_que_secciones_tienen_respaldo_normativo(tmp_path):
+    path = _csv(tmp_path)
+
+    f = check_explainability(pd.read_csv(path), {"intended_objective": "decidir"}, str(path))
+
+    secciones = {s["section"]: s for s in f.measurements["documentation_sections"]}
+    assert secciones["origen y recolección"]["norm_basis"][0]["ref"] == "art. 10(2)(b)"
+    assert secciones["consentimiento"]["norm_basis"] == [] and secciones["creador"]["norm_basis"] == []
+    assert "respaldo en el Reglamento (UE) 2024/1689" in f.summary and "origen y recolección" in f.summary
+    assert "ninguna norma leída las exige" in " ".join(f.limits)

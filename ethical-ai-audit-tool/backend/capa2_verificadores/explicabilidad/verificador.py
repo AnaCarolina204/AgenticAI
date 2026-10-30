@@ -38,10 +38,27 @@ DOC_FIELDS = {  # sección del datasheet -> declaración que la llena (la compos
     "revisión ética": ("collection_ethics_review", "si hubo revisión ética de la recolección"),
     "usos no recomendados": ("dataset_unsuitable_uses", "para qué no debería usarse el dataset"),
 }
+REGLAMENTO = "Reglamento (UE) 2024/1689"
+_ANEXO_IV_D = ("una descripción general de dichos conjuntos de datos e información acerca de su procedencia, su alcance y sus características principales; la manera en que se obtuvieron y "
+               "seleccionaron los datos; los procedimientos de etiquetado (p. ej., para el aprendizaje supervisado) y las metodologías de depuración de datos")
+# Sección de documentación -> pasajes del Reglamento que piden documentar eso, con la cita TEXTUAL (comprobada contra el texto en `datos/normas`). Las secciones que no están aquí
+# no tienen una norma leída que las exija a los datos de entrenamiento: vienen de las preguntas de Gebru et al. (2021).
+DOC_NORMS: dict[str, list[dict[str, str]]] = {
+    "motivación": [{"ref": "art. 10(2)(d)", "quote": "la formulación de supuestos, en particular en lo que respecta a la información que se supone que miden y representan los datos"}],
+    "composición": [{"ref": "anexo IV, apartado 2, letra d)", "quote": _ANEXO_IV_D}],
+    "origen y recolección": [
+        {"ref": "art. 10(2)(b)", "quote": "los procesos de recogida de datos y el origen de los datos y, en el caso de los datos personales, la finalidad original de la recogida de datos"},
+        {"ref": "anexo IV, apartado 2, letra d)", "quote": _ANEXO_IV_D},
+    ],
+    "limitaciones conocidas": [{"ref": "art. 10(2)(h)", "quote": "la detección de lagunas o deficiencias pertinentes en los datos que impidan el cumplimiento del presente Reglamento, y la forma de subsanarlas"}],
+    "fuente": [{"ref": "anexo IV, apartado 2, letra d)", "quote": _ANEXO_IV_D}],
+}
 _LIMITS = [
     "No explica ningún modelo: LIME, SHAP e InterpretML necesitan un modelo entrenado y esta herramienta audita antes de entrenar. Confianza del usuario y explicabilidad propia (Hoyos) quedan sin evaluar.",
     "Una documentación completa no prueba que los datos sean buenos ni que el modelo vaya a ser interpretable: solo comprueba que lo declarado existe. No se lee el contenido de la declaración.",
     "Que sean diez las secciones de documentación exigidas es criterio del autor; el datasheet de Gebru et al. tiene muchas más preguntas.",
+    f"El {REGLAMENTO} (art. 10(2) y anexo IV) exige esa documentación a los proveedores de sistemas de IA de alto riesgo; aquí se usa como criterio de qué documentar, no como prueba de cumplimiento. "
+    "Las secciones sin cita normativa (creador, financiación, consentimiento, revisión ética y usos no recomendados) vienen de las preguntas de Gebru et al. (2021): ninguna norma leída las exige a los datos de entrenamiento.",
     "La huella (SHA-256) identifica el archivo, no lo valida: no dice si el archivo es el correcto ni si fue alterado antes de llegar aquí.",
 ]
 NOT_EVALUABLE = [
@@ -111,9 +128,9 @@ def inconclusive(reason: str) -> Finding:
 
 
 def check_explainability(df: pd.DataFrame, metadata: dict[str, Any], dataset_path: str) -> Finding:
-    sections = [{"section": "composición", "filled": True, "source": "se saca del CSV (columnas y tipos)"}]
+    sections = [{"section": "composición", "filled": True, "source": "se saca del CSV (columnas y tipos)", "norm_basis": DOC_NORMS["composición"]}]
     for section, (field, hint) in DOC_FIELDS.items():
-        sections.append({"section": section, "filled": bool(_text(metadata.get(field))), "declaration": field, "hint": hint})
+        sections.append({"section": section, "filled": bool(_text(metadata.get(field))), "declaration": field, "hint": hint, "norm_basis": DOC_NORMS.get(section, [])})
     missing = [s["section"] for s in sections if not s["filled"]]
     filled = len(sections) - len(missing)
     try:
@@ -128,12 +145,15 @@ def check_explainability(df: pd.DataFrame, metadata: dict[str, Any], dataset_pat
          "detail": f"huella SHA-256 {record['sha256'][:12]}…, {record['rows']} filas, {record['columns']} columnas, código {record['code_version']}."},
         *NOT_EVALUABLE,
     ]
+    with_norm = [s["section"] for s in sections if s["norm_basis"]]
+    missing_with_norm = [m for m in missing if m in with_norm]
     status = FindingStatus.SUPPORTED if missing else FindingStatus.NOT_SUPPORTED
     summary = (
         f"La documentación del dataset está incompleta: {filled} de {len(sections)} secciones con contenido (falta: {', '.join(missing)}). "
         "Quien audita puede declararlas; el sistema no las inventa. "
         if missing else f"La documentación del dataset tiene sus {len(sections)} secciones con contenido. "
-    ) + "La auditoría queda registrada con la huella del archivo, la versión del código y los umbrales usados. Confianza del usuario y explicabilidad propia no se evalúan: necesitan un modelo entrenado."
+    ) + (f"De las secciones que faltan, {', '.join(missing_with_norm)} {'tiene' if len(missing_with_norm) == 1 else 'tienen'} respaldo en el {REGLAMENTO} (art. 10(2) y anexo IV); las otras vienen de las preguntas de Gebru et al. (2021). "
+         if missing_with_norm else "") + "La auditoría queda registrada con la huella del archivo, la versión del código y los umbrales usados. Confianza del usuario y explicabilidad propia no se evalúan: necesitan un modelo entrenado."
     return Finding(agent=AGENT, dimension=DIM_XAI, status=status, summary=summary,
                    measurements={"criteria": criteria, "documentation_sections": sections, "audit_record": record},
                    thresholds=_thresholds(), limits=list(_LIMITS))
