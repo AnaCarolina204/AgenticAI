@@ -5,6 +5,7 @@
 <title>Documento de arquitectura y fundamentación</title>
 <style>
 @page { size: A4; margin: 15mm 14mm 16mm; }
+tr:first-child { break-after: avoid; }
 * { box-sizing: border-box; }
 body { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.43; color: #17212B; margin: 0; }
 h1 { font-size: 22pt; margin: 0 0 4px; letter-spacing: -.4px; }
@@ -250,7 +251,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <!-- ===================================================== 4 -->
 
 <h3>3.4 Protocolos de razonamiento y planificación</h3>
-<p>El sistema define cuatro protocolos. Los dos primeros son de razonamiento y los otros dos de planificación. Todos son <b>explícitos y verificables</b>: no dependen de lo que el modelo «decida» en el momento, sino de pasos fijos y de reglas que valida el código.</p>
+<p>El sistema define siete protocolos: de razonamiento (A, B, F y G), de planificación (C y E) y de conversación (D). Todos son <b>explícitos y verificables</b>: no dependen de lo que el modelo «decida» en el momento, sino de pasos fijos y de reglas que valida el código.</p>
 
 <h3>A. Protocolo de razonamiento de la Capa 1 (seis pasos)</h3>
 <pre>declaraciones (sin filas del dataset)
@@ -302,6 +303,37 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <li><b>Habla como un traductor:</b> explica en palabras sencillas, traduce cada cifra a una frase concreta y dice qué significa y qué no significa.</li>
 <li><b>Solo habla de la auditoría.</b> Las preguntas sobre el funcionamiento del sistema se responden con textos fijos redactados de antemano.</li>
 </ul>
+
+<h3>E. Protocolo de recepción del dataset (planificación previa)</h3>
+<p>Antes de analizar nada, el sistema comprueba que el dataset llegó <b>documentado</b>. Se entrega un archivo CSV ya limpio, porque lo que se audita es lo que se usará, y una <b>ficha</b> con el mismo nombre (<code>mi_dataset.ficha.json</code>) con cuatro bloques: columnas, origen, antecedentes y limpieza.</p>
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:44%">Regla</th><th>Fuente y estado</th></tr>
+<tr><td>1</td><td><b>Sin la ficha completa no se analiza el contexto.</b> Lo aplican la interfaz, la API y la línea de comandos. El motor interno no lo exige, para poder evaluarlo con casos etiquetados.</td><td>Reglamento (UE) 2024/1689, art. 10(2)(b) y (c): documentar la recogida, el origen y las operaciones de preparación (<span class="ok">leída</span>). Que la ficha sea obligatoria es criterio de la autora.</td></tr>
+<tr><td>2</td><td><b>«Completa» significa:</b> todas las columnas descritas, las 11 preguntas de origen contestadas, antecedentes y limpieza declarados. «No sé» y «no encontré» cuentan como respuesta; dejar una pregunta vacía no.</td><td>Las preguntas siguen las de motivación, recolección y usos de Gebru et al. (2021). Qué cuenta como completa es criterio de la autora.</td></tr>
+<tr><td>3</td><td><b>Un error impide aplicar la ficha</b> (columna que no existe en el CSV, pregunta desconocida, fuente inválida, antecedente mal formado): no se aplica nada y se listan los errores.</td><td>Validación por código, sin modelo.</td></tr>
+<tr><td>4</td><td><b>Cada respuesta lleva su fuente:</b> «autodeclarado por el creador», «declarado por quien audita» o «tercero verificable» (con referencia). Se muestra rotulada en el informe.</td><td>Criterio de la autora: lo que dice el creador de sí mismo no pesa como lo que respalda un tercero.</td></tr>
+<tr><td>5</td><td><b>Lo vacío nunca se completa</b> y un antecedente sin referencia no se registra, porque no se podría comprobar.</td><td>Principio del sistema: la persona declara, el sistema no inventa.</td></tr>
+</table>
+
+<h3>F. Protocolo de razonamiento sobre el origen del dataset (Capa 1)</h3>
+<p>El propósito original, el creador, el financiador, la fuente, cómo se recogieron los datos, las limitaciones, la limpieza y los antecedentes llegan a la Capa 1 como <b>texto declarado</b>, igual que Y* e Y.</p>
+<ul>
+<li><b>Solo sirven como evidencia citada.</b> Una hipótesis de sesgo puede apoyarse en ellos únicamente con un fragmento <b>literal</b> de lo declarado. El código lo verifica (paso 4 del protocolo A). Por ejemplo: un propósito original distinto de Y* sostiene encuadre; un filtro de recolección sostiene selección.</li>
+<li><b>El modelo no usa lo que sepa de una organización.</b> Solo cuenta lo declarado con su referencia.</li>
+<li><b>Sin antecedentes declarados no se supone ninguno,</b> y que no haya antecedentes no prueba que no haya riesgo.</li>
+<li><b>Nunca se concluye que una organización discrimina.</b> El nombre de una organización no es evidencia; sus antecedentes documentados son un indicio, no un veredicto.</li>
+</ul>
+<p><b>Fuente y estado:</b> los tres tipos de sesgo vienen de Suresh y Guttag (<span class="ok">leída</span>); las preguntas de motivación, de Gebru et al. (2021). Que los antecedentes documentados sirvan de indicio es criterio de la autora. <b>Límite de la validación:</b> la ablación de la Capa 1 (6 de 6) se repitió con estas reglas, pero sus casos no traen origen declarado; confirma que no empeoró la detección, no que el origen aporte.</p>
+
+<h3>G. Protocolo de contraste entre privacidad y recolección</h3>
+<p>Un identificador directo (nombre, correo, documento) se interpreta según cómo se recogieron los datos. El contraste <b>solo actúa si el CSV trae identificadores directos</b> y no cambia el estado del hallazgo: es información.</p>
+<table>
+<tr><th style="width:48%">Regla</th><th>Fuente y estado</th></tr>
+<tr><td><b>Alerta</b> si el proceso de recogida y el origen, o la finalidad original de la recogida, están sin declarar o en «no se sabe».</td><td>Reglamento (UE) 2024/1689, art. 10(2)(b): «los procesos de recogida de datos y el origen de los datos y, en el caso de los datos personales, la finalidad original de la recogida de datos»; considerando 67 (<span class="ok">leída</span>). Es un requisito de sistemas de alto riesgo, usado aquí como criterio de lo que debe estar declarado.</td></tr>
+<tr><td><b>Consentimiento y revisión ética se muestran, sin alerta.</b></td><td>El Reglamento no los exige para datos de entrenamiento (su consentimiento informado, art. 61, es el de pruebas en condiciones reales). La pregunta viene de Gebru et al. (2021).</td></tr>
+<tr><td><b>Contradicción:</b> la limpieza declarada menciona identificadores o anonimización, pero el archivo todavía trae columnas que identifican personas.</td><td>El art. 10(2)(c) incluye la depuración entre las operaciones de preparación (<span class="ok">leída</span>). Detectarla por palabras del texto es criterio de la autora y puede fallar con otras formulaciones.</td></tr>
+</table>
+<p>El sistema no verifica que lo declarado sea cierto, ni que el consentimiento exista, ni qué base legal se exige en cada país.</p>
 
 <h3>Qué son aquí las «cadenas de pensamiento»</h3>
 <p>La propuesta habla de definir cadenas de pensamiento y la lógica de decisión de los agentes. En el sistema se materializan de dos maneras: en la primera capa, el modelo produce un <b>resumen de su razonamiento</b> junto con las tres hipótesis, y esa salida se valida por código (protocolo A). En todo lo demás, la lógica de decisión no es un prompt sino <b>código determinista, documentado y con su procedencia</b>: los criterios de la sección 9, los veredictos del consolidador y la regla del orquestador (protocolo C).</p>
@@ -363,7 +395,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <ol>
 <li><b>Perfilado automático al cargar</b> (<code>interfaz/perfilado/</code>). Un resumen descriptivo y determinista: número de filas y columnas, tipo de cada columna, columnas con muchos valores ausentes, posibles identificadores directos (por nombre y por contenido: teléfonos, cédulas, direcciones IP). <b>Describe qué trae el archivo, no si es justo</b>, y no muestra valores de columnas que parecen identificar personas. Propone, con su razón, candidatas a variable objetivo, atributo protegido, cuasi-identificadores y proxies (por información mutua). Propone; la persona decide.</li>
 <li><b>Ficha de contexto del caso</b> (<code>*.context.json</code>). Las declaraciones que describen el uso previsto: dominio, qué se quiere decidir, qué es Y, atributo protegido, factores legítimos, origen y limitaciones conocidas. Es lo que lee la Capa 1.</li>
-<li><b>Datasheet generado</b> (<code>capa3_dictamen/generador_datasheet.py</code>). Al terminar, el sistema entrega una ficha del dataset en Markdown, siguiendo el espíritu de los <i>datasheets for datasets</i> de Gebru et al. (2021): motivación, composición, origen y recolección, limitaciones. Determinista. El módulo de explicabilidad mide además qué tan completa está esa documentación y deja la huella de la auditoría (SHA-256 del archivo, filas, columnas, versión del código y umbrales con su procedencia).</li>
+<li><b>Datasheet generado</b> (<code>capa3_dictamen/generador_datasheet.py</code>). Al terminar, el sistema entrega una ficha del dataset en Markdown, siguiendo el espíritu de los <i>datasheets for datasets</i> de Gebru et al. (2021): motivación y responsables, composición, proceso de recolección, usos con la tabla de riesgos de la auditoría, sesgos, privacidad y notas. Lo declarado se marca como tal, y lo que falta aparece «sin declarar». Determinista. El módulo de explicabilidad mide además qué tan completa está esa documentación (diez secciones) y deja la huella de la auditoría (SHA-256 del archivo, filas, columnas, versión del código y umbrales con su procedencia).</li>
 </ol>
 
 <h3>5.3 Documentación de los datasets históricos de prueba</h3>
@@ -517,6 +549,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <p><b>Cómo se cumple.</b></p>
 <ul>
 <li><b>Protocolo de razonamiento de la Capa 1</b> (sección 3.4) en seis pasos: jerarquía de conocimiento (ley, estándares técnicos, soporte académico), recuperación de normas, razonamiento del modelo, validación de las citas por código, respaldo con reglas si el modelo no responde, y un plan de auditoría hacia la Capa 2.</li>
+<li><b>Recepción del dataset</b> (protocolo E): sin la ficha completa no se analiza el contexto. <b>Razonamiento sobre el origen</b> (F) y <b>contraste entre privacidad y recolección</b> (G), con su fuente y su estado de respaldo.</li>
 <li><b>Planificación:</b> un planificador de sesgos que ordena las comprobaciones y un consolidador que contrasta, sesgo por sesgo, la sospecha con lo medido. Un plan previo dice, antes de ejecutar, qué se podrá evaluar con lo declarado.</li>
 <li><b>Criterios técnicos de evaluación:</b> cada verificador tiene su criterio y su fuente, y cada umbral se registra con su procedencia (sección 7).</li>
 <li><b>Coordinación entre dimensiones:</b> una regla con fuente, basada en el artículo 10(5) del Reglamento (UE) 2024/1689, para decidir si se conserva el atributo protegido.</li>
