@@ -65,6 +65,7 @@ PROVENANCE: dict[str, list[dict[str, str]]] = {
     "GOVERNANCE_RISK_AGENT": [
         {"element": "Criterios: rendición de cuentas, cumplimiento normativo, gestión de riesgos éticos, gestión de políticas y auditoría de IA", "source": "Hoyos (2025), dimensión «Gobernanza y gestión de riesgos de IA» (leída)", "status": LEIDA},
         {"element": "Condiciones a) a f) del tratamiento de categorías especiales de datos para detectar sesgos", "source": "Reglamento de IA de la UE, art. 10, apartado 5 (leído completo)", "status": LEIDA},
+        {"element": "Prácticas de gobernanza de datos (letras a a h) y evidencia presente de cada una en la auditoría", "source": "Reglamento (UE) 2024/1689, art. 10(2), letras a) a h) (leído en datos/normas/normativas/texto_limpio/ReglamentoIAUE.md, con cita textual). Es un requisito de sistemas de IA de alto riesgo, usado aquí como criterio. Qué evidencia cuenta para cada letra es criterio del autor", "status": LEIDA},
         {"element": "Registro de riesgos a partir de los hallazgos", "source": "Hoyos (2025), gestión de riesgos éticos (leída); el formato del registro es criterio del autor", "status": CRITERIO},
         {"element": "Qué roles y políticas se piden declarar", "source": "Sin fuente: tomado de la descripción de Hoyos, selección del autor", "status": CRITERIO},
     ],

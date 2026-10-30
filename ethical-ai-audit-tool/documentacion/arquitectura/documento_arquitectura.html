@@ -88,7 +88,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <tr><th style="width:26%">Aspecto</th><th>Alcance</th></tr>
 <tr><td><b>Qué audita</b></td><td>Conjuntos de datos tabulares (CSV), <b>antes de entrenar</b>, ya limpios y entregados con su ficha (protocolo E, sección 3.4).</td></tr>
 <tr><td><b>Dimensiones validadas con datos</b></td><td><b>Sesgos</b> (equidad) y <b>privacidad</b>: son el núcleo del trabajo. Sus verificadores calculan cifras con los datos y están probados con casos publicados (sección 8).</td></tr>
-<tr><td><b>Dimensiones de alcance limitado</b></td><td><b>Explicabilidad</b> (transparencia): mide qué tan documentado está el dataset y deja la huella de la auditoría. Su diagnóstico <b>cita el Reglamento (UE) 2024/1689</b> (art. 10(2) y anexo IV) en las cinco secciones de documentación que esa norma pide (motivación, composición, origen y recolección, limitaciones y fuente), con la cita textual; en las otras cinco (creador, financiación, consentimiento, revisión ética y usos no recomendados) dice que ninguna norma leída las exige a los datos de entrenamiento. <b>Gobernanza</b> (responsabilidad): comprueba que estén declarados el responsable, las políticas y las condiciones del artículo 10(5). Son módulos conectados por defecto. Que los nombres de la propuesta (equidad, transparencia, responsabilidad, privacidad) correspondan a los de Hoyos (2025) es interpretación de la autora, pendiente de confirmar con el director.</td></tr>
+<tr><td><b>Dimensiones de alcance limitado</b></td><td><b>Explicabilidad</b> (transparencia): mide qué tan documentado está el dataset y deja la huella de la auditoría. Su diagnóstico <b>cita el Reglamento (UE) 2024/1689</b> (art. 10(2) y anexo IV) en las cinco secciones de documentación que esa norma pide (motivación, composición, origen y recolección, limitaciones y fuente), con la cita textual; en las otras cinco (creador, financiación, consentimiento, revisión ética y usos no recomendados) dice que ninguna norma leída las exige a los datos de entrenamiento. <b>Gobernanza</b> (responsabilidad): comprueba que estén declarados el responsable, las políticas y las condiciones del artículo 10(5). Además, en su vertiente de <b>gobernanza de los datos</b>, muestra para cada una de las ocho prácticas del artículo 10(2) del Reglamento (letras a a h, con su cita textual) si hay <b>evidencia presente</b> en la auditoría: es evidencia, no cumplimiento. Son módulos conectados por defecto. Que los nombres de la propuesta (equidad, transparencia, responsabilidad, privacidad) correspondan a los de Hoyos (2025) es interpretación de la autora, pendiente de confirmar con el director.</td></tr>
 <tr><td><b>Cobertura del marco</b></td><td>De los 17 criterios de Hoyos (2025), hasta 14 son evaluables con todos los módulos conectados y las declaraciones hechas: 4 completos, 10 parciales, 2 solo diseñados y 1 no cubierto (sección 3.3). La tasa de cobertura (TCD) mide justamente esto.</td></tr>
 <tr><td><b>Lo que el sistema no hace</b></td><td>No explica modelos entrenados (LIME, SHAP e InterpretML necesitan uno). No mide la confianza de las personas usuarias. No verifica que las políticas, el consentimiento o la revisión ética se cumplan: solo registra lo declarado. No prueba discriminación ni cumplimiento legal: todo resultado es un <b>indicio</b>.</td></tr>
 <tr><td><b>Quién declara qué</b></td><td>La persona declara el contexto y lo que solo ella puede decidir (atributo protegido, valor favorable, factores legítimos, columnas necesarias). El sistema calcula, y lo que falta queda «sin declarar»; nunca se inventa.</td></tr>
@@ -125,7 +125,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 ├── frontend/                interfaz web (React + Vite)
 ├── datos/                   datasets de prueba, normas, índice vectorial
 ├── evaluacion/              casos, resultados e informes de la evaluación
-├── pruebas/                 752 pruebas automáticas
+├── pruebas/                 757 pruebas automáticas
 ├── utilidades/              scripts para preparar datos y ejecutar validaciones
 └── documentacion/           tesis, diagramas, manual, diseño técnico</pre>
 
@@ -557,7 +557,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <p>Hay dos tipos de prueba, con propósitos distintos. No deben confundirse.</p>
 <table>
 <tr><th style="width:24%">Tipo</th><th>Qué demuestra</th><th style="width:30%">Qué no demuestra</th></tr>
-<tr><td><b>752 pruebas automáticas</b> (herméticas: no llegan al modelo ni a la red)</td><td>Que el código se comporta como está especificado: cálculos, contratos, módulos, lectura de archivos defectuosos, que ninguna cifra salga sin fuente.</td><td>Que las conclusiones sean correctas.</td></tr>
+<tr><td><b>757 pruebas automáticas</b> (herméticas: no llegan al modelo ni a la red)</td><td>Que el código se comporta como está especificado: cálculos, contratos, módulos, lectura de archivos defectuosos, que ninguna cifra salga sin fuente.</td><td>Que las conclusiones sean correctas.</td></tr>
 <tr><td><b>Evaluación contra auditorías publicadas</b></td><td>Que el sistema reproduce lo que otros auditores encontraron con los mismos datos.</td><td>Que encuentre riesgos que ellos no vieron; ni validan reidentificación, minimización ni dictamen.</td></tr>
 </table>
 
@@ -612,7 +612,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <li><b>Ontología de comunicación interna:</b> los agentes no se hablan entre sí; escriben y leen en un estado común tipado. Se concreta en un contrato de hallazgo, un contrato de la Capa 1 y vocabularios cerrados (sección 4, Figuras 3 y 4).</li>
 <li><b>Dimensiones éticas:</b> equidad (detección de sesgos), transparencia (explicabilidad), responsabilidad (gobernanza) y privacidad. La cobertura se mide con los 17 criterios del marco de Hoyos (2025), en la Figura 2.</li>
 </ul>
-<p><b>Evidencia.</b> El diseño está implementado y 752 pruebas automáticas comprueban los contratos y los roles. Los diagramas corresponden al código.</p>
+<p><b>Evidencia.</b> El diseño está implementado y 757 pruebas automáticas comprueban los contratos y los roles. Los diagramas corresponden al código.</p>
 <p><b>Qué conviene decir.</b> La propuesta nombra cuatro dimensiones y el sistema valida dos con datos (sesgos y privacidad, por acuerdo con el director); explicabilidad y gobernanza son módulos opcionales de alcance limitado. La correspondencia entre los nombres de la propuesta y los de Hoyos es interpretación de la autora y queda por confirmar con el director.</p>
 
 <h3>Objetivo 2. Protocolos de razonamiento y criterios de evaluación</h3>
@@ -667,7 +667,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <li><b>Ejecución coordinada según los datos:</b> el planificador pone primero las comprobaciones que la Capa 1 sospechaba, y el evaluador cuantitativo ejecuta con los datos el plan que ella pidió.</li>
 <li><b>Tolerancia a fallos:</b> cada nodo está envuelto en una guarda; si el modelo no responde, la Capa 1 cae a reglas y los verificadores corren igual. Se observó con errores reales del servicio de Gemini.</li>
 </ul>
-<p><b>Evidencia.</b> Nueve conjuntos auditados de punta a punta con el modelo (Anexo A.1), con una latencia de 22 a 46 segundos, y 752 pruebas automáticas.</p>
+<p><b>Evidencia.</b> Nueve conjuntos auditados de punta a punta con el modelo (Anexo A.1), con una latencia de 22 a 46 segundos, y 757 pruebas automáticas.</p>
 <p><b>Qué conviene decir.</b> La autonomía es acotada: el flujo del grafo es fijo y el plan previo informa pero no decide qué agentes corren. Es una decisión coherente con el objeto que audita: un dictamen ético debe poder rastrearse.</p>
 
 <h3>Objetivo 4. Visualización de reportes e indicadores</h3>
@@ -757,7 +757,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 </table>
 
 <h3>A.5 Pruebas automáticas</h3>
-<p>752 pruebas, ordenadas por capa, que no llegan al modelo ni a la red. Con las normas instaladas pasan las 752; en un clon limpio, las que necesitan normas con derechos de autor se saltan solas. Comprueban que el código se comporta como se especificó; no prueban que las conclusiones sean correctas, para eso sirven las secciones 8.1 y 8.2.</p>
+<p>757 pruebas, ordenadas por capa, que no llegan al modelo ni a la red. Con las normas instaladas pasan las 757; en un clon limpio, las que necesitan normas con derechos de autor se saltan solas. Comprueban que el código se comporta como se especificó; no prueban que las conclusiones sean correctas, para eso sirven las secciones 8.1 y 8.2.</p>
 
 </body>
 </html>

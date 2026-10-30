@@ -20,6 +20,7 @@ from typing import Any, Optional
 
 from ...esquemas.contexto import DIM_GOV
 from ...esquemas.hallazgos import Finding, FindingStatus
+from ...nucleo.art10_2 import ART_10_2
 from ...nucleo.modulos import ALL_MODULE_AGENTS
 
 AGENT = "GOVERNANCE_RISK_AGENT"
@@ -55,6 +56,34 @@ def risk_register(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
          "requires_human_decision": True}
         for f in findings if f.get("status") == "SUPPORTED" and f.get("agent") not in OWN_AGENTS
     ]
+
+
+_BIAS_AGENTS = {"DISPARITY_AGENT", "CONDITIONAL_DISPARITY_AGENT", "MISSINGNESS_AGENT", "ERROR_DISPARITY_AGENT"}
+_ESTADO = {2: "presente", 1: "parcial", 0: "sin evidencia"}
+
+
+def data_governance_evidence(metadata: dict[str, Any], findings: list[dict[str, Any]], context_analysis: Optional[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Para cada práctica del art. 10(2) del Reglamento, si HAY EVIDENCIA en esta auditoría: lo declarado, o un verificador que corrió sin quedar inconcluyente. Es evidencia presente, no
+    cumplimiento: no se juzga si la práctica es adecuada. Qué evidencia cuenta para cada letra es criterio del autor."""
+    ran = {f.get("agent") for f in findings if f.get("status") != "INCONCLUSIVE"}
+    bias_ran = bool(ran & _BIAS_AGENTS)
+    hypotheses = bool((context_analysis or {}).get("bias_hypotheses"))
+    has = lambda key: bool(_text(metadata.get(key)))  # noqa: E731
+    level = {
+        "a": (int(has("intended_objective")) + int(has("target_description"))),
+        "b": int(has("data_origin")) + int(has("dataset_original_purpose")),
+        "c": 2 if has("cleaning_applied") else 0,
+        "d": 2 if hypotheses and has("target_description") else int(hypotheses or has("target_description")),
+        "e": 1 if bias_ran else 0,  # mide cuántos casos hay por grupo; no evalúa si los datos son adecuados
+        "f": 2 if bias_ran else 0,
+        "g": 1 if (bias_ran or "MITIGATION_AGENT" in ran) else 0,  # detectar sí; prevenir y mitigar solo se propone (reponderación)
+        "h": int("MISSINGNESS_AGENT" in ran) + int(has("known_limitations")),
+    }
+    out = []
+    for letter, info in ART_10_2.items():
+        score = min(level[letter], 2)
+        out.append({"letter": letter, "ref": f"art. 10(2)({letter})", "practice": info["practice"], "quote": info["quote"], "evidence": _ESTADO[score]})
+    return out
 
 
 def check_governance(metadata: dict[str, Any], findings: list[dict[str, Any]], context_analysis: Optional[dict[str, Any]]) -> Finding:
@@ -102,5 +131,13 @@ def check_governance(metadata: dict[str, Any], findings: list[dict[str, Any]], c
     summary = (f"Faltan declaraciones de gobernanza en {len(gaps)} de {len(criteria)} criterios: {', '.join(gaps)}. " if gaps
                else f"Los {len(criteria)} criterios de gobernanza tienen su declaración. ") + \
               f"El registro de riesgos reúne {len(register)} hallazgo(s) con brecha. Comprueba que las declaraciones existan, no que se cumplan."
+    practices = data_governance_evidence(metadata, findings, context_analysis)
+    counts = {e: sum(1 for p in practices if p["evidence"] == e) for e in ("presente", "parcial", "sin evidencia")}
+    summary += (f" Prácticas de gobernanza de datos del Reglamento (UE) 2024/1689, art. 10(2): {counts['presente']} con evidencia, {counts['parcial']} parcial y {counts['sin evidencia']} sin evidencia "
+                "en esta auditoría (evidencia presente, no cumplimiento).")
+    limits = list(_LIMITS) + [
+        "Las prácticas del art. 10(2) se muestran como evidencia PRESENTE en esta auditoría (algo declarado o un verificador que corrió), no como cumplimiento: no se juzga si la práctica es adecuada. "
+        "El artículo se exige a proveedores de sistemas de IA de alto riesgo; aquí se usa como criterio. Qué evidencia cuenta para cada letra es criterio del autor.",
+    ]
     return Finding(agent=AGENT, dimension=DIM_GOV, status=status, summary=summary,
-                   measurements={"criteria": criteria, "risk_register": register, "gaps": gaps}, thresholds=_thresholds(), limits=list(_LIMITS))
+                   measurements={"criteria": criteria, "risk_register": register, "gaps": gaps, "data_governance": practices}, thresholds=_thresholds(), limits=limits)
