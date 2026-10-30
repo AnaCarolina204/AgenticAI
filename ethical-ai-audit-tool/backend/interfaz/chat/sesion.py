@@ -355,8 +355,8 @@ _THOUSANDS = re.compile(r"^[1-9]\d{0,2}(?:\.\d{3})+$")
 
 
 def _acceptable(number: float, decimals: int, percent: bool, known: list[float]) -> bool:
-    if decimals == 0 and not percent and (number < 100 or 1900 <= number <= 2100):
-        return True  # enteros pequeños (conteos como «3 sesgos») y años no se verifican
+    if decimals == 0 and not percent and (number <= 100 or 1900 <= number <= 2100):
+        return True  # enteros pequeños (conteos como «3 sesgos»), el 100 de «de cada 100 personas» (el asistente debe traducir así las cifras) y años no se verifican
     return any(_matches(number, decimals, percent, k) for k in known)
 
 

@@ -205,3 +205,11 @@ def test_the_k_threshold_is_declared_as_an_integer_and_an_invalid_one_is_refused
 
     assert ok["ok"] is True and s.declarations["k_threshold"] == 8
     assert bad["ok"] is False and "entero ≥ 2" in bad["reason"] and s.declarations["k_threshold"] == 8
+
+
+def test_el_100_de_de_cada_100_personas_no_se_marca_como_cifra_sin_verificar():
+    from backend.interfaz.chat.sesion import unverified_numbers
+
+    texto = "45 de cada 100 personas frente a 23 de cada 100"
+    assert unverified_numbers(texto, ["45 y 23"]) == []
+    assert unverified_numbers("hubo 250 casos", ["45 y 23"]) == ["250"]  # una cifra grande sin respaldo sí se marca

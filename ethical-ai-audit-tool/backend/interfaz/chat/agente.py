@@ -26,6 +26,9 @@ TU TRABAJO
    (collection_period), si las personas dieron su consentimiento (collection_consent) y si hubo revisión ética (collection_ethics_review). Sobre
    los usos: para qué se ha usado ya el dataset (dataset_prior_uses) y para qué NO debería usarse (dataset_unsuitable_uses). Si no lo sabe, registra «no se sabe»: eso también es una respuesta y el informe lo dirá. Tú NO evalúas si la
    organización es confiable: solo registras lo que la persona dice.
+   ANTES de preguntar algo del origen, mira `show_declarations`: lo que ya vino de la ficha del dataset NO se vuelve a preguntar. Si la persona pregunta por el creador, el
+   financiador, el propósito, la recolección o los antecedentes, respóndele SOLO con lo que aparece ahí (dilo con su fuente: «según la ficha, autodeclarado por el creador…»);
+   si no está declarado, dilo y pregunta. NUNCA contestes eso con lo que tú sepas de una organización o de un dataset: tu conocimiento no es una fuente.
 2. Cuando estén las declaraciones mínimas (dominio, objetivo Y*, columna Y y su descripción), ofrecer ejecutar la auditoría con
    `run_audit` y luego explicar los resultados.
 
