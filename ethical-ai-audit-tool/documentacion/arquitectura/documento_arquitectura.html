@@ -275,7 +275,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <!-- ===================================================== 4 -->
 
 <h3>3.4 Protocolos de razonamiento y planificación</h3>
-<p>El sistema define siete protocolos: de razonamiento (A, B, F y G), de planificación (C y E) y de conversación (D). Todos son <b>explícitos y verificables</b>: no dependen de lo que el modelo «decida» en el momento, sino de pasos fijos y de reglas que valida el código.</p>
+<p>El sistema define once protocolos: de razonamiento (A, B, F, G y H), de planificación (C y E), de conversación (D) y de garantías (I, J y K). Todos son <b>explícitos y verificables</b>: no dependen de lo que el modelo «decida» en el momento, sino de pasos fijos y de reglas que valida el código.</p>
 
 <h3>A. Protocolo de razonamiento de la Capa 1 (seis pasos)</h3>
 <pre>declaraciones (sin filas del dataset)
@@ -358,6 +358,52 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <tr><td><b>Contradicción:</b> la limpieza declarada menciona identificadores o anonimización, pero el archivo todavía trae columnas que identifican personas.</td><td>El art. 10(2)(c) incluye la depuración entre las operaciones de preparación (<span class="ok">leída</span>). Detectarla por palabras del texto es criterio de la autora y puede fallar con otras formulaciones.</td></tr>
 </table>
 <p>El sistema no verifica que lo declarado sea cierto, ni que el consentimiento exista, ni qué base legal se exige en cada país.</p>
+
+<h3>H. Protocolo de incertidumbre y estados</h3>
+<p>Un resultado honesto puede ser «no sé». El sistema no convierte la falta de información en un sí o en un no.</p>
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:55%">Regla</th><th>Dónde se aplica</th></tr>
+<tr><td>1</td><td><b>Tres estados por hallazgo:</b> «respaldado» (los datos muestran el patrón con los umbrales usados), «no respaldado» (no lo muestran; <b>no equivale a descartar el sesgo</b>) y «no concluyente» (faltan datos, declaraciones o potencia estadística; debe decir el motivo).</td><td>Contrato común de los hallazgos de la Capa 2.</td></tr>
+<tr><td>2</td><td><b>Lo no concluyente nunca se rellena ni se supone.</b> El consolidador lo traduce a «no verificable» con su motivo, y no cuenta como evaluado en la cobertura ni en la regla del atributo protegido.</td><td>Consolidador de sesgos, cobertura por criterios, orquestador raíz.</td></tr>
+<tr><td>3</td><td><b>Vocabulario cerrado de veredictos</b> (diez): confirmado, encontrado solo por los datos, no confirmado, sin señal, respaldado sin contexto, sin señal sin contexto, explicado por factores, no verificable, falló la verificación y verificador pendiente.</td><td>Consolidador de sesgos.</td></tr>
+<tr><td>4</td><td><b>Sin certeza no hay riesgo inventado:</b> si el uso no encaja con certeza en el Anexo III, el nivel es «no determinable» y el dictamen no puede ser «aprobado».</td><td>Capa 1 y dictamen.</td></tr>
+<tr><td>5</td><td><b>Se dice qué no significa.</b> «Explicado por factores» no descarta la brecha: si un factor legítimo es consecuencia de la discriminación, controlar por él puede ocultarla. El chat explica el motivo de lo no concluyente tal cual.</td><td>Texto del veredicto y agente conversacional.</td></tr>
+</table>
+<p><b>Fuente y estado:</b> que la incertidumbre sea un estado y no un error es criterio de diseño de la autora. La advertencia sobre factores legítimos sigue la definición 10 de Mehrabi et al., registrada como leída en el registro de procedencia.</p>
+
+<h3>I. Protocolo de umbrales y procedencia</h3>
+<ul>
+<li><b>Cada elemento de cada agente tiene su fuente y su estado de respaldo:</b> <b>leída</b> (el texto de la fuente se leyó al construir el sistema), <b>convención</b> (práctica aceptada, no prueba), <b>criterio de la autora</b> (decisión sin fuente) o <b>sin leer</b> (referencia usada sin haber leído la fuente; hay que verificarla antes de citarla).</li>
+<li><b>Los umbrales son convenciones, no pruebas de discriminación.</b> Cada hallazgo muestra el umbral que usó y su nota.</li>
+<li><b>Los umbrales que fija quien custodia los datos los declara la persona</b> (k, ℓ y rangos de agrupación). Si no los declara, rigen valores por defecto (k = 5, ℓ = 2, 5 rangos); un valor inválido es un error explícito, nunca se ignora.</li>
+<li><b>Cada auditoría registra los umbrales que usó,</b> junto con la huella del archivo y la versión del código.</li>
+<li><b>Ningún umbral se cambia por lo que salga.</b> El análisis de sensibilidad movió cada umbral dentro de una banda con un plan fijado antes de ejecutar (anexo A.4).</li>
+</ul>
+<p><b>Estado:</b> entre los umbrales de sesgo, solo el 0,8 de la razón de tasas tiene una fuente normativa leída (regla de los cuatro quintos, 29 CFR 1607.4(D)), que es una norma de empleo de EE. UU.; extenderla a otros usos es criterio de la autora. El análisis de sensibilidad dejó dos hallazgos frágiles, cuya razón queda a menos de 0,05 del umbral, y hoy el sistema no avisa cuando eso ocurre.</p>
+
+<h3>J. Protocolo de lo que ve el modelo de lenguaje</h3>
+<p>El archivo se lee en el equipo de quien audita. Lo que llega al modelo de lenguaje es solo lo siguiente, y viaja a la API del proveedor (Gemini).</p>
+<table>
+<tr><th style="width:24%">Quién lo envía</th><th>Qué recibe el modelo</th></tr>
+<tr><td><b>Capa 1</b></td><td>Lo que la persona declaró (dominio, Y*, Y, descripción de Y, atributo protegido, columnas, valores de la organización) <b>y lo declarado en la ficha</b> (propósito, origen, antecedentes, limpieza), más los nombres y tipos de las columnas.</td></tr>
+<tr><td><b>Propuesta de columna objetivo</b></td><td>Por columna: nombre, tipo, cantidad de valores distintos y proporción de faltantes. En las columnas categóricas o binarias que no identifican personas, además, <b>las 6 categorías más frecuentes con su proporción</b>.</td></tr>
+<tr><td><b>Agente conversacional</b></td><td>Lo que escribe la persona y los resultados de sus herramientas: resumen del archivo, valores más frecuentes de una columna o resumen numérico, y los hallazgos.</td></tr>
+</table>
+<ul>
+<li><b>Nunca recibe filas individuales</b> ni valores de columnas que identifican personas (en ellas solo se envían el tipo y los conteos).</li>
+<li><b>Los resultados no se los escribe el modelo:</b> toda cifra que diga el chat debe aparecer en un resultado de herramienta, y si no, se avisa que no está verificada.</li>
+<li><b>Lo declarado por la persona también viaja al proveedor.</b> Por eso la ficha y las declaraciones no deberían contener datos personales.</li>
+</ul>
+
+<h3>K. Protocolo de respaldo y escalamiento a una persona</h3>
+<table>
+<tr><th style="width:30%">Situación</th><th>Qué hace el sistema</th></tr>
+<tr><td>El modelo de la Capa 1 no responde (cuota agotada, servicio saturado) o su respuesta se rechaza (citas inexistentes, evidencia que no es literal)</td><td>Reglas deterministas producen el análisis y el resultado queda <b>marcado</b> como tal. Los verificadores de la Capa 2 corren igual.</td></tr>
+<tr><td>El modelo del chat falla</td><td>Dice si fue por cuota o por otro motivo y la persona puede seguir declarando con el formulario (Configuración, Auditoría manual).</td></tr>
+<tr><td>El uso no encaja con certeza en el Anexo III</td><td>El nivel es «no determinable» y pasa a una persona; el dictamen queda «incompleto con alertas».</td></tr>
+<tr><td>El modelo propuso un parámetro (umbral de logro, valor favorable) que nadie confirmó</td><td>Queda marcado como no confirmado, se pide declararlo y se vuelve a ejecutar.</td></tr>
+</table>
+<p><b>Cómo se decide el dictamen:</b> se toma el más grave de sus componentes. <b>Reprobado</b> si la Capa 2 reprobó o el riesgo de reidentificación es crítico; <b>incompleto con alertas</b> si la Capa 2 quedó incompleta o sin pruebas, la privacidad es alta o no evaluable, o la clasificación legal es no determinable; <b>aprobado</b> en los demás casos. La especificación solo pide heredar el estado de la Capa 2; las otras reglas son criterio de la autora y evitan emitir «aprobado» con un riesgo de privacidad crítico o con partes del análisis sin evaluar.</p>
 
 <h3>Qué son aquí las «cadenas de pensamiento»</h3>
 <p>La propuesta habla de definir cadenas de pensamiento y la lógica de decisión de los agentes. En el sistema se materializan de dos maneras: en la primera capa, el modelo produce un <b>resumen de su razonamiento</b> junto con las tres hipótesis, y esa salida se valida por código (protocolo A). En todo lo demás, la lógica de decisión no es un prompt sino <b>código determinista, documentado y con su procedencia</b>: los criterios de la sección 9, los veredictos del consolidador y la regla del orquestador (protocolo C).</p>
@@ -573,7 +619,7 @@ figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left
 <p><b>Cómo se cumple.</b></p>
 <ul>
 <li><b>Protocolo de razonamiento de la Capa 1</b> (sección 3.4) en seis pasos: jerarquía de conocimiento (ley, estándares técnicos, soporte académico), recuperación de normas, razonamiento del modelo, validación de las citas por código, respaldo con reglas si el modelo no responde, y un plan de auditoría hacia la Capa 2.</li>
-<li><b>Recepción del dataset</b> (protocolo E): sin la ficha completa no se analiza el contexto. <b>Razonamiento sobre el origen</b> (F) y <b>contraste entre privacidad y recolección</b> (G), con su fuente y su estado de respaldo.</li>
+<li><b>Recepción del dataset</b> (protocolo E): sin la ficha completa no se analiza el contexto. <b>Razonamiento sobre el origen</b> (F) y <b>contraste entre privacidad y recolección</b> (G), con su fuente y su estado de respaldo. Cuatro protocolos de garantías fijan cómo se trata la incertidumbre (H), cómo se justifican los umbrales (I), qué ve el modelo de lenguaje (J) y qué hace el sistema cuando falla o debe pasar a una persona (K).</li>
 <li><b>Planificación:</b> un planificador de sesgos que ordena las comprobaciones y un consolidador que contrasta, sesgo por sesgo, la sospecha con lo medido. Un plan previo dice, antes de ejecutar, qué se podrá evaluar con lo declarado.</li>
 <li><b>Criterios técnicos de evaluación:</b> cada verificador tiene su criterio y su fuente, y cada umbral se registra con su procedencia (sección 7).</li>
 <li><b>Coordinación entre dimensiones:</b> una regla con fuente, basada en el artículo 10(5) del Reglamento (UE) 2024/1689, para decidir si se conserva el atributo protegido.</li>
