@@ -132,3 +132,16 @@ def test_sin_identificadores_directos_el_contexto_no_actua():
 
     f = check_reidentification(pd.DataFrame({"edad": [30, 40] * 5}), ["edad"], "")
     assert con_contexto_de_recoleccion(f, {}) is f
+
+
+@pytest.mark.parametrize("nombre", ["adult", "berkeley_1973", "compas", "credit_scoring_sample_v1"])
+def test_las_fichas_de_los_datasets_de_ejemplo_son_validas_y_completas(nombre):
+    from pathlib import Path
+
+    from backend.herramientas.lectura_csv import leer_csv
+    from backend.nucleo import rutas
+
+    base = Path(rutas.RAIZ) / "datos" / "conjuntos"
+    ficha = json.loads((base / f"{nombre}.ficha.json").read_text(encoding="utf-8"))
+    informe = validar_ficha(ficha, list(leer_csv(base / f"{nombre}.csv").columns))
+    assert informe["ok"] and informe["completa"], (informe["errores"], informe["pendientes"])

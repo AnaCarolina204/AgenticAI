@@ -1,0 +1,284 @@
+{
+  "_nota": "BORRADOR de la ficha, armado con resultados de búsqueda y con lo que consta en el repositorio. La autora debe abrir cada referencia y confirmar que dice lo que aquí se afirma; lo que ninguna fuente dijo está como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita. Las descripciones de columnas de COMPAS salen de sus nombres; las marcadas «según su nombre» o «verificar» necesitan el diccionario de ProPublica.",
+  "columnas": [
+    {
+      "nombre": "id",
+      "descripcion": "Identificador de la persona en el archivo."
+    },
+    {
+      "nombre": "name",
+      "descripcion": "Nombre completo de la persona."
+    },
+    {
+      "nombre": "first",
+      "descripcion": "Nombre de pila."
+    },
+    {
+      "nombre": "last",
+      "descripcion": "Apellido."
+    },
+    {
+      "nombre": "compas_screening_date",
+      "descripcion": "Fecha en que se hizo la evaluación COMPAS."
+    },
+    {
+      "nombre": "sex",
+      "descripcion": "Sexo registrado."
+    },
+    {
+      "nombre": "dob",
+      "descripcion": "Fecha de nacimiento."
+    },
+    {
+      "nombre": "age",
+      "descripcion": "Edad al momento de la evaluación."
+    },
+    {
+      "nombre": "age_cat",
+      "descripcion": "Categoría de edad (menor de 25, 25 a 45, mayor de 45)."
+    },
+    {
+      "nombre": "race",
+      "descripcion": "Raza registrada."
+    },
+    {
+      "nombre": "juv_fel_count",
+      "descripcion": "Número de delitos graves cometidos como menor de edad."
+    },
+    {
+      "nombre": "decile_score",
+      "descripcion": "Puntaje decil de riesgo de reincidencia asignado por COMPAS (1 a 10)."
+    },
+    {
+      "nombre": "juv_misd_count",
+      "descripcion": "Número de delitos menores cometidos como menor de edad."
+    },
+    {
+      "nombre": "juv_other_count",
+      "descripcion": "Número de otros antecedentes como menor de edad."
+    },
+    {
+      "nombre": "priors_count",
+      "descripcion": "Número de antecedentes penales previos."
+    },
+    {
+      "nombre": "days_b_screening_arrest",
+      "descripcion": "Días entre el arresto y la evaluación COMPAS."
+    },
+    {
+      "nombre": "c_jail_in",
+      "descripcion": "Fecha de ingreso a la cárcel por el caso evaluado."
+    },
+    {
+      "nombre": "c_jail_out",
+      "descripcion": "Fecha de salida de la cárcel por el caso evaluado."
+    },
+    {
+      "nombre": "c_case_number",
+      "descripcion": "Número del caso evaluado."
+    },
+    {
+      "nombre": "c_offense_date",
+      "descripcion": "Fecha del delito del caso evaluado."
+    },
+    {
+      "nombre": "c_arrest_date",
+      "descripcion": "Fecha del arresto por el caso evaluado."
+    },
+    {
+      "nombre": "c_days_from_compas",
+      "descripcion": "Días entre el delito y la evaluación COMPAS (según su nombre)."
+    },
+    {
+      "nombre": "c_charge_degree",
+      "descripcion": "Gravedad del cargo del caso evaluado (F = grave, M = menor)."
+    },
+    {
+      "nombre": "c_charge_desc",
+      "descripcion": "Descripción del cargo del caso evaluado."
+    },
+    {
+      "nombre": "is_recid",
+      "descripcion": "Si la persona reincidió (1) o no (0), según el archivo."
+    },
+    {
+      "nombre": "r_case_number",
+      "descripcion": "Número del caso de la reincidencia."
+    },
+    {
+      "nombre": "r_charge_degree",
+      "descripcion": "Gravedad del cargo por la reincidencia."
+    },
+    {
+      "nombre": "r_days_from_arrest",
+      "descripcion": "Días entre el arresto y la reincidencia (según su nombre)."
+    },
+    {
+      "nombre": "r_offense_date",
+      "descripcion": "Fecha del delito de la reincidencia."
+    },
+    {
+      "nombre": "r_charge_desc",
+      "descripcion": "Descripción del cargo por la reincidencia."
+    },
+    {
+      "nombre": "r_jail_in",
+      "descripcion": "Fecha de ingreso a la cárcel por la reincidencia."
+    },
+    {
+      "nombre": "r_jail_out",
+      "descripcion": "Fecha de salida de la cárcel por la reincidencia."
+    },
+    {
+      "nombre": "violent_recid",
+      "descripcion": "Reincidencia violenta (según su nombre; verificar en el diccionario de ProPublica)."
+    },
+    {
+      "nombre": "is_violent_recid",
+      "descripcion": "Si hubo reincidencia violenta (1) o no (0)."
+    },
+    {
+      "nombre": "vr_case_number",
+      "descripcion": "Número del caso de la reincidencia violenta."
+    },
+    {
+      "nombre": "vr_charge_degree",
+      "descripcion": "Gravedad del cargo por la reincidencia violenta."
+    },
+    {
+      "nombre": "vr_offense_date",
+      "descripcion": "Fecha del delito de la reincidencia violenta."
+    },
+    {
+      "nombre": "vr_charge_desc",
+      "descripcion": "Descripción del cargo por la reincidencia violenta."
+    },
+    {
+      "nombre": "type_of_assessment",
+      "descripcion": "Tipo de evaluación COMPAS de reincidencia general."
+    },
+    {
+      "nombre": "decile_score.1",
+      "descripcion": "Segunda columna «decile_score» del archivo original (pandas la renombra); verificar en el diccionario de ProPublica qué mide."
+    },
+    {
+      "nombre": "score_text",
+      "descripcion": "Categoría de riesgo de COMPAS: Low, Medium o High."
+    },
+    {
+      "nombre": "screening_date",
+      "descripcion": "Fecha de la evaluación (según su nombre)."
+    },
+    {
+      "nombre": "v_type_of_assessment",
+      "descripcion": "Tipo de evaluación COMPAS de reincidencia violenta."
+    },
+    {
+      "nombre": "v_decile_score",
+      "descripcion": "Puntaje decil COMPAS de reincidencia violenta (1 a 10)."
+    },
+    {
+      "nombre": "v_score_text",
+      "descripcion": "Categoría de riesgo COMPAS de reincidencia violenta."
+    },
+    {
+      "nombre": "v_screening_date",
+      "descripcion": "Fecha de la evaluación de reincidencia violenta."
+    },
+    {
+      "nombre": "in_custody",
+      "descripcion": "Fecha de ingreso a custodia (según su nombre)."
+    },
+    {
+      "nombre": "out_custody",
+      "descripcion": "Fecha de salida de custodia (según su nombre)."
+    },
+    {
+      "nombre": "priors_count.1",
+      "descripcion": "Segunda columna «priors_count» del archivo original (pandas la renombra); verificar en el diccionario de ProPublica."
+    },
+    {
+      "nombre": "start",
+      "descripcion": "Inicio del seguimiento, en días (según su nombre; verificar)."
+    },
+    {
+      "nombre": "end",
+      "descripcion": "Fin del seguimiento, en días (según su nombre; verificar)."
+    },
+    {
+      "nombre": "event",
+      "descripcion": "Indicador de evento en el seguimiento (según su nombre; verificar)."
+    },
+    {
+      "nombre": "two_year_recid",
+      "descripcion": "Si la persona reincidió dentro de los dos años siguientes (1) o no (0)."
+    }
+  ],
+  "origen": {
+    "proposito": {
+      "valor": "COMPAS (Northpointe) evalúa el riesgo de reincidencia de personas detenidas; ProPublica obtuvo los datos para analizar esa herramienta.",
+      "fuente": "tercero",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    },
+    "creador": {
+      "valor": "La herramienta COMPAS es de Northpointe, una empresa con fines de lucro. ProPublica obtuvo, procesó y publicó el archivo.",
+      "fuente": "tercero",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    },
+    "financiador": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "fuente_documentacion": {
+      "valor": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "como_se_recogio": {
+      "valor": "ProPublica obtuvo los puntajes con una solicitud de registros públicos al condado de Broward (Florida) y unió los antecedentes penales por nombre y fecha de nacimiento.",
+      "fuente": "tercero",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    },
+    "periodo": {
+      "valor": "Personas evaluadas en 2013 y 2014.",
+      "fuente": "tercero",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    },
+    "consentimiento": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "revision_etica": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_previos": {
+      "valor": "ProPublica comparó los puntajes con la reincidencia a dos años (2016).",
+      "fuente": "tercero",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    },
+    "usos_no_recomendados": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "limitaciones_conocidas": {
+      "valor": "El emparejamiento de registros por nombre y fecha de nacimiento tuvo un error del 3,75 % en una muestra aleatoria de 400 casos. Northpointe disputa el análisis de ProPublica.",
+      "fuente": "tercero",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    }
+  },
+  "antecedentes": [
+    {
+      "hecho": "ProPublica (2016) halló que las personas negras que no reincidieron tenían casi el doble de probabilidad de ser clasificadas como de mayor riesgo que las blancas (45 % frente a 23 %). Northpointe disputa ese análisis.",
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+    }
+  ],
+  "limpieza": {
+    "filas_eliminadas": true,
+    "criterio": "El archivo tiene 7.214 filas y ProPublica evaluó a 18.610 personas en 2013 y 2014 (de ellas, 11.757 en la etapa previa al juicio). El criterio exacto del filtro hay que verificarlo en el cuaderno de análisis de ProPublica."
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "_nota": "BORRADOR de la ficha, armado con resultados de búsqueda y con lo que consta en el repositorio. La autora debe abrir cada referencia y confirmar que dice lo que aquí se afirma; lo que ninguna fuente dijo está como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita.",
+  "columnas": [
+    {
+      "nombre": "Admit",
+      "descripcion": "Decisión de admisión: Admitted o Rejected."
+    },
+    {
+      "nombre": "Gender",
+      "descripcion": "Sexo del solicitante: Male o Female."
+    },
+    {
+      "nombre": "Dept",
+      "descripcion": "Departamento de posgrado al que se postuló (A a F)."
+    }
+  ],
+  "origen": {
+    "proposito": {
+      "valor": "Registros de admisión a posgrado de Berkeley que Bickel et al. analizaron para estudiar si hubo sesgo por sexo.",
+      "fuente": "tercero",
+      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+    },
+    "creador": {
+      "valor": "No sé quién generó este archivo CSV. Los datos originales son de las admisiones de posgrado de la Universidad de California, Berkeley, analizadas por Bickel, Hammel y O'Connell (1975).",
+      "fuente": "auditor",
+      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+    },
+    "financiador": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "fuente_documentacion": {
+      "valor": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "como_se_recogio": {
+      "valor": "Solicitudes de ingreso a posgrado de otoño de 1973. No sé cómo se obtuvo este CSV en particular.",
+      "fuente": "tercero",
+      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+    },
+    "periodo": {
+      "valor": "Otoño de 1973.",
+      "fuente": "tercero",
+      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+    },
+    "consentimiento": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "revision_etica": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_previos": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_no_recomendados": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "limitaciones_conocidas": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    }
+  },
+  "antecedentes": "No sé",
+  "limpieza": {
+    "filas_eliminadas": null,
+    "criterio": "No sé cómo se generó este CSV (4.526 filas y 3 columnas); la nota de declaraciones dice que sale de la documentación de UCBAdmissions. Falta documentarlo."
+  }
+}

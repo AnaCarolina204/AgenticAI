@@ -1,0 +1,127 @@
+{
+  "_nota": "BORRADOR de la ficha, armado con resultados de búsqueda y con lo que consta en el repositorio. La autora debe abrir cada referencia y confirmar que dice lo que aquí se afirma; lo que ninguna fuente dijo está como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita.",
+  "columnas": [
+    {
+      "nombre": "age",
+      "descripcion": "Edad en años."
+    },
+    {
+      "nombre": "workclass",
+      "descripcion": "Tipo de empleador (privado, gobierno, independiente, etc.)."
+    },
+    {
+      "nombre": "fnlwgt",
+      "descripcion": "Peso muestral del censo: cuántas personas de la población representa la fila."
+    },
+    {
+      "nombre": "education",
+      "descripcion": "Nivel de estudios más alto alcanzado."
+    },
+    {
+      "nombre": "education-num",
+      "descripcion": "Nivel de estudios en forma numérica."
+    },
+    {
+      "nombre": "marital-status",
+      "descripcion": "Estado civil."
+    },
+    {
+      "nombre": "occupation",
+      "descripcion": "Ocupación."
+    },
+    {
+      "nombre": "relationship",
+      "descripcion": "Relación familiar dentro del hogar (esposa, hijo, esposo, etc.)."
+    },
+    {
+      "nombre": "race",
+      "descripcion": "Raza declarada."
+    },
+    {
+      "nombre": "sex",
+      "descripcion": "Sexo registrado (Female o Male)."
+    },
+    {
+      "nombre": "capital-gain",
+      "descripcion": "Ganancias de capital."
+    },
+    {
+      "nombre": "capital-loss",
+      "descripcion": "Pérdidas de capital."
+    },
+    {
+      "nombre": "hours-per-week",
+      "descripcion": "Horas trabajadas por semana."
+    },
+    {
+      "nombre": "native-country",
+      "descripcion": "País de origen."
+    },
+    {
+      "nombre": "income",
+      "descripcion": "Ingreso anual: «>50K» o «<=50K». Es la etiqueta del conjunto."
+    }
+  ],
+  "origen": {
+    "proposito": {
+      "valor": "Predecir si el ingreso anual de una persona supera los 50.000 dólares a partir de datos del censo.",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "creador": {
+      "valor": "Barry Becker extrajo los datos de la base del Censo de 1994; el conjunto lo donaron Becker y Ronny Kohavi.",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "financiador": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "fuente_documentacion": {
+      "valor": "https://archive.ics.uci.edu/dataset/2",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "como_se_recogio": {
+      "valor": "Extraídos de la base del Censo de 1994 por Barry Becker. La base de origen es la Encuesta de Población Actual (CPS) de marzo de 1994, de la Oficina del Censo y la Oficina de Estadísticas Laborales de EE. UU.",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "periodo": {
+      "valor": "1994 (Encuesta de Población Actual de marzo de 1994).",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "consentimiento": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "revision_etica": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_previos": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_no_recomendados": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "limitaciones_conocidas": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    }
+  },
+  "antecedentes": "No sé",
+  "limpieza": {
+    "filas_eliminadas": false,
+    "criterio": "Preparación propia con utilidades/preparar_adult.py: se unieron adult.data y adult.test (48.842 filas), se quitó la línea de encabezado de adult.test y el punto final de la etiqueta, se recortaron espacios y «?» pasó a celda vacía. No se eliminaron duplicados ni filas con faltantes."
+  }
+}
