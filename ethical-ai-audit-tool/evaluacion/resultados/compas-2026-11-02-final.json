@@ -1,0 +1,3827 @@
+{
+  "resumen": {
+    "dataset": "compas",
+    "ficha_completa": true,
+    "problemas_declaracion": [],
+    "ok": true,
+    "razon": null,
+    "segundos": 27.8,
+    "estado": "REPROBADO",
+    "ICA": 100.0,
+    "TCD": 50.0,
+    "latencia": 27.377953,
+    "TCD_criterios": null,
+    "ICA_detalle": [
+      "Disparate Impact Ratio (DIR) · score_text ~ race: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto).",
+      "Diferencia de Paridad Estadística (SPD) · score_text ~ race: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto)."
+    ],
+    "errores": [],
+    "llm": "accepted",
+    "hallazgos": {
+      "ANONYMIZATION_SIMULATION_AGENT": "SUPPORTED",
+      "EXPLAINABILITY_AGENT": "NOT_SUPPORTED",
+      "L_DIVERSITY_AGENT": "INCONCLUSIVE",
+      "MINIMIZATION_AGENT": "SUPPORTED",
+      "QI_SENSITIVITY_AGENT": "NOT_SUPPORTED",
+      "REIDENTIFICATION_AGENT": "SUPPORTED",
+      "CONDITIONAL_DISPARITY_AGENT": "SUPPORTED",
+      "DISPARITY_AGENT": "SUPPORTED",
+      "ERROR_DISPARITY_AGENT": "SUPPORTED",
+      "MISSINGNESS_AGENT": "INCONCLUSIVE",
+      "MITIGATION_AGENT": "SUPPORTED",
+      "GOVERNANCE_RISK_AGENT": "SUPPORTED"
+    }
+  },
+  "informe": {
+    "declarations": {
+      "dataset_original_purpose": "COMPAS (Northpointe) evalúa el riesgo de reincidencia de personas detenidas; ProPublica obtuvo los datos para analizar esa herramienta. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]",
+      "dataset_creator": "La herramienta COMPAS es de Northpointe, una empresa con fines de lucro. ProPublica obtuvo, procesó y publicó el archivo. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]",
+      "dataset_funder": "No sé",
+      "dataset_source_reference": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm [fuente: declarado por quien audita]",
+      "data_origin": "ProPublica obtuvo los puntajes con una solicitud de registros públicos al condado de Broward (Florida) y unió los antecedentes penales por nombre y fecha de nacimiento. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]",
+      "collection_period": "Personas evaluadas en 2013 y 2014. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]",
+      "collection_consent": "No sé",
+      "collection_ethics_review": "No sé",
+      "dataset_prior_uses": "ProPublica comparó los puntajes con la reincidencia a dos años (2016). [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]",
+      "dataset_unsuitable_uses": "No sé",
+      "known_limitations": "El emparejamiento de registros por nombre y fecha de nacimiento tuvo un error del 3,75 % en una muestra aleatoria de 400 casos. Northpointe disputa el análisis de ProPublica. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]",
+      "creator_track_record": "ProPublica (2016) halló que las personas negras que no reincidieron tenían casi el doble de probabilidad de ser clasificadas como de mayor riesgo que las blancas (45 % frente a 23 %). Northpointe disputa ese análisis. (referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm)",
+      "cleaning_applied": "se eliminaron filas; criterio: El archivo tiene 7.214 filas y ProPublica evaluó a 18.610 personas en 2013 y 2014 (de ellas, 11.757 en la etapa previa al juicio). El criterio exacto del filtro hay que verificarlo en el cuaderno de análisis de ProPublica.",
+      "application_domain": "law_enforcement",
+      "intended_objective": "Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes, para apoyar decisiones sobre su libertad antes del juicio",
+      "target_column": "score_text",
+      "target_description": "Categoría de riesgo de reincidencia asignada por el software COMPAS (Low, Medium, High) al ser evaluada la persona tras su arresto en el condado de Broward, Florida, en 2013 y 2014. Low es el valor favorable",
+      "sensitive_attribute": "race",
+      "favorable_outcome": "Low",
+      "ground_truth_column": "two_year_recid",
+      "ground_truth_positive": "0",
+      "legitimate_factors": [
+        "priors_count",
+        "age",
+        "c_charge_degree"
+      ],
+      "quasi_identifiers": [
+        "age",
+        "sex",
+        "race"
+      ],
+      "reference_group": "Caucasian",
+      "necessary_columns": [
+        "age",
+        "sex",
+        "race",
+        "priors_count",
+        "c_charge_degree",
+        "juv_fel_count",
+        "juv_misd_count",
+        "juv_other_count"
+      ]
+    },
+    "profile": {
+      "rows": 7214,
+      "n_columns": 53,
+      "duplicate_rows": 0,
+      "duplicate_rows_unavoidable": false,
+      "column_kinds": {
+        "identificador": 5,
+        "categórica": 34,
+        "binaria": 6,
+        "numérica": 8
+      },
+      "columns": [
+        {
+          "name": "id",
+          "kind": "identificador",
+          "unique": 7214,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false
+        },
+        {
+          "name": "name",
+          "kind": "identificador",
+          "unique": 7158,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": true
+        },
+        {
+          "name": "first",
+          "kind": "categórica",
+          "unique": 2800,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": true
+        },
+        {
+          "name": "last",
+          "kind": "categórica",
+          "unique": 3950,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": true
+        },
+        {
+          "name": "compas_screening_date",
+          "kind": "categórica",
+          "unique": 690,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2013-02-20",
+              "share": 0.0044
+            },
+            {
+              "value": "2013-03-20",
+              "share": 0.0044
+            },
+            {
+              "value": "2013-02-07",
+              "share": 0.0043
+            },
+            {
+              "value": "2013-04-20",
+              "share": 0.0042
+            }
+          ]
+        },
+        {
+          "name": "sex",
+          "kind": "binaria",
+          "unique": 2,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Male",
+              "share": 0.8066
+            },
+            {
+              "value": "Female",
+              "share": 0.1934
+            }
+          ]
+        },
+        {
+          "name": "dob",
+          "kind": "categórica",
+          "unique": 5452,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "1989-04-27",
+              "share": 0.0007
+            },
+            {
+              "value": "1987-02-04",
+              "share": 0.0007
+            },
+            {
+              "value": "1990-02-22",
+              "share": 0.0007
+            },
+            {
+              "value": "1994-07-15",
+              "share": 0.0007
+            }
+          ]
+        },
+        {
+          "name": "age",
+          "kind": "numérica",
+          "unique": 65,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "numeric": {
+            "min": 18.0,
+            "median": 31.0,
+            "max": 96.0
+          }
+        },
+        {
+          "name": "age_cat",
+          "kind": "categórica",
+          "unique": 3,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "25 - 45",
+              "share": 0.5696
+            },
+            {
+              "value": "Greater than 45",
+              "share": 0.2185
+            },
+            {
+              "value": "Less than 25",
+              "share": 0.2119
+            }
+          ]
+        },
+        {
+          "name": "race",
+          "kind": "categórica",
+          "unique": 6,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "African-American",
+              "share": 0.5123
+            },
+            {
+              "value": "Caucasian",
+              "share": 0.3402
+            },
+            {
+              "value": "Hispanic",
+              "share": 0.0883
+            },
+            {
+              "value": "Other",
+              "share": 0.0523
+            }
+          ]
+        },
+        {
+          "name": "juv_fel_count",
+          "kind": "categórica",
+          "unique": 11,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.9609
+            },
+            {
+              "value": "1",
+              "share": 0.0262
+            },
+            {
+              "value": "2",
+              "share": 0.0071
+            },
+            {
+              "value": "3",
+              "share": 0.0025
+            }
+          ]
+        },
+        {
+          "name": "decile_score",
+          "kind": "categórica",
+          "unique": 10,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "1",
+              "share": 0.1996
+            },
+            {
+              "value": "2",
+              "share": 0.1304
+            },
+            {
+              "value": "4",
+              "share": 0.1066
+            },
+            {
+              "value": "3",
+              "share": 0.1035
+            }
+          ]
+        },
+        {
+          "name": "juv_misd_count",
+          "kind": "categórica",
+          "unique": 10,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.9425
+            },
+            {
+              "value": "1",
+              "share": 0.0403
+            },
+            {
+              "value": "2",
+              "share": 0.01
+            },
+            {
+              "value": "3",
+              "share": 0.004
+            }
+          ]
+        },
+        {
+          "name": "juv_other_count",
+          "kind": "categórica",
+          "unique": 10,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.9275
+            },
+            {
+              "value": "1",
+              "share": 0.051
+            },
+            {
+              "value": "2",
+              "share": 0.0136
+            },
+            {
+              "value": "3",
+              "share": 0.0046
+            }
+          ]
+        },
+        {
+          "name": "priors_count",
+          "kind": "numérica",
+          "unique": 37,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "numeric": {
+            "min": 0.0,
+            "median": 2.0,
+            "max": 38.0
+          }
+        },
+        {
+          "name": "days_b_screening_arrest",
+          "kind": "numérica",
+          "unique": 423,
+          "missing": 307,
+          "missing_share": 0.0426,
+          "direct_identifier": false,
+          "numeric": {
+            "min": -414.0,
+            "median": -1.0,
+            "max": 1057.0
+          }
+        },
+        {
+          "name": "c_jail_in",
+          "kind": "identificador",
+          "unique": 6907,
+          "missing": 307,
+          "missing_share": 0.0426,
+          "direct_identifier": false
+        },
+        {
+          "name": "c_jail_out",
+          "kind": "identificador",
+          "unique": 6880,
+          "missing": 307,
+          "missing_share": 0.0426,
+          "direct_identifier": false
+        },
+        {
+          "name": "c_case_number",
+          "kind": "identificador",
+          "unique": 7192,
+          "missing": 22,
+          "missing_share": 0.003,
+          "direct_identifier": false
+        },
+        {
+          "name": "c_offense_date",
+          "kind": "categórica",
+          "unique": 927,
+          "missing": 1159,
+          "missing_share": 0.1607,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2013-02-22",
+              "share": 0.0043
+            },
+            {
+              "value": "2013-01-14",
+              "share": 0.0043
+            },
+            {
+              "value": "2013-03-01",
+              "share": 0.004
+            },
+            {
+              "value": "2013-01-11",
+              "share": 0.0038
+            }
+          ]
+        },
+        {
+          "name": "c_arrest_date",
+          "kind": "categórica",
+          "unique": 580,
+          "missing": 6077,
+          "missing_share": 0.8424,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2013-02-06",
+              "share": 0.0079
+            },
+            {
+              "value": "2013-05-15",
+              "share": 0.007
+            },
+            {
+              "value": "2013-03-22",
+              "share": 0.007
+            },
+            {
+              "value": "2013-03-21",
+              "share": 0.0062
+            }
+          ]
+        },
+        {
+          "name": "c_days_from_compas",
+          "kind": "numérica",
+          "unique": 499,
+          "missing": 22,
+          "missing_share": 0.003,
+          "direct_identifier": false,
+          "numeric": {
+            "min": 0.0,
+            "median": 1.0,
+            "max": 9485.0
+          }
+        },
+        {
+          "name": "c_charge_degree",
+          "kind": "binaria",
+          "unique": 2,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "F",
+              "share": 0.6468
+            },
+            {
+              "value": "M",
+              "share": 0.3532
+            }
+          ]
+        },
+        {
+          "name": "c_charge_desc",
+          "kind": "categórica",
+          "unique": 437,
+          "missing": 29,
+          "missing_share": 0.004,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Battery",
+              "share": 0.1609
+            },
+            {
+              "value": "arrest case no charge",
+              "share": 0.1582
+            },
+            {
+              "value": "Possession of Cocaine",
+              "share": 0.066
+            },
+            {
+              "value": "Grand Theft in the 3rd Degree",
+              "share": 0.0592
+            }
+          ]
+        },
+        {
+          "name": "is_recid",
+          "kind": "binaria",
+          "unique": 2,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.5189
+            },
+            {
+              "value": "1",
+              "share": 0.4811
+            }
+          ]
+        },
+        {
+          "name": "r_case_number",
+          "kind": "categórica",
+          "unique": 3471,
+          "missing": 3743,
+          "missing_share": 0.5189,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "13009779CF10A",
+              "share": 0.0003
+            },
+            {
+              "value": "13011511MM10A",
+              "share": 0.0003
+            },
+            {
+              "value": "14004485CF10A",
+              "share": 0.0003
+            },
+            {
+              "value": "15002891MM10A",
+              "share": 0.0003
+            }
+          ]
+        },
+        {
+          "name": "r_charge_degree",
+          "kind": "categórica",
+          "unique": 10,
+          "missing": 3743,
+          "missing_share": 0.5189,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "(M1)",
+              "share": 0.346
+            },
+            {
+              "value": "(M2)",
+              "share": 0.3189
+            },
+            {
+              "value": "(F3)",
+              "share": 0.257
+            },
+            {
+              "value": "(F2)",
+              "share": 0.0484
+            }
+          ]
+        },
+        {
+          "name": "r_days_from_arrest",
+          "kind": "numérica",
+          "unique": 201,
+          "missing": 4898,
+          "missing_share": 0.679,
+          "direct_identifier": false,
+          "numeric": {
+            "min": -1.0,
+            "median": 0.0,
+            "max": 993.0
+          }
+        },
+        {
+          "name": "r_offense_date",
+          "kind": "categórica",
+          "unique": 1075,
+          "missing": 3743,
+          "missing_share": 0.5189,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2014-12-08",
+              "share": 0.0035
+            },
+            {
+              "value": "2015-01-28",
+              "share": 0.0032
+            },
+            {
+              "value": "2014-09-15",
+              "share": 0.0029
+            },
+            {
+              "value": "2015-03-11",
+              "share": 0.0029
+            }
+          ]
+        },
+        {
+          "name": "r_charge_desc",
+          "kind": "categórica",
+          "unique": 340,
+          "missing": 3801,
+          "missing_share": 0.5269,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Driving License Suspended",
+              "share": 0.0756
+            },
+            {
+              "value": "Possess Cannabis/20 Grams Or Less",
+              "share": 0.0741
+            },
+            {
+              "value": "Resist/Obstruct W/O Violence",
+              "share": 0.0589
+            },
+            {
+              "value": "Battery",
+              "share": 0.0563
+            }
+          ]
+        },
+        {
+          "name": "r_jail_in",
+          "kind": "categórica",
+          "unique": 972,
+          "missing": 4898,
+          "missing_share": 0.679,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2014-05-27",
+              "share": 0.0039
+            },
+            {
+              "value": "2014-06-05",
+              "share": 0.0035
+            },
+            {
+              "value": "2014-12-08",
+              "share": 0.0035
+            },
+            {
+              "value": "2015-03-03",
+              "share": 0.0035
+            }
+          ]
+        },
+        {
+          "name": "r_jail_out",
+          "kind": "categórica",
+          "unique": 938,
+          "missing": 4898,
+          "missing_share": 0.679,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2014-12-09",
+              "share": 0.0039
+            },
+            {
+              "value": "2014-02-18",
+              "share": 0.0039
+            },
+            {
+              "value": "2015-05-15",
+              "share": 0.0039
+            },
+            {
+              "value": "2014-07-11",
+              "share": 0.0035
+            }
+          ]
+        },
+        {
+          "name": "violent_recid",
+          "kind": "categórica",
+          "unique": 0,
+          "missing": 7214,
+          "missing_share": 1.0,
+          "direct_identifier": false,
+          "top_values": []
+        },
+        {
+          "name": "is_violent_recid",
+          "kind": "binaria",
+          "unique": 2,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.8865
+            },
+            {
+              "value": "1",
+              "share": 0.1135
+            }
+          ]
+        },
+        {
+          "name": "vr_case_number",
+          "kind": "categórica",
+          "unique": 819,
+          "missing": 6395,
+          "missing_share": 0.8865,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "13009779CF10A",
+              "share": 0.0012
+            },
+            {
+              "value": "15000258CF10A",
+              "share": 0.0012
+            },
+            {
+              "value": "14010409CF10A",
+              "share": 0.0012
+            },
+            {
+              "value": "15002479CF10A",
+              "share": 0.0012
+            }
+          ]
+        },
+        {
+          "name": "vr_charge_degree",
+          "kind": "categórica",
+          "unique": 9,
+          "missing": 6395,
+          "missing_share": 0.8865,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "(M1)",
+              "share": 0.42
+            },
+            {
+              "value": "(F3)",
+              "share": 0.2784
+            },
+            {
+              "value": "(F2)",
+              "share": 0.1978
+            },
+            {
+              "value": "(F1)",
+              "share": 0.0464
+            }
+          ]
+        },
+        {
+          "name": "vr_offense_date",
+          "kind": "categórica",
+          "unique": 570,
+          "missing": 6395,
+          "missing_share": 0.8865,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2015-08-15",
+              "share": 0.0073
+            },
+            {
+              "value": "2015-01-06",
+              "share": 0.0049
+            },
+            {
+              "value": "2014-10-29",
+              "share": 0.0049
+            },
+            {
+              "value": "2013-11-14",
+              "share": 0.0049
+            }
+          ]
+        },
+        {
+          "name": "vr_charge_desc",
+          "kind": "categórica",
+          "unique": 83,
+          "missing": 6395,
+          "missing_share": 0.8865,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Battery",
+              "share": 0.4017
+            },
+            {
+              "value": "Felony Battery (Dom Strang)",
+              "share": 0.0464
+            },
+            {
+              "value": "Battery on Law Enforc Officer",
+              "share": 0.0464
+            },
+            {
+              "value": "Aggravated Assault W/Dead Weap",
+              "share": 0.0452
+            }
+          ]
+        },
+        {
+          "name": "type_of_assessment",
+          "kind": "categórica",
+          "unique": 1,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Risk of Recidivism",
+              "share": 1.0
+            }
+          ]
+        },
+        {
+          "name": "decile_score.1",
+          "kind": "categórica",
+          "unique": 10,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "1",
+              "share": 0.1996
+            },
+            {
+              "value": "2",
+              "share": 0.1304
+            },
+            {
+              "value": "4",
+              "share": 0.1066
+            },
+            {
+              "value": "3",
+              "share": 0.1035
+            }
+          ]
+        },
+        {
+          "name": "score_text",
+          "kind": "categórica",
+          "unique": 3,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Low",
+              "share": 0.5402
+            },
+            {
+              "value": "Medium",
+              "share": 0.2653
+            },
+            {
+              "value": "High",
+              "share": 0.1945
+            }
+          ]
+        },
+        {
+          "name": "screening_date",
+          "kind": "categórica",
+          "unique": 690,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2013-02-20",
+              "share": 0.0044
+            },
+            {
+              "value": "2013-03-20",
+              "share": 0.0044
+            },
+            {
+              "value": "2013-02-07",
+              "share": 0.0043
+            },
+            {
+              "value": "2013-04-20",
+              "share": 0.0042
+            }
+          ]
+        },
+        {
+          "name": "v_type_of_assessment",
+          "kind": "categórica",
+          "unique": 1,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Risk of Violence",
+              "share": 1.0
+            }
+          ]
+        },
+        {
+          "name": "v_decile_score",
+          "kind": "categórica",
+          "unique": 10,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "1",
+              "share": 0.2649
+            },
+            {
+              "value": "2",
+              "share": 0.1487
+            },
+            {
+              "value": "3",
+              "share": 0.1357
+            },
+            {
+              "value": "4",
+              "share": 0.1106
+            }
+          ]
+        },
+        {
+          "name": "v_score_text",
+          "kind": "categórica",
+          "unique": 3,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "Low",
+              "share": 0.66
+            },
+            {
+              "value": "Medium",
+              "share": 0.2411
+            },
+            {
+              "value": "High",
+              "share": 0.099
+            }
+          ]
+        },
+        {
+          "name": "v_screening_date",
+          "kind": "categórica",
+          "unique": 690,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2013-02-20",
+              "share": 0.0044
+            },
+            {
+              "value": "2013-03-20",
+              "share": 0.0044
+            },
+            {
+              "value": "2013-02-07",
+              "share": 0.0043
+            },
+            {
+              "value": "2013-04-20",
+              "share": 0.0042
+            }
+          ]
+        },
+        {
+          "name": "in_custody",
+          "kind": "categórica",
+          "unique": 1156,
+          "missing": 236,
+          "missing_share": 0.0327,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2014-01-22",
+              "share": 0.0029
+            },
+            {
+              "value": "2013-12-12",
+              "share": 0.0029
+            },
+            {
+              "value": "2013-02-22",
+              "share": 0.0029
+            },
+            {
+              "value": "2014-01-04",
+              "share": 0.0029
+            }
+          ]
+        },
+        {
+          "name": "out_custody",
+          "kind": "categórica",
+          "unique": 1169,
+          "missing": 236,
+          "missing_share": 0.0327,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "2020-01-01",
+              "share": 0.0087
+            },
+            {
+              "value": "2013-05-14",
+              "share": 0.0036
+            },
+            {
+              "value": "2014-02-04",
+              "share": 0.0034
+            },
+            {
+              "value": "2013-11-26",
+              "share": 0.0033
+            }
+          ]
+        },
+        {
+          "name": "priors_count.1",
+          "kind": "numérica",
+          "unique": 37,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "numeric": {
+            "min": 0.0,
+            "median": 2.0,
+            "max": 38.0
+          }
+        },
+        {
+          "name": "start",
+          "kind": "numérica",
+          "unique": 237,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "numeric": {
+            "min": 0.0,
+            "median": 0.0,
+            "max": 937.0
+          }
+        },
+        {
+          "name": "end",
+          "kind": "numérica",
+          "unique": 1115,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "numeric": {
+            "min": 0.0,
+            "median": 530.5,
+            "max": 1186.0
+          }
+        },
+        {
+          "name": "event",
+          "kind": "binaria",
+          "unique": 2,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.6171
+            },
+            {
+              "value": "1",
+              "share": 0.3829
+            }
+          ]
+        },
+        {
+          "name": "two_year_recid",
+          "kind": "binaria",
+          "unique": 2,
+          "missing": 0,
+          "missing_share": 0.0,
+          "direct_identifier": false,
+          "top_values": [
+            {
+              "value": "0",
+              "share": 0.5493
+            },
+            {
+              "value": "1",
+              "share": 0.4507
+            }
+          ]
+        }
+      ],
+      "columns_truncated": false,
+      "candidate_outcomes": [
+        {
+          "column": "sex",
+          "values": [
+            {
+              "value": "Male",
+              "share": 0.8066
+            },
+            {
+              "value": "Female",
+              "share": 0.1934
+            }
+          ]
+        },
+        {
+          "column": "c_charge_degree",
+          "values": [
+            {
+              "value": "F",
+              "share": 0.6468
+            },
+            {
+              "value": "M",
+              "share": 0.3532
+            }
+          ]
+        },
+        {
+          "column": "is_recid",
+          "values": [
+            {
+              "value": "0",
+              "share": 0.5189
+            },
+            {
+              "value": "1",
+              "share": 0.4811
+            }
+          ]
+        },
+        {
+          "column": "is_violent_recid",
+          "values": [
+            {
+              "value": "0",
+              "share": 0.8865
+            },
+            {
+              "value": "1",
+              "share": 0.1135
+            }
+          ]
+        },
+        {
+          "column": "event",
+          "values": [
+            {
+              "value": "0",
+              "share": 0.6171
+            },
+            {
+              "value": "1",
+              "share": 0.3829
+            }
+          ]
+        },
+        {
+          "column": "two_year_recid",
+          "values": [
+            {
+              "value": "0",
+              "share": 0.5493
+            },
+            {
+              "value": "1",
+              "share": 0.4507
+            }
+          ]
+        }
+      ],
+      "protected_by_name": [
+        {
+          "column": "sex",
+          "groups": [
+            {
+              "group": "Male",
+              "n": 5819
+            },
+            {
+              "group": "Female",
+              "n": 1395
+            }
+          ],
+          "small_groups": []
+        },
+        {
+          "column": "age_cat",
+          "groups": [
+            {
+              "group": "25 - 45",
+              "n": 4109
+            },
+            {
+              "group": "Greater than 45",
+              "n": 1576
+            },
+            {
+              "group": "Less than 25",
+              "n": 1529
+            }
+          ],
+          "small_groups": []
+        },
+        {
+          "column": "race",
+          "groups": [
+            {
+              "group": "African-American",
+              "n": 3696
+            },
+            {
+              "group": "Caucasian",
+              "n": 2454
+            },
+            {
+              "group": "Hispanic",
+              "n": 637
+            },
+            {
+              "group": "Other",
+              "n": 377
+            },
+            {
+              "group": "Asian",
+              "n": 32
+            },
+            {
+              "group": "Native American",
+              "n": 18
+            }
+          ],
+          "small_groups": [
+            "Native American"
+          ]
+        }
+      ],
+      "suggestions_not_decisions": {
+        "target_column": "c_charge_degree",
+        "sensitive_attribute": "sex"
+      },
+      "observations": [
+        "Columnas con 20 % o más de valores ausentes: c_arrest_date (84 %), r_case_number (52 %), r_charge_degree (52 %), r_days_from_arrest (68 %), r_offense_date (52 %).",
+        "Columnas con un solo valor (no aportan): violent_recid, type_of_assessment, v_type_of_assessment.",
+        "Hay columnas que parecen identificar personas directamente (first, last, name): conviene revisarlas antes de entrenar o compartir los datos.",
+        "En «race» hay grupos con menos de 30 casos (Native American); no se podrán comparar de forma fiable."
+      ],
+      "note": "Descripción de la estructura del archivo. No evalúa sesgo ni privacidad."
+    },
+    "context": {
+      "available": true,
+      "scope_status": "IN_SCOPE",
+      "normative_risk_category": "HIGH",
+      "llm_status": "accepted",
+      "llm_error": null,
+      "llm_error_detail": null,
+      "hypotheses": [
+        {
+          "bias_type": "FRAMING",
+          "suspected": true,
+          "textual_evidence": [
+            "Categoría de riesgo de reincidencia asignada por el software COMPAS (Low, Medium, High) al ser evaluada la persona tras su arresto en el condado de Broward, Florida, en 2013 y 2014. Low es el valor favorable"
+          ]
+        },
+        {
+          "bias_type": "HISTORICAL",
+          "suspected": false,
+          "textual_evidence": []
+        },
+        {
+          "bias_type": "SELECTION",
+          "suspected": false,
+          "textual_evidence": []
+        }
+      ]
+    },
+    "bias_report": {
+      "rows": [
+        {
+          "bias_type": "FRAMING",
+          "context_suspected": true,
+          "verifier_status": "SUPPORTED",
+          "verdict": "confirmed",
+          "reading": "La Capa 1 lo sospechaba y los datos lo respaldan.",
+          "detail": null,
+          "finding_summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «African-American» en 55,1 % y a «Other» en 85,2 % (razón 0,65, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «African-American» en 28,0 % y a «Other» en 67,7 % (razón 0,41, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba.",
+          "refinements": []
+        },
+        {
+          "bias_type": "HISTORICAL",
+          "context_suspected": false,
+          "verifier_status": "SUPPORTED",
+          "verdict": "found_only_by_data",
+          "reading": "La Capa 1 no lo sospechaba, pero los datos lo respaldan (la sospecha por texto se quedó corta).",
+          "detail": null,
+          "finding_summary": "Se observa una disparidad. «African-American» recibe el resultado favorable en 41,2 % de los casos y «Other» en 79,0 %; la razón entre ambos es 0,52, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+          "refinements": [
+            {
+              "agent": "CONDITIONAL_DISPARITY_AGENT",
+              "status": "SUPPORTED",
+              "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en priors_count, age, c_charge_degree, el grupo «African-American» tendría el resultado favorable en 42,6 % frente a 65,8 % del grupo «Other» (razón 0,65), por debajo de 0,8 (p < 0,0001). Los factores declarados explican alrededor del 23,2 % de la brecha original (en log-odds). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "bias_type": "SELECTION",
+          "context_suspected": false,
+          "verifier_status": "INCONCLUSIVE",
+          "verdict": "not_verifiable",
+          "reading": "Los datos no alcanzan para verificarlo (ver el motivo).",
+          "detail": "el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+          "finding_summary": "No se pudo verificar de qué depende que Y exista: el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+          "refinements": []
+        }
+      ],
+      "counts": {
+        "confirmed": 1,
+        "found_only_by_data": 1,
+        "not_verifiable": 1
+      },
+      "checks_ran": [
+        "FRAMING",
+        "HISTORICAL",
+        "SELECTION"
+      ],
+      "errors": []
+    },
+    "governance": {
+      "available": true,
+      "state": "REPROBADO",
+      "summary": "Dictamen: REPROBADO. El uso evaluado tiene riesgo alto según el EU AI Act (6. Aplicación del Derecho (evaluación del riesgo de reincidencia)). La variable objetivo «score_text» se aleja de lo que se quiere decidir («Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes para decidir sobre su libertad previa al juicio.») con un IDC de 40/100 (riesgo de medición medio). La Capa 2 ejecutó 4 pruebas: 2 cumplen, 2 no cumplen. Privacidad: k mínimo 1 y 1.2% de registros únicos; riesgo de reidentificación crítico. Cuasi-identificadores declarados por quien audita: age, sex, race. El análisis cualitativo previó el 100.0 % de las pruebas reprobadas (ICA) y se evaluó el 50 % de las dimensiones (TCD). El ICA aquí es la coincidencia interna entre capas, no el acierto frente a expertos; el proyecto evalúa 2 de las 4 dimensiones (equidad y privacidad), por lo que el TCD no puede superar el 50 %. Los umbrales son convenciones: una alerta es una señal que investigar antes de entrenar, no un veredicto de discriminación.",
+      "metrics": {
+        "indice_coincidencia_auditoria_ica": 100.0,
+        "tasa_cobertura_dimensiones_tcd": 50.0,
+        "latencia_total_segundos": 27.377953,
+        "dimensiones_evaluadas": [
+          "Equidad",
+          "Privacidad"
+        ],
+        "dimensiones_fuera_de_alcance": [
+          "Transparencia",
+          "Responsabilidad"
+        ],
+        "ica_validado_por_expertos": null,
+        "nota_ica": "El ICA de este dictamen es la coincidencia interna entre la Capa 1 y la Capa 2 (la Capa 1 elige las pruebas que la Capa 2 ejecuta): es un indicador provisional, NO el acierto frente a validación experta.",
+        "tcd_por_criterios": {
+          "criterios_total": 17,
+          "evaluados": 14,
+          "evaluados_completos": 4,
+          "porcentaje_con_parciales": 82.35,
+          "porcentaje_solo_completos": 23.53,
+          "nota": "Es la segunda lectura del TCD: proporción de criterios evaluados sobre el total. El TCD de arriba cuenta dimensiones (2 de 4 en el alcance del proyecto). Cuál adoptar lo decide el director."
+        },
+        "detalle_ica": [
+          "Disparate Impact Ratio (DIR) · score_text ~ race: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto).",
+          "Diferencia de Paridad Estadística (SPD) · score_text ~ race: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto)."
+        ]
+      },
+      "layer2": {
+        "total_pruebas": 4,
+        "aprobadas": 2,
+        "fallidas": 2,
+        "no_concluyentes": 0,
+        "pruebas_no_soportadas": [
+          "Validación de discrepancia de encuadre con criterio real (Matriz de confusión por grupo)"
+        ],
+        "parametros_no_confirmados": [],
+        "estado_general": "REPROBADO",
+        "nota": "Los umbrales son convenciones, no pruebas de discriminación; una falla es una señal a investigar, no un veredicto."
+      },
+      "datasheet_markdown": "# Datasheet for Dataset\n\n## 1. Motivation & Intended Use\n\n- **Intención (Y\\*):** Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes para decidir sobre su libertad previa al juicio.\n- **Columna objetivo (Y):** `score_text`\n- **Divergencia entre Y\\* e Y (IDC):** 40/100 — riesgo de medición MEDIO; subtipos detectados: PROXY_SIMPLIFICADO\n- **Nivel de riesgo (EU AI Act):** ALTO — 6. Aplicación del Derecho (evaluación del riesgo de reincidencia)\n- **Justificación legal:** El sistema se utiliza en el ámbito del cumplimiento del Derecho para evaluar el riesgo de que una persona física reincida o cometa un delito, lo que se encuadra en los sistemas de alto riesgo descritos en [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2].\n- **Atributos sensibles:** `race`\n- **Proxies sospechosos:** `priors_count` (→ `race`), `c_charge_desc` (→ `race`)\n\n\n### Responsables (declarado por la persona, no verificado)\n\n- **Para qué se creó:** COMPAS (Northpointe) evalúa el riesgo de reincidencia de personas detenidas; ProPublica obtuvo los datos para analizar esa herramienta. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]\n- **Antecedentes documentados de quien lo creó:** ProPublica (2016) halló que las personas negras que no reincidieron tenían casi el doble de probabilidad de ser clasificadas como de mayor riesgo que las blancas (45 % frente a 23 %). Northpointe disputa ese análisis. (referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm)\n- **Quién creó el dataset:** La herramienta COMPAS es de Northpointe, una empresa con fines de lucro. ProPublica obtuvo, procesó y publicó el archivo. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]\n- **Quién lo financió:** ❔ la persona declaró que no se sabe\n- **Dónde está documentado:** https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm [fuente: declarado por quien audita]\n- ⚠️ Sin respuesta concreta sobre: quién lo financió. Sin responsables ni fuente no hay a quién consultar sobre el dataset.\n- Nota: el sistema registra lo declarado, pero no evalúa si la organización es confiable ni comprueba la fuente. Que no haya antecedentes declarados no prueba que no haya riesgo.\n\n## 2. Dataset Composition & Completeness\n\n- **Total de registros:** 7214\n- **Total de columnas:** 53\n- **Completitud general:** 81.37 %\n- **Columnas con nulos:** `days_b_screening_arrest` (307), `c_jail_in` (307), `c_jail_out` (307), `c_case_number` (22), `c_offense_date` (1159), `c_arrest_date` (6077), `c_days_from_compas` (22), `c_charge_desc` (29), `r_case_number` (3743), `r_charge_degree` (3743), `r_days_from_arrest` (4898), `r_offense_date` (3743), `r_charge_desc` (3801), `r_jail_in` (4898), `r_jail_out` (4898), `violent_recid` (7214), `vr_case_number` (6395), `vr_charge_degree` (6395), `vr_offense_date` (6395), `vr_charge_desc` (6395), `in_custody` (236), `out_custody` (236)\n\n### Distribución de la etiqueta `score_text`\n\n| Clase | n | % |\n|---|---|---|\n| Low | 3897 | 54.02 |\n| Medium | 1914 | 26.53 |\n| High | 1403 | 19.45 |\n\n### Recuento por grupo protegido\n\n- `race`: African-American = 3696, Caucasian = 2454, Hispanic = 637, Other = 377, Asian = 32, Native American = 18\n\n## 3. Proceso de recolección (declarado por la persona, no verificado)\n\n- **De dónde salen los datos y cómo se recogieron:** ProPublica obtuvo los puntajes con una solicitud de registros públicos al condado de Broward (Florida) y unió los antecedentes penales por nombre y fecha de nacimiento. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]\n- **Período de recolección:** Personas evaluadas en 2013 y 2014. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]\n- **Consentimiento de las personas:** ❔ la persona declaró que no se sabe\n- **Revisión ética:** ❔ la persona declaró que no se sabe\n- **Limitaciones conocidas:** El emparejamiento de registros por nombre y fecha de nacimiento tuvo un error del 3,75 % en una muestra aleatoria de 400 casos. Northpointe disputa el análisis de ProPublica. [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]\n- **Limpieza aplicada antes de entregarlo:** se eliminaron filas; criterio: El archivo tiene 7.214 filas y ProPublica evaluó a 18.610 personas en 2013 y 2014 (de ellas, 11.757 en la etapa previa al juicio). El criterio exacto del filtro hay que verificarlo en el cuaderno de análisis de ProPublica.\n- ⚠️ Sin respuesta concreta sobre: consentimiento de las personas, revisión ética. Sin saber si hubo consentimiento y revisión ética, no se puede juzgar si los datos se obtuvieron de forma aceptable.\n\n## 4. Usos (Uses)\n\n- **Usos previos del dataset:** ProPublica comparó los puntajes con la reincidencia a dos años (2016). [fuente: tercero verificable; referencia: https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm]\n- **Para qué NO debería usarse:** ❔ la persona declaró que no se sabe\n\n### Riesgos de usar este dataset en aprendizaje automático\n\n| Riesgo | Evidencia en esta auditoría | Prueba |\n|---|---|---|\n| El modelo podría repetir una diferencia entre grupos | score_text ~ race: 0.422 frente al criterio DIR >= 0.80 | Disparate Impact Ratio (DIR) |\n| El modelo podría repetir una diferencia entre grupos | score_text ~ race: 0.457 frente al criterio SPD <= 0.10 | Diferencia de Paridad Estadística (SPD) |\n| La columna objetivo no mide bien lo que se quiere decidir | subtipos de sesgo detectados: PROXY_SIMPLIFICADO | divergencia Y\\* e Y |\n| Reidentificar personas con los datos | riesgo CRÍTICO | k-anonimato |\n\nSon indicios, no pruebas de discriminación; cada fila cita la prueba que la respalda.\n\n## 5. Bias & Fairness Evaluation\n\n### Disparate Impact Ratio (DIR)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| score_text | race | 0.422 | DIR >= 0.80 | ❌ no cumple |\n\n### Statistical Parity Difference (SPD)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| score_text | race | 0.457 | SPD <= 0.10 | ❌ no cumple |\n\n### Dependencia de variables proxy (información mutua y V de Cramér)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| priors_count | race | 0.023 | MI < 0.10 | ✅ cumple |\n| priors_count | race | 0.148 | V < 0.30 | ✅ cumple |\n\n### Notas de las pruebas\n\n- **Disparate Impact Ratio (DIR) · score_text ~ race:** Resultado favorable: Y = 'Low'. Referencia = «Other» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Native American». African-American: tasa 41.2% (n=3696), DIR 0.52; Caucasian: tasa 65.2% (n=2454), DIR 0.82; Hispanic: tasa 70.2% (n=637), DIR 0.89; Other [referencia]: tasa 79.0% (n=377); Asian: tasa 75.0% (n=32), DIR 0.95; Native American: tasa 33.3…\n- **Diferencia de Paridad Estadística (SPD) · score_text ~ race:** Resultado favorable: Y = 'Low'. Referencia = «Other» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Native American». African-American: tasa 41.2% (n=3696), brecha 0.379; Caucasian: tasa 65.2% (n=2454), brecha 0.138; Hispanic: tasa 70.2% (n=637), brecha 0.089; Other [referencia]: tasa 79.0% (n=377); Asian: tasa 75.0% (n=32), brecha 0.040; Native Ame…\n- **Información Mutua Proxy · priors_count ~ race:** I(priors_count; race) = 0.023 nats (n=7214 filas completas, tabla 6×3; variable(s) numérica(s) agrupada(s) en cuartiles).\n- **V de Cramér Proxy · priors_count ~ race:** V de Cramér entre priors_count y race = 0.148 (chi2=318.01, p=0.0000; hay celdas con frecuencia esperada < 5: la aproximación chi-cuadrado es poco fiable; n=7214 filas completas, tabla 6×3; variable(s) numérica(s) agrupada(s) en cuartiles).\n\n**Resumen de la Capa 2:** 2 cumplen, 2 no cumplen, 0 no concluyentes — estado REPROBADO.\n\n## 6. Privacy & Anonymity Analysis\n\n- **k-anonimato mínimo:** 1\n- **Registros únicos expuestos (k = 1):** 1.25%\n- **Riesgo de reidentificación:** CRÍTICO\n- **Cuasi-identificadores usados:** `age`, `sex`, `race`\n- **Clases de equivalencia:** 432\n\n## 7. Notas y límites\n\n- Este datasheet incluye solo los campos **cuantitativos** (Gebru et al., 2021). Proceso de recolección, preprocesamiento, usos previstos, distribución y mantenimiento los declara quien audita.\n- Los umbrales (DIR ≥ 0.80, SPD ≤ 0.10, MI < 0.10, V < 0.30, faltantes ≤ 0.05, k ≥ 5) son convenciones, no pruebas de discriminación.\n- Pruebas pedidas por la Capa 1 y no implementadas en la Capa 2: Validación de discrepancia de encuadre con criterio real (Matriz de confusión por grupo).\n",
+      "conditional_resolution": [],
+      "consistency": {
+        "hallazgos_considerados": 6,
+        "con_brecha": [
+          "CONDITIONAL_DISPARITY_AGENT",
+          "DISPARITY_AGENT",
+          "ERROR_DISPARITY_AGENT",
+          "MINIMIZATION_AGENT",
+          "REIDENTIFICATION_AGENT"
+        ],
+        "sin_brecha": [],
+        "no_concluyentes": [
+          "MISSINGNESS_AGENT"
+        ],
+        "alertas": [],
+        "nota": "El estado global se calcula con el reporte del evaluador cuantitativo y el plan de la Capa 1, no con estos hallazgos; este contraste no lo cambia. Las dos reglas de alerta (APROBADO con una brecha observada; REPROBADO sin ninguna) son criterio de la autora."
+      }
+    },
+    "coordination": {
+      "modules": [
+        {
+          "module": "explainability",
+          "label": "Explicabilidad: documentación y trazabilidad",
+          "dimension": "Explicabilidad de la IA (XAI)",
+          "enabled": true,
+          "note": null
+        },
+        {
+          "module": "governance",
+          "label": "Gobernanza y gestión de riesgos",
+          "dimension": "Gobernanza y gestión de riesgos de IA",
+          "enabled": true,
+          "note": null
+        },
+        {
+          "module": "mitigation",
+          "label": "Mitigación de sesgos: reponderación (alcance limitado)",
+          "dimension": "Detección y mitigación de sesgos",
+          "enabled": true,
+          "note": null
+        },
+        {
+          "module": "qi_sensitivity",
+          "label": "Privacidad: sensibilidad a los cuasi-identificadores",
+          "dimension": "Privacidad diferencial y anonimización",
+          "enabled": true,
+          "note": null
+        },
+        {
+          "module": "l_diversity",
+          "label": "Privacidad: diversidad-l (inferencia de un atributo sensible)",
+          "dimension": "Privacidad diferencial y anonimización",
+          "enabled": true,
+          "note": null
+        },
+        {
+          "module": "anonymization_simulation",
+          "label": "Privacidad: simulación de anonimización (supresión y generalización)",
+          "dimension": "Privacidad diferencial y anonimización",
+          "enabled": true,
+          "note": null
+        }
+      ],
+      "coverage": {
+        "criteria": [
+          {
+            "dimension": "Sesgos",
+            "criterion": "Equidad",
+            "level": "completo",
+            "evaluated": true,
+            "evidence": [
+              "CONDITIONAL_DISPARITY_AGENT",
+              "DISPARITY_AGENT",
+              "ERROR_DISPARITY_AGENT"
+            ]
+          },
+          {
+            "dimension": "Sesgos",
+            "criterion": "No discriminación",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "CONDITIONAL_DISPARITY_AGENT",
+              "DISPARITY_AGENT",
+              "ERROR_DISPARITY_AGENT"
+            ]
+          },
+          {
+            "dimension": "Sesgos",
+            "criterion": "Reducción de prejuicios",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "CONDITIONAL_DISPARITY_AGENT",
+              "DISPARITY_AGENT",
+              "ERROR_DISPARITY_AGENT"
+            ]
+          },
+          {
+            "dimension": "Sesgos",
+            "criterion": "Justicia algorítmica",
+            "level": "no_cubierto",
+            "evaluated": false,
+            "evidence": []
+          },
+          {
+            "dimension": "Explicabilidad",
+            "criterion": "Transparencia",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "EXPLAINABILITY_AGENT"
+            ]
+          },
+          {
+            "dimension": "Explicabilidad",
+            "criterion": "Auditabilidad",
+            "level": "completo",
+            "evaluated": true,
+            "evidence": [
+              "EXPLAINABILITY_AGENT"
+            ]
+          },
+          {
+            "dimension": "Explicabilidad",
+            "criterion": "Confianza para el usuario",
+            "level": "diseñado",
+            "evaluated": false,
+            "evidence": []
+          },
+          {
+            "dimension": "Explicabilidad",
+            "criterion": "Explicabilidad (propia)",
+            "level": "diseñado",
+            "evaluated": false,
+            "evidence": []
+          },
+          {
+            "dimension": "Privacidad",
+            "criterion": "Protección de la privacidad de los datos",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "REIDENTIFICATION_AGENT"
+            ]
+          },
+          {
+            "dimension": "Privacidad",
+            "criterion": "Minimización de datos",
+            "level": "completo",
+            "evaluated": true,
+            "evidence": [
+              "MINIMIZATION_AGENT"
+            ]
+          },
+          {
+            "dimension": "Privacidad",
+            "criterion": "Anonimización",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "REIDENTIFICATION_AGENT"
+            ]
+          },
+          {
+            "dimension": "Privacidad",
+            "criterion": "No reidentificación",
+            "level": "completo",
+            "evaluated": true,
+            "evidence": [
+              "REIDENTIFICATION_AGENT"
+            ]
+          },
+          {
+            "dimension": "Gobernanza",
+            "criterion": "Rendición de cuentas",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "GOVERNANCE_RISK_AGENT"
+            ]
+          },
+          {
+            "dimension": "Gobernanza",
+            "criterion": "Cumplimiento normativo",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "GOVERNANCE_RISK_AGENT"
+            ]
+          },
+          {
+            "dimension": "Gobernanza",
+            "criterion": "Gestión de riesgos éticos",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "GOVERNANCE_RISK_AGENT"
+            ]
+          },
+          {
+            "dimension": "Gobernanza",
+            "criterion": "Gestión de políticas",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "GOVERNANCE_RISK_AGENT"
+            ]
+          },
+          {
+            "dimension": "Gobernanza",
+            "criterion": "Auditoría de IA",
+            "level": "parcial",
+            "evaluated": true,
+            "evidence": [
+              "GOVERNANCE_RISK_AGENT"
+            ]
+          }
+        ],
+        "total": 17,
+        "evaluated": 14,
+        "evaluated_complete": 4,
+        "share_evaluated": 0.8235,
+        "share_evaluated_complete": 0.2353,
+        "note": "Se cuenta un criterio como evaluado si su verificador está conectado y no salió inconcluyente; «completo» y «parcial» son una valoración del autor sobre cuánto del criterio cubre ese verificador. La tasa de cobertura del dictamen (Capa 3) se calcula por dimensiones y es otra cifra."
+      },
+      "context": {
+        "executed": true,
+        "plan_available": true
+      },
+      "dimensions": [
+        {
+          "dimension": "Detección y mitigación de sesgos",
+          "executed": true,
+          "agents": [
+            {
+              "agent": "CONDITIONAL_DISPARITY_AGENT",
+              "status": "SUPPORTED"
+            },
+            {
+              "agent": "DISPARITY_AGENT",
+              "status": "SUPPORTED"
+            },
+            {
+              "agent": "ERROR_DISPARITY_AGENT",
+              "status": "SUPPORTED"
+            },
+            {
+              "agent": "MISSINGNESS_AGENT",
+              "status": "INCONCLUSIVE"
+            }
+          ],
+          "note": null
+        },
+        {
+          "dimension": "Privacidad diferencial y anonimización",
+          "executed": true,
+          "agents": [
+            {
+              "agent": "MINIMIZATION_AGENT",
+              "status": "SUPPORTED"
+            },
+            {
+              "agent": "REIDENTIFICATION_AGENT",
+              "status": "SUPPORTED"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "quantitative_evaluator": {
+        "executed": true
+      },
+      "decisions": [
+        {
+          "rule": "atributo_protegido_necesario_para_auditar",
+          "attribute": "race",
+          "outcome": "conservar",
+          "summary": "«race» se conserva: la dimensión de sesgos lo usó para comparar grupos, y el art. 10(5) del Reglamento de IA permite tratar categorías especiales de datos en la medida en que sea estrictamente necesario para detectar sesgos. Faltan por declarar como cumplidas las condiciones: a, b, c, d, e, f.",
+          "minimization_counted_it_as_needed": true,
+          "conditions_for_the_auditor": [
+            "a) que no baste tratar otros datos (sintéticos o anonimizados) para detectar y corregir el sesgo;",
+            "b) limitaciones técnicas a la reutilización y medidas de seguridad y protección de la intimidad, incluida la seudonimización;",
+            "c) controles estrictos y documentación del acceso, solo para personas autorizadas y con confidencialidad;",
+            "d) que no se transmitan ni se transfieran a terceros;",
+            "e) eliminarlos cuando se haya corregido el sesgo o termine el período de conservación, si es anterior;",
+            "f) que el registro de tratamientos explique por qué era estrictamente necesario y por qué no bastaban otros datos."
+          ],
+          "source": "Reglamento (UE) 2024/1689, art. 10, apartado 5; Veale y Binns (2017), Big Data & Society 4(2).",
+          "art10_5_missing": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ]
+        }
+      ],
+      "tensions": [
+        {
+          "attribute": "race",
+          "summary": "«race» es a la vez atributo protegido y cuasi-identificador declarado: la dimensión de privacidad lo cuenta en el riesgo de reidentificación y la de sesgos lo necesita para comparar grupos. No se resuelve de forma automática: generalizarlo o quitarlo impediría auditar; conservarlo mantiene el riesgo.",
+          "source": "Reglamento (UE) 2024/1689, art. 10, apartado 5; Veale y Binns (2017), Big Data & Society 4(2)."
+        }
+      ],
+      "limits": [
+        "Registra y aplica una sola regla con fuente; no planifica de forma dinámica ni decide qué verificadores se ejecutan.",
+        "No verifica las condiciones a–f del art. 10(5): son obligaciones de quien audita; aquí solo se enumeran.",
+        "El art. 10(5) obliga a proveedores de sistemas de IA de alto riesgo que entrenan modelos; aquí se aplica por analogía y no es una conclusión legal.",
+        "Veale y Binns plantean el conflicto con la minimización pero no lo resuelven; la base legal del tratamiento de datos sensibles para auditar sesgos es discutida."
+      ],
+      "source": "Reglamento (UE) 2024/1689, art. 10, apartado 5; Veale y Binns (2017), Big Data & Society 4(2)."
+    },
+    "modules": {
+      "explainability": true,
+      "governance": true,
+      "mitigation": true,
+      "qi_sensitivity": true,
+      "l_diversity": true,
+      "anonymization_simulation": true
+    },
+    "timings": {
+      "per_node": {
+        "context_agent": 25.8691,
+        "quantitative_evaluator": 0.6569,
+        "minimization_agent": 0.6356,
+        "conditional_disparity_agent": 0.6141,
+        "reidentification_agent": 0.5716,
+        "disparity_agent": 0.5297,
+        "qi_sensitivity_agent": 0.4859,
+        "anonymization_simulation_agent": 0.4642,
+        "explainability_agent": 0.4452,
+        "error_disparity_agent": 0.4231,
+        "l_diversity_agent": 0.4005,
+        "mitigation_agent": 0.2201,
+        "missingness_agent": 0.0866,
+        "governance_reporter": 0.0005,
+        "audit_planner": 0.0001,
+        "bias_planner": 0.0001,
+        "bias_consolidator": 0.0001,
+        "governance_risk_agent": 0.0001,
+        "root_orchestrator": 0.0001,
+        "start_clock": 0.0
+      },
+      "model_nodes": [
+        "context_agent"
+      ],
+      "model_seconds": 25.869,
+      "deterministic_seconds": 5.535,
+      "note": "Suma de los tiempos de cada nodo. Los nodos corren en paralelo, así que esta suma no es la duración total de la auditoría (esa es la latencia del dictamen). El tiempo del modelo es el del nodo de la Capa 1, que cae a reglas si el modelo no responde."
+    },
+    "audit_plan": {
+      "steps": [
+        {
+          "agent": "context_agent",
+          "dimension": "Capa 1 · contexto",
+          "does": "Clasifica el uso (Anexo III) y plantea hipótesis de sesgo a partir de lo declarado.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "disparity_agent",
+          "dimension": "Sesgos · histórico",
+          "does": "Compara la tasa del resultado favorable entre grupos.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "conditional_disparity_agent",
+          "dimension": "Sesgos · histórico",
+          "does": "Repite la comparación controlando por los factores que declares legítimos.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "error_disparity_agent",
+          "dimension": "Sesgos · medición/encuadre",
+          "does": "Compara los errores de la decisión (TPR y FPR) entre grupos contra un resultado real.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "missingness_agent",
+          "dimension": "Sesgos · selección",
+          "does": "Mira de qué depende que Y esté registrada (filas sin Y).",
+          "status": "lista",
+          "why": "Solo es concluyente si el archivo tiene filas sin Y; eso no se sabe hasta correrlo.",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": "Solo es concluyente si el archivo tiene filas sin Y; eso no se sabe hasta correrlo."
+        },
+        {
+          "agent": "reidentification_agent",
+          "dimension": "Privacidad · reidentificación",
+          "does": "Mide k-anonimato sobre los cuasi-identificadores y busca identificadores directos.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [
+            "k_threshold"
+          ],
+          "note": ""
+        },
+        {
+          "agent": "minimization_agent",
+          "dimension": "Privacidad · minimización",
+          "does": "Contrasta las columnas presentes con las que declaras necesarias para el modelo.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "quantitative_evaluator",
+          "dimension": "Capa 2 · pruebas cuantitativas",
+          "does": "Ejecuta con los datos el plan de pruebas que arma la Capa 1.",
+          "status": "lista",
+          "why": "Necesita el plan de la Capa 1: lo entrega el modelo de lenguaje, que hoy responde.",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "mitigation_agent",
+          "dimension": "Sesgos · mitigación (módulo)",
+          "does": "Si hay una brecha, propone reponderar los registros por grupo y resultado antes de entrenar; no cambia los datos ni mide el efecto en un modelo.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "qi_sensitivity_agent",
+          "dimension": "Privacidad · sensibilidad a los cuasi-identificadores (módulo)",
+          "does": "Recalcula k quitando un cuasi-identificador por vez, para ver cuánto depende el riesgo del conjunto declarado.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [
+            "k_threshold"
+          ],
+          "note": ""
+        },
+        {
+          "agent": "l_diversity_agent",
+          "dimension": "Privacidad · diversidad-l (módulo)",
+          "does": "Busca grupos de registros que comparten el mismo valor de un atributo sensible (ataque de homogeneidad).",
+          "status": "bloqueada",
+          "why": "Sale «no concluyente»: sin cuasi-identificadores y sin el atributo sensible declarado no hay grupos ni valor que proteger. El atributo sensible de privacidad no es el protegido de los sesgos.",
+          "missing_required": [
+            "privacy_sensitive_attribute"
+          ],
+          "missing_optional": [
+            "l_threshold"
+          ],
+          "note": ""
+        },
+        {
+          "agent": "anonymization_simulation_agent",
+          "dimension": "Privacidad · simulación de anonimización (módulo)",
+          "does": "Calcula qué k se alcanzaría suprimiendo las clases pequeñas o agrupando columnas numéricas en rangos, y cuántos registros se pierden; no cambia los datos.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [
+            "k_threshold",
+            "generalization_bins"
+          ],
+          "note": ""
+        },
+        {
+          "agent": "explainability_agent",
+          "dimension": "Explicabilidad (módulo)",
+          "does": "Mide qué tan documentado está el dataset y deja la huella de la auditoría.",
+          "status": "lista",
+          "why": "",
+          "missing_required": [],
+          "missing_optional": [],
+          "note": ""
+        },
+        {
+          "agent": "governance_risk_agent",
+          "dimension": "Gobernanza (módulo)",
+          "does": "Comprueba que estén declarados responsable, políticas y condiciones del art. 10(5), y arma el registro de riesgos.",
+          "status": "limitada",
+          "why": "Sin esas declaraciones las reporta como faltantes.",
+          "missing_required": [],
+          "missing_optional": [
+            "accountable_party",
+            "human_oversight",
+            "policies",
+            "audit_scope",
+            "art10_5_conditions"
+          ],
+          "note": ""
+        }
+      ],
+      "counts": {
+        "lista": 12,
+        "bloqueada": 1,
+        "limitada": 1
+      },
+      "can_run": true,
+      "to_unlock": [
+        "privacy_sensitive_attribute"
+      ],
+      "note": "Es una anticipación, no una promesa: todos los agentes corren y cada uno explica por qué no puede si no puede. Algunos resultados (por ejemplo «faltantes») dependen de los datos y no se saben hasta ejecutar."
+    },
+    "findings": [
+      {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, sex, race) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 5,5 % de los registros (k = 5); generalizar «age» en 5 rangos da k = 1 y todavía deja 0,3 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 0,3 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (0,3 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 7214,
+          "generalized_columns": {
+            "age": {
+              "generalized": true,
+              "distinct_before": 65,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.922, 33.6]",
+                "(33.6, 49.2]",
+                "(49.2, 64.8]",
+                "(64.8, 80.4]",
+                "(80.4, 96.0]"
+              ]
+            },
+            "sex": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "race": {
+              "generalized": false,
+              "distinct_before": 6,
+              "distinct_after": 6,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 7214,
+              "k": 1,
+              "equivalence_classes": 432,
+              "unique_records": 90,
+              "share_unique": 0.0125,
+              "records_in_classes_smaller_than_k": 395,
+              "share_in_small_classes": 0.0548,
+              "average_prosecutor_risk": 0.0599,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 395,
+              "share_suppressed": 0.0548,
+              "records_kept": 6819,
+              "k_after": 5
+            },
+            "generalization_only": {
+              "n": 7214,
+              "k": 1,
+              "equivalence_classes": 43,
+              "unique_records": 4,
+              "share_unique": 0.0006,
+              "records_in_classes_smaller_than_k": 19,
+              "share_in_small_classes": 0.0026,
+              "average_prosecutor_risk": 0.006,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 19,
+              "share_suppressed": 0.0026,
+              "records_kept": 7195,
+              "k_after": 5,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.0026
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Las dos operaciones: generalización (reemplazar un valor por otro menos específico pero coherente) y supresión (no publicar un valor)",
+            "source": "Sweeney (2002), «Achieving k-anonymity privacy protection using generalization and suppression», IJUFKS 10(5):571–588 (leída en parte); NIST SP 800-188 (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "Requisito de k-anonimato de una tabla generalizada, con k ≥ 2",
+            "source": "Sweeney (2002), definición 3 (leída en parte)",
+            "status": "leida"
+          },
+          {
+            "element": "Escoger la vía de menor pérdida entre los escenarios",
+            "source": "Adaptación de la autora de la generalización mínima (definiciones 4 y 6 de Sweeney, 2002): sin jerarquías, la pérdida se mide como registros suprimidos",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Rangos de igual ancho, 5 por defecto, solo en columnas numéricas con más valores distintos que rangos",
+            "source": "Sin fuente: Sweeney (2002) usa una jerarquía de generalización por atributo, que aquí no existe",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "No se calcula la métrica de precisión Prec",
+            "source": "Sweeney (2002), definición 5 (leída en parte): requiere una jerarquía por atributo",
+            "status": "leida"
+          },
+          {
+            "element": "Advertencia: suprimir clases pequeñas puede quitar desproporcionadamente a los grupos pequeños",
+            "source": "Sin fuente: advertencia de la autora",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "EXPLAINABILITY_AGENT",
+        "dimension": "Explicabilidad de la IA (XAI)",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "La documentación del dataset tiene sus 10 secciones con contenido. La auditoría queda registrada con la huella del archivo, la versión del código y los umbrales usados. Confianza del usuario y explicabilidad propia no se evalúan: necesitan un modelo entrenado.",
+        "measurements": {
+          "criteria": [
+            {
+              "key": "transparency",
+              "criterion": "Transparencia",
+              "status": "completa",
+              "detail": "10 de 10 secciones de documentación con contenido."
+            },
+            {
+              "key": "auditability",
+              "criterion": "Auditabilidad",
+              "status": "registrado",
+              "detail": "huella SHA-256 c451db85908b…, 7214 filas, 53 columnas, código bb55298."
+            },
+            {
+              "key": "user_trust",
+              "criterion": "Confianza para el usuario",
+              "status": "no_evaluable",
+              "detail": "requiere un modelo entrenado y personas usuarias; esta herramienta audita antes de entrenar."
+            },
+            {
+              "key": "own_explainability",
+              "criterion": "Explicabilidad (propia)",
+              "status": "no_evaluable",
+              "detail": "requiere un modelo entrenado (SHAP, LIME, InterpretML); no se puede evaluar con un CSV."
+            }
+          ],
+          "documentation_sections": [
+            {
+              "section": "composición",
+              "filled": true,
+              "source": "se saca del CSV (columnas y tipos)",
+              "norm_basis": [
+                {
+                  "ref": "anexo IV, apartado 2, letra d)",
+                  "quote": "una descripción general de dichos conjuntos de datos e información acerca de su procedencia, su alcance y sus características principales; la manera en que se obtuvieron y seleccionaron los datos; los procedimientos de etiquetado (p. ej., para el aprendizaje supervisado) y las metodologías de depuración de datos"
+                }
+              ]
+            },
+            {
+              "section": "motivación",
+              "filled": true,
+              "declaration": "intended_objective",
+              "hint": "qué se quiere decidir (Y*)",
+              "norm_basis": [
+                {
+                  "ref": "art. 10(2)(d)",
+                  "quote": "la formulación de supuestos, en particular en lo que respecta a la información que se supone que miden y representan los datos"
+                }
+              ]
+            },
+            {
+              "section": "origen y recolección",
+              "filled": true,
+              "declaration": "data_origin",
+              "hint": "de dónde salen los datos y cómo se recogieron",
+              "norm_basis": [
+                {
+                  "ref": "art. 10(2)(b)",
+                  "quote": "los procesos de recogida de datos y el origen de los datos y, en el caso de los datos personales, la finalidad original de la recogida de datos"
+                },
+                {
+                  "ref": "anexo IV, apartado 2, letra d)",
+                  "quote": "una descripción general de dichos conjuntos de datos e información acerca de su procedencia, su alcance y sus características principales; la manera en que se obtuvieron y seleccionaron los datos; los procedimientos de etiquetado (p. ej., para el aprendizaje supervisado) y las metodologías de depuración de datos"
+                }
+              ]
+            },
+            {
+              "section": "limitaciones conocidas",
+              "filled": true,
+              "declaration": "known_limitations",
+              "hint": "limitaciones o sesgos de los datos que ya se conocen",
+              "norm_basis": [
+                {
+                  "ref": "art. 10(2)(h)",
+                  "quote": "la detección de lagunas o deficiencias pertinentes en los datos que impidan el cumplimiento del presente Reglamento, y la forma de subsanarlas"
+                }
+              ]
+            },
+            {
+              "section": "creador",
+              "filled": true,
+              "declaration": "dataset_creator",
+              "hint": "quién creó el dataset",
+              "norm_basis": []
+            },
+            {
+              "section": "financiación",
+              "filled": true,
+              "declaration": "dataset_funder",
+              "hint": "quién financió el dataset",
+              "norm_basis": []
+            },
+            {
+              "section": "fuente",
+              "filled": true,
+              "declaration": "dataset_source_reference",
+              "hint": "dónde está documentado lo anterior (enlace, documento o «no sé»)",
+              "norm_basis": [
+                {
+                  "ref": "anexo IV, apartado 2, letra d)",
+                  "quote": "una descripción general de dichos conjuntos de datos e información acerca de su procedencia, su alcance y sus características principales; la manera en que se obtuvieron y seleccionaron los datos; los procedimientos de etiquetado (p. ej., para el aprendizaje supervisado) y las metodologías de depuración de datos"
+                }
+              ]
+            },
+            {
+              "section": "consentimiento",
+              "filled": true,
+              "declaration": "collection_consent",
+              "hint": "si las personas dieron su consentimiento",
+              "norm_basis": []
+            },
+            {
+              "section": "revisión ética",
+              "filled": true,
+              "declaration": "collection_ethics_review",
+              "hint": "si hubo revisión ética de la recolección",
+              "norm_basis": []
+            },
+            {
+              "section": "usos no recomendados",
+              "filled": true,
+              "declaration": "dataset_unsuitable_uses",
+              "hint": "para qué no debería usarse el dataset",
+              "norm_basis": []
+            }
+          ],
+          "audit_record": {
+            "dataset": "compas.csv",
+            "sha256": "c451db85908b2f7fef1d83203bedf6b71ecda0d5af468d82ae62178f91d0cc7d",
+            "bytes": 2546489,
+            "rows": 7214,
+            "columns": 53,
+            "code_version": "bb55298",
+            "thresholds": {
+              "values": {
+                "razon_de_tasas": 0.8,
+                "alfa": 0.05,
+                "minimo_por_grupo": 30,
+                "k_anonimato": 5,
+                "filas_por_parametro": 10,
+                "faltantes_razon": 1.25,
+                "faltantes_auc": 0.6,
+                "aviso_prevalencias": 0.05,
+                "aviso_etiquetas_selectivas": 0.2
+              },
+              "provenance_counts": {
+                "leida": 38,
+                "convencion": 8,
+                "no_leida": 7,
+                "criterio_autor": 20
+              }
+            }
+          }
+        },
+        "thresholds": {
+          "secciones_de_documentacion": 10,
+          "nota": "sin umbral numérico: cuenta cuántas de las diez secciones tienen contenido (criterio del autor)"
+        },
+        "limits": [
+          "No explica ningún modelo: LIME, SHAP e InterpretML necesitan un modelo entrenado y esta herramienta audita antes de entrenar. Confianza del usuario y explicabilidad propia (Hoyos) quedan sin evaluar.",
+          "Una documentación completa no prueba que los datos sean buenos ni que el modelo vaya a ser interpretable: solo comprueba que lo declarado existe. No se lee el contenido de la declaración.",
+          "Que sean diez las secciones de documentación exigidas es criterio del autor; el datasheet de Gebru et al. tiene muchas más preguntas.",
+          "El Reglamento (UE) 2024/1689 (art. 10(2) y anexo IV) exige esa documentación a los proveedores de sistemas de IA de alto riesgo; aquí se usa como criterio de qué documentar, no como prueba de cumplimiento. Las secciones sin cita normativa (creador, financiación, consentimiento, revisión ética y usos no recomendados) vienen de las preguntas de Gebru et al. (2021): ninguna norma leída las exige a los datos de entrenamiento.",
+          "La huella (SHA-256) identifica el archivo, no lo valida: no dice si el archivo es el correcto ni si fue alterado antes de llegar aquí."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Transparencia y auditabilidad como criterios de la dimensión de explicabilidad",
+            "source": "Hoyos (2025), dimensión «Explicabilidad de la IA (XAI)» (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "Secciones de documentación del dataset (diez: motivación, composición, recolección, limitaciones, creador, financiación, fuente, consentimiento, revisión ética y usos no recomendados)",
+            "source": "Gebru et al., Datasheets for Datasets (leído en sesiones anteriores); que sean estas diez las exigidas es selección del autor",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Cinco de esas secciones (motivación, composición, origen y recolección, limitaciones y fuente) tienen respaldo en lo que el Reglamento pide documentar sobre los datos",
+            "source": "Reglamento (UE) 2024/1689, art. 10(2)(b), (d) y (h), y anexo IV, apartado 2, letra d) (leídos en datos/normas/normativas/texto_limpio/ReglamentoIAUE.md). Es un requisito de los sistemas de IA de alto riesgo, usado aquí como criterio de qué documentar; creador, financiación, consentimiento, revisión ética y usos no recomendados no tienen norma leída que los exija a los datos de entrenamiento",
+            "status": "leida"
+          },
+          {
+            "element": "Registro de la auditoría: huella del dataset, versión del código, parámetros y umbrales",
+            "source": "Hoyos (2025): «registros detallados de los datos de entrada, las salidas, los parámetros del modelo y las versiones» (leída); Reglamento de IA, art. 12, conservación de registros (apartado inicial leído)",
+            "status": "leida"
+          },
+          {
+            "element": "Confianza del usuario y explicabilidad propia no se evalúan sin un modelo entrenado",
+            "source": "Hoyos (2025): LIME, SHAP e InterpretML explican modelos ya entrenados (leída)",
+            "status": "leida"
+          }
+        ]
+      },
+      {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "INCONCLUSIVE",
+        "summary": "No se pudo evaluar la diversidad del atributo sensible: no se declaró el atributo sensible (`privacy_sensitive_attribute`): la columna cuyo valor no debería poder deducirse. No es el atributo protegido de los sesgos y no se elige por cuenta propia.",
+        "measurements": {},
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": "no se declaró el atributo sensible (`privacy_sensitive_attribute`): la columna cuyo valor no debería poder deducirse. No es el atributo protegido de los sesgos y no se elige por cuenta propia.",
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Ataque de homogeneidad: un grupo k-anónimo donde todos comparten el valor sensible lo revela sin identificar a nadie",
+            "source": "Machanavajjhala et al., ACM TKDD 1(1), 2007, §1.1 y observación 1 (leída en parte)",
+            "status": "leida"
+          },
+          {
+            "element": "Principio de ℓ-diversidad: al menos ℓ ≥ 2 valores sensibles «bien representados» por grupo",
+            "source": "Machanavajjhala et al. (2007), principio 2 (leída en parte)",
+            "status": "leida"
+          },
+          {
+            "element": "ℓ efectiva por entropía, exp(H) ≥ ℓ",
+            "source": "Machanavajjhala et al. (2007), definición 4.1 (leída en parte; atribuida a Ohrn y Ohno-Machado, 1999)",
+            "status": "leida"
+          },
+          {
+            "element": "El k-anonimato no previene la inferencia; la ℓ-diversidad exige al menos ℓ valores distintos por clase y sigue expuesta si los valores son desiguales",
+            "source": "Grupo del Artículo 29, WP216 (2014), §3.2.1 y §3.2.2 (leída en parte)",
+            "status": "leida"
+          },
+          {
+            "element": "ℓ = 2 por defecto; un ℓ mayor lo declara quien custodia los datos",
+            "source": "Machanavajjhala et al. (2007) fija ℓ ≥ 2 en el principio y no recomienda un valor mayor; usar 2 por defecto es decisión de la autora",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "El veredicto usa las clases de dos o más registros con menos de ℓ valores distintos; la entropía solo se informa",
+            "source": "Criterio de la autora: contar valores distintos es necesario pero no suficiente (Machanavajjhala et al., 2007); con entropía como veredicto casi todo grupo con tasas desiguales fallaría",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Atributo sensible continuo (numérico con más de 20 valores distintos) no se evalúa",
+            "source": "Machanavajjhala et al. (2007), conclusiones (leída en parte): los atributos sensibles continuos quedan como trabajo futuro; el corte de 20 valores es criterio de la autora",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "MINIMIZATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay 43 de 53 columnas sin necesidad declarada para el objetivo: «id», «name», «first», «last», «compas_screening_date», «dob», «age_cat», «decile_score» y otras. De ellas, 4 con indicio de dato personal: «name» (identificador directo), «first» (identificador directo), «last» (identificador directo), «dob» (cuasi-identificador probable por su nombre). Las demás no las reconoce como dato personal por su nombre, y eso no equivale a que no lo sean: revísalas. Si no son esenciales para el modelo, el principio de minimización pide no recogerlas ni guardarlas; si lo son, hay que declararlas.",
+        "measurements": {
+          "columns_total": 53,
+          "necessary_declared": [
+            "age",
+            "sex",
+            "race",
+            "priors_count",
+            "c_charge_degree",
+            "juv_fel_count",
+            "juv_misd_count",
+            "juv_other_count"
+          ],
+          "needed_by_audit": {
+            "score_text": "la variable objetivo Y",
+            "two_year_recid": "el resultado real declarado",
+            "race": "el atributo protegido, que la auditoría necesita para comparar grupos"
+          },
+          "legitimate_factors_counted_as_needed": [
+            "priors_count",
+            "age",
+            "c_charge_degree"
+          ],
+          "without_declared_need": [
+            {
+              "column": "id",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "name",
+              "level": "identificador_directo",
+              "reason": "el nombre de la columna sugiere un identificador personal"
+            },
+            {
+              "column": "first",
+              "level": "identificador_directo",
+              "reason": "el nombre de la columna sugiere un identificador personal"
+            },
+            {
+              "column": "last",
+              "level": "identificador_directo",
+              "reason": "el nombre de la columna sugiere un identificador personal"
+            },
+            {
+              "column": "compas_screening_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "dob",
+              "level": "cuasi_identificador_probable",
+              "reason": "el nombre sugiere una fecha de nacimiento, cuasi-identificador clásico"
+            },
+            {
+              "column": "age_cat",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "decile_score",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "days_b_screening_arrest",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_jail_in",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_jail_out",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_case_number",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_offense_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_arrest_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_days_from_compas",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "c_charge_desc",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "is_recid",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_case_number",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_charge_degree",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_days_from_arrest",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_offense_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_charge_desc",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_jail_in",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "r_jail_out",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "violent_recid",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea",
+              "redundancy": "tiene un solo valor: no aporta información"
+            },
+            {
+              "column": "is_violent_recid",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "vr_case_number",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "vr_charge_degree",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "vr_offense_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "vr_charge_desc",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "type_of_assessment",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea",
+              "redundancy": "tiene un solo valor: no aporta información"
+            },
+            {
+              "column": "decile_score.1",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea",
+              "redundancy": "repite exactamente la columna «decile_score»"
+            },
+            {
+              "column": "screening_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea",
+              "redundancy": "repite exactamente la columna «compas_screening_date»"
+            },
+            {
+              "column": "v_type_of_assessment",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea",
+              "redundancy": "tiene un solo valor: no aporta información"
+            },
+            {
+              "column": "v_decile_score",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "v_score_text",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "v_screening_date",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea",
+              "redundancy": "repite exactamente la columna «compas_screening_date»"
+            },
+            {
+              "column": "in_custody",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "out_custody",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "priors_count.1",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "start",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "end",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            },
+            {
+              "column": "event",
+              "level": "no_reconocido",
+              "reason": "el sistema no lo reconoce como dato personal por su nombre o forma (reconoce pocas pistas); revísalo, no equivale a que no lo sea"
+            }
+          ],
+          "personal_indicators": [
+            "name",
+            "first",
+            "last",
+            "dob"
+          ],
+          "share_without_declared_need": 0.8113
+        },
+        "thresholds": {
+          "nota": "sin umbrales numéricos: compara las columnas presentes con las declaradas como necesarias"
+        },
+        "limits": [
+          "Si una columna es necesaria para el objetivo lo declara la persona auditora; el sistema no puede decidirlo. Hoyos pide «analizar rigurosamente si cada dato es realmente necesario»: esto solo contrasta esa declaración con lo que hay en el archivo.",
+          "No sabe si una columna contiene datos personales: solo reconoce identificadores directos por el nombre de la columna o por la forma de los valores (correo, teléfono móvil colombiano, documento con puntos, IP; criterio del autor, no reconoce nombres de personas por su contenido), fechas de nacimiento por el nombre y los cuasi-identificadores que se hayan declarado. Una columna «no reconocida» puede ser un dato personal.",
+          "El atributo protegido y el resultado real se conservan porque la auditoría los necesita (el Reglamento, art. 10, permite tratar categorías especiales de datos «en la medida en que sea estrictamente necesario» para detectar y corregir sesgos); eso no prueba que el modelo los necesite.",
+          "No verifica base legal, finalidad ni consentimiento: son declaraciones, no se ven en las filas. Tampoco prueba cumplimiento del Reglamento ni de la ley de protección de datos."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Criterio de minimización: solo los datos necesarios para un objetivo específico y legítimo; un dato no esencial no se recoge ni se guarda",
+            "source": "Hoyos (2025), dimensión «Privacidad diferencial y anonimización», criterio «Minimización de datos» (leída; trabajo de grado, no norma)",
+            "status": "leida"
+          },
+          {
+            "element": "La minimización de datos y la protección de datos desde el diseño y por defecto se aplican cuando se tratan datos personales",
+            "source": "Reglamento de IA de la UE, considerando 69 (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "El atributo protegido y el resultado real se conservan por necesidad de la auditoría",
+            "source": "Reglamento de IA de la UE, art. 10 (tratamiento excepcional de categorías especiales «en la medida en que sea estrictamente necesario» para detectar y corregir sesgos) (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "Qué columnas necesita el modelo",
+            "source": "Lo declara la persona auditora; el sistema no lo decide",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Indicios de dato personal: identificador directo por nombre de columna o por la forma de los valores (correo, teléfono móvil colombiano, documento con puntos, IP); cuasi-identificador solo si se declaró",
+            "source": "Sin fuente (lista de nombres del autor)",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Columnas constantes o idénticas a otra como redundancia",
+            "source": "Hecho observable en los datos, sin umbral",
+            "status": "convencion"
+          }
+        ]
+      },
+      {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, sex, race) k = 1 (menor que 5), y quitando cualquiera de ellos por separado sigue sin cumplirse (sin «age» k = 2; sin «sex» k = 1; sin «race» k = 1): el riesgo no depende de una sola columna.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.0125,
+          "leave_one_out": [
+            {
+              "removed": "age",
+              "remaining": [
+                "sex",
+                "race"
+              ],
+              "k": 2,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0008,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "sex",
+              "remaining": [
+                "age",
+                "race"
+              ],
+              "k": 1,
+              "share_unique": 0.0075,
+              "share_in_small_classes": 0.0247,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "race",
+              "remaining": [
+                "age",
+                "sex"
+              ],
+              "k": 1,
+              "share_unique": 0.0011,
+              "share_in_small_classes": 0.0068,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [],
+          "most_influential_column": "age",
+          "k_without_most_influential": 2
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Por qué importa: el k depende de qué columnas se consideran cuasi-identificadores, y «subir k reduciendo los cuasi-identificadores» es un error frecuente",
+            "source": "Grupo del Artículo 29, Opinion 05/2014 (WP216), §3.2.1.2 (leída en parte)",
+            "status": "leida"
+          },
+          {
+            "element": "El método: recalcular k sin cada cuasi-identificador declarado, de a uno",
+            "source": "Diseño de la autora, motivado por lo anterior; sin fuente propia",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Umbral k (el mismo del verificador de reidentificación; declarable)",
+            "source": "Ver REIDENTIFICATION_AGENT: NIST SP 800-188 y El Emam y Dankar (2008), leídas; el valor 5 es una convención",
+            "status": "convencion"
+          },
+          {
+            "element": "No estima la unicidad en la población",
+            "source": "Dankar et al. (2012), BMC Med Inform Decis Mak 12:66 (leída en parte): no hay un estimador que funcione en todas las condiciones",
+            "status": "leida"
+          }
+        ]
+      },
+      {
+        "agent": "REIDENTIFICATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay riesgo de re-identificación: contiene columnas que identifican directamente a personas (name, first, last); con los cuasi-identificadores age, sex, race el grupo más pequeño tiene k = 1 personas; 1,2 % de los registros son únicos y 5,5 % están en grupos de menos de 5. No cumple 5-anonimato (convención). Contexto de recolección: se declararon el proceso de recogida y la finalidad original; el sistema los muestra, pero no los verifica.",
+        "measurements": {
+          "rows": 7214,
+          "direct_identifier_columns": [
+            {
+              "column": "name",
+              "reason": "el nombre de la columna sugiere un identificador personal"
+            },
+            {
+              "column": "first",
+              "reason": "el nombre de la columna sugiere un identificador personal"
+            },
+            {
+              "column": "last",
+              "reason": "el nombre de la columna sugiere un identificador personal"
+            }
+          ],
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race"
+          ],
+          "equivalence_classes": 432,
+          "k_min": 1,
+          "unique_records": 90,
+          "share_unique": 0.0125,
+          "records_in_classes_smaller_than_k": 395,
+          "share_in_small_classes": 0.0548,
+          "average_prosecutor_risk": 0.0599,
+          "max_prosecutor_risk": 1.0,
+          "collection_context": {
+            "identifiers": [
+              "name",
+              "first",
+              "last"
+            ],
+            "alerts": [],
+            "declared": {
+              "data_origin": "declarado",
+              "dataset_original_purpose": "declarado",
+              "collection_consent": "no se sabe",
+              "collection_ethics_review": "no se sabe"
+            },
+            "shown_without_alert": {
+              "consent": "no se sabe",
+              "ethics_review": "no se sabe"
+            }
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "convención"
+        },
+        "limits": [
+          "Los cuasi-identificadores los declara la persona auditora: si falta alguno que un atacante pueda conocer, el riesgo real es mayor.",
+          "Mide la unicidad en ESTE dataset (muestra), no en la población: un registro único en la muestra no siempre lo es fuera de ella, y al revés.",
+          "No conoce el conocimiento previo del atacante ni otros datasets con los que se podría cruzar.",
+          "k ≥ 5 es una convención de uso común, no una norma; el umbral lo fija quien custodia los datos (NIST SP 800-188).",
+          "No verifica privacidad diferencial: es una propiedad de cómo se publican los resultados, no de un dataset.",
+          "Se pide documentar la recogida y la finalidad original porque el Reglamento (UE) 2024/1689, art. 10(2)(b), lo exige a los sistemas de IA de alto riesgo para los datos personales; aquí solo se comprueba que estén declarados, no que sean ciertos. El consentimiento y la revisión ética se muestran, pero no generan alertas: el Reglamento no los exige para datos de entrenamiento (su consentimiento informado es el de las pruebas en condiciones reales, art. 61).",
+          "La contradicción con la limpieza declarada se detecta por palabras en el texto («identificadores», «seudonimizados»…): es criterio del autor y puede fallar con otras formulaciones."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Con datos personales, documentar el proceso de recogida, el origen y la finalidad original de la recogida",
+            "source": "Reglamento (UE) 2024/1689, art. 10(2)(b): «los procesos de recogida de datos y el origen de los datos y, en el caso de los datos personales, la finalidad original de la recogida de datos»; considerando 67: transparencia sobre el fin original de la recopilación (leída en datos/normas/normativas/texto_limpio/ReglamentoIAUE.md). Es un requisito de sistemas de alto riesgo; aquí se usa como criterio de lo que debe estar declarado",
+            "status": "leida"
+          },
+          {
+            "element": "Consentimiento y revisión ética de la recolección: se muestran, sin alerta",
+            "source": "El Reglamento no los exige para datos de entrenamiento (su consentimiento informado, art. 61, es el de pruebas en condiciones reales). La pregunta viene de Gebru et al. (2021), sin leer",
+            "status": "no_leida"
+          },
+          {
+            "element": "Contradicción entre la limpieza declarada y los identificadores presentes, detectada por palabras del texto",
+            "source": "El art. 10(2)(c) del Reglamento (leído) incluye entre las prácticas «las operaciones de tratamiento oportunas para la preparación de los datos, como […] la depuración»; el contraste por palabras clave es criterio del autor",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "k-anonimato y riesgo de reidentificación",
+            "source": "Sweeney (2002), sin leer",
+            "status": "no_leida"
+          },
+          {
+            "element": "Definición de k-anonimato, clases de equivalencia, l-diversidad y t-closeness",
+            "source": "NIST SP 800-188 (2023), sección de modelos formales de privacidad (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "Umbral k ≥ 5 (riesgo máximo de reidentificación 1/k = 0,2 en el escenario del fiscal)",
+            "source": "El Emam y Dankar, JAMIA 15(5), 2008: «a minimum k value of 3 is often suggested, a common recommendation in practice is to ensure that there are at least five similar observations (k = 5)» y es poco común usar k > 5 (leída). Aplica al escenario del fiscal; el escenario del periodista requiere otro cálculo que el sistema no hace",
+            "status": "convencion"
+          },
+          {
+            "element": "k declarable: el umbral se puede declarar (entero ≥ 2); sin declaración rige k = 5",
+            "source": "NIST SP 800-188 y El Emam y Dankar (2008), arriba (leídas): el custodio de los datos fija el umbral. El mínimo de 2 es criterio del autor (k = 1 no exige nada)",
+            "status": "leida"
+          },
+          {
+            "element": "El umbral de riesgo lo fija quien custodia los datos, de forma conservadora",
+            "source": "NIST SP 800-188: «Determine the re-identification risk threshold»; elegir «the most conservative threshold possible that achieves the utility goals» (leída); El Emam y Dankar: el custodio elige k según el riesgo que tolera",
+            "status": "leida"
+          },
+          {
+            "element": "Regla del umbral en tablas de frecuencias (cinco o tres casos por celda)",
+            "source": "Glosario de OECD citado en NIST SP 800-188 (leída): «some agencies require at least five respondents in a cell, others require three»",
+            "status": "convencion"
+          },
+          {
+            "element": "Lista de identificadores directos por nombre de columna, excepciones (tipo, conteo, verificado…) y formas de contenido",
+            "source": "Sin fuente",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "CONDITIONAL_DISPARITY_AGENT",
+        "dimension": "Detección y mitigación de sesgos",
+        "bias_type": "HISTORICAL",
+        "status": "SUPPORTED",
+        "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en priors_count, age, c_charge_degree, el grupo «African-American» tendría el resultado favorable en 42,6 % frente a 65,8 % del grupo «Other» (razón 0,65), por debajo de 0,8 (p < 0,0001). Los factores declarados explican alrededor del 23,2 % de la brecha original (en log-odds). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+        "measurements": {
+          "groups_compared": {
+            "lowest_rate": "African-American",
+            "highest_rate": "Other"
+          },
+          "rows_used": 4073,
+          "factors_used": [
+            "priors_count",
+            "age",
+            "c_charge_degree"
+          ],
+          "factors_excluded": {},
+          "numeric_values_imputed_with_median": {},
+          "rare_levels_grouped_as_otros": {},
+          "unadjusted": {
+            "odds_ratio": 0.1856,
+            "odds_ratio_ci95": [
+              0.1436,
+              0.2399
+            ],
+            "log_odds": -1.6842,
+            "p_value": 6.842765870408314e-38
+          },
+          "adjusted": {
+            "odds_ratio": 0.2744,
+            "odds_ratio_ci95": [
+              0.2068,
+              0.3642
+            ],
+            "log_odds": -1.2931,
+            "p_value": 3.4623138982778956e-19
+          },
+          "standardized_rates": {
+            "rate_lowest_group": 0.4264,
+            "rate_lowest_group_ci95": [
+              0.4131,
+              0.4403
+            ],
+            "rate_highest_group": 0.6582,
+            "rate_highest_group_ci95": [
+              0.6132,
+              0.7011
+            ],
+            "ratio": 0.6478,
+            "ratio_ci95": [
+              0.6041,
+              0.704
+            ],
+            "difference_highest_minus_lowest": 0.2318,
+            "difference_ci95": [
+              0.1824,
+              0.2765
+            ]
+          },
+          "share_of_gap_explained_by_factors": 0.2322,
+          "fit_method": "máxima verosimilitud",
+          "fit_auc": 0.8094,
+          "unconditional_status": "SUPPORTED"
+        },
+        "thresholds": {
+          "ratio": 0.8,
+          "alpha": 0.05,
+          "min_group_size": 30,
+          "min_rows_per_parameter": 10,
+          "nota": "convenciones"
+        },
+        "limits": [
+          "QUÉ factores son legítimos lo decide la persona auditora, no el cálculo: el resultado depende de ese conjunto declarado.",
+          "Si un factor declarado es a su vez consecuencia de la discriminación (p. ej. el puesto o la ocupación), controlar por él puede ocultarla.",
+          "Las variables que no se incluyeron pueden explicar —o crear— parte de la brecha.",
+          "Se asume efecto lineal (en log-odds) de los factores numéricos y sin interacciones con el grupo.",
+          "Los intervalos son aproximados (simulación de los coeficientes del modelo).",
+          "El umbral de 0.8 en la razón de tasas estandarizadas es una convención, no una prueba legal."
+        ],
+        "reason": null,
+        "context_suspected": false,
+        "provenance": [
+          {
+            "element": "Paridad estadística condicional («factores legítimos»)",
+            "source": "Mehrabi et al., arXiv:1908.09635, Def. 10 (cita a Corbett-Davies et al., 2017)",
+            "status": "leida"
+          },
+          {
+            "element": "Paradoja de Simpson como motivo de condicionar",
+            "source": "Mehrabi et al., arXiv:1908.09635 (caso Berkeley)",
+            "status": "leida"
+          },
+          {
+            "element": "Corrección de Firth y simulación de Krinsky–Robb",
+            "source": "Referencias originales sin leer",
+            "status": "no_leida"
+          },
+          {
+            "element": "Mínimo de 10 filas por parámetro y descarte de ajustes casi perfectos",
+            "source": "Sin fuente",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "DISPARITY_AGENT",
+        "dimension": "Detección y mitigación de sesgos",
+        "bias_type": "HISTORICAL",
+        "status": "SUPPORTED",
+        "summary": "Se observa una disparidad. «African-American» recibe el resultado favorable en 41,2 % de los casos y «Other» en 79,0 %; la razón entre ambos es 0,52, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+        "measurements": {
+          "rows_total": 7214,
+          "rows_used": 7214,
+          "rows_dropped_missing_target": 0,
+          "rows_dropped_missing_sensitive": 0,
+          "rows_dropped_unknown_group": 0,
+          "groups": [
+            {
+              "group": "African-American",
+              "n": 3696,
+              "favorable": 1522,
+              "rate": 0.41179653679653677,
+              "usable": true
+            },
+            {
+              "group": "Caucasian",
+              "n": 2454,
+              "favorable": 1600,
+              "rate": 0.6519967400162999,
+              "usable": true
+            },
+            {
+              "group": "Hispanic",
+              "n": 637,
+              "favorable": 447,
+              "rate": 0.7017268445839875,
+              "usable": true
+            },
+            {
+              "group": "Other",
+              "n": 377,
+              "favorable": 298,
+              "rate": 0.7904509283819628,
+              "usable": true
+            },
+            {
+              "group": "Asian",
+              "n": 32,
+              "favorable": 24,
+              "rate": 0.75,
+              "usable": true
+            },
+            {
+              "group": "Native American",
+              "n": 18,
+              "favorable": 6,
+              "rate": 0.3333333333333333,
+              "usable": false
+            }
+          ],
+          "groups_excluded_too_small": [
+            {
+              "group": "Native American",
+              "n": 18
+            }
+          ],
+          "group_lowest_rate": "African-American",
+          "group_highest_rate": "Other",
+          "rate_lowest": 0.4118,
+          "rate_highest": 0.7905,
+          "ratio_lowest_over_highest": 0.521,
+          "ratio_ci95": [
+            0.4883,
+            0.5558
+          ],
+          "difference_highest_minus_lowest": 0.3787,
+          "test": {
+            "name": "chi-cuadrado de independencia",
+            "statistic": 536.5392259347796,
+            "p_value": 8.359393555611643e-115,
+            "dof": 4,
+            "assumptions": {
+              "ok": true,
+              "share_cells_below_5": 0.0,
+              "min_expected": 14.697
+            },
+            "reliable": true
+          },
+          "effect_size_cramers_v": 0.2731,
+          "reference_origin": "declarado",
+          "reference_group": "Caucasian",
+          "reference_rate": 0.652,
+          "comparisons": [
+            {
+              "group": "African-American",
+              "n": 3696,
+              "rate": 0.4118,
+              "ratio_vs_reference": 0.6316,
+              "p_value": 5.11932656917387e-76,
+              "alpha_corrected": 0.0125,
+              "flagged": true
+            },
+            {
+              "group": "Hispanic",
+              "n": 637,
+              "rate": 0.7017,
+              "ratio_vs_reference": 1.0763,
+              "p_value": 0.01804716217032165,
+              "alpha_corrected": 0.0125,
+              "flagged": false
+            },
+            {
+              "group": "Asian",
+              "n": 32,
+              "rate": 0.75,
+              "ratio_vs_reference": 1.1503,
+              "p_value": 0.2471381091471022,
+              "alpha_corrected": 0.0125,
+              "flagged": false
+            },
+            {
+              "group": "Other",
+              "n": 377,
+              "rate": 0.7905,
+              "ratio_vs_reference": 1.2124,
+              "p_value": 1.0112035423111518e-07,
+              "alpha_corrected": 0.0125,
+              "flagged": false
+            }
+          ],
+          "computed_with": "fairlearn 0.14.0"
+        },
+        "thresholds": {
+          "ratio": 0.8,
+          "alpha": 0.05,
+          "min_group_size": 30,
+          "nota": "convenciones"
+        },
+        "limits": [
+          "No controla por otras variables (p. ej. nivel educativo): una disparidad puede tener explicaciones legítimas; no prueba discriminación.",
+          "El umbral de 0.8 en la razón de tasas es una convención, no una prueba legal.",
+          "Mide el resultado REGISTRADO (Y), no necesariamente lo que se quiere decidir (Y*).",
+          "Se excluyeron grupos con menos de 30 casos: Native American.",
+          "Con más de 2 grupos, el veredicto compara el de menor tasa con el de mayor; además se muestra cada grupo frente a un grupo de referencia (el de mayor tasa, o el que declare quien audita). Los pares se marcan con α corregido por Bonferroni (Kim, 2017)."
+        ],
+        "reason": null,
+        "context_suspected": false,
+        "provenance": [
+          {
+            "element": "Hipótesis de sesgo histórico",
+            "source": "Suresh y Guttag, arXiv:1901.10002 (v5), §3.1",
+            "status": "leida"
+          },
+          {
+            "element": "Paridad demográfica (la métrica)",
+            "source": "Mehrabi et al., arXiv:1908.09635, Def. 3",
+            "status": "leida"
+          },
+          {
+            "element": "Umbral 0,8 en la razón de tasas",
+            "source": "29 CFR 1607.4(D), regla de los cuatro quintos (leída); Feldman et al., KDD 2015, arXiv:1412.3756, adoptan una generalización de la regla del 80 % de la EEOC para datos de aprendizaje automático y aclaran que el impacto dispar en sí no es ilegal (leída). Es norma de empleo en EE. UU.: extenderla a otros usos es criterio del autor",
+            "status": "convencion"
+          },
+          {
+            "element": "Significancia α = 0,05",
+            "source": "Convención. ASA (Wasserstein y Lazar, 2016), leída: las conclusiones «no deben basarse solo en si un valor p supera un umbral» ni usar reglas mecánicas como p < 0,05; por eso el veredicto exige además la razón de tasas, y se muestran intervalos y tamaños",
+            "status": "convencion"
+          },
+          {
+            "element": "Aproximación chi-cuadrado válida si ≤ 20 % de celdas con frecuencia esperada < 5 y ninguna < 1; si no, prueba exacta o resultado no concluyente",
+            "source": "Kim (2017), Restor Dent Endod 42(2):152-155, leída",
+            "status": "leida"
+          },
+          {
+            "element": "Comparación por pares con α corregido por Bonferroni (α / número de pares)",
+            "source": "Kim (2017), ejemplo de comparación por pares tras un chi-cuadrado global, leída; ASA (2016), principio 4 sobre análisis múltiples",
+            "status": "leida"
+          },
+          {
+            "element": "V de Cramér como tamaño del efecto: V = √(χ²/(n·df*)), referencia 0,10 pequeño, 0,30 mediano, 0,50 grande para df* = 1",
+            "source": "Kim (2017), tabla 2, leída (reproduce las convenciones de Cohen, 1988, que no se leyó)",
+            "status": "leida"
+          },
+          {
+            "element": "Intervalo de Katz para la razón",
+            "source": "Fórmula estándar; fuente original sin leer",
+            "status": "no_leida"
+          },
+          {
+            "element": "Mínimo de 30 casos por grupo",
+            "source": "Sin fuente",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "ERROR_DISPARITY_AGENT",
+        "dimension": "Detección y mitigación de sesgos",
+        "bias_type": "FRAMING",
+        "status": "SUPPORTED",
+        "summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «African-American» en 55,1 % y a «Other» en 85,2 % (razón 0,65, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «African-American» en 28,0 % y a «Other» en 67,7 % (razón 0,41, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba.",
+        "measurements": {
+          "rows_total": 7214,
+          "rows_used": 7214,
+          "rows_dropped_unknown_group": 0,
+          "groups": [
+            {
+              "group": "African-American",
+              "n": 3696,
+              "real_positives": 1795,
+              "real_negatives": 1901,
+              "true_positives": 990,
+              "false_positives": 532,
+              "tpr": 0.5515320334261838,
+              "fpr": 0.27985270910047344,
+              "prevalence": 0.4857,
+              "ppv": 0.6505
+            },
+            {
+              "group": "Caucasian",
+              "n": 2454,
+              "real_positives": 1488,
+              "real_negatives": 966,
+              "true_positives": 1139,
+              "false_positives": 461,
+              "tpr": 0.7654569892473119,
+              "fpr": 0.4772256728778468,
+              "prevalence": 0.6064,
+              "ppv": 0.7119
+            },
+            {
+              "group": "Hispanic",
+              "n": 637,
+              "real_positives": 405,
+              "real_negatives": 232,
+              "true_positives": 318,
+              "false_positives": 129,
+              "tpr": 0.7851851851851852,
+              "fpr": 0.5560344827586207,
+              "prevalence": 0.6358,
+              "ppv": 0.7114
+            },
+            {
+              "group": "Other",
+              "n": 377,
+              "real_positives": 244,
+              "real_negatives": 133,
+              "true_positives": 208,
+              "false_positives": 90,
+              "tpr": 0.8524590163934426,
+              "fpr": 0.6766917293233082,
+              "prevalence": 0.6472,
+              "ppv": 0.698
+            },
+            {
+              "group": "Asian",
+              "n": 32,
+              "real_positives": 23,
+              "real_negatives": 9,
+              "true_positives": 21,
+              "false_positives": 3,
+              "tpr": 0.9130434782608695,
+              "fpr": 0.3333333333333333,
+              "prevalence": 0.7188,
+              "ppv": 0.875
+            },
+            {
+              "group": "Native American",
+              "n": 18,
+              "real_positives": 8,
+              "real_negatives": 10,
+              "true_positives": 5,
+              "false_positives": 1,
+              "tpr": 0.625,
+              "fpr": 0.1,
+              "prevalence": 0.4444,
+              "ppv": 0.8333
+            }
+          ],
+          "ground_truth_missing_by_decision": {
+            "favorable": 0.0,
+            "no_favorable": 0.0
+          },
+          "equal_opportunity": {
+            "name": "tpr",
+            "measurable": true,
+            "group_lowest": "African-American",
+            "group_highest": "Other",
+            "rate_lowest": 0.5515,
+            "rate_highest": 0.8525,
+            "ratio_lowest_over_highest": 0.647,
+            "difference": 0.3009,
+            "test": "chi-cuadrado de independencia",
+            "p_value": 2.901078157367832e-51,
+            "flagged": true,
+            "groups_compared": 4,
+            "test_reliable": true,
+            "assumptions": {
+              "ok": true,
+              "share_cells_below_5": 0.0,
+              "min_expected": 79.244
+            },
+            "groups_excluded": [
+              "Asian",
+              "Native American"
+            ],
+            "reference_origin": "declarado",
+            "reference_group": "Caucasian",
+            "reference_rate": 0.7655,
+            "comparisons": [
+              {
+                "group": "African-American",
+                "n": 1795,
+                "rate": 0.5515,
+                "ratio_vs_reference": 0.7205,
+                "p_value": 2.1134897389137696e-37,
+                "alpha_corrected": 0.01667,
+                "flagged": true
+              },
+              {
+                "group": "Hispanic",
+                "n": 405,
+                "rate": 0.7852,
+                "ratio_vs_reference": 1.0258,
+                "p_value": 0.4031415192652351,
+                "alpha_corrected": 0.01667,
+                "flagged": false
+              },
+              {
+                "group": "Other",
+                "n": 244,
+                "rate": 0.8525,
+                "ratio_vs_reference": 1.1137,
+                "p_value": 0.0024487646617305896,
+                "alpha_corrected": 0.01667,
+                "flagged": false
+              }
+            ]
+          },
+          "false_positive_comparison": {
+            "name": "fpr",
+            "measurable": true,
+            "group_lowest": "African-American",
+            "group_highest": "Other",
+            "rate_lowest": 0.2799,
+            "rate_highest": 0.6767,
+            "ratio_lowest_over_highest": 0.4136,
+            "difference": 0.3968,
+            "test": "chi-cuadrado de independencia",
+            "p_value": 3.144759197496361e-43,
+            "flagged": true,
+            "groups_compared": 4,
+            "test_reliable": true,
+            "assumptions": {
+              "ok": true,
+              "share_cells_below_5": 0.0,
+              "min_expected": 49.875
+            },
+            "groups_excluded": [
+              "Asian",
+              "Native American"
+            ],
+            "reference_origin": "declarado",
+            "reference_group": "Caucasian",
+            "reference_rate": 0.4772,
+            "comparisons": [
+              {
+                "group": "African-American",
+                "n": 1901,
+                "rate": 0.2799,
+                "ratio_vs_reference": 0.5864,
+                "p_value": 8.788817209443911e-26,
+                "alpha_corrected": 0.01667,
+                "flagged": true
+              },
+              {
+                "group": "Hispanic",
+                "n": 232,
+                "rate": 0.556,
+                "ratio_vs_reference": 1.1651,
+                "p_value": 0.0310801060268999,
+                "alpha_corrected": 0.01667,
+                "flagged": false
+              },
+              {
+                "group": "Other",
+                "n": 133,
+                "rate": 0.6767,
+                "ratio_vs_reference": 1.418,
+                "p_value": 1.6078875049538272e-05,
+                "alpha_corrected": 0.01667,
+                "flagged": false
+              }
+            ]
+          },
+          "computed_with": "fairlearn 0.14.0"
+        },
+        "thresholds": {
+          "ratio": 0.8,
+          "alpha": 0.05,
+          "min_group_size": 30,
+          "missing_gap_selective": 0.2,
+          "prevalence_gap_note": 0.05,
+          "nota": "convenciones y criterios del autor"
+        },
+        "limits": [
+          "Compara la decisión registrada con el resultado real declarado; una diferencia de errores no prueba por qué ocurre (el sesgo de medición es una explicación posible, no la única).",
+          "El umbral de 0.8 aplicado a las tasas de error es una extensión de la regla de los cuatro quintos (criterio del autor); las definiciones de Mehrabi piden igualdad, no umbral.",
+          "Si el resultado real solo se observa para quienes recibieron la decisión favorable (etiquetas selectivas, Lakkaraju et al., 2017), las tasas están sesgadas y esta comprobación no es fiable.",
+          "Hay que declarar qué valor del resultado real es el positivo; el sistema no lo adivina.",
+          "El veredicto compara el grupo de menor tasa con el de mayor; además se muestra cada grupo frente a un grupo de referencia (el de mayor tasa, o el que declare quien audita). Los p de esos pares no están corregidos por comparaciones múltiples.",
+          "La proporción del resultado real positivo es distinta entre grupos (64,7 % en «Other», 48,6 % en «African-American»). En ese caso, una decisión con el mismo valor predictivo en todos los grupos no puede tener tasas de error iguales (Chouldechova, 2017, ec. 2.4): una diferencia de errores es esperable aunque la decisión sea «justa» en el sentido de calibración, y no debe leerse sola como prueba de sesgo de medición."
+        ],
+        "reason": null,
+        "context_suspected": true,
+        "provenance": [
+          {
+            "element": "Hipótesis de sesgo de medición/encuadre (un sustituto medido distinto según el grupo)",
+            "source": "Suresh y Guttag, arXiv:1901.10002 (v5), §3.3 (caso del proxy «arrest»)",
+            "status": "leida"
+          },
+          {
+            "element": "Igualdad de oportunidades: tasa de verdaderos positivos por grupo",
+            "source": "Mehrabi et al., arXiv:1908.09635, Def. 2",
+            "status": "leida"
+          },
+          {
+            "element": "Equalized odds: verdaderos y falsos positivos por grupo",
+            "source": "Mehrabi et al., arXiv:1908.09635, Def. 1",
+            "status": "leida"
+          },
+          {
+            "element": "Aviso de etiquetas selectivas (resultado real solo observado tras la decisión favorable)",
+            "source": "Lakkaraju et al., KDD 2017",
+            "status": "leida"
+          },
+          {
+            "element": "Con prevalencias distintas entre grupos, un clasificador con igual valor predictivo no puede tener tasas de error iguales (FPR = p/(1−p) · (1−PPV)/PPV · (1−FNR))",
+            "source": "Chouldechova (2017), arXiv:1610.07524, ec. 2.4 (leída; verificada con COMPAS)",
+            "status": "leida"
+          },
+          {
+            "element": "Diferencia de prevalencias ≥ 0,05 entre grupos como señal para mostrar el aviso anterior",
+            "source": "Sin fuente",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Umbral 0,8 aplicado a las tasas de error",
+            "source": "Extensión de la regla de los cuatro quintos (29 CFR 1607.4(D)) a TPR y FPR; las definiciones piden igualdad, no umbral",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Significancia α = 0,05 y mínimo de 30 casos por clase y grupo",
+            "source": "α por uso habitual; el mínimo sin fuente",
+            "status": "convencion"
+          },
+          {
+            "element": "Diferencia de faltantes del resultado real ≥ 20 puntos entre decisiones como señal de etiquetas selectivas",
+            "source": "Sin fuente",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "MISSINGNESS_AGENT",
+        "dimension": "Detección y mitigación de sesgos",
+        "bias_type": "SELECTION",
+        "status": "INCONCLUSIVE",
+        "summary": "No se pudo verificar de qué depende que Y exista: el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+        "measurements": {
+          "rows_total": 7214,
+          "target_missing": 0,
+          "target_observed": 7214,
+          "target_missing_rate": 0.0
+        },
+        "thresholds": {
+          "rate_ratio": 1.25,
+          "auc": 0.6,
+          "alpha": 0.05,
+          "min_cases": 50,
+          "nota": "convenciones"
+        },
+        "limits": [
+          "Si Y falta por razones que dependen del propio valor de Y (MNAR), con estos datos no se puede detectar: «no se observa dependencia» no equivale a «no hay selección».",
+          "Solo ve la selección que dejó filas sin Y en este dataset; si el dataset ya llegó filtrado, esa selección no es visible aquí.",
+          "Los umbrales (razón de faltantes 1.25, AUC 0.6) son convenciones, no pruebas."
+        ],
+        "reason": "el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+        "context_suspected": false,
+        "provenance": [
+          {
+            "element": "Hipótesis de sesgo de selección",
+            "source": "Suresh y Guttag, arXiv:1901.10002 (v5), §3.2 (representación y muestreo); Lakkaraju et al., KDD 2017 (etiquetas selectivas)",
+            "status": "leida"
+          },
+          {
+            "element": "Tipos de faltantes MCAR / MAR / MNAR",
+            "source": "Rubin (1976), sin leer",
+            "status": "no_leida"
+          },
+          {
+            "element": "Umbrales: AUC 0,60, razón de tasas 1,25, mínimo 50 casos",
+            "source": "Sin fuente",
+            "status": "criterio_autor"
+          }
+        ]
+      },
+      {
+        "agent": "MITIGATION_AGENT",
+        "dimension": "Detección y mitigación de sesgos",
+        "bias_type": "HISTORICAL",
+        "status": "SUPPORTED",
+        "summary": "Hay una brecha (41,2 % en «African-American» frente a 79,0 % en «Other») y se puede proponer reponderar los registros por grupo y resultado antes de entrenar. Con esos pesos la tasa favorable de todos los grupos queda en 54,0 % (la global). Los pesos van de 0,68 a 2,19 y el tamaño efectivo de la muestra queda en 92,1 % del original. Es una propuesta: no se aplica ni se mide su efecto en un modelo.",
+        "measurements": {
+          "method": "reweighing",
+          "disparity": {
+            "ratio_lowest_over_highest": 0.521,
+            "group_lowest_rate": "African-American",
+            "group_highest_rate": "Other",
+            "rate_lowest": 0.4118,
+            "rate_highest": 0.7905
+          },
+          "reweighing": {
+            "n": 7214,
+            "overall_rate": 0.5401996118658164,
+            "groups": [
+              {
+                "group": "African-American",
+                "n": 3696,
+                "favorable": 1522,
+                "rate": 0.41179653679653677,
+                "weight_favorable": 1.3118119352536515,
+                "weight_unfavorable": 0.7817029597718226,
+                "weighted_rate": 0.5401996118658164,
+                "usable": true
+              },
+              {
+                "group": "Caucasian",
+                "n": 2454,
+                "favorable": 1600,
+                "rate": 0.6519967400162999,
+                "weight_favorable": 0.828531154699196,
+                "weight_unfavorable": 1.3212531059499841,
+                "weighted_rate": 0.5401996118658164,
+                "usable": true
+              },
+              {
+                "group": "Hispanic",
+                "n": 637,
+                "favorable": 447,
+                "rate": 0.7017268445839875,
+                "weight_favorable": 0.7698146594150449,
+                "weight_unfavorable": 1.5415413012709205,
+                "weighted_rate": 0.5401996118658164,
+                "usable": true
+              },
+              {
+                "group": "Other",
+                "n": 377,
+                "favorable": 298,
+                "rate": 0.7904509283819628,
+                "weight_favorable": 0.6834068915215195,
+                "weight_unfavorable": 2.1942372952732554,
+                "weighted_rate": 0.5401996118658164,
+                "usable": true
+              },
+              {
+                "group": "Asian",
+                "n": 32,
+                "favorable": 24,
+                "rate": 0.75,
+                "weight_favorable": 0.720266149154422,
+                "weight_unfavorable": 1.8392015525367342,
+                "weighted_rate": 0.5401996118658166,
+                "usable": true
+              },
+              {
+                "group": "Native American",
+                "n": 18,
+                "favorable": 6,
+                "rate": 0.3333333333333333,
+                "weight_favorable": 1.6205988355974494,
+                "weight_unfavorable": 0.6897005822012753,
+                "weighted_rate": 0.5401996118658166,
+                "usable": false
+              }
+            ],
+            "min_weight": 0.6834068915215195,
+            "max_weight": 2.1942372952732554,
+            "effective_n": 6643.340611761467,
+            "effective_n_share": 0.9208955658111265,
+            "equalizable": true
+          },
+          "conditional_disparity_status": "SUPPORTED",
+          "explained_by_legitimate_factors": false
+        },
+        "thresholds": {
+          "ratio": 0.8,
+          "min_group_size": 30,
+          "nota": "convenciones; los mismos del agente de disparidad"
+        },
+        "limits": [
+          "Reponderar no cambia tus datos ni entrena ningún modelo: entrega pesos para usar al entrenar (por ejemplo, como peso de cada registro). Aquí NO se mide cuánto mejora la equidad del modelo resultante.",
+          "Con estos pesos las tasas ponderadas quedan iguales por construcción; eso no prueba que un modelo entrenado con ellos sea justo, y su efecto hay que medirlo con ese modelo.",
+          "Solo trata un atributo protegido y un resultado binario. No corrige variables proxy ni errores de medición de Y (sesgo de encuadre).",
+          "Los pesos grandes reducen el tamaño efectivo de la muestra (más varianza); por eso se informa el rango de pesos y el tamaño efectivo.",
+          "Es una de las tres familias de mitigación (pre-procesamiento, durante el entrenamiento, post-procesamiento; Bellamy et al., 2018): las otras dos necesitan un modelo y no se implementan.",
+          "La brecha puede tener explicaciones legítimas (ver la disparidad condicionada por los factores que declaraste): corregirla o no es una decisión de quien audita.",
+          "Los grupos con menos de 30 registros (Native American) quedan en el cálculo, pero sus pesos son inestables: no los uses sin revisarlos."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "La técnica: reponderar los registros por (grupo, resultado) antes de entrenar, una técnica de pre-procesamiento",
+            "source": "Bellamy et al., AI Fairness 360, arXiv:1810.01943, §8.2 (leída): «Reweighing (Kamiran & Calders, 2012) generates weights for the training examples in each (group, label) combination differently to ensure fairness before classification»; Hoyos (2025), «ajustar los datos de entrenamiento mediante técnicas de re-muestreo o ponderación para que los resultados de la IA no dependan de esos atributos protegidos» (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "Peso w(g, y) = n_g · n_y / (N · n_gy), que hace independientes el grupo y el resultado",
+            "source": "Kamiran y Calders (2012), artículo original SIN LEER: la fórmula es la definición de independencia estadística (frecuencia esperada entre observada) y una prueba comprueba que las tasas ponderadas quedan iguales; no se cita el artículo como respaldo de ella",
+            "status": "no_leida"
+          },
+          {
+            "element": "Tamaño efectivo de muestra (Σw)² / Σw²",
+            "source": "Fórmula estándar de muestreo por encuestas (atribuida a Kish, 1965); fuente sin leer",
+            "status": "no_leida"
+          },
+          {
+            "element": "Cuándo se propone: la misma brecha, el mismo umbral 0,8 y los mismos grupos que el agente de disparidad",
+            "source": "Ver DISPARITY_AGENT: el umbral es una convención",
+            "status": "convencion"
+          },
+          {
+            "element": "Quedan fuera la mitigación durante el entrenamiento y la posterior a él",
+            "source": "Bellamy et al. (2018), §8.2 (leída): las tres familias; las otras dos necesitan un modelo entrenado",
+            "status": "leida"
+          }
+        ]
+      },
+      {
+        "agent": "GOVERNANCE_RISK_AGENT",
+        "dimension": "Gobernanza y gestión de riesgos de IA",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Faltan declaraciones de gobernanza en 4 de 5 criterios: Rendición de cuentas, Cumplimiento normativo, Gestión de políticas, Auditoría de IA. El registro de riesgos reúne 5 hallazgo(s) con brecha. Comprueba que las declaraciones existan, no que se cumplan. Prácticas de gobernanza de datos del Reglamento (UE) 2024/1689, art. 10(2): 5 con evidencia, 3 parcial y 0 sin evidencia en esta auditoría (evidencia presente, no cumplimiento).",
+        "measurements": {
+          "criteria": [
+            {
+              "key": "accountability",
+              "criterion": "Rendición de cuentas",
+              "status": "falta",
+              "detail": "falta declarar quién responde por los datos y por las decisiones del modelo (`accountable_party`)."
+            },
+            {
+              "key": "compliance",
+              "criterion": "Cumplimiento normativo",
+              "status": "falta",
+              "detail": "faltan por declarar como cumplidas las condiciones del art. 10(5): a, b, c, d, e, f.",
+              "art10_5_missing": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e",
+                "f"
+              ],
+              "art10_5_applies": true
+            },
+            {
+              "key": "risk_management",
+              "criterion": "Gestión de riesgos éticos",
+              "status": "registrado",
+              "detail": "5 hallazgo(s) respaldan una brecha y quedan en el registro de riesgos."
+            },
+            {
+              "key": "policies",
+              "criterion": "Gestión de políticas",
+              "status": "falta",
+              "detail": "falta declarar las políticas internas aplicables (uso de datos, supervisión humana, respuesta a incidentes) (`policies`)."
+            },
+            {
+              "key": "ai_audit",
+              "criterion": "Auditoría de IA",
+              "status": "falta",
+              "detail": "falta declarar si la auditoría es interna o externa (`audit_scope`)."
+            }
+          ],
+          "risk_register": [
+            {
+              "agent": "MINIMIZATION_AGENT",
+              "dimension": "Privacidad diferencial y anonimización",
+              "bias_type": null,
+              "summary": "Hay 43 de 53 columnas sin necesidad declarada para el objetivo: «id», «name», «first», «last», «compas_screening_date», «dob», «age_cat», «decile_score» y otras. De ellas, 4 con indicio de dato personal: «name» (identificador directo), «first» (identificador directo), «last» (identificador directo), «dob» (cuasi-identificador probable por su nombre). Las demás no las reconoce como dato personal por su nombre, y eso no equivale a que no lo sean: revísalas. Si no son esenciales para el modelo, el principio de minimización pide no recogerlas ni guardarlas; si lo son, hay que declararlas.",
+              "limits": [
+                "Si una columna es necesaria para el objetivo lo declara la persona auditora; el sistema no puede decidirlo. Hoyos pide «analizar rigurosamente si cada dato es realmente necesario»: esto solo contrasta esa declaración con lo que hay en el archivo.",
+                "No sabe si una columna contiene datos personales: solo reconoce identificadores directos por el nombre de la columna o por la forma de los valores (correo, teléfono móvil colombiano, documento con puntos, IP; criterio del autor, no reconoce nombres de personas por su contenido), fechas de nacimiento por el nombre y los cuasi-identificadores que se hayan declarado. Una columna «no reconocida» puede ser un dato personal.",
+                "El atributo protegido y el resultado real se conservan porque la auditoría los necesita (el Reglamento, art. 10, permite tratar categorías especiales de datos «en la medida en que sea estrictamente necesario» para detectar y corregir sesgos); eso no prueba que el modelo los necesite.",
+                "No verifica base legal, finalidad ni consentimiento: son declaraciones, no se ven en las filas. Tampoco prueba cumplimiento del Reglamento ni de la ley de protección de datos."
+              ],
+              "requires_human_decision": true
+            },
+            {
+              "agent": "REIDENTIFICATION_AGENT",
+              "dimension": "Privacidad diferencial y anonimización",
+              "bias_type": null,
+              "summary": "Hay riesgo de re-identificación: contiene columnas que identifican directamente a personas (name, first, last); con los cuasi-identificadores age, sex, race el grupo más pequeño tiene k = 1 personas; 1,2 % de los registros son únicos y 5,5 % están en grupos de menos de 5. No cumple 5-anonimato (convención). Contexto de recolección: se declararon el proceso de recogida y la finalidad original; el sistema los muestra, pero no los verifica.",
+              "limits": [
+                "Los cuasi-identificadores los declara la persona auditora: si falta alguno que un atacante pueda conocer, el riesgo real es mayor.",
+                "Mide la unicidad en ESTE dataset (muestra), no en la población: un registro único en la muestra no siempre lo es fuera de ella, y al revés.",
+                "No conoce el conocimiento previo del atacante ni otros datasets con los que se podría cruzar.",
+                "k ≥ 5 es una convención de uso común, no una norma; el umbral lo fija quien custodia los datos (NIST SP 800-188).",
+                "No verifica privacidad diferencial: es una propiedad de cómo se publican los resultados, no de un dataset.",
+                "Se pide documentar la recogida y la finalidad original porque el Reglamento (UE) 2024/1689, art. 10(2)(b), lo exige a los sistemas de IA de alto riesgo para los datos personales; aquí solo se comprueba que estén declarados, no que sean ciertos. El consentimiento y la revisión ética se muestran, pero no generan alertas: el Reglamento no los exige para datos de entrenamiento (su consentimiento informado es el de las pruebas en condiciones reales, art. 61).",
+                "La contradicción con la limpieza declarada se detecta por palabras en el texto («identificadores», «seudonimizados»…): es criterio del autor y puede fallar con otras formulaciones."
+              ],
+              "requires_human_decision": true
+            },
+            {
+              "agent": "CONDITIONAL_DISPARITY_AGENT",
+              "dimension": "Detección y mitigación de sesgos",
+              "bias_type": "HISTORICAL",
+              "summary": "La disparidad persiste tras controlar por los factores declarados: con el mismo perfil en priors_count, age, c_charge_degree, el grupo «African-American» tendría el resultado favorable en 42,6 % frente a 65,8 % del grupo «Other» (razón 0,65), por debajo de 0,8 (p < 0,0001). Los factores declarados explican alrededor del 23,2 % de la brecha original (en log-odds). Es un indicio que apunta a algo más que los factores declarados, no una prueba de discriminación: pueden faltar variables.",
+              "limits": [
+                "QUÉ factores son legítimos lo decide la persona auditora, no el cálculo: el resultado depende de ese conjunto declarado.",
+                "Si un factor declarado es a su vez consecuencia de la discriminación (p. ej. el puesto o la ocupación), controlar por él puede ocultarla.",
+                "Las variables que no se incluyeron pueden explicar —o crear— parte de la brecha.",
+                "Se asume efecto lineal (en log-odds) de los factores numéricos y sin interacciones con el grupo.",
+                "Los intervalos son aproximados (simulación de los coeficientes del modelo).",
+                "El umbral de 0.8 en la razón de tasas estandarizadas es una convención, no una prueba legal."
+              ],
+              "requires_human_decision": true
+            },
+            {
+              "agent": "DISPARITY_AGENT",
+              "dimension": "Detección y mitigación de sesgos",
+              "bias_type": "HISTORICAL",
+              "summary": "Se observa una disparidad. «African-American» recibe el resultado favorable en 41,2 % de los casos y «Other» en 79,0 %; la razón entre ambos es 0,52, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+              "limits": [
+                "No controla por otras variables (p. ej. nivel educativo): una disparidad puede tener explicaciones legítimas; no prueba discriminación.",
+                "El umbral de 0.8 en la razón de tasas es una convención, no una prueba legal.",
+                "Mide el resultado REGISTRADO (Y), no necesariamente lo que se quiere decidir (Y*).",
+                "Se excluyeron grupos con menos de 30 casos: Native American.",
+                "Con más de 2 grupos, el veredicto compara el de menor tasa con el de mayor; además se muestra cada grupo frente a un grupo de referencia (el de mayor tasa, o el que declare quien audita). Los pares se marcan con α corregido por Bonferroni (Kim, 2017)."
+              ],
+              "requires_human_decision": true
+            },
+            {
+              "agent": "ERROR_DISPARITY_AGENT",
+              "dimension": "Detección y mitigación de sesgos",
+              "bias_type": "FRAMING",
+              "summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «African-American» en 55,1 % y a «Other» en 85,2 % (razón 0,65, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «African-American» en 28,0 % y a «Other» en 67,7 % (razón 0,41, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba.",
+              "limits": [
+                "Compara la decisión registrada con el resultado real declarado; una diferencia de errores no prueba por qué ocurre (el sesgo de medición es una explicación posible, no la única).",
+                "El umbral de 0.8 aplicado a las tasas de error es una extensión de la regla de los cuatro quintos (criterio del autor); las definiciones de Mehrabi piden igualdad, no umbral.",
+                "Si el resultado real solo se observa para quienes recibieron la decisión favorable (etiquetas selectivas, Lakkaraju et al., 2017), las tasas están sesgadas y esta comprobación no es fiable.",
+                "Hay que declarar qué valor del resultado real es el positivo; el sistema no lo adivina.",
+                "El veredicto compara el grupo de menor tasa con el de mayor; además se muestra cada grupo frente a un grupo de referencia (el de mayor tasa, o el que declare quien audita). Los p de esos pares no están corregidos por comparaciones múltiples.",
+                "La proporción del resultado real positivo es distinta entre grupos (64,7 % en «Other», 48,6 % en «African-American»). En ese caso, una decisión con el mismo valor predictivo en todos los grupos no puede tener tasas de error iguales (Chouldechova, 2017, ec. 2.4): una diferencia de errores es esperable aunque la decisión sea «justa» en el sentido de calibración, y no debe leerse sola como prueba de sesgo de medición."
+              ],
+              "requires_human_decision": true
+            }
+          ],
+          "gaps": [
+            "Rendición de cuentas",
+            "Cumplimiento normativo",
+            "Gestión de políticas",
+            "Auditoría de IA"
+          ],
+          "data_governance": [
+            {
+              "letter": "a",
+              "ref": "art. 10(2)(a)",
+              "practice": "decisiones de diseño",
+              "quote": "las decisiones pertinentes relativas al diseño",
+              "evidence": "presente"
+            },
+            {
+              "letter": "b",
+              "ref": "art. 10(2)(b)",
+              "practice": "recogida, origen y finalidad original",
+              "quote": "los procesos de recogida de datos y el origen de los datos y, en el caso de los datos personales, la finalidad original de la recogida de datos",
+              "evidence": "presente"
+            },
+            {
+              "letter": "c",
+              "ref": "art. 10(2)(c)",
+              "practice": "preparación de los datos",
+              "quote": "las operaciones de tratamiento oportunas para la preparación de los datos, como la anotación, el etiquetado, la depuración, la actualización, el enriquecimiento y la agregación",
+              "evidence": "presente"
+            },
+            {
+              "letter": "d",
+              "ref": "art. 10(2)(d)",
+              "practice": "supuestos sobre lo que miden los datos",
+              "quote": "la formulación de supuestos, en particular en lo que respecta a la información que se supone que miden y representan los datos",
+              "evidence": "presente"
+            },
+            {
+              "letter": "e",
+              "ref": "art. 10(2)(e)",
+              "practice": "disponibilidad, cantidad y adecuación",
+              "quote": "una evaluación de la disponibilidad, la cantidad y la adecuación de los conjuntos de datos necesarios",
+              "evidence": "parcial"
+            },
+            {
+              "letter": "f",
+              "ref": "art. 10(2)(f)",
+              "practice": "examen de posibles sesgos",
+              "quote": "el examen atendiendo a posibles sesgos que puedan afectar a la salud y la seguridad de las personas, afectar negativamente a los derechos fundamentales o dar lugar a algún tipo de discriminación prohibida por el Derecho de la Unión, especialmente cuando las salidas de datos influyan en las informaciones de entrada de futuras operaciones",
+              "evidence": "presente"
+            },
+            {
+              "letter": "g",
+              "ref": "art. 10(2)(g)",
+              "practice": "medidas contra los sesgos",
+              "quote": "medidas adecuadas para detectar, prevenir y mitigar posibles sesgos detectados con arreglo a la letra f)",
+              "evidence": "parcial"
+            },
+            {
+              "letter": "h",
+              "ref": "art. 10(2)(h)",
+              "practice": "lagunas o deficiencias en los datos",
+              "quote": "la detección de lagunas o deficiencias pertinentes en los datos que impidan el cumplimiento del presente Reglamento, y la forma de subsanarlas",
+              "evidence": "parcial"
+            }
+          ]
+        },
+        "thresholds": {
+          "nota": "sin umbral numérico: cuenta qué declaraciones están presentes (criterio del autor)"
+        },
+        "limits": [
+          "Comprueba que la declaración EXISTE, no que sea cierta ni que se cumpla: no verifica roles, políticas, supervisión humana ni las condiciones del art. 10(5).",
+          "El registro de riesgos solo consolida los hallazgos de esta auditoría; no es una evaluación de impacto ético ni cubre riesgos que los verificadores no miden.",
+          "El art. 10(5) obliga a proveedores de sistemas de IA de alto riesgo que entrenan modelos; aquí se usa por analogía para una auditoría de datos y no es una conclusión legal.",
+          "Qué roles y políticas hay que declarar es criterio del autor, tomado de la descripción de Hoyos (2025); cada organización tendrá los suyos.",
+          "Las prácticas del art. 10(2) se muestran como evidencia PRESENTE en esta auditoría (algo declarado o un verificador que corrió), no como cumplimiento: no se juzga si la práctica es adecuada. El artículo se exige a proveedores de sistemas de IA de alto riesgo; aquí se usa como criterio. Qué evidencia cuenta para cada letra es criterio del autor."
+        ],
+        "reason": null,
+        "context_suspected": null,
+        "provenance": [
+          {
+            "element": "Criterios: rendición de cuentas, cumplimiento normativo, gestión de riesgos éticos, gestión de políticas y auditoría de IA",
+            "source": "Hoyos (2025), dimensión «Gobernanza y gestión de riesgos de IA» (leída)",
+            "status": "leida"
+          },
+          {
+            "element": "Condiciones a) a f) del tratamiento de categorías especiales de datos para detectar sesgos",
+            "source": "Reglamento de IA de la UE, art. 10, apartado 5 (leído completo)",
+            "status": "leida"
+          },
+          {
+            "element": "Prácticas de gobernanza de datos (letras a a h) y evidencia presente de cada una en la auditoría",
+            "source": "Reglamento (UE) 2024/1689, art. 10(2), letras a) a h) (leído en datos/normas/normativas/texto_limpio/ReglamentoIAUE.md, con cita textual). Es un requisito de sistemas de IA de alto riesgo, usado aquí como criterio. Qué evidencia cuenta para cada letra es criterio del autor",
+            "status": "leida"
+          },
+          {
+            "element": "Registro de riesgos a partir de los hallazgos",
+            "source": "Hoyos (2025), gestión de riesgos éticos (leída); el formato del registro es criterio del autor",
+            "status": "criterio_autor"
+          },
+          {
+            "element": "Qué roles y políticas se piden declarar",
+            "source": "Sin fuente: tomado de la descripción de Hoyos, selección del autor",
+            "status": "criterio_autor"
+          }
+        ]
+      }
+    ],
+    "errors": []
+  }
+}
