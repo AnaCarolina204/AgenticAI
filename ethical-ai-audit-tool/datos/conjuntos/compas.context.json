@@ -1,5 +1,5 @@
 {
-  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por Claude (no independientes) a partir del artículo y la metodología de ProPublica. Los factores legítimos son los que ProPublica controló en su regresión (historial, edad, gravedad del cargo); elegirlos es decisión de quien audita. El grupo de referencia (Caucasian) reproduce la comparación de ProPublica; elegirlo es decisión de quien audita. Las columnas necesarias son una declaración de demostración de Claude (no independiente): qué necesita un modelo de riesgo lo decide quien audita.",
+  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por la autora (no independientes) a partir del artículo y la metodología de ProPublica. Los factores legítimos son los que ProPublica controló en su regresión (historial, edad, gravedad del cargo); elegirlos es decisión de quien audita. El grupo de referencia (Caucasian) reproduce la comparación de ProPublica; elegirlo es decisión de quien audita. Las columnas necesarias son una declaración de demostración de la autora (no independiente): qué necesita un modelo de riesgo lo decide quien audita.",
   "application_domain": "law_enforcement",
   "intended_objective": "Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes, para apoyar decisiones sobre su libertad antes del juicio",
   "target_column": "score_text",

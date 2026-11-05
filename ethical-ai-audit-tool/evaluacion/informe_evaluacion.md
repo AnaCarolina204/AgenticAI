@@ -58,7 +58,7 @@ Lo que **no** se cumplió, y por qué importa:
 **Lo que esta validación no cubre:** la Capa 1, la reidentificación, la minimización, el verificador de faltantes y el dictamen.
 
 ### 3.3 Corridas completas de punta a punta (con Gemini, código actual)
-Corridas del **2026-10-25** con el commit `0a372c9`, archivos `evaluacion/resultados/historico/*-2026-10-25-completo.json`. Las declaraciones de cada conjunto **las escribí yo** (no son independientes). Las corridas anteriores (19 y 21 de octubre) se conservan en `evaluacion/resultados/historico/` y ya no se usan en este informe.
+Corridas del **2026-10-25** con el commit `0a372c9`, archivos `evaluacion/resultados/historico/*-2026-10-25-completo.json`. Las declaraciones de cada conjunto **las escribió la autora** (no son independientes). Las corridas anteriores (19 y 21 de octubre) se conservan en `evaluacion/resultados/historico/` y ya no se usan en este informe.
 
 | | Adult | Berkeley | COMPAS |
 |---|---|---|---|
@@ -81,7 +81,7 @@ Corridas del **2026-10-25** con el commit `0a372c9`, archivos `evaluacion/result
 4. **Gemini saturado.** En un primer intento de esta misma jornada Gemini devolvió un error 503: el sistema lo dijo, siguió con solo reglas y los verificadores dieron el mismo resultado; ese archivo se guardó aparte (`compas-2026-10-25-intento1-sin-llm.json`) y las tres corridas del informe son de reintentos exitosos.
 5. En COMPAS la Capa 1 acertó una sospecha de encuadre plausible y **no** sospechó el sesgo histórico que los datos respaldan. Es un ejemplo, no una medida de desempeño.
 
-**Repetición del 26-oct con los módulos nuevos (`evaluacion/resultados/*-2026-10-26-completo.json`, commit `f7be61a`, Nivel 1, sin caché).** Mismas declaraciones mías. Sin errores del grafo ni del modelo en los tres casos. Todo corrió con los módulos opcionales conectados.
+**Repetición del 26-oct con los módulos nuevos (`evaluacion/resultados/*-2026-10-26-completo.json`, commit `f7be61a`, Nivel 1, sin caché).** Mismas declaraciones de la autora. Sin errores del grafo ni del modelo en los tres casos. Todo corrió con los módulos opcionales conectados.
 
 | | Adult | Berkeley | COMPAS |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Lectura: la Capa 1 con modelo domina la latencia (unos 24 a 27 s de unos 24 a 28
 3. **Verificadores inconcluyentes por declaraciones faltantes.** Los contextos de esos casos no declaran `favorable_outcome` ni `ground_truth_column`, así que disparidad, condicionada y error salen inconcluyentes. El sistema dice qué falta; no es una falla, pero esos casos no ejercitan esos verificadores. `credit_scoring_sample_v1` sí los declara: disparidad (F 33,3 % frente a M 66,7 %) y error de decisión con brecha.
 4. **Discrepancia del k-anonimato (hallazgo del sistema), corregida el 26-oct.** En `credito_pago_observado` el verificador de reidentificación medía k = 1 (18,5 % únicos) y el evaluador cuantitativo, que agrupaba en cuartiles las columnas numéricas antes de contar, medía k = 18, 0 % únicos y «riesgo bajo»; el informe mostraba las dos cifras. **Decisión de la autora: el k se mide sobre los valores exactos** (agrupar es una generalización y haría ver un riesgo menor que el de los datos como se entregan). Cambio en `evaluador_cuantitativo.py` (componente de otra autoría, aprobado por la autora): el k ya no agrupa; las pruebas de sesgo siguen agrupando. Tras el cambio las dos cifras coinciden (k = 1) y el dictamen de ese caso pasó de INCOMPLETO con alertas a REPROBADO. Una prueba compara el k del evaluador con el de la herramienta del verificador.
 
-**Repetición del 27-oct sobre los nueve datasets (`evaluacion/resultados/historico/*-2026-10-27-completo.json`, commit `1d15937`, con modelo, clave con facturación, sin caché).** Mismas declaraciones mías (las originales de cada caso). Sin errores del grafo ni del modelo en los nueve. Entre el 26 y el 27 cambiaron el filtro de identificadores directos, el lector de CSV y el reintento de la Capa 1 ante saturación del servicio.
+**Repetición del 27-oct sobre los nueve datasets (`evaluacion/resultados/historico/*-2026-10-27-completo.json`, commit `1d15937`, con modelo, clave con facturación, sin caché).** Mismas declaraciones de la autora (las originales de cada caso). Sin errores del grafo ni del modelo en los nueve. Entre el 26 y el 27 cambiaron el filtro de identificadores directos, el lector de CSV y el reintento de la Capa 1 ante saturación del servicio.
 
 | | Adult | Berkeley | COMPAS |
 |---|---|---|---|
@@ -232,8 +232,8 @@ Cómo se lee: en la sensibilidad, «respaldado» quiere decir que **una sola** c
 
 ## 5. Limitaciones
 1. No hay etiquetas negativas publicadas para las categorías de la Capa 1.
-2. Las etiquetas de los casos de ablación son traducciones mías de afirmaciones de auditores; falta revisión y un segundo etiquetador.
-3. Las declaraciones de las corridas completas las escribí yo, y la Capa 1 no es determinista (Berkeley cambió de sospechas entre dos corridas).
+2. Las etiquetas de los casos de ablación son traducciones de la autora de afirmaciones de auditores; falta revisión y un segundo etiquetador.
+3. Las declaraciones de las corridas completas las escribió la autora, y la Capa 1 no es determinista (Berkeley cambió de sospechas entre dos corridas).
 4. Varios umbrales son convención o criterio del autor (su sensibilidad está en 3.4) y varias fuentes originales están sin leer (`evaluacion/REFERENCIAS.md`).
 5. El estado del dictamen se calcula con el plan de la Capa 1 y el reporte del evaluador cuantitativo, no con los hallazgos de los verificadores: pueden discrepar. Desde el 2026-10-26 el dictamen los contrasta y señala la discrepancia (sin cambiar el estado) y ofrece una segunda lectura del TCD por criterios; las corridas de la sección 3.3 son anteriores a ese cambio.
 6. Dependencia de Gemini (cuota diaria y errores 503).

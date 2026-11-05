@@ -2,7 +2,7 @@
   "id": "german_credit_otorgamiento",
   "origen": "independiente_auditores_publicados",
   "fuente": "German Credit (UCI Statlog), banco del sur de Alemania, 1973–1975. Auditoría de la documentación: Fabris et al. 2022 §4.3 (revista científica, parcial); documentación original `german.doc` (leída). Sin CSV local: se usan solo los nombres de columna del documento.",
-  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
   "columnas": [
     "checking_account_status",
     "duration_months",

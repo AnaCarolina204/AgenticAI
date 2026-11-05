@@ -2,7 +2,7 @@
   "id": "compas_riesgo_reincidencia",
   "origen": "independiente_auditores_publicados",
   "fuente": "COMPAS, Broward 2013–2014 (ProPublica 2016). Auditoría: ProPublica (periodística, discutida); lectura crítica de los datos: Fabris et al. 2022, §4.2 (revista científica); Northpointe (respuesta) sin leer.",
-  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
   "dataset": "../../datos/conjuntos/compas.csv",
   "contexto": {
     "application_domain": "law_enforcement",

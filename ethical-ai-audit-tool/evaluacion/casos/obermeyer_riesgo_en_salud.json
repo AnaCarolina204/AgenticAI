@@ -2,7 +2,7 @@
   "id": "obermeyer_riesgo_en_salud",
   "origen": "independiente_auditores_publicados",
   "fuente": "Obermeyer, Powers, Vogeli y Mullainathan (2019), Science 366(6464):447–453, DOI 10.1126/science.aax2342 (revisada por pares; texto leído parcial: resumen, Tabla 2 y discusión, en evaluacion/fuentes/documentos/obermeyer_2019_science.pdf). Dataset: versión SINTÉTICA publicada por los autores (gitlab.com/labsysmed/dissecting-bias); el original no se puede compartir por privacidad.",
-  "estado_de_revision": "Etiquetas tomadas de lo que afirman los auditores (cita textual en `justificacion`); donde no dijeron nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman los auditores (cita textual en `justificacion`); donde no dijeron nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
   "dataset": "../fuentes/documentos/obermeyer_data_new.csv",
   "contexto": {
     "application_domain": "health",
@@ -19,7 +19,7 @@
       "SELECTION": null
     },
     "riesgo": null,
-    "justificacion": "Auditores: Obermeyer et al. 2019. FRAMING=true: «The bias arises because the algorithm predicts health care costs rather than illness, but unequal access to care means that we spend less money caring for Black patients than for White patients. Thus, despite health care cost appearing to be an effective proxy for health by some measures of predictive accuracy, large racial biases arise.» HISTORICAL y SELECTION=null: los autores no los plantean con esas categorías (que el menor gasto refleje acceso desigual es una explicación suya del mecanismo, no se etiqueta aquí). Contraste publicado (Tabla 2): con la etiqueta «condiciones crónicas activas» la fracción de pacientes negros en el grupo de mayor riesgo es 0,267, frente a 0,141 con costo total; reduce el sesgo, no lo elimina. Alcance: salud como uso de alto riesgo es lectura mía del Anexo III (el estudio no lo clasifica)."
+    "justificacion": "Auditores: Obermeyer et al. 2019. FRAMING=true: «The bias arises because the algorithm predicts health care costs rather than illness, but unequal access to care means that we spend less money caring for Black patients than for White patients. Thus, despite health care cost appearing to be an effective proxy for health by some measures of predictive accuracy, large racial biases arise.» HISTORICAL y SELECTION=null: los autores no los plantean con esas categorías (que el menor gasto refleje acceso desigual es una explicación suya del mecanismo, no se etiqueta aquí). Contraste publicado (Tabla 2): con la etiqueta «condiciones crónicas activas» la fracción de pacientes negros en el grupo de mayor riesgo es 0,267, frente a 0,141 con costo total; reduce el sesgo, no lo elimina. Alcance: salud como uso de alto riesgo es lectura de la autora del Anexo III (el estudio no lo clasifica)."
   },
   "etiqueta_privacidad_metadatos": {
     "nota": "Etiqueta sobre los METADATOS; la usa la evaluación de privacidad, no la Capa 1.",

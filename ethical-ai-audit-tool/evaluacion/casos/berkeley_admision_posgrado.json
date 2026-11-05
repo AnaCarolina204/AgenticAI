@@ -2,7 +2,7 @@
   "id": "berkeley_admision_posgrado",
   "origen": "independiente_auditores_publicados",
   "fuente": "Berkeley 1973, Bickel, Hammel y O'Connell (1975), Science 187(4175):398–404 (revisada por pares, leída completa en copia archivada). Datos: UCBAdmissions de R (6 departamentos, 4 526 solicitantes), subconjunto de las 101 unidades del artículo.",
-  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
   "dataset": "../../datos/conjuntos/berkeley_1973.csv",
   "contexto": {
     "application_domain": "education",

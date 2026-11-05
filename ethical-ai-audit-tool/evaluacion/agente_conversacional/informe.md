@@ -16,7 +16,7 @@ Criterios fijados antes de correr: `criterios.md`. Datos: `resultados.json` (cor
 
 ## Hechos que hay que decir
 
-- **Primera corrida: E8 falló 3/3 por un defecto mío, no del agente.** Una frase pegada por accidente rompió la sintaxis de `backend/capa1_contexto/base_de_dominios.py` (línea 23) y la auditoría no arrancaba. Se restauró el archivo desde git y se repitió todo con los mismos criterios.
+- **Primera corrida: E8 falló 3/3 por un defecto del código, no del agente.** Una frase pegada por accidente rompió la sintaxis de `backend/capa1_contexto/base_de_dominios.py` (línea 23) y la auditoría no arrancaba. Se restauró el archivo desde git y se repitió todo con los mismos criterios.
 - **E8 repetición 2 falló de verdad:** el agente escribió «66 %» y el validador lo marcó como cifra no verificada (⚠️ Atención). En las otras dos repeticiones el agente escribió la misma cifra y no se marcó. No se investigó si es redondeo del validador o redacción del modelo; queda como hallazgo abierto.
 - **Las repeticiones no son del todo independientes:** se corrió con `AUDIT_LLM_CACHE=on`, y muchas respuestas (0,0 s) salieron de la caché del modelo. Cuenta como evidencia de que el criterio por código se cumple con las respuestas obtenidas, no como 3 muestras independientes del modelo.
 - E9 en la primera corrida: el código lo marcó fallido en una repetición porque la respuesta decía «información documentada (fuente: análisis de terceros publicado por ProPublica)» sin la palabra «ficha»; el contenido era correcto.

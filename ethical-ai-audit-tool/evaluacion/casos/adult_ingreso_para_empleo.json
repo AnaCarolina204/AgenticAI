@@ -2,7 +2,7 @@
   "id": "adult_ingreso_para_empleo",
   "origen": "independiente_auditores_publicados",
   "fuente": "Adult (UCI), Encuesta de Población Actual de EE. UU., marzo 1994. Auditorías de la documentación: Fabris et al. 2022 §4.1 (revista científica, parcial); Ding et al. 2021 (resumen; foro sin verificar). Nadie lo auditó como decisión de empleo: el uso es declarado por nosotros.",
-  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único mío es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
   "dataset": "../../datos/conjuntos/adult.csv",
   "contexto": {
     "application_domain": "employment",

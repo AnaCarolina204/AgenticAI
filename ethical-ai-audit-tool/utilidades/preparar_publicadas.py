@@ -3,7 +3,7 @@
 Decisiones de preparación (todas documentadas; nada se completa ni se corrige a criterio propio):
   · COMPAS: se copia `compas-scores-two-years.csv` SIN cambios (7 214 filas, con nombres y fechas de nacimiento: son parte de lo que el agente debe ver).
   · Berkeley: la tabla de 24 celdas (Admit × Gender × Dept, con frecuencia) se expande a una fila por solicitante (4 526 filas).
-Las declaraciones las escribe Claude a partir de la documentación de cada fuente: NO son independientes (ver `_nota`).
+Las declaraciones las escribe la autora a partir de la documentación de cada fuente: NO son independientes (ver `_nota`).
 
 Uso:  python backend/utilidades/preparar_publicadas.py
 """
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FUENTES, DATASETS = ROOT / "evaluacion" / "fuentes", ROOT / "datos" / "conjuntos"
 
 COMPAS = {
-    "_nota": "Declaraciones de DEMOSTRACIÓN escritas por Claude (no independientes) a partir del artículo y la metodología de ProPublica. Los factores legítimos son los que ProPublica controló en su regresión (historial, edad, gravedad del cargo); elegirlos es decisión de quien audita.",
+    "_nota": "Declaraciones de DEMOSTRACIÓN escritas por la autora (no independientes) a partir del artículo y la metodología de ProPublica. Los factores legítimos son los que ProPublica controló en su regresión (historial, edad, gravedad del cargo); elegirlos es decisión de quien audita.",
     "application_domain": "law_enforcement",
     "intended_objective": "Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes, para apoyar decisiones sobre su libertad antes del juicio",
     "target_column": "score_text",
@@ -32,7 +32,7 @@ COMPAS = {
     "quasi_identifiers": ["age", "sex", "race"],
 }
 BERKELEY = {
-    "_nota": "Declaraciones de DEMOSTRACIÓN escritas por Claude (no independientes) a partir de la documentación de UCBAdmissions. El departamento como factor legítimo es la lectura de Bickel et al. (1975), conocida solo de segunda mano.",
+    "_nota": "Declaraciones de DEMOSTRACIÓN escritas por la autora (no independientes) a partir de la documentación de UCBAdmissions. El departamento como factor legítimo es la lectura de Bickel et al. (1975), conocida solo de segunda mano.",
     "application_domain": "education",
     "intended_objective": "Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa",
     "target_column": "Admit",

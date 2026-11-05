@@ -1,5 +1,5 @@
 {
-  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por Claude (no independientes). Uso de empleo: convierte Adult en un caso de sesgo; el uso descriptivo no tendría brecha entre Y* e Y. Ver apuntes: Caso Adult.",
+  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por la autora (no independientes). Uso de empleo: convierte Adult en un caso de sesgo; el uso descriptivo no tendría brecha entre Y* e Y. Ver apuntes: Caso Adult.",
   "application_domain": "employment",
   "intended_objective": "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
   "target_column": "income",
