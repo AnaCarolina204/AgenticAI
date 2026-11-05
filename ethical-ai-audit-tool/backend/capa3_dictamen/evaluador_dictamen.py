@@ -13,7 +13,7 @@ from typing import Any, Optional
 from ..capa2_verificadores.cuantitativa.evaluador_cuantitativo import ReporteCapa2Cuantitativo
 from ..esquemas.dictamen import ConsistenciaConHallazgos, CoberturaPorCriterios, _Plan1
 from ..nucleo.modulos import ALL_MODULE_AGENTS
-from .formato import _num, _recortar
+from .formato import _num, _recortar, _registros_unicos
 from .metricas_ica_tcd import IDC_PREVISTO, _familia, _reprobadas
 
 K_RECOMENDADO = 5  # objetivo mínimo de k-anonimato en las recomendaciones (10 es más exigente)
@@ -51,7 +51,7 @@ def _resumen_ejecutivo(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, estado: 
         partes.append("El riesgo de reidentificación no pudo evaluarse (no hay cuasi-identificadores).")
     else:
         partes.append(
-            f"Privacidad: k mínimo {priv.k_anonymity_minimo} y {priv.proporcion_registros_unicos:.1%} de registros únicos; "
+            f"Privacidad: k mínimo {priv.k_anonymity_minimo} y {_registros_unicos(priv.proporcion_registros_unicos, priv.datasheet_resumen.get('registros_unicos'))}; "
             f"riesgo de reidentificación {priv.riesgo_reidentificacion.lower()}."
         )
         qi = priv.datasheet_resumen.get("cuasi_identificadores_usados")
@@ -76,7 +76,7 @@ def _acciones(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, estado: str) -> l
     if priv.riesgo_reidentificacion in ("CRÍTICO", "ALTO"):
         cuasi = ", ".join(priv.datasheet_resumen.get("cuasi_identificadores_usados") or []) or "los cuasi-identificadores"
         acciones.append(
-            f"PRIVACIDAD ({priv.riesgo_reidentificacion}): k mínimo {priv.k_anonymity_minimo}, {priv.proporcion_registros_unicos:.1%} de registros únicos. "
+            f"PRIVACIDAD ({priv.riesgo_reidentificacion}): k mínimo {priv.k_anonymity_minimo}, {_registros_unicos(priv.proporcion_registros_unicos, priv.datasheet_resumen.get('registros_unicos'))}. "
             f"Antes de entrenar, generaliza o agrupa ({cuasi}) o suprime las clases de equivalencia con k < {K_RECOMENDADO} hasta alcanzar k ≥ {K_RECOMENDADO}; "
             "si la utilidad lo exige, considera privacidad diferencial."
         )

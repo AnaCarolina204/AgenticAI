@@ -20,3 +20,11 @@ def _num(valor: Optional[float], decimales: int = 3) -> str:
 def _recortar(texto: str, limite: int = _MAX_NOTA) -> str:
     texto = re.sub(r"\s+", " ", texto).strip()
     return texto if len(texto) <= limite else texto[: limite - 1].rstrip() + "…"
+
+
+def _registros_unicos(proporcion: float, conteo: Optional[int] = None, decimales: int = 1) -> str:
+    """«90 registros únicos (1.2%)». Con k = 1 hay al menos un registro único: una proporción que redondea a cero
+    se muestra como «menos del 0.1%» para que no parezca que no hay ninguno."""
+    minimo = 10 ** -(decimales + 2)
+    pct = f"menos del {minimo:.{decimales}%}" if 0 < proporcion < minimo else f"{proporcion:.{decimales}%}"
+    return f"{conteo} registros únicos ({pct})" if conteo is not None else f"{pct} de registros únicos"

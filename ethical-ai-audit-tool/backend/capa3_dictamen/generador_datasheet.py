@@ -4,7 +4,7 @@ from __future__ import annotations
 from ..capa2_verificadores.cuantitativa.evaluador_cuantitativo import ReporteCapa2Cuantitativo, ResultadoMetricaSesgo
 from ..esquemas.dictamen import _Plan1
 from .evaluador_dictamen import K_RECOMENDADO
-from .formato import _celda, _num, _recortar
+from .formato import _celda, _num, _recortar, _registros_unicos
 from .metricas_ica_tcd import DIMENSIONES_FUERA_DE_ALCANCE, _familia, _reprobadas
 
 _ICONO = {True: "✅ cumple", False: "❌ no cumple"}
@@ -152,7 +152,7 @@ def renderizar_datasheet(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, declar
     out += ["## 6. Privacy & Anonymity Analysis", ""]
     out += [
         f"- **k-anonimato mínimo:** {priv.k_anonymity_minimo}",
-        f"- **Registros únicos expuestos (k = 1):** {priv.proporcion_registros_unicos:.2%}",
+        f"- **Registros únicos expuestos (k = 1):** {_registros_unicos(priv.proporcion_registros_unicos, ficha.get('registros_unicos'), 2)}",
         f"- **Riesgo de reidentificación:** {priv.riesgo_reidentificacion}",
     ]
     if ficha.get("cuasi_identificadores_usados"):

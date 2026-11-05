@@ -272,6 +272,7 @@ def test_k_anonimato_con_un_registro_unico_es_critico():
     assert p.k_anonymity_minimo == 1 and p.riesgo_reidentificacion == "CRÍTICO"
     assert p.proporcion_registros_unicos == pytest.approx(0.01)
     assert p.datasheet_resumen["clases_de_equivalencia"] == 4
+    assert p.datasheet_resumen["registros_unicos"] == 1  # el conteo viaja con la proporción
 
 
 @pytest.mark.parametrize("k, riesgo", [(2, "ALTO"), (4, "ALTO"), (5, "MEDIO"), (9, "MEDIO"), (10, "BAJO"), (50, "BAJO")])

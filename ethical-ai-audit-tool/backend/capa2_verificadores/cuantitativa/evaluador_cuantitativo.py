@@ -463,9 +463,11 @@ class Capa2EvaluadorCuantitativo:
         columnas = {c: _valores_exactos(df[c]) for c in presentes}
         tamanos = pd.DataFrame(columnas).groupby(list(columnas), dropna=False, observed=True).size()
         k_min = int(tamanos.min())
-        unicos = float(tamanos[tamanos == 1].sum() / n)
+        n_unicos = int(tamanos[tamanos == 1].sum())
+        unicos = float(n_unicos / n)
         riesgo = "CRÍTICO" if k_min == 1 else "ALTO" if k_min < K_ALTO else "MEDIO" if k_min < K_MEDIO else "BAJO"
         ficha["clases_de_equivalencia"] = int(len(tamanos))
+        ficha["registros_unicos"] = n_unicos  # el conteo acompaña a la proporción: con pocos casos, el porcentaje redondeado parece 0
         ficha["advertencias"] = advertencias
         return ResultadoPrivacidad(k_anonymity_minimo=k_min, proporcion_registros_unicos=unicos, riesgo_reidentificacion=riesgo, datasheet_resumen=ficha)
 
