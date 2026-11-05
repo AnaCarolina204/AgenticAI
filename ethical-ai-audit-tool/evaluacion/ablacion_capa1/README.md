@@ -1,4 +1,4 @@
-# Ablación de la Capa 1 (pendiente de ejecutar)
+# Ablación de la Capa 1
 
 Mide cuánto aporta cada componente del agente de contexto, con las tres configuraciones del arnés (`backend/arnes_evaluacion/ejecutor.py`):
 
@@ -13,9 +13,13 @@ python -m backend.arnes_evaluacion --casos evaluacion/casos --repeticiones 5
 python -m backend.arnes_evaluacion --configs reglas        # sin gastar llamadas al modelo
 ```
 
-Necesita cuota de Gemini (el nivel gratuito permite 20 generaciones al día) y que el servicio responda. Las reglas para que esto cuente como evidencia (etiquetas fijadas antes de ejecutar, casos independientes de quien construyó los detectores) están en [`../README.md`](../README.md). Los resultados se escriben en `evaluacion/resultados/<fecha>/`; aquí se resume la comparación cuando esté hecha.
+Necesita cuota de Gemini (el nivel gratuito permite 20 generaciones al día) y que el servicio responda. Las reglas para que esto cuente como evidencia (etiquetas fijadas antes de ejecutar, casos independientes de quien construyó los detectores) están en [`../README.md`](../README.md). Los resultados se escriben en `evaluacion/resultados/<fecha>/`.
 
-## Casos (2026-10-24, sin ejecutar con modelo)
+## Estado (actualizado el 5 de noviembre de 2026)
+
+Ejecutada. La corrida válida es `evaluacion/resultados/20261026-170014/` (5 repeticiones por caso) y la línea base solo con reglas, `evaluacion/resultados/20261025-211657/`. Los intentos fallidos por cuota están en `evaluacion/resultados/historico/`. La lectura de los resultados está en `evaluacion/informe_evaluacion.md`, sección 3.5, y en la tesis, Tabla 6.
+
+## Casos (2026-10-24)
 
 Cinco casos en `evaluacion/casos/` (COMPAS, Berkeley, Adult, German Credit, Obermeyer). Cada etiqueta `true` es una afirmación de un auditor publicado, citada textualmente; donde ningún auditor dijo nada es `null`, nunca `false`. Lo que sigue siendo mío: traducir su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto` (revisión del director pendiente).
 

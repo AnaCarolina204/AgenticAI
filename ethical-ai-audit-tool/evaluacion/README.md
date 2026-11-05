@@ -1,4 +1,23 @@
-# Evaluación del agente de contexto
+# Evaluación
+
+Evidencia de la prueba de concepto del trabajo de grado. Cada línea de evaluación tiene su plan o criterios, fijados antes de ejecutar, y su informe.
+
+| Carpeta o archivo | Qué contiene |
+|---|---|
+| `validacion_publicada/` | Validación de los verificadores con auditorías publicadas (ProPublica, Bickel et al., Le Quy et al., Fabris et al., Obermeyer et al.): criterios, resultados e informe. |
+| `sensibilidad_umbrales/` | Análisis de sensibilidad de los umbrales sin fuente: plan, resultados e informe. |
+| `ablacion_capa1/` | Ablación de la primera capa (reglas, modelo sin normas, modelo con normas). |
+| `agente_conversacional/` | Evaluación del agente conversacional con el modelo real: criterios, guion, resultados e informe. |
+| `casos/` | Casos de evaluación de la primera capa, con etiquetas tomadas de auditores publicados. |
+| `casos_desarrollo/`, `casos_por_sesgo/` | Casos sintéticos de desarrollo. **No son evidencia**: se usaron para construir el agente. |
+| `etiquetado/` | Hoja de etiquetado ciego para una segunda persona. |
+| `resultados/` | Salidas de las ejecuciones. Guía en [`resultados/LEEME.md`](resultados/LEEME.md). |
+| `informe_evaluacion.md` | Informe de la prueba de concepto hasta el 27 de octubre (resultado esperado 4 de la propuesta). |
+| `REFERENCIAS.md` | Qué se leyó de cada fuente y para qué se usó. |
+
+El resto de este documento explica el arnés de evaluación del agente de contexto.
+
+## Evaluación del agente de contexto
 
 Mide qué tan bien el agente plantea la sospecha de sesgo de encuadre (Y\* ≠ Y) y clasifica su alcance, contra casos
 **etiquetados por personas**, y cuánto aporta cada componente.

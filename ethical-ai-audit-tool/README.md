@@ -289,12 +289,20 @@ ethical-ai-audit-tool/
 │   │   │   ├── disparidad_tasas/            sesgo histórico            (agente.py + verificador.py)
 │   │   │   ├── condicionada/                disparidad condicionada por factores legítimos
 │   │   │   ├── faltantes/                   valores faltantes (sesgo de selección)
-│   │   │   └── disparidad_errores/          errores entre grupos (sesgo de medición)
+│   │   │   ├── disparidad_errores/          errores entre grupos (sesgo de medición)
+│   │   │   └── mitigacion/                  reponderación propuesta (módulo opcional)
 │   │   ├── privacidad/
 │   │   │   ├── reidentificacion/            k-anonimato
-│   │   │   └── minimizacion/                minimización de datos
+│   │   │   ├── minimizacion/                minimización de datos
+│   │   │   ├── sensibilidad_qi/             k al quitar cada cuasi-identificador (módulo opcional)
+│   │   │   ├── diversidad_l/                ataque de homogeneidad (módulo opcional)
+│   │   │   └── simulacion_anonimizacion/    escenarios de generalización y supresión (módulo opcional)
+│   │   ├── explicabilidad/                documentación y trazabilidad (módulo opcional)
+│   │   ├── gobernanza/                    riesgos de gobernanza declarados (módulo opcional)
 │   │   └── cuantitativa/                  evaluador cuantitativo del plan de la Capa 1
 │   ├── capa3_dictamen/                  Capa 3: dictamen, ICA, TCD, latencia y datasheet
+│   ├── orquestador_raiz/                coordinación entre dimensiones y cobertura del marco de Hoyos
+│   ├── herramientas/                    cálculos compartidos (sesgos, privacidad, mitigación) y lectura de CSV
 │   ├── interfaz/                        api/ (FastAPI), chat/, perfilado/, variable_objetivo/ (propuesta de la columna Y)
 │   └── arnes_evaluacion/                evaluación de la Capa 1 contra casos etiquetados
 │
@@ -302,15 +310,22 @@ ethical-ai-audit-tool/
 │   └── src/  componentes/  paginas/  servicios/  App.jsx  etiquetas.js  estilos.css
 │
 ├── datos/                               LO QUE LA APLICACIÓN LEE Y ESCRIBE
-│   ├── conjuntos/                       datasets y sus declaraciones (los de terceros no se versionan)
+│   ├── conjuntos/                       datasets, fichas y declaraciones (los de terceros no se versionan)
 │   ├── normas/                          normas y textos que indexa la Capa 1
+│   ├── pruebas_manuales/                entradas malas y casos sintéticos para probar a mano (ver su LEEME)
 │   ├── indice_vectorial/                índice de la Capa 1 (se genera; no borrar: cuesta días de cuota de Gemini)
+│   ├── cache_llm/                       respuestas guardadas del modelo (se genera; no se versiona)
 │   └── auditorias_guardadas/            conversaciones y auditorías guardadas (se genera)
 │
-├── evaluacion/                          LA EVIDENCIA: casos, resultados e informes
-│   ├── validacion_publicada/            replicación de COMPAS y Berkeley
-│   └── ablacion_capa1/                  experimento de la Capa 1: solo reglas, modelo sin normas, modelo con normas
-├── pruebas/                             469 pruebas, por capa: capa1_contexto, capa2_verificadores, capa3_dictamen, interfaz, validacion
+├── documentacion/                       documento de arquitectura y diseño técnico (HTML y PDF)
+│
+├── evaluacion/                          LA EVIDENCIA: casos, resultados e informes (índice en su README)
+│   ├── validacion_publicada/            replicación de auditorías publicadas
+│   ├── sensibilidad_umbrales/           sensibilidad de los umbrales sin fuente
+│   ├── ablacion_capa1/                  experimento de la Capa 1: solo reglas, modelo sin normas, modelo con normas
+│   ├── agente_conversacional/           evaluación del chat con el modelo real
+│   └── resultados/                      salidas de las corridas (finales, citadas y histórico)
+├── pruebas/                             766 pruebas, por capa: capa1_contexto, capa2_verificadores, capa3_dictamen, interfaz, nucleo, orquestador_raiz, validacion
 └── utilidades/                          guiones: preparar y descargar datos, validar con auditorías publicadas
 ```
 

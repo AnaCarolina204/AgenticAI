@@ -32,7 +32,7 @@ apuntes_tesis
 ethical-ai-audit-tool/datos/auditorias_guardadas/
 
 # Datos de terceros (COMPAS de ProPublica, Adult de UCI, UCBAdmissions de R): no se redistribuyen hasta verificar sus licencias.
-# Se reconstruyen con scripts/descargar_publicadas.py y scripts/preparar_adult.py / preparar_publicadas.py.
+# Se reconstruyen con utilidades/descargar_publicadas.py y utilidades/preparar_adult.py / preparar_publicadas.py.
 ethical-ai-audit-tool/evaluacion/fuentes/
 ethical-ai-audit-tool/datos/conjuntos/adult.csv
 ethical-ai-audit-tool/datos/conjuntos/compas.csv
