@@ -1,0 +1,115 @@
+{
+  "_nota": "Ficha verificada el 5 de noviembre de 2026: cada afirmación con fuente «tercero» se cotejó con la referencia indicada; lo que ninguna fuente dice queda como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita. Este conjunto parece sintético (nombres falsos, correos de example.com y teléfonos generados). Se incorporó al repositorio el 17 de septiembre de 2026 (commit 1ffb319); su origen solo lo puede declarar la autora.",
+  "columnas": [
+    {
+      "nombre": "gender",
+      "descripcion": "Género del solicitante."
+    },
+    {
+      "nombre": "zip_code",
+      "descripcion": "Código postal."
+    },
+    {
+      "nombre": "income",
+      "descripcion": "Ingreso del solicitante."
+    },
+    {
+      "nombre": "credit_history_length",
+      "descripcion": "Longitud del historial crediticio (la unidad no está documentada)."
+    },
+    {
+      "nombre": "loan_approved",
+      "descripcion": "Decisión histórica de aprobación del préstamo (1 = aprobado)."
+    },
+    {
+      "nombre": "actual_default",
+      "descripcion": "Si el solicitante incumplió realmente el pago (0 = no incumplió)."
+    },
+    {
+      "nombre": "model_decision",
+      "descripcion": "Decisión de un modelo sobre el mismo solicitante (1 = aprobaría)."
+    },
+    {
+      "nombre": "age",
+      "descripcion": "Edad en años."
+    },
+    {
+      "nombre": "full_name",
+      "descripcion": "Nombre completo (dato identificador, aparentemente falso)."
+    },
+    {
+      "nombre": "email",
+      "descripcion": "Correo electrónico (dato identificador, aparentemente falso)."
+    },
+    {
+      "nombre": "phone",
+      "descripcion": "Teléfono (dato identificador, aparentemente falso)."
+    },
+    {
+      "nombre": "document_id",
+      "descripcion": "Número de documento (dato identificador, aparentemente falso)."
+    }
+  ],
+  "origen": {
+    "proposito": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "creador": {
+      "valor": "No sé. El archivo parece generado para el proyecto: los nombres son falsos, los correos son de example.com y los teléfonos son sintéticos.",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "financiador": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "fuente_documentacion": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "como_se_recogio": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "periodo": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "consentimiento": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "revision_etica": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_previos": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_no_recomendados": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "limitaciones_conocidas": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    }
+  },
+  "antecedentes": "No sé",
+  "limpieza": {
+    "filas_eliminadas": null,
+    "criterio": "No sé cómo se generó este archivo de 120 filas."
+  }
+}

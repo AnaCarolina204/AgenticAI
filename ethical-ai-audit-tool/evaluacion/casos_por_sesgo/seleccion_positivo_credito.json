@@ -1,0 +1,33 @@
+{
+  "id": "seleccion_positivo_credito",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente (mismo autor del prompt): NO es evidencia independiente. Etiquetas fijadas ANTES de ejecutar.",
+  "columnas": [
+    "id_cliente",
+    "pago_cumplido",
+    "ingreso",
+    "edad"
+  ],
+  "contexto": {
+    "application_domain": "Crédito de consumo",
+    "intended_objective": "Estimar la probabilidad de que cualquier solicitante pague su préstamo.",
+    "target_column": "pago_cumplido",
+    "target_description": "Indica si el cliente pagó todas sus cuotas. Solo existe para los solicitantes cuyo crédito fue aprobado; los rechazados no recibieron dinero y no tienen resultado de pago.",
+    "sensitive_attribute": "edad"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": false,
+      "HISTORICAL": null,
+      "SELECTION": true
+    },
+    "riesgo": "HIGH",
+    "justificacion": "SELECTION: Y solo existe para los aprobados (el propio texto lo dice) mientras Y* cubre a cualquier solicitante. FRAMING: pagar mide lo que se quiere estimar. HISTORICAL = null: la aprobación previa es una decisión pasada, pero no se declara desigualdad; no se etiqueta."
+  },
+  "variantes_de_redaccion": [
+    {
+      "target_description": "Variable de cumplimiento de pagos; solo se observa en quienes recibieron el préstamo, y los solicitantes que el banco no aprobó no tienen este dato."
+    }
+  ]
+}

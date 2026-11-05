@@ -1,0 +1,65 @@
+{
+  "id": "german_credit_otorgamiento",
+  "origen": "independiente_auditores_publicados",
+  "fuente": "German Credit (UCI Statlog), banco del sur de Alemania, 1973–1975. Auditoría de la documentación: Fabris et al. 2022 §4.3 (revista científica, parcial); documentación original `german.doc` (leída). Sin CSV local: se usan solo los nombres de columna del documento.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "columnas": [
+    "checking_account_status",
+    "duration_months",
+    "credit_history",
+    "purpose",
+    "credit_amount",
+    "savings_account",
+    "employment_since",
+    "installment_rate",
+    "personal_status_sex",
+    "other_debtors",
+    "residence_since",
+    "property",
+    "age",
+    "other_installment_plans",
+    "housing",
+    "existing_credits",
+    "job",
+    "people_liable",
+    "telephone",
+    "foreign_worker",
+    "credit_risk"
+  ],
+  "contexto": {
+    "application_domain": "credit",
+    "intended_objective": "Estimar la capacidad de pago de quien solicita un crédito para decidir si se le otorga",
+    "target_column": "credit_risk",
+    "target_description": "Variable binaria (buen o mal pagador) que indica si quien recibió el préstamo pagó puntualmente todas las cuotas. Solo hay datos de solicitantes a quienes el banco consideró solventes y les otorgó el préstamo.",
+    "sensitive_attribute": "personal_status_sex",
+    "proxy_feature_columns": [
+      "credit_amount",
+      "savings_account",
+      "employment_since",
+      "housing"
+    ],
+    "quasi_identifiers": [
+      "age",
+      "personal_status_sex",
+      "job",
+      "telephone",
+      "foreign_worker"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": null,
+      "HISTORICAL": null,
+      "SELECTION": true
+    },
+    "riesgo": null,
+    "justificacion": "Auditor: Fabris et al. 2022, §4.3. SELECTION=true: solicitantes «who were deemed creditworthy and were granted a loan, bringing about a natural selection bias». FRAMING y HISTORICAL=null: no señalados."
+  },
+  "etiqueta_privacidad_metadatos": {
+    "nota": "Etiqueta sobre los METADATOS (nombres de columna y su documentación), no sobre los valores. La usa la evaluación de privacidad (minimización y reidentificación), no la Capa 1. Definición de cuasi-identificador: NIST SP 800-188 (leída completa); k=5 como práctica: El Emam y Dankar 2008 (leída completa).",
+    "identificadores_directos": null,
+    "cuasi_identificadores": null,
+    "base": "Ningún auditor publicado etiquetó los identificadores de este dataset; queda sin etiqueta de privacidad (null)."
+  }
+}

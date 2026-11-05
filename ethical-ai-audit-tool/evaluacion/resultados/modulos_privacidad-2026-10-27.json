@@ -1,0 +1,1886 @@
+{
+  "nota": "Los tres módulos opcionales de privacidad sobre los nueve datasets, sin modelo de lenguaje (son deterministas). Atributo sensible declarado por la autora con una regla única: la variable objetivo Y de cada caso. No es una declaración independiente.",
+  "fecha": "2026-10-27",
+  "resultados": {
+    "compas": {
+      "quasi_identifiers": [
+        "age",
+        "sex",
+        "race"
+      ],
+      "privacy_sensitive_attribute": "score_text",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.02,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, sex, race) k = 1 (menor que 5), y quitando cualquiera de ellos por separado sigue sin cumplirse (sin «age» k = 2; sin «sex» k = 1; sin «race» k = 1): el riesgo no depende de una sola columna.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.0125,
+          "leave_one_out": [
+            {
+              "removed": "age",
+              "remaining": [
+                "sex",
+                "race"
+              ],
+              "k": 2,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0008,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "sex",
+              "remaining": [
+                "age",
+                "race"
+              ],
+              "k": 1,
+              "share_unique": 0.0075,
+              "share_in_small_classes": 0.0247,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "race",
+              "remaining": [
+                "age",
+                "sex"
+              ],
+              "k": 1,
+              "share_unique": 0.0011,
+              "share_in_small_classes": 0.0068,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [],
+          "most_influential_column": "age",
+          "k_without_most_influential": 2
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay grupos que revelan el atributo sensible: con los cuasi-identificadores age, sex, race, 5,4 % de los registros están en grupos de dos o más registros donde todos comparten el mismo valor de «score_text» (ataque de homogeneidad: se revela sin identificar a la persona). Otro 1,2 % de los registros están solos en su grupo (eso lo mide el k-anonimato). Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,25: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race"
+          ],
+          "privacy_sensitive_attribute": "score_text",
+          "n": 7214,
+          "equivalence_classes": 432,
+          "classes_with_two_or_more_records": 342,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": 1,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": 1.0,
+          "classes_meeting_distinct_l": 246,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.251,
+          "classes_below_l": 96,
+          "records_in_classes_below_l": 387,
+          "share_in_classes_below_l": 0.0536,
+          "homogeneous_classes": 96,
+          "records_in_homogeneous_classes": 387,
+          "share_in_homogeneous_classes": 0.0536,
+          "records_in_single_record_classes": 90,
+          "share_in_single_record_classes": 0.0125
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, sex, race) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 5,5 % de los registros (k = 5); generalizar «age» en 5 rangos da k = 1 y todavía deja 0,3 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 0,3 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (0,3 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 7214,
+          "generalized_columns": {
+            "age": {
+              "generalized": true,
+              "distinct_before": 65,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.922, 33.6]",
+                "(33.6, 49.2]",
+                "(49.2, 64.8]",
+                "(64.8, 80.4]",
+                "(80.4, 96.0]"
+              ]
+            },
+            "sex": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "race": {
+              "generalized": false,
+              "distinct_before": 6,
+              "distinct_after": 6,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 7214,
+              "k": 1,
+              "equivalence_classes": 432,
+              "unique_records": 90,
+              "share_unique": 0.0125,
+              "records_in_classes_smaller_than_k": 395,
+              "share_in_small_classes": 0.0548,
+              "average_prosecutor_risk": 0.0599,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 395,
+              "share_suppressed": 0.0548,
+              "records_kept": 6819,
+              "k_after": 5
+            },
+            "generalization_only": {
+              "n": 7214,
+              "k": 1,
+              "equivalence_classes": 43,
+              "unique_records": 4,
+              "share_unique": 0.0006,
+              "records_in_classes_smaller_than_k": 19,
+              "share_in_small_classes": 0.0026,
+              "average_prosecutor_risk": 0.006,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 19,
+              "share_suppressed": 0.0026,
+              "records_kept": 7195,
+              "k_after": 5,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.0026
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "adult": {
+      "quasi_identifiers": [
+        "age",
+        "sex",
+        "race",
+        "native-country"
+      ],
+      "privacy_sensitive_attribute": "income",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.03,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, sex, race, native-country) k = 1 (menor que 5), y quitando cualquiera de ellos por separado sigue sin cumplirse (sin «age» k = 1; sin «sex» k = 1; sin «race» k = 1; sin «native-country» k = 1): el riesgo no depende de una sola columna.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race",
+            "native-country"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.0307,
+          "leave_one_out": [
+            {
+              "removed": "age",
+              "remaining": [
+                "sex",
+                "race",
+                "native-country"
+              ],
+              "k": 1,
+              "share_unique": 0.0011,
+              "share_in_small_classes": 0.0028,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "sex",
+              "remaining": [
+                "age",
+                "race",
+                "native-country"
+              ],
+              "k": 1,
+              "share_unique": 0.0187,
+              "share_in_small_classes": 0.0578,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "race",
+              "remaining": [
+                "age",
+                "sex",
+                "native-country"
+              ],
+              "k": 1,
+              "share_unique": 0.0218,
+              "share_in_small_classes": 0.0595,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "native-country",
+              "remaining": [
+                "age",
+                "sex",
+                "race"
+              ],
+              "k": 1,
+              "share_unique": 0.0012,
+              "share_in_small_classes": 0.0075,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [],
+          "most_influential_column": "age",
+          "k_without_most_influential": 1
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay grupos que revelan el atributo sensible: con los cuasi-identificadores age, sex, race, native-country, 10,9 % de los registros están en grupos de dos o más registros donde todos comparten el mismo valor de «income» (ataque de homogeneidad: se revela sin identificar a la persona). Otro 3,1 % de los registros están solos en su grupo (eso lo mide el k-anonimato). Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,02: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race",
+            "native-country"
+          ],
+          "privacy_sensitive_attribute": "income",
+          "n": 48842,
+          "equivalence_classes": 2926,
+          "classes_with_two_or_more_records": 1426,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": 1,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": 1.0,
+          "classes_meeting_distinct_l": 668,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.016,
+          "classes_below_l": 758,
+          "records_in_classes_below_l": 5318,
+          "share_in_classes_below_l": 0.1089,
+          "homogeneous_classes": 758,
+          "records_in_homogeneous_classes": 5318,
+          "share_in_homogeneous_classes": 0.1089,
+          "records_in_single_record_classes": 1500,
+          "share_in_single_record_classes": 0.0307
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, sex, race, native-country) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 7,8 % de los registros (k = 5); generalizar «age» en 5 rangos da k = 1 y todavía deja 1,2 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 1,2 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (1,2 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "sex",
+            "race",
+            "native-country"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 48842,
+          "generalized_columns": {
+            "age": {
+              "generalized": true,
+              "distinct_before": 74,
+              "distinct_after": 5,
+              "ranges": [
+                "(16.927, 31.6]",
+                "(31.6, 46.2]",
+                "(46.2, 60.8]",
+                "(60.8, 75.4]",
+                "(75.4, 90.0]"
+              ]
+            },
+            "sex": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "race": {
+              "generalized": false,
+              "distinct_before": 5,
+              "distinct_after": 5,
+              "ranges": []
+            },
+            "native-country": {
+              "generalized": false,
+              "distinct_before": 41,
+              "distinct_after": 41,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 48842,
+              "k": 1,
+              "equivalence_classes": 2926,
+              "unique_records": 1500,
+              "share_unique": 0.0307,
+              "records_in_classes_smaller_than_k": 3824,
+              "share_in_small_classes": 0.0783,
+              "average_prosecutor_risk": 0.0599,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 3824,
+              "share_suppressed": 0.0783,
+              "records_kept": 45018,
+              "k_after": 5
+            },
+            "generalization_only": {
+              "n": 48842,
+              "k": 1,
+              "equivalence_classes": 579,
+              "unique_records": 174,
+              "share_unique": 0.0036,
+              "records_in_classes_smaller_than_k": 610,
+              "share_in_small_classes": 0.0125,
+              "average_prosecutor_risk": 0.0119,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 610,
+              "share_suppressed": 0.0125,
+              "records_kept": 48232,
+              "k_after": 5,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.0125
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "berkeley_1973": {
+      "quasi_identifiers": [
+        "Gender",
+        "Dept"
+      ],
+      "privacy_sensitive_attribute": "Admit",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.01,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (Gender, Dept) k = 25, que ya cumple k ≥ 5. Quitar columnas solo puede subir k, así que no hay sensibilidad que mostrar con este umbral (sin «Gender» k = 584; sin «Dept» k = 1835).",
+        "measurements": {
+          "quasi_identifiers": [
+            "Gender",
+            "Dept"
+          ],
+          "baseline_k": 25,
+          "baseline_share_unique": 0.0,
+          "leave_one_out": [
+            {
+              "removed": "Gender",
+              "remaining": [
+                "Dept"
+              ],
+              "k": 584,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0,
+              "reaches_threshold": true
+            },
+            {
+              "removed": "Dept",
+              "remaining": [
+                "Gender"
+              ],
+              "k": 1835,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0,
+              "reaches_threshold": true
+            }
+          ],
+          "single_column_drivers": [],
+          "most_influential_column": "Dept",
+          "k_without_most_influential": 1835
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Todos los grupos de dos o más registros tienen al menos 2 valores distintos de «Admit» (mínimo 2) con los cuasi-identificadores Gender, Dept. Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,25: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística. Cumplir ℓ ≥ 2 no garantiza que el atributo no pueda deducirse con conocimiento previo.",
+        "measurements": {
+          "quasi_identifiers": [
+            "Gender",
+            "Dept"
+          ],
+          "privacy_sensitive_attribute": "Admit",
+          "n": 4526,
+          "equivalence_classes": 12,
+          "classes_with_two_or_more_records": 12,
+          "min_distinct_values": 2,
+          "min_distinct_values_in_classes_with_two_or_more": 2,
+          "min_entropy_l": 1.251,
+          "min_entropy_l_in_classes_with_two_or_more": 1.251,
+          "classes_meeting_distinct_l": 12,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.251,
+          "classes_below_l": 0,
+          "records_in_classes_below_l": 0,
+          "share_in_classes_below_l": 0.0,
+          "homogeneous_classes": 0,
+          "records_in_homogeneous_classes": 0,
+          "share_in_homogeneous_classes": 0.0,
+          "records_in_single_record_classes": 0,
+          "share_in_single_record_classes": 0.0
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (Gender, Dept) k = 25, que ya cumple k ≥ 5: no hace falta anonimizar para ese umbral.",
+        "measurements": {
+          "quasi_identifiers": [
+            "Gender",
+            "Dept"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 4526,
+          "generalized_columns": {
+            "Gender": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "Dept": {
+              "generalized": false,
+              "distinct_before": 6,
+              "distinct_after": 6,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 4526,
+              "k": 25,
+              "equivalence_classes": 12,
+              "unique_records": 0,
+              "share_unique": 0.0,
+              "records_in_classes_smaller_than_k": 0,
+              "share_in_small_classes": 0.0,
+              "average_prosecutor_risk": 0.0027,
+              "max_prosecutor_risk": 0.04,
+              "reaches_threshold": true
+            },
+            "suppression_only": {
+              "suppressed_records": 0,
+              "share_suppressed": 0.0,
+              "records_kept": 4526,
+              "k_after": 25
+            },
+            "generalization_only": {
+              "n": 4526,
+              "k": 25,
+              "equivalence_classes": 12,
+              "unique_records": 0,
+              "share_unique": 0.0,
+              "records_in_classes_smaller_than_k": 0,
+              "share_in_small_classes": 0.0,
+              "average_prosecutor_risk": 0.0027,
+              "max_prosecutor_risk": 0.04,
+              "reaches_threshold": true,
+              "applicable": false
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 0,
+              "share_suppressed": 0.0,
+              "records_kept": 4526,
+              "k_after": 25,
+              "applicable": false
+            }
+          },
+          "least_loss": {
+            "scenario": "suppression_only",
+            "share_suppressed": 0.0
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "credit_scoring_sample_v1": {
+      "quasi_identifiers": [
+        "age",
+        "gender",
+        "zip_code"
+      ],
+      "privacy_sensitive_attribute": "loan_approved",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.01,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, gender, zip_code) k = 1 (menor que 5), y quitando cualquiera de ellos por separado sigue sin cumplirse (sin «age» k = 2; sin «gender» k = 1; sin «zip_code» k = 2): el riesgo no depende de una sola columna.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "gender",
+            "zip_code"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 1.0,
+          "leave_one_out": [
+            {
+              "removed": "age",
+              "remaining": [
+                "gender",
+                "zip_code"
+              ],
+              "k": 2,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.1417,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "gender",
+              "remaining": [
+                "age",
+                "zip_code"
+              ],
+              "k": 1,
+              "share_unique": 1.0,
+              "share_in_small_classes": 1.0,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "zip_code",
+              "remaining": [
+                "age",
+                "gender"
+              ],
+              "k": 2,
+              "share_unique": 0.0,
+              "share_in_small_classes": 1.0,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [],
+          "most_influential_column": "age",
+          "k_without_most_influential": 2
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "INCONCLUSIVE",
+        "summary": "No se pudo evaluar la diversidad del atributo sensible: todos los grupos tienen un solo registro con los cuasi-identificadores age, gender, zip_code: no hay grupos donde medir diversidad. Eso lo mide el k-anonimato (k = 1).",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "gender",
+            "zip_code"
+          ],
+          "privacy_sensitive_attribute": "loan_approved",
+          "n": 120,
+          "equivalence_classes": 120,
+          "classes_with_two_or_more_records": 0,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": null,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": null,
+          "classes_meeting_distinct_l": 0,
+          "min_entropy_l_in_classes_meeting_distinct_l": null,
+          "classes_below_l": 0,
+          "records_in_classes_below_l": 0,
+          "share_in_classes_below_l": 0.0,
+          "homogeneous_classes": 0,
+          "records_in_homogeneous_classes": 0,
+          "share_in_homogeneous_classes": 0.0,
+          "records_in_single_record_classes": 120,
+          "share_in_single_record_classes": 1.0
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": "todos los grupos tienen un solo registro con los cuasi-identificadores age, gender, zip_code: no hay grupos donde medir diversidad. Eso lo mide el k-anonimato (k = 1).",
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (age, gender, zip_code) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 100,0 % de los registros (no quedaría ninguno); generalizar «age», «zip_code» en 5 rangos da k = 1 y todavía deja 14,2 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 14,2 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (14,2 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "age",
+            "gender",
+            "zip_code"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 120,
+          "generalized_columns": {
+            "age": {
+              "generalized": true,
+              "distinct_before": 50,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.951, 27.8]",
+                "(27.8, 37.6]",
+                "(37.6, 47.4]",
+                "(47.4, 57.2]",
+                "(57.2, 67.0]"
+              ]
+            },
+            "gender": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "zip_code": {
+              "generalized": true,
+              "distinct_before": 6,
+              "distinct_after": 2,
+              "ranges": [
+                "(9990.998, 12001.4]",
+                "(18002.6, 20003.0]"
+              ]
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 120,
+              "k": 1,
+              "equivalence_classes": 120,
+              "unique_records": 120,
+              "share_unique": 1.0,
+              "records_in_classes_smaller_than_k": 120,
+              "share_in_small_classes": 1.0,
+              "average_prosecutor_risk": 1.0,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 120,
+              "share_suppressed": 1.0,
+              "records_kept": 0,
+              "k_after": null
+            },
+            "generalization_only": {
+              "n": 120,
+              "k": 1,
+              "equivalence_classes": 20,
+              "unique_records": 3,
+              "share_unique": 0.025,
+              "records_in_classes_smaller_than_k": 17,
+              "share_in_small_classes": 0.1417,
+              "average_prosecutor_risk": 0.1667,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 17,
+              "share_suppressed": 0.1417,
+              "records_kept": 103,
+              "k_after": 9,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.1417
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "admision_becas": {
+      "quasi_identifiers": [
+        "edad",
+        "estrato",
+        "tipo_colegio"
+      ],
+      "privacy_sensitive_attribute": "puntaje_prueba_alto",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.01,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "NOT_SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (edad, estrato, tipo_colegio) k = 1 (menor que 5), y quitando cualquiera de ellos por separado sigue sin cumplirse (sin «edad» k = 4; sin «estrato» k = 1; sin «tipo_colegio» k = 1): el riesgo no depende de una sola columna.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "estrato",
+            "tipo_colegio"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.765,
+          "leave_one_out": [
+            {
+              "removed": "edad",
+              "remaining": [
+                "estrato",
+                "tipo_colegio"
+              ],
+              "k": 4,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.02,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "estrato",
+              "remaining": [
+                "edad",
+                "tipo_colegio"
+              ],
+              "k": 1,
+              "share_unique": 0.31,
+              "share_in_small_classes": 0.975,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "tipo_colegio",
+              "remaining": [
+                "edad",
+                "estrato"
+              ],
+              "k": 1,
+              "share_unique": 0.495,
+              "share_in_small_classes": 1.0,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [],
+          "most_influential_column": "edad",
+          "k_without_most_influential": 4
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay grupos que revelan el atributo sensible: con los cuasi-identificadores edad, estrato, tipo_colegio, 10,0 % de los registros están en grupos de dos o más registros donde todos comparten el mismo valor de «puntaje_prueba_alto» (ataque de homogeneidad: se revela sin identificar a la persona). Otro 76,5 % de los registros están solos en su grupo (eso lo mide el k-anonimato). Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,89: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "estrato",
+            "tipo_colegio"
+          ],
+          "privacy_sensitive_attribute": "puntaje_prueba_alto",
+          "n": 200,
+          "equivalence_classes": 174,
+          "classes_with_two_or_more_records": 21,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": 1,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": 1.0,
+          "classes_meeting_distinct_l": 12,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.89,
+          "classes_below_l": 9,
+          "records_in_classes_below_l": 20,
+          "share_in_classes_below_l": 0.1,
+          "homogeneous_classes": 9,
+          "records_in_homogeneous_classes": 20,
+          "share_in_homogeneous_classes": 0.1,
+          "records_in_single_record_classes": 153,
+          "share_in_single_record_classes": 0.765
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (edad, estrato, tipo_colegio) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 100,0 % de los registros (no quedaría ninguno); generalizar «edad», «estrato» en 5 rangos da k = 1 y todavía deja 64,5 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 64,5 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (64,5 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "estrato",
+            "tipo_colegio"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 200,
+          "generalized_columns": {
+            "edad": {
+              "generalized": true,
+              "distinct_before": 51,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.949, 28.2]",
+                "(28.2, 38.4]",
+                "(38.4, 48.6]",
+                "(48.6, 58.8]",
+                "(58.8, 69.0]"
+              ]
+            },
+            "estrato": {
+              "generalized": true,
+              "distinct_before": 6,
+              "distinct_after": 5,
+              "ranges": [
+                "(0.995, 2.0]",
+                "(2.0, 3.0]",
+                "(3.0, 4.0]",
+                "(4.0, 5.0]",
+                "(5.0, 6.0]"
+              ]
+            },
+            "tipo_colegio": {
+              "generalized": false,
+              "distinct_before": 3,
+              "distinct_after": 3,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 174,
+              "unique_records": 153,
+              "share_unique": 0.765,
+              "records_in_classes_smaller_than_k": 200,
+              "share_in_small_classes": 1.0,
+              "average_prosecutor_risk": 0.87,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 200,
+              "share_suppressed": 1.0,
+              "records_kept": 0,
+              "k_after": null
+            },
+            "generalization_only": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 66,
+              "unique_records": 14,
+              "share_unique": 0.07,
+              "records_in_classes_smaller_than_k": 129,
+              "share_in_small_classes": 0.645,
+              "average_prosecutor_risk": 0.33,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 129,
+              "share_suppressed": 0.645,
+              "records_kept": 71,
+              "k_after": 5,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.645
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "credito_microfinanzas": {
+      "quasi_identifiers": [
+        "edad",
+        "genero",
+        "barrio"
+      ],
+      "privacy_sensitive_attribute": "historial_credito_formal",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.01,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "El riesgo de reidentificación se concentra en «edad»: con los cuasi-identificadores declarados (edad, genero, barrio) k = 1 (menor que 5, con 59,5 % de registros únicos), pero sin «edad» se alcanza k ≥ 5 (sin «edad» k = 20; sin «genero» k = 1; sin «barrio» k = 1). Quitar o generalizar esas columnas es lo que más baja el riesgo; recuerda que solo se midieron las columnas declaradas.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero",
+            "barrio"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.595,
+          "leave_one_out": [
+            {
+              "removed": "edad",
+              "remaining": [
+                "genero",
+                "barrio"
+              ],
+              "k": 20,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0,
+              "reaches_threshold": true
+            },
+            {
+              "removed": "genero",
+              "remaining": [
+                "edad",
+                "barrio"
+              ],
+              "k": 1,
+              "share_unique": 0.36,
+              "share_in_small_classes": 1.0,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "barrio",
+              "remaining": [
+                "edad",
+                "genero"
+              ],
+              "k": 1,
+              "share_unique": 0.185,
+              "share_in_small_classes": 0.835,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [
+            "edad"
+          ],
+          "most_influential_column": "edad",
+          "k_without_most_influential": 20
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay grupos que revelan el atributo sensible: con los cuasi-identificadores edad, genero, barrio, 17,5 % de los registros están en grupos de dos o más registros donde todos comparten el mismo valor de «historial_credito_formal» (ataque de homogeneidad: se revela sin identificar a la persona). Otro 59,5 % de los registros están solos en su grupo (eso lo mide el k-anonimato). Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,89: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero",
+            "barrio"
+          ],
+          "privacy_sensitive_attribute": "historial_credito_formal",
+          "n": 200,
+          "equivalence_classes": 156,
+          "classes_with_two_or_more_records": 37,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": 1,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": 1.0,
+          "classes_meeting_distinct_l": 20,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.89,
+          "classes_below_l": 17,
+          "records_in_classes_below_l": 35,
+          "share_in_classes_below_l": 0.175,
+          "homogeneous_classes": 17,
+          "records_in_homogeneous_classes": 35,
+          "share_in_homogeneous_classes": 0.175,
+          "records_in_single_record_classes": 119,
+          "share_in_single_record_classes": 0.595
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (edad, genero, barrio) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 100,0 % de los registros (no quedaría ninguno); generalizar «edad» en 5 rangos da k = 1 y todavía deja 28,0 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 28,0 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (28,0 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero",
+            "barrio"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 200,
+          "generalized_columns": {
+            "edad": {
+              "generalized": true,
+              "distinct_before": 51,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.949, 28.2]",
+                "(28.2, 38.4]",
+                "(38.4, 48.6]",
+                "(48.6, 58.8]",
+                "(58.8, 69.0]"
+              ]
+            },
+            "genero": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "barrio": {
+              "generalized": false,
+              "distinct_before": 4,
+              "distinct_after": 4,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 156,
+              "unique_records": 119,
+              "share_unique": 0.595,
+              "records_in_classes_smaller_than_k": 200,
+              "share_in_small_classes": 1.0,
+              "average_prosecutor_risk": 0.78,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 200,
+              "share_suppressed": 1.0,
+              "records_kept": 0,
+              "k_after": null
+            },
+            "generalization_only": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 40,
+              "unique_records": 1,
+              "share_unique": 0.005,
+              "records_in_classes_smaller_than_k": 56,
+              "share_in_small_classes": 0.28,
+              "average_prosecutor_risk": 0.2,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 56,
+              "share_suppressed": 0.28,
+              "records_kept": 144,
+              "k_after": 5,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.28
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "credito_pago_observado": {
+      "quasi_identifiers": [
+        "edad",
+        "genero"
+      ],
+      "privacy_sensitive_attribute": "pago_a_tiempo_12m",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.01,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "El riesgo de reidentificación se concentra en «edad»: con los cuasi-identificadores declarados (edad, genero) k = 1 (menor que 5, con 18,5 % de registros únicos), pero sin «edad» se alcanza k ≥ 5 (sin «edad» k = 99; sin «genero» k = 1). Quitar o generalizar esas columnas es lo que más baja el riesgo; recuerda que solo se midieron las columnas declaradas.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.185,
+          "leave_one_out": [
+            {
+              "removed": "edad",
+              "remaining": [
+                "genero"
+              ],
+              "k": 99,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0,
+              "reaches_threshold": true
+            },
+            {
+              "removed": "genero",
+              "remaining": [
+                "edad"
+              ],
+              "k": 1,
+              "share_unique": 0.015,
+              "share_in_small_classes": 0.46,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [
+            "edad"
+          ],
+          "most_influential_column": "edad",
+          "k_without_most_influential": 99
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay grupos que revelan el atributo sensible: con los cuasi-identificadores edad, genero, 34,5 % de los registros están en grupos de dos o más registros donde todos comparten el mismo valor de «pago_a_tiempo_12m» (ataque de homogeneidad: se revela sin identificar a la persona). Otro 18,5 % de los registros están solos en su grupo (eso lo mide el k-anonimato). Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,65: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero"
+          ],
+          "privacy_sensitive_attribute": "pago_a_tiempo_12m",
+          "n": 200,
+          "equivalence_classes": 92,
+          "classes_with_two_or_more_records": 55,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": 1,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": 1.0,
+          "classes_meeting_distinct_l": 28,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.649,
+          "classes_below_l": 27,
+          "records_in_classes_below_l": 69,
+          "share_in_classes_below_l": 0.345,
+          "homogeneous_classes": 27,
+          "records_in_homogeneous_classes": 69,
+          "share_in_homogeneous_classes": 0.345,
+          "records_in_single_record_classes": 37,
+          "share_in_single_record_classes": 0.185
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (edad, genero) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 83,5 % de los registros (k = 5); generalizar «edad» en 5 rangos da k = 14 sin suprimir nada; generalizando y suprimiendo el resto se pierde 0,0 %. La vía con menos pérdida es generalizar las columnas numéricas en rangos (0,0 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 200,
+          "generalized_columns": {
+            "edad": {
+              "generalized": true,
+              "distinct_before": 51,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.949, 28.2]",
+                "(28.2, 38.4]",
+                "(38.4, 48.6]",
+                "(48.6, 58.8]",
+                "(58.8, 69.0]"
+              ]
+            },
+            "genero": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 92,
+              "unique_records": 37,
+              "share_unique": 0.185,
+              "records_in_classes_smaller_than_k": 167,
+              "share_in_small_classes": 0.835,
+              "average_prosecutor_risk": 0.46,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 167,
+              "share_suppressed": 0.835,
+              "records_kept": 33,
+              "k_after": 5
+            },
+            "generalization_only": {
+              "n": 200,
+              "k": 14,
+              "equivalence_classes": 10,
+              "unique_records": 0,
+              "share_unique": 0.0,
+              "records_in_classes_smaller_than_k": 0,
+              "share_in_small_classes": 0.0,
+              "average_prosecutor_risk": 0.05,
+              "max_prosecutor_risk": 0.0714,
+              "reaches_threshold": true,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 0,
+              "share_suppressed": 0.0,
+              "records_kept": 200,
+              "k_after": 14,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_only",
+            "share_suppressed": 0.0
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    },
+    "recomendador_contenido": {
+      "quasi_identifiers": [],
+      "privacy_sensitive_attribute": "clic",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.0,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "INCONCLUSIVE",
+        "summary": "No se pudo evaluar la sensibilidad a los cuasi-identificadores: hace falta declarar al menos dos cuasi-identificadores (`quasi_identifiers`): con uno solo no hay nada que quitar. No se eligen columnas por cuenta propia.",
+        "measurements": {
+          "quasi_identifiers": []
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": "hace falta declarar al menos dos cuasi-identificadores (`quasi_identifiers`): con uno solo no hay nada que quitar. No se eligen columnas por cuenta propia.",
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "INCONCLUSIVE",
+        "summary": "No se pudo evaluar la diversidad del atributo sensible: no se declararon cuasi-identificadores (`quasi_identifiers`): sin ellos no hay grupos de registros. No se eligen columnas por cuenta propia.",
+        "measurements": {},
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": "no se declararon cuasi-identificadores (`quasi_identifiers`): sin ellos no hay grupos de registros. No se eligen columnas por cuenta propia.",
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "INCONCLUSIVE",
+        "summary": "No se pudo simular la anonimización: no se declararon cuasi-identificadores (`quasi_identifiers`): sin ellos no hay k que mejorar. No se eligen columnas por cuenta propia.",
+        "measurements": {},
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": "no se declararon cuasi-identificadores (`quasi_identifiers`): sin ellos no hay k que mejorar. No se eligen columnas por cuenta propia.",
+        "context_suspected": null
+      }
+    },
+    "seleccion_personal": {
+      "quasi_identifiers": [
+        "edad",
+        "genero",
+        "universidad"
+      ],
+      "privacy_sensitive_attribute": "coincidencia_perfil",
+      "k_threshold": 5,
+      "l_threshold": 2,
+      "generalization_bins": 5,
+      "segundos": 0.01,
+      "QI_SENSITIVITY_AGENT": {
+        "agent": "QI_SENSITIVITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "El riesgo de reidentificación se concentra en «edad»: con los cuasi-identificadores declarados (edad, genero, universidad) k = 1 (menor que 5, con 59,5 % de registros únicos), pero sin «edad» se alcanza k ≥ 5 (sin «edad» k = 20; sin «genero» k = 1; sin «universidad» k = 1). Quitar o generalizar esas columnas es lo que más baja el riesgo; recuerda que solo se midieron las columnas declaradas.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero",
+            "universidad"
+          ],
+          "baseline_k": 1,
+          "baseline_share_unique": 0.595,
+          "leave_one_out": [
+            {
+              "removed": "edad",
+              "remaining": [
+                "genero",
+                "universidad"
+              ],
+              "k": 20,
+              "share_unique": 0.0,
+              "share_in_small_classes": 0.0,
+              "reaches_threshold": true
+            },
+            {
+              "removed": "genero",
+              "remaining": [
+                "edad",
+                "universidad"
+              ],
+              "k": 1,
+              "share_unique": 0.36,
+              "share_in_small_classes": 1.0,
+              "reaches_threshold": false
+            },
+            {
+              "removed": "universidad",
+              "remaining": [
+                "edad",
+                "genero"
+              ],
+              "k": 1,
+              "share_unique": 0.185,
+              "share_in_small_classes": 0.835,
+              "reaches_threshold": false
+            }
+          ],
+          "single_column_drivers": [
+            "edad"
+          ],
+          "most_influential_column": "edad",
+          "k_without_most_influential": 20
+        },
+        "thresholds": {
+          "k_min": 5,
+          "nota": "el mismo k del verificador de reidentificación (declarado por quien audita; por defecto 5)"
+        },
+        "limits": [
+          "Solo mide los cuasi-identificadores que declaraste: no puede detectar los que falten. Si falta alguno que un atacante pueda conocer, el riesgo real es mayor. El dictamen WP216 (Grupo del Artículo 29, 2014) señala como error frecuente subir k reduciendo los cuasi-identificadores.",
+          "Quitar una columna solo puede subir k (las clases de equivalencia se fusionan): este análisis muestra dónde se concentra el riesgo declarado, no cuánto riesgo hay fuera de lo declarado.",
+          "Mide la unicidad en ESTA muestra, no en la población (Dankar et al., 2012: estimarla en la población no tiene un método único).",
+          "El umbral k lo fija quien custodia los datos (NIST SP 800-188); aquí es el mismo del verificador de reidentificación."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "L_DIVERSITY_AGENT": {
+        "agent": "L_DIVERSITY_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Hay grupos que revelan el atributo sensible: con los cuasi-identificadores edad, genero, universidad, 12,0 % de los registros están en grupos de dos o más registros donde todos comparten el mismo valor de «coincidencia_perfil» (ataque de homogeneidad: se revela sin identificar a la persona). Otro 59,5 % de los registros están solos en su grupo (eso lo mide el k-anonimato). Entre los grupos que sí tienen al menos 2 valores distintos, la ℓ efectiva por entropía baja hasta 1,75: cuanto más desiguales los valores, más información filtra el grupo de forma probabilística.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero",
+            "universidad"
+          ],
+          "privacy_sensitive_attribute": "coincidencia_perfil",
+          "n": 200,
+          "equivalence_classes": 156,
+          "classes_with_two_or_more_records": 37,
+          "min_distinct_values": 1,
+          "min_distinct_values_in_classes_with_two_or_more": 1,
+          "min_entropy_l": 1.0,
+          "min_entropy_l_in_classes_with_two_or_more": 1.0,
+          "classes_meeting_distinct_l": 25,
+          "min_entropy_l_in_classes_meeting_distinct_l": 1.755,
+          "classes_below_l": 12,
+          "records_in_classes_below_l": 24,
+          "share_in_classes_below_l": 0.12,
+          "homogeneous_classes": 12,
+          "records_in_homogeneous_classes": 24,
+          "share_in_homogeneous_classes": 0.12,
+          "records_in_single_record_classes": 119,
+          "share_in_single_record_classes": 0.595
+        },
+        "thresholds": {
+          "l_min": 2,
+          "nota": "ℓ ≥ 2; ℓ = 2 es el mínimo del principio de ℓ-diversidad",
+          "continuous_distinct_limit": 20
+        },
+        "limits": [
+          "El atributo sensible lo declara quien audita; el sistema no sabe cuál es sensible. No es el atributo protegido de los sesgos.",
+          "Contar valores distintos es una condición necesaria, no suficiente (Machanavajjhala et al., 2007): una clase con valores muy desiguales sigue filtrando información de forma probabilística (WP216, §3.2.2). Por eso se informa también la ℓ por entropía.",
+          "Solo trata UN atributo sensible categórico. Los atributos sensibles continuos y los casos con varios atributos sensibles quedan fuera (Machanavajjhala et al., 2007, conclusiones).",
+          "No evalúa el conocimiento previo del atacante (el ataque por conocimiento de fondo de Machanavajjhala et al. no se puede medir con un archivo).",
+          "Los grupos de un solo registro tienen un único valor por construcción: eso ya lo mide el k-anonimato y aquí solo se cuentan aparte.",
+          "ℓ = 2 es el mínimo que define el principio de ℓ-diversidad («ℓ ≥ 2», Machanavajjhala et al., 2007); un ℓ mayor es decisión de quien custodia los datos."
+        ],
+        "reason": null,
+        "context_suspected": null
+      },
+      "ANONYMIZATION_SIMULATION_AGENT": {
+        "agent": "ANONYMIZATION_SIMULATION_AGENT",
+        "dimension": "Privacidad diferencial y anonimización",
+        "bias_type": null,
+        "status": "SUPPORTED",
+        "summary": "Con los cuasi-identificadores declarados (edad, genero, universidad) k = 1, menor que 5. Simulación sin tocar los datos: suprimir las clases menores que 5 dejaría fuera 100,0 % de los registros (no quedaría ninguno); generalizar «edad» en 5 rangos da k = 1 y todavía deja 28,0 % en clases pequeñas; generalizando y suprimiendo el resto se pierde 28,0 %. La vía con menos pérdida es generalizar y suprimir lo que aún no cumpla (28,0 % de registros suprimidos). Es una propuesta: no se aplicó a los datos.",
+        "measurements": {
+          "quasi_identifiers": [
+            "edad",
+            "genero",
+            "universidad"
+          ],
+          "k_threshold": 5,
+          "bins": 5,
+          "n": 200,
+          "generalized_columns": {
+            "edad": {
+              "generalized": true,
+              "distinct_before": 51,
+              "distinct_after": 5,
+              "ranges": [
+                "(17.949, 28.2]",
+                "(28.2, 38.4]",
+                "(38.4, 48.6]",
+                "(48.6, 58.8]",
+                "(58.8, 69.0]"
+              ]
+            },
+            "genero": {
+              "generalized": false,
+              "distinct_before": 2,
+              "distinct_after": 2,
+              "ranges": []
+            },
+            "universidad": {
+              "generalized": false,
+              "distinct_before": 4,
+              "distinct_after": 4,
+              "ranges": []
+            }
+          },
+          "scenarios": {
+            "baseline": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 156,
+              "unique_records": 119,
+              "share_unique": 0.595,
+              "records_in_classes_smaller_than_k": 200,
+              "share_in_small_classes": 1.0,
+              "average_prosecutor_risk": 0.78,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false
+            },
+            "suppression_only": {
+              "suppressed_records": 200,
+              "share_suppressed": 1.0,
+              "records_kept": 0,
+              "k_after": null
+            },
+            "generalization_only": {
+              "n": 200,
+              "k": 1,
+              "equivalence_classes": 40,
+              "unique_records": 1,
+              "share_unique": 0.005,
+              "records_in_classes_smaller_than_k": 56,
+              "share_in_small_classes": 0.28,
+              "average_prosecutor_risk": 0.2,
+              "max_prosecutor_risk": 1.0,
+              "reaches_threshold": false,
+              "applicable": true
+            },
+            "generalization_and_suppression": {
+              "suppressed_records": 56,
+              "share_suppressed": 0.28,
+              "records_kept": 144,
+              "k_after": 5,
+              "applicable": true
+            }
+          },
+          "least_loss": {
+            "scenario": "generalization_and_suppression",
+            "share_suppressed": 0.28
+          }
+        },
+        "thresholds": {
+          "k_min": 5,
+          "generalization_bins": 5,
+          "nota": "k: el del verificador de reidentificación (declarado por quien audita; por defecto 5). Número de rangos: criterio de la autora, declarable."
+        },
+        "limits": [
+          "No cambia tus datos: calcula qué pasaría. Aplicar la supresión o la generalización, y verificar el resultado, queda a cargo de quien custodia los datos.",
+          "La generalización de Sweeney (2002) usa una jerarquía por atributo y la métrica de precisión Prec la necesita; aquí no hay jerarquías. Los rangos son de igual ancho y su número es criterio de la autora; un agrupamiento con sentido (por ejemplo, edades por etapas de vida) puede perder menos información.",
+          "El costo se mide solo como registros suprimidos y valores distintos que quedan: no mide cuánto pierde un modelo entrenado con los datos transformados.",
+          "Suprimir las clases pequeñas puede quitar de forma desproporcionada a los grupos pequeños (que son los más fáciles de identificar). Conviene revisar con la dimensión de sesgos antes de aplicarlo; es una advertencia de la autora, sin fuente.",
+          "Solo generaliza columnas numéricas con más valores distintos que el número de rangos; las categóricas no se agrupan porque no hay forma de hacerlo con sentido sin una jerarquía.",
+          "Cumplir k ≥ umbral no garantiza que los datos no puedan cruzarse con otras fuentes ni protege del ataque de homogeneidad (ver el módulo de diversidad-l)."
+        ],
+        "reason": null,
+        "context_suspected": null
+      }
+    }
+  }
+}

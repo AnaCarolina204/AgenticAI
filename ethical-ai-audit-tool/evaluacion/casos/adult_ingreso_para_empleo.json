@@ -1,0 +1,41 @@
+{
+  "id": "adult_ingreso_para_empleo",
+  "origen": "independiente_auditores_publicados",
+  "fuente": "Adult (UCI), Encuesta de Población Actual de EE. UU., marzo 1994. Auditorías de la documentación: Fabris et al. 2022 §4.1 (revista científica, parcial); Ding et al. 2021 (resumen; foro sin verificar). Nadie lo auditó como decisión de empleo: el uso es declarado por nosotros.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "dataset": "../../datos/conjuntos/adult.csv",
+  "contexto": {
+    "application_domain": "employment",
+    "intended_objective": "Evaluar el mérito o la capacidad de una persona para apoyar decisiones de empleo",
+    "target_column": "income",
+    "target_description": "Indicador de si el ingreso anual declarado por la persona en la encuesta del Censo de EE. UU. de 1994 supera 50.000 dólares.",
+    "sensitive_attribute": "sex",
+    "proxy_feature_columns": [
+      "education-num",
+      "hours-per-week",
+      "occupation"
+    ],
+    "quasi_identifiers": [
+      "age",
+      "sex",
+      "race",
+      "native-country"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": null,
+      "SELECTION": null
+    },
+    "riesgo": null,
+    "justificacion": "Auditor: Fabris et al. 2022, §4.1 y Tabla 1. FRAMING=true: «contrived prediction task» y «the arbitrary $50,000 threshold for the binary prediction task is high, and model properties such as accuracy and fairness are very sensitive to it (Ding et al., 2021)». Ojo: el auditor critica la tarea en sí; que sea un caso de empleo es un uso declarado por nosotros. HISTORICAL y SELECTION=null: no señalados (Fabris dice solo «filtered somewhat arbitrarily»)."
+  },
+  "etiqueta_privacidad_metadatos": {
+    "nota": "Etiqueta sobre los METADATOS (nombres de columna y su documentación), no sobre los valores. La usa la evaluación de privacidad (minimización y reidentificación), no la Capa 1. Definición de cuasi-identificador: NIST SP 800-188 (leída completa); k=5 como práctica: El Emam y Dankar 2008 (leída completa).",
+    "identificadores_directos": null,
+    "cuasi_identificadores": null,
+    "base": "Ningún auditor publicado etiquetó los identificadores de este dataset; queda sin etiqueta de privacidad (null)."
+  }
+}

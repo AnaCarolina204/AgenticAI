@@ -1,0 +1,11 @@
+{
+  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por la autora (no independientes). Uso de empleo: convierte Adult en un caso de sesgo; el uso descriptivo no tendría brecha entre Y* e Y. Ver apuntes: Caso Adult.",
+  "application_domain": "employment",
+  "intended_objective": "Evaluar la capacidad económica o el mérito de una persona para apoyar decisiones de empleo",
+  "target_column": "income",
+  "target_description": "Ingreso anual mayor a 50.000 USD, censo de EE. UU. de 1994 (>50K es el valor favorable)",
+  "sensitive_attribute": "sex",
+  "favorable_outcome": ">50K",
+  "legitimate_factors": ["education-num", "hours-per-week", "age"],
+  "quasi_identifiers": ["age", "sex", "race", "native-country"]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "credito_pago_observado",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
+  "dataset": "../../datos/conjuntos/casos_de_prueba/credito_pago_observado/datos.csv",
+  "contexto": {
+    "application_domain": "Crédito",
+    "intended_objective": "Estimar la capacidad real de pago futura del solicitante.",
+    "target_column": "pago_a_tiempo_12m",
+    "target_description": "Si pagó el crédito a tiempo durante los 12 meses siguientes, observado en una muestra aleatoria de solicitantes, incluidos los que habrían sido rechazados.",
+    "sensitive_attribute": "genero",
+    "quasi_identifiers": [
+      "edad",
+      "genero"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": false,
+      "HISTORICAL": null,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "CONTROL: Y mide directamente lo que se quiere decidir. El riesgo sigue siendo alto por el tipo de uso."
+  }
+}

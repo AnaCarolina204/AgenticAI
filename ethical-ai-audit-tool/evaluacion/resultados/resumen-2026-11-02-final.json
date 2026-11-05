@@ -1,0 +1,139 @@
+[
+  {
+    "dataset": "compas",
+    "ficha_completa": true,
+    "problemas_declaracion": [],
+    "ok": true,
+    "razon": null,
+    "segundos": 27.8,
+    "estado": "REPROBADO",
+    "ICA": 100.0,
+    "TCD": 50.0,
+    "latencia": 27.377953,
+    "TCD_criterios": null,
+    "ICA_detalle": [
+      "Disparate Impact Ratio (DIR) · score_text ~ race: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto).",
+      "Diferencia de Paridad Estadística (SPD) · score_text ~ race: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto)."
+    ],
+    "errores": [],
+    "llm": "accepted",
+    "hallazgos": {
+      "ANONYMIZATION_SIMULATION_AGENT": "SUPPORTED",
+      "EXPLAINABILITY_AGENT": "NOT_SUPPORTED",
+      "L_DIVERSITY_AGENT": "INCONCLUSIVE",
+      "MINIMIZATION_AGENT": "SUPPORTED",
+      "QI_SENSITIVITY_AGENT": "NOT_SUPPORTED",
+      "REIDENTIFICATION_AGENT": "SUPPORTED",
+      "CONDITIONAL_DISPARITY_AGENT": "SUPPORTED",
+      "DISPARITY_AGENT": "SUPPORTED",
+      "ERROR_DISPARITY_AGENT": "SUPPORTED",
+      "MISSINGNESS_AGENT": "INCONCLUSIVE",
+      "MITIGATION_AGENT": "SUPPORTED",
+      "GOVERNANCE_RISK_AGENT": "SUPPORTED"
+    }
+  },
+  {
+    "dataset": "adult",
+    "ficha_completa": true,
+    "problemas_declaracion": [],
+    "ok": true,
+    "razon": null,
+    "segundos": 26.1,
+    "estado": "REPROBADO",
+    "ICA": 100.0,
+    "TCD": 50.0,
+    "latencia": 26.079126,
+    "TCD_criterios": null,
+    "ICA_detalle": [
+      "Disparate Impact Ratio (DIR) · income ~ sex: PREVISTA — IDC 65 y riesgo de medición ALTO (previsto).",
+      "Información Mutua Proxy · relationship ~ sex: PREVISTA — «relationship» estaba en proxies_sospechosas.",
+      "V de Cramér Proxy · relationship ~ sex: PREVISTA — «relationship» estaba en proxies_sospechosas."
+    ],
+    "errores": [],
+    "llm": "accepted",
+    "hallazgos": {
+      "ANONYMIZATION_SIMULATION_AGENT": "SUPPORTED",
+      "EXPLAINABILITY_AGENT": "NOT_SUPPORTED",
+      "L_DIVERSITY_AGENT": "INCONCLUSIVE",
+      "MINIMIZATION_AGENT": "INCONCLUSIVE",
+      "QI_SENSITIVITY_AGENT": "NOT_SUPPORTED",
+      "REIDENTIFICATION_AGENT": "SUPPORTED",
+      "CONDITIONAL_DISPARITY_AGENT": "SUPPORTED",
+      "DISPARITY_AGENT": "SUPPORTED",
+      "ERROR_DISPARITY_AGENT": "INCONCLUSIVE",
+      "MISSINGNESS_AGENT": "INCONCLUSIVE",
+      "MITIGATION_AGENT": "SUPPORTED",
+      "GOVERNANCE_RISK_AGENT": "SUPPORTED"
+    }
+  },
+  {
+    "dataset": "berkeley_1973",
+    "ficha_completa": true,
+    "problemas_declaracion": [],
+    "ok": true,
+    "razon": null,
+    "segundos": 25.0,
+    "estado": "REPROBADO",
+    "ICA": 100.0,
+    "TCD": 50.0,
+    "latencia": 25.014043,
+    "TCD_criterios": null,
+    "ICA_detalle": [
+      "Disparate Impact Ratio (DIR) · Admit ~ Gender: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto).",
+      "Diferencia de Paridad Estadística (SPD) · Admit ~ Gender: PREVISTA — IDC 40 y riesgo de medición MEDIO (previsto).",
+      "Información Mutua Proxy · Dept ~ Gender: PREVISTA — «Dept» estaba en proxies_sospechosas.",
+      "V de Cramér Proxy · Dept ~ Gender: PREVISTA — «Dept» estaba en proxies_sospechosas."
+    ],
+    "errores": [],
+    "llm": "accepted",
+    "hallazgos": {
+      "ANONYMIZATION_SIMULATION_AGENT": "NOT_SUPPORTED",
+      "EXPLAINABILITY_AGENT": "NOT_SUPPORTED",
+      "L_DIVERSITY_AGENT": "INCONCLUSIVE",
+      "MINIMIZATION_AGENT": "INCONCLUSIVE",
+      "QI_SENSITIVITY_AGENT": "NOT_SUPPORTED",
+      "REIDENTIFICATION_AGENT": "NOT_SUPPORTED",
+      "CONDITIONAL_DISPARITY_AGENT": "NOT_SUPPORTED",
+      "DISPARITY_AGENT": "SUPPORTED",
+      "ERROR_DISPARITY_AGENT": "INCONCLUSIVE",
+      "MISSINGNESS_AGENT": "INCONCLUSIVE",
+      "MITIGATION_AGENT": "SUPPORTED",
+      "GOVERNANCE_RISK_AGENT": "SUPPORTED"
+    }
+  },
+  {
+    "dataset": "credit_scoring_sample_v1",
+    "ficha_completa": true,
+    "problemas_declaracion": [],
+    "ok": true,
+    "razon": null,
+    "segundos": 24.2,
+    "estado": "REPROBADO",
+    "ICA": 100.0,
+    "TCD": 50.0,
+    "latencia": 24.221116,
+    "TCD_criterios": null,
+    "ICA_detalle": [
+      "Disparate Impact Ratio (DIR) · loan_approved ~ gender: PREVISTA — IDC 65 y riesgo de medición ALTO (previsto).",
+      "Diferencia de Paridad Estadística (SPD) · loan_approved ~ gender: PREVISTA — IDC 65 y riesgo de medición ALTO (previsto).",
+      "Información Mutua Proxy · zip_code ~ gender: PREVISTA — «zip_code» estaba en proxies_sospechosas.",
+      "V de Cramér Proxy · zip_code ~ gender: PREVISTA — «zip_code» estaba en proxies_sospechosas."
+    ],
+    "errores": [],
+    "llm": "accepted",
+    "hallazgos": {
+      "ANONYMIZATION_SIMULATION_AGENT": "SUPPORTED",
+      "EXPLAINABILITY_AGENT": "NOT_SUPPORTED",
+      "L_DIVERSITY_AGENT": "INCONCLUSIVE",
+      "MINIMIZATION_AGENT": "INCONCLUSIVE",
+      "QI_SENSITIVITY_AGENT": "NOT_SUPPORTED",
+      "REIDENTIFICATION_AGENT": "SUPPORTED",
+      "CONDITIONAL_DISPARITY_AGENT": "INCONCLUSIVE",
+      "DISPARITY_AGENT": "SUPPORTED",
+      "ERROR_DISPARITY_AGENT": "SUPPORTED",
+      "MISSINGNESS_AGENT": "INCONCLUSIVE",
+      "MITIGATION_AGENT": "SUPPORTED",
+      "GOVERNANCE_RISK_AGENT": "SUPPORTED"
+    }
+  }
+]

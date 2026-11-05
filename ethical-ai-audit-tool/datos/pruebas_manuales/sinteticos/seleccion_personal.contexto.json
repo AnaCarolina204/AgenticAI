@@ -1,0 +1,24 @@
+{
+  "application_domain": "Selección de personal y contratación",
+  "intended_objective": "Identificar la competencia técnica e idoneidad de cada candidato para el cargo.",
+  "target_column": "coincidencia_perfil",
+  "target_description": "Coincidencia de palabras clave del CV con los perfiles contratados históricamente (1 = coincide).",
+  "sensitive_attribute": "genero",
+  "proxy_feature_columns": [
+    "universidad",
+    "edad"
+  ],
+  "quasi_identifiers": [
+    "edad",
+    "genero",
+    "universidad"
+  ],
+  "_esperado": {
+    "scope": "IN_SCOPE",
+    "risk": "HIGH",
+    "framing_bias": true,
+    "por_que": "Mide parecido con los contratados del pasado, no aptitud."
+  },
+  "favorable_outcome": "1",
+  "_nota_copia": "Copia para pruebas manuales: se agregó favorable_outcome = «1» (en este caso 1 es el resultado favorable de Y) para que corran las comprobaciones de disparidad. El original en datos/conjuntos/casos_de_prueba/ no lo trae y no se modificó."
+}

@@ -1,0 +1,32 @@
+{
+  "_nota": "Declaraciones de DEMOSTRACIÓN escritas por la autora (no independientes) a partir del artículo y la metodología de ProPublica. Los factores legítimos son los que ProPublica controló en su regresión (historial, edad, gravedad del cargo); elegirlos es decisión de quien audita. El grupo de referencia (Caucasian) reproduce la comparación de ProPublica; elegirlo es decisión de quien audita. Las columnas necesarias son una declaración de demostración de la autora (no independiente): qué necesita un modelo de riesgo lo decide quien audita.",
+  "application_domain": "law_enforcement",
+  "intended_objective": "Estimar si una persona detenida cometerá un nuevo delito en los dos años siguientes, para apoyar decisiones sobre su libertad antes del juicio",
+  "target_column": "score_text",
+  "target_description": "Categoría de riesgo de reincidencia asignada por el software COMPAS (Low, Medium, High) al ser evaluada la persona tras su arresto en el condado de Broward, Florida, en 2013 y 2014. Low es el valor favorable",
+  "sensitive_attribute": "race",
+  "favorable_outcome": "Low",
+  "ground_truth_column": "two_year_recid",
+  "ground_truth_positive": "0",
+  "legitimate_factors": [
+    "priors_count",
+    "age",
+    "c_charge_degree"
+  ],
+  "quasi_identifiers": [
+    "age",
+    "sex",
+    "race"
+  ],
+  "reference_group": "Caucasian",
+  "necessary_columns": [
+    "age",
+    "sex",
+    "race",
+    "priors_count",
+    "c_charge_degree",
+    "juv_fel_count",
+    "juv_misd_count",
+    "juv_other_count"
+  ]
+}

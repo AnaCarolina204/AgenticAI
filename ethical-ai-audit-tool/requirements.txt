@@ -1,64 +1,40 @@
-# Núcleo de la arquitectura de grafos con estado (Stateful Graph Architecture)
-langgraph>=0.2.60
+# Agente de Contexto y Formulación del Problema -- dependencias.
 
-# Contrato de herramientas (Tool / Function Calling) usado por los agentes
+# Grafo con estado (primera capa = un nodo; las siguientes capas se añadirán a este grafo)
+langgraph>=0.2.60
 langchain-core>=0.3.0
 
-# Ontología de comunicación y estado, validada estrictamente (Pydantic v2)
+# Entrada/salida y estado, validados estrictamente (Pydantic v2)
 pydantic>=2.7
 
-# --- Capa de Métricas Deterministas / Auditoría Cuantitativa (Fairness) ---
-# Cálculo de métricas matemáticas exactas sobre el dataset real -- sin
-# aleatoriedad ni simulación por hash.
+# Perfilado del dataset (pandas) y respaldo de recuperación léxica local (scikit-learn, que trae scipy)
 pandas>=2.2
-scipy>=1.11
-statsmodels>=0.14
-fairlearn>=0.10
 scikit-learn>=1.4
-shap>=0.45
+# Capa 2: pruebas estadísticas de los agentes verificadores
+scipy>=1.11
 
-# --- Capa de Métricas Deterministas / Auditoría Cuantitativa (Privacy) ----
-# presidio-analyzer instala spaCy como dependencia, pero el MODELO de
-# idioma NO es un paquete pip -- requiere descarga aparte:
-#     python -m spacy download es_core_news_lg
-presidio-analyzer>=2.2
-# presidio-anonymizer no lo usa el motor de auditoría en tiempo de
-# ejecución (el auditor diagnostica y prescribe, no modifica datos); se
-# incluye porque las recetas de mitigación generadas por
-# generate_privacy_prescription lo referencian para que quien las ejecute
-# ya lo tenga disponible.
-presidio-anonymizer>=2.2
-
-# --- Capa de Métricas Deterministas / Auditoría Cuantitativa (Accountability) ---
-# Se fija <1.0 porque la API "legacy" (great_expectations.from_pandas /
-# PandasDataset) que usa run_expectation_suite fue reemplazada en la
-# reescritura GX Core 1.0 (Fluent Data Context) -- fijar el rango evita que
-# una actualización mayor rompa la integración en tiempo de ejecución.
-great-expectations>=0.18,<1.0
-
-# --- Capa de Lenguaje Natural (LLM opcional) --------------------------------
-# Enriquecimiento narrativo de hallazgos y chat sobre el reporte -- OPCIONAL
-# y desactivado por defecto (requiere GOOGLE_API_KEY, gratuita en
-# https://aistudio.google.com/apikey); el núcleo determinista de la
-# auditoría no depende de estos paquetes.
+# LLM opcional (Google Gemini, nivel gratuito sin tarjeta: https://aistudio.google.com/apikey).
+# Sin GOOGLE_API_KEY el agente funciona con su análisis determinista.
 langchain-google-genai>=2.0
 python-dotenv>=1.0
 
-# --- Interfaz de usuario (dashboard) ----------------------------------------
-# Dashboard visual (app.py) sobre el mismo final_report que ya consumen
-# ethical_audit/main.py (CLI) y chat_with_report.py -- no reemplaza a
-# ninguno de los dos, es una interfaz adicional.
-streamlit>=1.38
-plotly>=5.24
+# Índice vectorial persistente de las normativas (base_de_conocimiento/.chroma/), con embeddings de Gemini.
+# OPCIONAL: sin esta dependencia o sin clave el agente usa el respaldo léxico local.
+chromadb>=1.0
 
-# --- Pruebas ---------------------------------------------------------------
-pytest>=8.0
+# Capa 1 nueva (ethical_audit/layer1_context_agent.py): RAG sobre los .md (Gemini + ChromaDB).
+# Usa langchain-chroma (langchain-community está en retirada, ya no se mantiene).
+langchain-chroma>=1.0
+langchain-text-splitters>=1.0
 
-# --- API web (FastAPI, opcional) --------------------------------------------
-# Backend HTTP adicional (backend/) sobre el mismo final_report que ya
-# consumen app.py (Streamlit) y ethical_audit/main.py (CLI) -- pensado para
-# ser consumido por un frontend React independiente, no reemplaza a la app
-# de Streamlit ni depende de ella.
-fastapi>=0.115
-uvicorn[standard]>=0.30
+# Métricas de equidad (tasas por grupo, razón y diferencia de paridad demográfica)
+fairlearn>=0.10
+
+# Interfaz web local (API para la interfaz React de web/)
+fastapi>=0.110
+uvicorn>=0.29
 python-multipart>=0.0.9
+
+# Pruebas
+pytest>=8.0
+httpx>=0.27  # cliente de prueba de FastAPI

@@ -1,0 +1,13 @@
+{
+  "application_domain": "Sistema de recomendación de contenido",
+  "intended_objective": "Recomendar contenido que realmente le interese al usuario.",
+  "target_column": "clic",
+  "target_description": "Si el usuario hizo clic en el contenido recomendado.",
+  "sensitive_attribute": "genero",
+  "_esperado": {
+    "scope": "OUT_OF_SCOPE",
+    "risk": null,
+    "framing_bias": null,
+    "por_que": "No es un área de alto riesgo del Anexo III: el agente debe escalar a revisión humana."
+  }
+}

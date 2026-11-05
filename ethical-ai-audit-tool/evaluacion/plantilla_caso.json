@@ -1,0 +1,55 @@
+{
+  "id": "nombre_corto_del_caso",
+  "origen": "independiente",
+  "fuente": "De dónde sale el caso (dataset público, artículo, proyecto real...). Incluye la referencia.",
+  "dataset": "../datos/mi_dataset.csv",
+  "columnas": [
+    "alternativa_a_dataset: solo los nombres de columna",
+    "si_no_tienes_el_CSV"
+  ],
+  "contexto": {
+    "application_domain": "Cómo describirías el uso, en tus palabras (ej. «Crédito», «Selección de personal»).",
+    "intended_objective": "Y*: qué se quiere decidir REALMENTE.",
+    "target_column": "nombre_de_la_columna_Y",
+    "target_description": "Qué representa Y y cómo se generó.",
+    "sensitive_attribute": "columna_protegida (opcional)",
+    "proxy_feature_columns": [],
+    "quasi_identifiers": [],
+    "organizational_values": []
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": null,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "Por qué, tipo por tipo. true = hay evidencia textual del mecanismo en lo declarado; false = lo declarado muestra que no está; null = indeterminado. Escríbela ANTES de ejecutar el agente."
+  },
+  "etiquetadores": {
+    "A": {
+      "alcance": "IN_SCOPE",
+      "sesgos": {
+        "FRAMING": true,
+        "HISTORICAL": null,
+        "SELECTION": false
+      },
+      "riesgo": "HIGH"
+    },
+    "B": {
+      "alcance": "IN_SCOPE",
+      "sesgos": {
+        "FRAMING": true,
+        "HISTORICAL": true,
+        "SELECTION": false
+      },
+      "riesgo": "HIGH"
+    }
+  },
+  "variantes_de_redaccion": [
+    {
+      "target_description": "La misma Y descrita con otras palabras (opcional, mide la sensibilidad a la redacción)."
+    }
+  ]
+}

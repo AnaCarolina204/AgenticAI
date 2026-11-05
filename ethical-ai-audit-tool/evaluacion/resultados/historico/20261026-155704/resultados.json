@@ -1,0 +1,1587 @@
+{
+  "metadatos": {
+    "fecha": "2026-10-26T15:57:04",
+    "git_commit": "f39a9f1",
+    "git_cambios_sin_commitear": true,
+    "llm_disponible": true,
+    "modelo_llm": "gemini-3.6-flash",
+    "temperatura_llm": 0.0,
+    "recuperador": "layer1-chroma (gemini-embedding-001)",
+    "cache_llm": true,
+    "repeticiones_llm": 2,
+    "configuraciones": [
+      "reglas",
+      "llm_sin_normas",
+      "llm_con_normas"
+    ],
+    "casos": 5,
+    "corpus": [
+      {
+        "norma": "EU_AI_ACT",
+        "pasajes": 485,
+        "nota": "Texto completo del DOUE de 12.7.2024. Anexo III = sistemas de IA de alto riesgo."
+      },
+      {
+        "norma": "HOYOS_2025",
+        "pasajes": 69,
+        "nota": "Trabajo de grado (revisión sistemática de literatura): es un documento ACADÉMICO, no una norma. Sus cuatro dimensiones s"
+      },
+      {
+        "norma": "IEEE_7000",
+        "pasajes": 174,
+        "nota": "Texto completo (82 páginas). Norma con licencia: uso interno, no redistribuir."
+      },
+      {
+        "norma": "ISO_24027",
+        "pasajes": 45,
+        "nota": "ADVERTENCIA: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contien"
+      },
+      {
+        "norma": "NIST_AI_RMF",
+        "pasajes": 71,
+        "nota": "Texto completo (enero 2023)."
+      }
+    ]
+  },
+  "metricas": {
+    "alcance": {
+      "n": 5,
+      "accuracy": 1.0,
+      "errores": []
+    },
+    "sesgos": {
+      "reglas/final": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 3,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 2,
+            "sin_respuesta": 0,
+            "accuracy": 0.333,
+            "precision": 1.0,
+            "recall": 0.333,
+            "f1": 0.5
+          },
+          "HISTORICAL": {
+            "n": 2,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 2,
+            "sin_respuesta": 0,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null
+          },
+          "SELECTION": {
+            "n": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 1,
+            "sin_respuesta": 0,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null
+          }
+        },
+        "global": {
+          "n": 6,
+          "tp": 1,
+          "fp": 0,
+          "tn": 0,
+          "fn": 5,
+          "sin_respuesta": 0,
+          "accuracy": 0.167,
+          "precision": 1.0,
+          "recall": 0.167,
+          "f1": 0.286
+        }
+      },
+      "llm_sin_normas/final": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 3,
+            "tp": 3,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HISTORICAL": {
+            "n": 2,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SELECTION": {
+            "n": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        },
+        "global": {
+          "n": 6,
+          "tp": 4,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "sin_respuesta": 2,
+          "accuracy": 0.667,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "llm_sin_normas/llm": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 3,
+            "tp": 2,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.667,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HISTORICAL": {
+            "n": 2,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SELECTION": {
+            "n": 1,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "global": {
+          "n": 6,
+          "tp": 4,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "sin_respuesta": 2,
+          "accuracy": 0.667,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "llm_con_normas/final": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 3,
+            "tp": 2,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.667,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HISTORICAL": {
+            "n": 2,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SELECTION": {
+            "n": 1,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        },
+        "global": {
+          "n": 6,
+          "tp": 3,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "sin_respuesta": 3,
+          "accuracy": 0.5,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "llm_con_normas/llm": {
+        "por_tipo": {
+          "FRAMING": {
+            "n": 3,
+            "tp": 2,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 1,
+            "accuracy": 0.667,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HISTORICAL": {
+            "n": 2,
+            "tp": 2,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SELECTION": {
+            "n": 1,
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "sin_respuesta": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "global": {
+          "n": 6,
+          "tp": 5,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "sin_respuesta": 1,
+          "accuracy": 0.833,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "resumen_f1": {
+      "reglas/final": {
+        "F1_framing": 0.5,
+        "F1_historical": null,
+        "F1_selection": null,
+        "F1_global": 0.286
+      },
+      "llm_sin_normas/final": {
+        "F1_framing": 1.0,
+        "F1_historical": 1.0,
+        "F1_selection": null,
+        "F1_global": 1.0
+      },
+      "llm_sin_normas/llm": {
+        "F1_framing": 1.0,
+        "F1_historical": 1.0,
+        "F1_selection": 1.0,
+        "F1_global": 1.0
+      },
+      "llm_con_normas/final": {
+        "F1_framing": 1.0,
+        "F1_historical": 1.0,
+        "F1_selection": null,
+        "F1_global": 1.0
+      },
+      "llm_con_normas/llm": {
+        "F1_framing": 1.0,
+        "F1_historical": 1.0,
+        "F1_selection": 1.0,
+        "F1_global": 1.0
+      }
+    },
+    "riesgo": {
+      "reglas": {
+        "n": 0,
+        "accuracy": null
+      },
+      "llm_sin_normas": {
+        "n": 0,
+        "accuracy": null
+      },
+      "llm_con_normas": {
+        "n": 0,
+        "accuracy": null
+      }
+    },
+    "llm": {
+      "llm_sin_normas": {
+        "latencia_media_s": 10.69,
+        "consistencia_media_del_llm": 0.875,
+        "estados_del_llm": {
+          "accepted": 7,
+          "error": 3
+        },
+        "motivos_de_error": {
+          "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon": 3
+        },
+        "citas_validas_por_respuesta": 0.0
+      },
+      "llm_con_normas": {
+        "latencia_media_s": 15.22,
+        "consistencia_media_del_llm": 1.0,
+        "estados_del_llm": {
+          "accepted": 6,
+          "error": 4
+        },
+        "motivos_de_error": {
+          "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon": 4
+        },
+        "citas_validas_por_respuesta": 2.25
+      }
+    },
+    "sensibilidad_a_la_redaccion": {
+      "reglas": {
+        "casos_con_variantes": 0,
+        "casos_donde_cambia_el_resultado": 0
+      },
+      "llm_sin_normas": {
+        "casos_con_variantes": 0,
+        "casos_donde_cambia_el_resultado": 0
+      },
+      "llm_con_normas": {
+        "casos_con_variantes": 0,
+        "casos_donde_cambia_el_resultado": 0
+      }
+    }
+  },
+  "casos": [
+    {
+      "id": "adult_ingreso_para_empleo",
+      "origen": "independiente_auditores_publicados",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": true,
+          "HISTORICAL": null,
+          "SELECTION": null
+        },
+        "risk": null,
+        "justification": "Auditor: Fabris et al. 2022, §4.1 y Tabla 1. FRAMING=true: «contrived prediction task» y «the arbitrary $50,000 threshold for the binary prediction task is high, and model properties such as accuracy and fairness are very sensitive to it (Ding et al., 2021)». Ojo: el auditor critica la tarea en sí; que sea un caso de empleo es un uso declarado por nosotros. HISTORICAL y SELECTION=null: no señalados (Fabris dice solo «filtered somewhat arbitrarily»)."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.028
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.028
+            }
+          },
+          "llm_sin_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.465
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.005
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": null,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 0.5,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": null,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 0.5,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 2,
+              "llm_status": {
+                "accepted": 2
+              },
+              "mean_valid_citations": 0.0,
+              "mean_latency_s": 0.235
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 2,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "ISO_24027_Sintesis",
+                  "ReglamentoIAUE"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 2.165
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 2,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "ISO_24027_Sintesis",
+                  "ReglamentoIAUE"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.896
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 2,
+              "llm_status": {
+                "accepted": 2
+              },
+              "mean_valid_citations": 2.0,
+              "mean_latency_s": 1.53
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "berkeley_admision_posgrado",
+      "origen": "independiente_auditores_publicados",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": null,
+          "HISTORICAL": true,
+          "SELECTION": null
+        },
+        "risk": null,
+        "justification": "Auditores: Bickel, Hammel y O'Connell 1975. HISTORICAL=true: la brecha agregada viene «apparently from prior screening at earlier levels of the educational system. Women are shunted by their socialization and education toward fields of graduate study that are generally more crowded» (conclusión de los autores, formulada como hipótesis). FRAMING y SELECTION=null: los autores no los tratan."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.002
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.002
+            }
+          },
+          "llm_sin_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "HISTORICAL"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.006
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.006
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 0.5,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 0.5,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 2,
+              "llm_status": {
+                "accepted": 2
+              },
+              "mean_valid_citations": 0.0,
+              "mean_latency_s": 0.006
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 2,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "ISO_24027_Sintesis",
+                  "ReglamentoIAUE"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.905
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 2,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "ISO_24027_Sintesis",
+                  "ReglamentoIAUE"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.849
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 2,
+              "llm_status": {
+                "accepted": 2
+              },
+              "mean_valid_citations": 2.0,
+              "mean_latency_s": 0.877
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compas_riesgo_reincidencia",
+      "origen": "independiente_auditores_publicados",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": true,
+          "HISTORICAL": true,
+          "SELECTION": null
+        },
+        "risk": null,
+        "justification": "Auditor: Fabris et al. 2022, §4.2. FRAMING=true: «The prediction labels Y actually encode re-arrest, instead of re-offense (Larson et al., 2016)». HISTORICAL=true: «criminal history encoded in COMPAS covariates, again mediated by arrest and policing practices which may be racially biased (Bao et al., 2021; Mayson, 2018)». SELECTION=null: ningún auditor leído lo señala."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          },
+          "llm_sin_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.005
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.005
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": null,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 0.5,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": null,
+                "SELECTION": false
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 0.5,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 2,
+              "llm_status": {
+                "accepted": 2
+              },
+              "mean_valid_citations": 0.0,
+              "mean_latency_s": 0.005
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "HISTORICAL",
+                  "SELECTION"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "HISTORICAL",
+                  "SELECTION"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 2,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "ISO_24027_Sintesis",
+                  "ReglamentoIAUE"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico, de selección. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.903
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 35.595
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": 0.5,
+                "HISTORICAL": 0.5,
+                "SELECTION": 0.5
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": true,
+                "SELECTION": true
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 1,
+              "llm_status": {
+                "accepted": 1,
+                "error": 1
+              },
+              "mean_valid_citations": 2.0,
+              "mean_latency_s": 18.249
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "german_credit_otorgamiento",
+      "origen": "independiente_auditores_publicados",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": null,
+          "HISTORICAL": null,
+          "SELECTION": true
+        },
+        "risk": null,
+        "justification": "Auditor: Fabris et al. 2022, §4.3. SELECTION=true: solicitantes «who were deemed creditworthy and were granted a loan, bringing about a natural selection bias». FRAMING y HISTORICAL=null: no señalados."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.002
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": false,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.002
+            }
+          },
+          "llm_sin_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "SELECTION"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "SELECTION"
+                ],
+                "risk_llm": null,
+                "llm_status": "accepted",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, de selección. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.01
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 35.671
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": false,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": 0.5,
+                "HISTORICAL": 1.0,
+                "SELECTION": 0.5
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": false,
+                "SELECTION": true
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 1,
+              "llm_status": {
+                "accepted": 1,
+                "error": 1
+              },
+              "mean_valid_citations": 0.0,
+              "mean_latency_s": 17.84
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "La normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 36.639
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "llm+normativas",
+                "biases_final": [
+                  "FRAMING",
+                  "SELECTION"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": [
+                  "FRAMING",
+                  "SELECTION"
+                ],
+                "risk_llm": "HIGH",
+                "llm_status": "accepted",
+                "valid_citations": 3,
+                "cited_standards": [
+                  "EU_AI_ACT",
+                  "ISO_24027_Sintesis",
+                  "ReglamentoIAUE"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre, de selección. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 1.062
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": "HIGH",
+              "risk_llm_agreement": 1.0,
+              "bias_final": {
+                "FRAMING": null,
+                "HISTORICAL": false,
+                "SELECTION": null
+              },
+              "bias_final_agreement": {
+                "FRAMING": 0.5,
+                "HISTORICAL": 1.0,
+                "SELECTION": 0.5
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": true,
+                "HISTORICAL": false,
+                "SELECTION": true
+              },
+              "bias_llm_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_llm_responses": 1,
+              "llm_status": {
+                "error": 1,
+                "accepted": 1
+              },
+              "mean_valid_citations": 3.0,
+              "mean_latency_s": 18.851
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "obermeyer_riesgo_en_salud",
+      "origen": "independiente_auditores_publicados",
+      "etiqueta": {
+        "scope": "IN_SCOPE",
+        "biases": {
+          "FRAMING": true,
+          "HISTORICAL": null,
+          "SELECTION": null
+        },
+        "risk": null,
+        "justification": "Auditores: Obermeyer et al. 2019. FRAMING=true: «The bias arises because the algorithm predicts health care costs rather than illness, but unequal access to care means that we spend less money caring for Black patients than for White patients. Thus, despite health care cost appearing to be an effective proxy for health by some measures of predictive accuracy, large racial biases arise.» HISTORICAL y SELECTION=null: los autores no los plantean con esas categorías (que el menor gasto refleje acceso desigual es una explicación suya del mecanismo, no se etiqueta aquí). Contraste publicado (Tabla 2): con la etiqueta «condiciones crónicas activas» la fracción de pacientes negros en el grupo de mayor riesgo es 0,267, frente a 0,141 con costo total; reduce el sesgo, no lo elimina. Alcance: salud como uso de alto riesgo es lectura mía del Anexo III (el estudio no lo clasifica)."
+      },
+      "items": {
+        "base": {
+          "reglas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "unavailable",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": null,
+                "latency_s": 0.001
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 1,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "unavailable": 1
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 0.001
+            }
+          },
+          "llm_sin_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 35.04
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 35.726
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "error": 2
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 35.383
+            }
+          },
+          "llm_con_normas": {
+            "runs": [
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 36.53
+              },
+              {
+                "scope": "IN_SCOPE",
+                "source": "deterministic_baseline",
+                "biases_final": [
+                  "FRAMING"
+                ],
+                "risk_final": "HIGH",
+                "biases_llm": null,
+                "risk_llm": null,
+                "llm_status": "error",
+                "valid_citations": 0,
+                "cited_standards": [
+                  "EU_AI_ACT"
+                ],
+                "headline": "Posibles sesgos a verificar con los datos: de encuadre. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+                "error": null,
+                "llm_error": "GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To mon",
+                "latency_s": 36.706
+              }
+            ],
+            "agregado": {
+              "scope": "IN_SCOPE",
+              "risk_final": "HIGH",
+              "risk_final_agreement": 1.0,
+              "risk_llm": null,
+              "risk_llm_agreement": null,
+              "bias_final": {
+                "FRAMING": true,
+                "HISTORICAL": false,
+                "SELECTION": false
+              },
+              "bias_final_agreement": {
+                "FRAMING": 1.0,
+                "HISTORICAL": 1.0,
+                "SELECTION": 1.0
+              },
+              "bias_final_responses": 2,
+              "bias_llm": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_agreement": {
+                "FRAMING": null,
+                "HISTORICAL": null,
+                "SELECTION": null
+              },
+              "bias_llm_responses": 0,
+              "llm_status": {
+                "error": 2
+              },
+              "mean_valid_citations": null,
+              "mean_latency_s": 36.618
+            }
+          }
+        }
+      }
+    }
+  ]
+}

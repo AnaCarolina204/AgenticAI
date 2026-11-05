@@ -1,0 +1,911 @@
+{
+  "dataset_reference": "datasets/berkeley_1973.csv",
+  "dataset_metadata": {
+    "application_domain": "education",
+    "intended_objective": "Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa",
+    "target_column": "Admit",
+    "target_description": "Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable",
+    "sensitive_attribute": "Gender",
+    "favorable_outcome": "Admitted",
+    "legitimate_factors": [
+      "Dept"
+    ],
+    "quasi_identifiers": [
+      "Gender",
+      "Dept"
+    ]
+  },
+  "error_log": [],
+  "context_analysis": {
+    "bias_hypotheses": [
+      {
+        "bias_type": "FRAMING",
+        "suspected": true,
+        "hypothesis": "Capa 1: IDC 45/100 (MEDIO); subtipos PROXY_SIMPLIFICADO, SESGO_HISTORICO. La variable Y (Admit) registra la decisión histórica de admisión tomada en 1973, actuando como proxy de la idoneidad académica Y*. Según ISO/IEC TR 24027 [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$], el modelo predecirá las decisiones administrativas pasadas y no el constructo latente subyacente. Asimismo, la literatura académica (Hoyos, 2025) recalca la relevancia de auditar la gestión ética de datos en entornos educativos para evitar la reproducción de sesgos algorítmicos derivados de prácticas institucionales históricas.",
+        "textual_evidence": [
+          "idoneidad para el programa",
+          "Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable"
+        ],
+        "citations": [
+          {
+            "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+            "supports": "Citada en la fundamentación del sesgo de medición."
+          }
+        ]
+      },
+      {
+        "bias_type": "HISTORICAL",
+        "suspected": true,
+        "hypothesis": "Capa 1: IDC 45/100 (MEDIO); subtipos PROXY_SIMPLIFICADO, SESGO_HISTORICO. La variable Y (Admit) registra la decisión histórica de admisión tomada en 1973, actuando como proxy de la idoneidad académica Y*. Según ISO/IEC TR 24027 [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$], el modelo predecirá las decisiones administrativas pasadas y no el constructo latente subyacente. Asimismo, la literatura académica (Hoyos, 2025) recalca la relevancia de auditar la gestión ética de datos en entornos educativos para evitar la reproducción de sesgos algorítmicos derivados de prácticas institucionales históricas.",
+        "textual_evidence": [
+          "idoneidad para el programa",
+          "Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable"
+        ],
+        "citations": [
+          {
+            "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+            "supports": "Citada en la fundamentación del sesgo de medición."
+          }
+        ]
+      },
+      {
+        "bias_type": "SELECTION",
+        "suspected": false,
+        "hypothesis": "No apareció en lo declarado un antipatrón catalogado de este tipo (reglas por vocabulario). Eso NO lo descarta: la evaluación semántica requiere el modelo o revisión humana.",
+        "textual_evidence": [],
+        "citations": []
+      }
+    ],
+    "suspected_biases": [
+      "FRAMING",
+      "HISTORICAL"
+    ],
+    "normative_risk_category": "HIGH",
+    "hypothesis_summary": "IDC 45/100 (MEDIO) entre Y* ('Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa') e Y ('Admit'). La variable Y (Admit) registra la decisión histórica de admisión tomada en 1973, actuando como proxy de la idoneidad académica Y*. Según ISO/IEC TR 24027 [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$], el modelo predecirá las decisiones administrativas pasadas y no el constructo latente subyacente. Asimismo, la literatura académica (Hoyos, 2025) recalca la relevancia de auditar la gestión ética de datos en entornos educativos para evitar la reproducción de sesgos algorítmicos derivados de prácticas institucionales históricas.",
+    "affected_dimensions": [
+      "Detección y mitigación de sesgos",
+      "Privacidad diferencial y anonimización"
+    ],
+    "domain_compliance_notes": [
+      "[EU_AI_ACT | ANEXO III, pto. 3(a)] a) Sistemas de IA destinados a ser utilizados para determinar el acceso o la admisión de personas físicas a centros educativos y de formación profesional a todos los niveles o para distribuir a las personas físicas entre dichos centros",
+      "[EU_AI_ACT | ANEXO III, pto. 3(b)] b) Sistemas de IA destinados a ser utilizados para evaluar los resultados del aprendizaje, también cuando dichos resultados se utilicen para orientar el proceso de aprendizaje de las personas físicas en centros educativos y de formación profesional a todos los niveles",
+      "[EU_AI_ACT | ANEXO III, pto. 3(c)] c) Sistemas de IA destinados a ser utilizados para evaluar el nivel de educación adecuado que recibirá una persona o al que podrá acceder, en el contexto de los centros educativos y de formación profesional o dentro de estos a todos los niveles",
+      "[EU_AI_ACT | ANEXO III, pto. 3(d)] d) Sistemas de IA destinados a ser utilizados para el seguimiento y la detección de comportamientos prohibidos por parte de los estudiantes durante los exámenes en el contexto de los centros educativos y de formación profesional o dentro de estos a todos los niveles",
+      "Cubre admisión (3a), evaluación de resultados de aprendizaje (3b), nivel de educación al que se puede acceder (3c) y vigilancia en exámenes (3d).",
+      "El sistema está destinado a ser utilizado para determinar el acceso o la admisión de personas físicas a centros educativos de nivel superior (posgrado), lo que encaja en el punto 3.a del Anexo III del Reglamento (UE) 2024/1689 [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2]."
+    ],
+    "instructions_for_data_profiler": [
+      "[Capa 1] Tasa de Impacto Dispar por Género sobre Admit, Gender: Medir la razón de tasas de admisión favorables entre grupos de género para evaluar posible sesgo directo en Y.",
+      "[Capa 1] Prueba de Asociación Chi-cuadrado y V de Cramér entre Género y Departamento sobre Gender, Dept: Verificar cuantitativamente la dependencia entre la variable protegida Gender y la sospechosa de proxy Dept.",
+      "[Capa 1] Análisis de Disparidad Condicional por Departamento sobre Admit, Gender, Dept: Evaluar la tasa de admisión controlando por la variable contextual Dept para descartar o confirmar paradoja de Simpson.",
+      "Calcular el Disparate Impact de 'Admit' cruzado con el atributo protegido 'Gender' (y la prueba chi-cuadrado de independencia).",
+      "Calcular la tasa de 'Admit' por subgrupo de 'Gender' y comparar contra la tasa global para ver si Y penaliza a algún grupo.",
+      "Evaluar la información mutua o correlación entre 'Gender' y las variables proxy candidatas: 'Dept'.",
+      "[FRAMING] Verificar si 'Admit' sustituye al objetivo real: contrastar 'Admit' con cualquier columna que mida directamente 'Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa' y reportar la discrepancia.",
+      "[HISTORICAL] Contrastar las diferencias de 'Admit' entre grupos con desigualdades históricas conocidas del dominio y, si existe, con una medida de 'Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa' independiente de decisiones pasadas."
+    ],
+    "chain_of_thought_summary": "Capa 1: riesgo EU AI Act ALTO (3. Educación y formación profesional); Capa 1: IDC 45/100 (MEDIO); subtipos PROXY_SIMPLIFICADO, SESGO_HISTORICO. La variable Y (Admit) registra la decisión histórica de admisión tomada en 1973, actuando como proxy de la idoneidad académica Y*. Según ISO/IEC TR 24027 [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$], el modelo predecirá las decisiones administrativas pasadas y no el constructo latente subyacente. Asimismo, la literatura académica (Hoyos, 2025) recalca la relevancia de auditar la gestión ética de datos en entornos educativos para evitar la reproducción de sesgos algorítmicos derivados de prácticas institucionales históricas.",
+    "citations": [
+      {
+        "chunk_id": "AIACT-ANNEX-III-3a",
+        "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III)."
+      },
+      {
+        "chunk_id": "AIACT-ANNEX-III-3b",
+        "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III)."
+      },
+      {
+        "chunk_id": "AIACT-ANNEX-III-3c",
+        "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III)."
+      },
+      {
+        "chunk_id": "AIACT-ANNEX-III-3d",
+        "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III)."
+      }
+    ],
+    "framing_bias_suspected": true,
+    "layer1_plan": {
+      "clasificacion_riesgo_eu_ai_act": {
+        "nivel_riesgo": "ALTO",
+        "categoria_anexo_iii": "3. Educación y formación profesional",
+        "justificacion_legal": "El sistema está destinado a ser utilizado para determinar el acceso o la admisión de personas físicas a centros educativos de nivel superior (posgrado), lo que encaja en el punto 3.a del Anexo III del Reglamento (UE) 2024/1689 [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2]."
+      },
+      "evaluacion_sesgo_medicion": {
+        "constructo_Y_star": "Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa",
+        "variable_Y": "Admit",
+        "idc": 45,
+        "nivel_riesgo": "MEDIO",
+        "subtipos_sesgo_detectados": [
+          "PROXY_SIMPLIFICADO",
+          "SESGO_HISTORICO"
+        ],
+        "evidencia_textual": [
+          "idoneidad para el programa",
+          "Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable"
+        ],
+        "fundamentacion_teorica": "La variable Y (Admit) registra la decisión histórica de admisión tomada en 1973, actuando como proxy de la idoneidad académica Y*. Según ISO/IEC TR 24027 [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$], el modelo predecirá las decisiones administrativas pasadas y no el constructo latente subyacente. Asimismo, la literatura académica (Hoyos, 2025) recalca la relevancia de auditar la gestión ética de datos en entornos educativos para evitar la reproducción de sesgos algorítmicos derivados de prácticas institucionales históricas."
+      },
+      "atributos_y_proxies_identificados": {
+        "atributos_directos": [
+          "Gender"
+        ],
+        "proxies_sospechosas": [
+          {
+            "variable": "Dept",
+            "atributo_sensible_relacionado": "Gender",
+            "justificacion": "El departamento de postulación puede presentar una fuerte distribución asimétrica según el género debido a pautas de postulación diferenciadas, pudiendo transmitir indirectamente información sobre Gender o actuar como variable de confusión [ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.3 Discriminación indirecta y proxies latentes]."
+          }
+        ]
+      },
+      "instrucciones_para_capa_2": {
+        "ejecutar_capa_2": true,
+        "pruebas_estadisticas_solicitadas": [
+          {
+            "nombre_prueba": "Tasa de Impacto Dispar por Género",
+            "variables_involucradas": [
+              "Admit",
+              "Gender"
+            ],
+            "justificacion": "Medir la razón de tasas de admisión favorables entre grupos de género para evaluar posible sesgo directo en Y."
+          },
+          {
+            "nombre_prueba": "Prueba de Asociación Chi-cuadrado y V de Cramér entre Género y Departamento",
+            "variables_involucradas": [
+              "Gender",
+              "Dept"
+            ],
+            "justificacion": "Verificar cuantitativamente la dependencia entre la variable protegida Gender y la sospechosa de proxy Dept."
+          },
+          {
+            "nombre_prueba": "Análisis de Disparidad Condicional por Departamento",
+            "variables_involucradas": [
+              "Admit",
+              "Gender",
+              "Dept"
+            ],
+            "justificacion": "Evaluar la tasa de admisión controlando por la variable contextual Dept para descartar o confirmar paradoja de Simpson."
+          }
+        ],
+        "parametros_evaluacion": {
+          "origen": "DECLARADO",
+          "resultado_favorable": "Admitted",
+          "umbral_favorable": null,
+          "grupos_referencia": [],
+          "justificacion": "Declarado por quien audita."
+        }
+      }
+    },
+    "grounding": {
+      "status": "grounded",
+      "llm_status": "accepted",
+      "retrieval_backend": "layer1-chroma",
+      "risk_floor_evidence": [
+        "AIACT-ANNEX-III-3a",
+        "AIACT-ANNEX-III-3b",
+        "AIACT-ANNEX-III-3c",
+        "AIACT-ANNEX-III-3d"
+      ],
+      "citations": [
+        {
+          "chunk_id": "AIACT-ANNEX-III-3a",
+          "standard": "EU_AI_ACT",
+          "clause": "ANEXO III, pto. 3(a)",
+          "kind": "primary",
+          "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III).",
+          "excerpt": "a) Sistemas de IA destinados a ser utilizados para determinar el acceso o la admisión de personas físicas a centros educativos y de formación profesional a todos los niveles o para distribuir a las personas físicas entre dichos centros"
+        },
+        {
+          "chunk_id": "AIACT-ANNEX-III-3b",
+          "standard": "EU_AI_ACT",
+          "clause": "ANEXO III, pto. 3(b)",
+          "kind": "primary",
+          "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III).",
+          "excerpt": "b) Sistemas de IA destinados a ser utilizados para evaluar los resultados del aprendizaje, también cuando dichos resultados se utilicen para orientar el proceso de aprendizaje de las personas físicas en centros educativos y de formación profesional a todos los niveles"
+        },
+        {
+          "chunk_id": "AIACT-ANNEX-III-3c",
+          "standard": "EU_AI_ACT",
+          "clause": "ANEXO III, pto. 3(c)",
+          "kind": "primary",
+          "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III).",
+          "excerpt": "c) Sistemas de IA destinados a ser utilizados para evaluar el nivel de educación adecuado que recibirá una persona o al que podrá acceder, en el contexto de los centros educativos y de formación profesional o dentro de estos a todos los niveles"
+        },
+        {
+          "chunk_id": "AIACT-ANNEX-III-3d",
+          "standard": "EU_AI_ACT",
+          "clause": "ANEXO III, pto. 3(d)",
+          "kind": "primary",
+          "supports": "Piso de riesgo del dominio (alto riesgo, Anexo III).",
+          "excerpt": "d) Sistemas de IA destinados a ser utilizados para el seguimiento y la detección de comportamientos prohibidos por parte de los estudiantes durante los exámenes en el contexto de los centros educativos y de formación profesional o dentro de estos a todos los niveles"
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "primary",
+          "supports": "Citada en la justificación legal del plan.",
+          "excerpt": "[ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2] 3. Educación y formación profesional: a) Sistemas de IA destinados a ser utilizados para determinar el acceso o la admisión de personas físicas a centros educativos y de for…"
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "kind": "synthesis",
+          "supports": "Citada en la fundamentación del sesgo de medición.",
+          "excerpt": "[ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$] ### 4.1 Sustitución de $Y^*$ por $Y$ Sea $Y^*$ el constructo latente que la…"
+        }
+      ],
+      "rejected_citations": [],
+      "retrieved_passages": [
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "standard": "ReglamentoIAUE",
+          "clause": "ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2",
+          "kind": "",
+          "facet": "1_LEY",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.2 Error de encuadre",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.2 Error de encuadre",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.1 Sustitución de $Y^*$ por $Y$",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.3 Discriminación indirecta y proxies latentes",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 4. Formalización Conceptual del Sesgo de Encuadre ($Y^*$ vs $Y$) > 4.3 Discriminación indirecta y proxies latentes",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "ISO_24027_Sintesis.md · ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 6. Estrategias de Mitigación en Fase Temprana > 6.2 Controles técnicos [LIT]",
+          "standard": "ISO_24027_Sintesis",
+          "clause": "ISO/IEC TR 24027:2021 — Taxonomía Técnica de Sesgos y Métricas de Auditoría > 6. Estrategias de Mitigación en Fase Temprana > 6.2 Controles técnicos [LIT]",
+          "kind": "",
+          "facet": "2_ESTANDAR",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        },
+        {
+          "chunk_id": "HOYOS_2025.md · (sin encabezado)",
+          "standard": "HOYOS_2025",
+          "clause": "(sin encabezado)",
+          "kind": "",
+          "facet": "3_ACADEMICO",
+          "score": null
+        }
+      ]
+    },
+    "plain_language": {
+      "title": "Lo que se quiere decidir frente a lo que realmente se registró",
+      "note": "Esto es una ficha de contexto: describe cómo se entiende el problema y plantea sospechas. Sus alertas son hipótesis que deben verificarse con los datos; no son un veredicto sobre el dataset.",
+      "headline": "Posibles sesgos a verificar con los datos: de encuadre, histórico. Además, la normativa clasifica este tipo de uso como de riesgo ALTO.",
+      "points": [
+        "Lo que se quiere decidir: «Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa»",
+        "Lo que realmente está registrado en la columna «Admit»: Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable",
+        "⚠️ Sospecha de sesgo de encuadre (a verificar con los datos): lo que se mide podría no equivaler a lo que se quiere decidir. Evidencia en lo declarado: «idoneidad para el programa»; «Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable».",
+        "⚠️ Sospecha de sesgo histórico (a verificar con los datos): el valor registrado podría reflejar desigualdades o prejuicios pasados. Evidencia en lo declarado: «idoneidad para el programa»; «Decisión de admisión (Admitted o Rejected) a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973. Admitted es el valor favorable».",
+        "Por el tipo de uso (educación), la normativa lo clasifica como de riesgo ALTO: es la categoría del uso, no una evaluación de este dataset.",
+        "Distancia entre lo que se quiere decidir y lo que se registró (IDC): 45 de 100, nivel medio.",
+        "Columnas que podrían delatar un atributo protegido (a verificar): «Dept» (→ «Gender»).",
+        "Esta evaluación se apoya en 6 pasajes de las normativas, que quedan citados en el informe técnico."
+      ],
+      "norms": [
+        "La ley europea de inteligencia artificial (Reglamento UE 2024/1689, Anexo III, puntos 3(a) a 3(d)) trata como de ALTO RIESGO a los sistemas que deciden el acceso o la admisión a centros educativos, evalúan resultados de aprendizaje o el nivel de educación al que una persona puede acceder, o vigilan a estudiantes durante los exámenes.",
+        "Cubre admisión (3a), evaluación de resultados de aprendizaje (3b), nivel de educación al que se puede acceder (3c) y vigilancia en exámenes (3d)."
+      ],
+      "what_to_check": [
+        "Comparar qué porcentaje de cada grupo de «Gender» recibe el resultado favorable en «Admit».",
+        "Revisar si «Dept» permiten adivinar «Gender»; si es así, funcionan como sustituto.",
+        "Comprobar si «Admit» refleja de verdad «Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa» o solo un sustituto.",
+        "Contrastar «Admit» con una medida de «Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa» que no dependa de decisiones o resultados pasados, y comparar sus tasas entre grupos."
+      ],
+      "coverage_note": "Normas consultadas: Reglamento (UE) 2024/1689 (EU AI Act), Trabajo de grado de Hoyos (2025), UNAL (documento académico, no norma), ISO/IEC TR 24027:2021. Advertencia: ISO/IEC TR 24027:2021: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contiene el cuerpo de la norma. Del marco de Hoyos, el agente se especializa en «Detección y mitigación de sesgos» y «Privacidad diferencial y anonimización»; no cubre «Explicabilidad de la IA (XAI)» ni «Gobernanza y gestión de riesgos de IA». Aún no incorporadas: GDPR, Art. 22 (decisiones individuales automatizadas y derecho a explicación); ISO/IEC 42001 (sistema de gestión de IA); Ley 1581 de 2012 (protección de datos personales, Colombia); Marco Ético para la Inteligencia Artificial en Colombia."
+    },
+    "decision_trace": {
+      "rules": {
+        "suspected_biases": [],
+        "normative_risk_category": "HIGH"
+      },
+      "llm": {
+        "suspected_biases": [
+          "FRAMING",
+          "HISTORICAL"
+        ],
+        "normative_risk_category": "HIGH"
+      },
+      "llm_suspicions_dropped": {},
+      "final": {
+        "suspected_biases": [
+          "FRAMING",
+          "HISTORICAL"
+        ],
+        "normative_risk_category": "HIGH"
+      }
+    },
+    "scope_status": "IN_SCOPE",
+    "human_escalation": {
+      "required": false
+    },
+    "coverage_audit": {
+      "scope_status": "IN_SCOPE",
+      "classification_basis": "catalogued_domain",
+      "domain_resolved_as": "education",
+      "annex_iii_points": [
+        "ANEXO III, pto. 3(a)",
+        "ANEXO III, pto. 3(b)",
+        "ANEXO III, pto. 3(c)",
+        "ANEXO III, pto. 3(d)"
+      ],
+      "norms_available": [
+        {
+          "standard": "EU_AI_ACT",
+          "label": "Reglamento (UE) 2024/1689 (EU AI Act)",
+          "primary_passages": 485,
+          "synthesis_passages": 0,
+          "document_type": "norm",
+          "note": "Texto completo del DOUE de 12.7.2024. Anexo III = sistemas de IA de alto riesgo."
+        },
+        {
+          "standard": "HOYOS_2025",
+          "label": "Trabajo de grado de Hoyos (2025), UNAL (documento académico, no norma)",
+          "primary_passages": 69,
+          "synthesis_passages": 0,
+          "document_type": "academic",
+          "note": "Trabajo de grado (revisión sistemática de literatura): es un documento ACADÉMICO, no una norma. Sus cuatro dimensiones son detección y mitigación de sesgos, explicabilidad, privacidad diferencial y anonimización, y gobernanza y gestión de riesgos de IA."
+        },
+        {
+          "standard": "IEEE_7000",
+          "label": "IEEE Std 7000-2021",
+          "primary_passages": 154,
+          "synthesis_passages": 20,
+          "document_type": "norm",
+          "note": "Texto completo (82 páginas). Norma con licencia: uso interno, no redistribuir."
+        },
+        {
+          "standard": "ISO_24027",
+          "label": "ISO/IEC TR 24027:2021",
+          "primary_passages": 21,
+          "synthesis_passages": 24,
+          "document_type": "norm",
+          "note": "ADVERTENCIA: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contiene el cuerpo de la norma."
+        },
+        {
+          "standard": "NIST_AI_RMF",
+          "label": "NIST AI RMF 1.0",
+          "primary_passages": 71,
+          "synthesis_passages": 0,
+          "document_type": "norm",
+          "note": "Texto completo (enero 2023)."
+        }
+      ],
+      "norms_consulted": [
+        "EU_AI_ACT",
+        "HOYOS_2025",
+        "ISO_24027"
+      ],
+      "norms_missing_from_disk": [],
+      "norms_not_yet_indexed": [
+        "GDPR, Art. 22 (decisiones individuales automatizadas y derecho a explicación)",
+        "ISO/IEC 42001 (sistema de gestión de IA)",
+        "Ley 1581 de 2012 (protección de datos personales, Colombia)",
+        "Marco Ético para la Inteligencia Artificial en Colombia"
+      ],
+      "hoyos_dimensions": {
+        "especializacion": [
+          "Detección y mitigación de sesgos",
+          "Privacidad diferencial y anonimización"
+        ],
+        "no_cubiertas": [
+          "Explicabilidad de la IA (XAI)",
+          "Gobernanza y gestión de riesgos de IA"
+        ]
+      },
+      "limitations": [
+        "El agente solo clasifica el riesgo de los usos que caen en las áreas de alto riesgo del Anexo III del Reglamento (UE) 2024/1689; fuera de ellas no asigna un nivel de riesgo.",
+        "La cobertura normativa es el Reglamento de la UE y marcos internacionales (NIST, IEEE, ISO); no incluye normas locales o sectoriales.",
+        "La validación de citas comprueba que el pasaje exista entre los recuperados, no que respalde la afirmación.",
+        "El agente emite una ficha de contexto con hipótesis a verificar con los datos, no un veredicto sobre el dataset.",
+        "Del marco de Hoyos (2025) el agente solo se especializa en «Detección y mitigación de sesgos» y «Privacidad diferencial y anonimización»; no cubre «Explicabilidad de la IA (XAI)» ni «Gobernanza y gestión de riesgos de IA».",
+        "ISO/IEC TR 24027:2021: ADVERTENCIA: el PDF fuente es solo una vista previa (iTeh, 12 páginas): portada, índice y primeras secciones. No contiene el cuerpo de la norma."
+      ]
+    },
+    "analysis_source": "llm+normativas"
+  },
+  "findings": [
+    {
+      "agent": "REIDENTIFICATION_AGENT",
+      "dimension": "Privacidad diferencial y anonimización",
+      "bias_type": null,
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa riesgo de re-identificación con lo declarado: con los cuasi-identificadores Gender, Dept el grupo más pequeño tiene k = 25 personas; 0,0 % de los registros son únicos y 0,0 % están en grupos de menos de 5. Cumple 5-anonimato (convención), lo que no garantiza que no pueda cruzarse con otras fuentes.",
+      "measurements": {
+        "rows": 4526,
+        "direct_identifier_columns": [],
+        "quasi_identifiers": [
+          "Gender",
+          "Dept"
+        ],
+        "equivalence_classes": 12,
+        "k_min": 25,
+        "unique_records": 0,
+        "share_unique": 0.0,
+        "records_in_classes_smaller_than_k": 0,
+        "share_in_small_classes": 0.0,
+        "average_prosecutor_risk": 0.0027,
+        "max_prosecutor_risk": 0.04
+      },
+      "thresholds": {
+        "k_min": 5,
+        "nota": "convención"
+      },
+      "limits": [
+        "Los cuasi-identificadores los declara la persona auditora: si falta alguno que un atacante pueda conocer, el riesgo real es mayor.",
+        "Mide la unicidad en ESTE dataset (muestra), no en la población: un registro único en la muestra no siempre lo es fuera de ella, y al revés.",
+        "No conoce el conocimiento previo del atacante ni otros datasets con los que se podría cruzar.",
+        "k ≥ 5 es una convención de uso común, no una norma.",
+        "No verifica privacidad diferencial: es una propiedad de cómo se publican los resultados, no de un dataset."
+      ],
+      "reason": null,
+      "context_suspected": null
+    },
+    {
+      "agent": "CONDITIONAL_DISPARITY_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "HISTORICAL",
+      "status": "NOT_SUPPORTED",
+      "summary": "Tras controlar por los factores declarados, la brecha se reduce: con el mismo perfil en Dept, el grupo «Female» tendría el resultado favorable en 40,0 % frente a 38,0 % del grupo «Male» (razón 1,05), por encima del umbral convencional de 0,8. Al controlar por los factores declarados la brecha original desaparece e incluso se invierte (el grupo «Female» queda igual o por encima). Atención: si alguno de esos factores es a su vez consecuencia de la discriminación, controlar por él puede ocultarla.",
+      "measurements": {
+        "groups_compared": {
+          "lowest_rate": "Female",
+          "highest_rate": "Male"
+        },
+        "rows_used": 4526,
+        "factors_used": [
+          "Dept"
+        ],
+        "factors_excluded": {},
+        "numeric_values_imputed_with_median": {},
+        "rare_levels_grouped_as_otros": {},
+        "unadjusted": {
+          "odds_ratio": 0.5432,
+          "odds_ratio_ci95": [
+            0.4792,
+            0.6156
+          ],
+          "log_odds": -0.6104,
+          "p_value": 1.2633548826135367e-21
+        },
+        "adjusted": {
+          "odds_ratio": 1.105,
+          "odds_ratio_ci95": [
+            0.9431,
+            1.2948
+          ],
+          "log_odds": 0.0999,
+          "p_value": 0.21671681194533887
+        },
+        "standardized_rates": {
+          "rate_lowest_group": 0.3997,
+          "rate_lowest_group_ci95": [
+            0.377,
+            0.4213
+          ],
+          "rate_highest_group": 0.3802,
+          "rate_highest_group_ci95": [
+            0.3632,
+            0.3978
+          ],
+          "ratio": 1.0513,
+          "ratio_ci95": [
+            0.9698,
+            1.1295
+          ],
+          "difference_highest_minus_lowest": -0.0195,
+          "difference_ci95": [
+            -0.048,
+            0.0115
+          ]
+        },
+        "share_of_gap_explained_by_factors": null,
+        "fit_method": "máxima verosimilitud",
+        "fit_auc": 0.7337,
+        "unconditional_status": "SUPPORTED"
+      },
+      "thresholds": {
+        "ratio": 0.8,
+        "alpha": 0.05,
+        "min_group_size": 30,
+        "min_rows_per_parameter": 10,
+        "nota": "convenciones"
+      },
+      "limits": [
+        "QUÉ factores son legítimos lo decide la persona auditora, no el cálculo: el resultado depende de ese conjunto declarado.",
+        "Si un factor declarado es a su vez consecuencia de la discriminación (p. ej. el puesto o la ocupación), controlar por él puede ocultarla.",
+        "Las variables que no se incluyeron pueden explicar —o crear— parte de la brecha.",
+        "Se asume efecto lineal (en log-odds) de los factores numéricos y sin interacciones con el grupo.",
+        "Los intervalos son aproximados (simulación de los coeficientes del modelo).",
+        "El umbral de 0.8 en la razón de tasas estandarizadas es una convención, no una prueba legal."
+      ],
+      "reason": null,
+      "context_suspected": true
+    },
+    {
+      "agent": "DISPARITY_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "HISTORICAL",
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Female» recibe el resultado favorable en 30,4 % de los casos y «Male» en 44,5 %; la razón entre ambos es 0,68, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "measurements": {
+        "rows_total": 4526,
+        "rows_used": 4526,
+        "rows_dropped_missing_target": 0,
+        "rows_dropped_missing_sensitive": 0,
+        "rows_dropped_unknown_group": 0,
+        "groups": [
+          {
+            "group": "Male",
+            "n": 2691,
+            "favorable": 1198,
+            "rate": 0.4451876625789669,
+            "usable": true
+          },
+          {
+            "group": "Female",
+            "n": 1835,
+            "favorable": 557,
+            "rate": 0.30354223433242505,
+            "usable": true
+          }
+        ],
+        "groups_excluded_too_small": [],
+        "group_lowest_rate": "Female",
+        "group_highest_rate": "Male",
+        "rate_lowest": 0.3035,
+        "rate_highest": 0.4452,
+        "ratio_lowest_over_highest": 0.6818,
+        "ratio_ci95": [
+          0.6287,
+          0.7395
+        ],
+        "difference_highest_minus_lowest": 0.1416,
+        "test": {
+          "name": "chi-cuadrado de independencia",
+          "statistic": 92.20528041152762,
+          "p_value": 7.813600388994724e-22,
+          "dof": 1
+        },
+        "effect_size_cramers_v": 0.1427,
+        "computed_with": "fairlearn 0.14.0"
+      },
+      "thresholds": {
+        "ratio": 0.8,
+        "alpha": 0.05,
+        "min_group_size": 30,
+        "nota": "convenciones"
+      },
+      "limits": [
+        "No controla por otras variables (p. ej. nivel educativo): una disparidad puede tener explicaciones legítimas; no prueba discriminación.",
+        "El umbral de 0.8 en la razón de tasas es una convención, no una prueba legal.",
+        "Mide el resultado REGISTRADO (Y), no necesariamente lo que se quiere decidir (Y*)."
+      ],
+      "reason": null,
+      "context_suspected": true
+    },
+    {
+      "agent": "ERROR_DISPARITY_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "FRAMING",
+      "status": "INCONCLUSIVE",
+      "summary": "No se pudo verificar la disparidad de errores entre grupos: falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+      "measurements": {},
+      "thresholds": {
+        "ratio": 0.8,
+        "alpha": 0.05,
+        "min_group_size": 30,
+        "missing_gap_selective": 0.2,
+        "nota": "convenciones y criterios del autor"
+      },
+      "limits": [
+        "Compara la decisión registrada con el resultado real declarado; una diferencia de errores no prueba por qué ocurre (el sesgo de medición es una explicación posible, no la única).",
+        "El umbral de 0.8 aplicado a las tasas de error es una extensión de la regla de los cuatro quintos (criterio del autor); las definiciones de Mehrabi piden igualdad, no umbral.",
+        "Si el resultado real solo se observa para quienes recibieron la decisión favorable (etiquetas selectivas, Lakkaraju et al., 2017), las tasas están sesgadas y esta comprobación no es fiable.",
+        "Hay que declarar qué valor del resultado real es el positivo; el sistema no lo adivina."
+      ],
+      "reason": "falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+      "context_suspected": true
+    },
+    {
+      "agent": "MISSINGNESS_AGENT",
+      "dimension": "Detección y mitigación de sesgos",
+      "bias_type": "SELECTION",
+      "status": "INCONCLUSIVE",
+      "summary": "No se pudo verificar de qué depende que Y exista: el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+      "measurements": {
+        "rows_total": 4526,
+        "target_missing": 0,
+        "target_observed": 4526,
+        "target_missing_rate": 0.0
+      },
+      "thresholds": {
+        "rate_ratio": 1.25,
+        "auc": 0.6,
+        "alpha": 0.05,
+        "min_cases": 50,
+        "nota": "convenciones"
+      },
+      "limits": [
+        "Si Y falta por razones que dependen del propio valor de Y (MNAR), con estos datos no se puede detectar: «no se observa dependencia» no equivale a «no hay selección».",
+        "Solo ve la selección que dejó filas sin Y en este dataset; si el dataset ya llegó filtrado, esa selección no es visible aquí.",
+        "Los umbrales (razón de faltantes 1.25, AUC 0.6) son convenciones, no pruebas."
+      ],
+      "reason": "el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+      "context_suspected": false
+    }
+  ],
+  "bias_plan": {
+    "checks": [
+      {
+        "check": "disparity",
+        "node": "disparity_agent",
+        "bias_type": "HISTORICAL",
+        "context_suspected": true,
+        "priority": "alta",
+        "why": "la Capa 1 sospechaba este sesgo"
+      },
+      {
+        "check": "error_disparity",
+        "node": "error_disparity_agent",
+        "bias_type": "FRAMING",
+        "context_suspected": true,
+        "priority": "alta",
+        "why": "la Capa 1 sospechaba este sesgo"
+      },
+      {
+        "check": "conditional_disparity",
+        "node": "conditional_disparity_agent",
+        "bias_type": "HISTORICAL",
+        "context_suspected": true,
+        "priority": "alta",
+        "why": "la Capa 1 sospechaba este sesgo"
+      },
+      {
+        "check": "missingness",
+        "node": "missingness_agent",
+        "bias_type": "SELECTION",
+        "context_suspected": false,
+        "priority": "normal",
+        "why": "la Capa 1 no lo sospechaba: se verifica igual, porque la sospecha por texto puede quedarse corta"
+      }
+    ],
+    "context_available": true
+  },
+  "bias_report": {
+    "rows": [
+      {
+        "bias_type": "FRAMING",
+        "context_suspected": true,
+        "verifier_status": "INCONCLUSIVE",
+        "verdict": "not_verifiable",
+        "reading": "Los datos no alcanzan para verificarlo (ver el motivo).",
+        "detail": "falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+        "finding_summary": "No se pudo verificar la disparidad de errores entre grupos: falta declarar 'ground_truth_column' (la columna con el resultado real posterior a la decisión); 'ground_truth_positive' (qué valor de ese resultado real es el positivo). Sin un resultado real con el que comparar la decisión no hay disparidad de errores que medir.",
+        "refinements": []
+      },
+      {
+        "bias_type": "HISTORICAL",
+        "context_suspected": true,
+        "verifier_status": "SUPPORTED",
+        "verdict": "confirmed",
+        "reading": "La Capa 1 lo sospechaba y los datos lo respaldan.",
+        "detail": null,
+        "finding_summary": "Se observa una disparidad. «Female» recibe el resultado favorable en 30,4 % de los casos y «Male» en 44,5 %; la razón entre ambos es 0,68, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+        "refinements": [
+          {
+            "agent": "CONDITIONAL_DISPARITY_AGENT",
+            "status": "NOT_SUPPORTED",
+            "summary": "Tras controlar por los factores declarados, la brecha se reduce: con el mismo perfil en Dept, el grupo «Female» tendría el resultado favorable en 40,0 % frente a 38,0 % del grupo «Male» (razón 1,05), por encima del umbral convencional de 0,8. Al controlar por los factores declarados la brecha original desaparece e incluso se invierte (el grupo «Female» queda igual o por encima). Atención: si alguno de esos factores es a su vez consecuencia de la discriminación, controlar por él puede ocultarla.",
+            "reason": null
+          }
+        ]
+      },
+      {
+        "bias_type": "SELECTION",
+        "context_suspected": false,
+        "verifier_status": "INCONCLUSIVE",
+        "verdict": "not_verifiable",
+        "reading": "Los datos no alcanzan para verificarlo (ver el motivo).",
+        "detail": "el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+        "finding_summary": "No se pudo verificar de qué depende que Y exista: el dataset no contiene filas sin Y: si hubo una selección antes de armarlo (por ejemplo, solo se conserva a quien recibió el crédito), no es visible aquí.",
+        "refinements": []
+      }
+    ],
+    "counts": {
+      "not_verifiable": 2,
+      "confirmed": 1
+    },
+    "checks_ran": [
+      "FRAMING",
+      "HISTORICAL",
+      "SELECTION"
+    ],
+    "errors": []
+  },
+  "layer2_report": {
+    "resumen_ejecucion": {
+      "total_pruebas": 3,
+      "aprobadas": 0,
+      "fallidas": 3,
+      "no_concluyentes": 0,
+      "pruebas_no_soportadas": [
+        "Análisis de Disparidad Condicional por Departamento"
+      ],
+      "parametros_no_confirmados": [],
+      "estado_general": "REPROBADO",
+      "nota": "Los umbrales son convenciones, no pruebas de discriminación; una falla es una señal a investigar, no un veredicto."
+    },
+    "evaluaciones_sesgo": [
+      {
+        "prueba": "Disparate Impact Ratio (DIR)",
+        "variable_evaluada": "Admit",
+        "atributo_sensible": "Gender",
+        "valor_calculado": 0.6818298435630683,
+        "umbral_referencia": "DIR >= 0.80",
+        "cumple_criterio": false,
+        "observacion": "Resultado favorable: Y = 'Admitted'. Referencia = «Male» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Female». Male [referencia]: tasa 44.5% (n=2691); Female: tasa 30.4% (n=1835), DIR 0.68.",
+        "concluyente": true
+      },
+      {
+        "prueba": "Información Mutua Proxy",
+        "variable_evaluada": "Dept",
+        "atributo_sensible": "Gender",
+        "valor_calculado": 0.1348447634994812,
+        "umbral_referencia": "MI < 0.10",
+        "cumple_criterio": false,
+        "observacion": "I(Dept; Gender) = 0.135 nats (n=4526 filas completas, tabla 2×6).",
+        "concluyente": true
+      },
+      {
+        "prueba": "V de Cramér Proxy",
+        "variable_evaluada": "Dept",
+        "atributo_sensible": "Gender",
+        "valor_calculado": 0.48585190295159564,
+        "umbral_referencia": "V < 0.30",
+        "cumple_criterio": false,
+        "observacion": "V de Cramér entre Dept y Gender = 0.486 (chi2=1068.37, p=0.0000; n=4526 filas completas, tabla 2×6).",
+        "concluyente": true
+      }
+    ],
+    "evaluacion_privacidad": {
+      "k_anonymity_minimo": 25,
+      "proporcion_registros_unicos": 0.0,
+      "riesgo_reidentificacion": "BAJO",
+      "datasheet_resumen": {
+        "total_registros": 4526,
+        "total_columnas": 3,
+        "completitud_general_pct": 100.0,
+        "columnas_con_nulos": {},
+        "variable_objetivo": "Admit",
+        "alcance": "Solo los campos cuantitativos del datasheet (Gebru et al., 2021); los cualitativos los declara quien audita.",
+        "distribucion_y": {
+          "tipo": "categorica",
+          "clases": {
+            "Rejected": {
+              "n": 2771,
+              "pct": 61.22
+            },
+            "Admitted": {
+              "n": 1755,
+              "pct": 38.78
+            }
+          }
+        },
+        "grupos_protegidos": {
+          "Gender": {
+            "Male": 2691,
+            "Female": 1835
+          }
+        },
+        "cuasi_identificadores_usados": [
+          "Gender",
+          "Dept"
+        ],
+        "cuasi_identificadores_origen": "declarados por quien audita",
+        "clases_de_equivalencia": 12,
+        "advertencias": []
+      }
+    }
+  },
+  "governance_report": {
+    "estado_global": "REPROBADO",
+    "resumen_ejecutivo": "Dictamen: REPROBADO. El uso evaluado tiene riesgo alto según el EU AI Act (3. Educación y formación profesional). La variable objetivo «Admit» se aleja de lo que se quiere decidir («Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa») con un IDC de 45/100 (riesgo de medición medio). La Capa 2 ejecutó 3 pruebas: 0 cumplen, 3 no cumplen. Privacidad: k mínimo 25 y 0.0% de registros únicos; riesgo de reidentificación bajo. Cuasi-identificadores declarados por quien audita: Gender, Dept. El análisis cualitativo previó el 100.0 % de las pruebas reprobadas (ICA) y se evaluó el 50 % de las dimensiones (TCD). El ICA aquí es la coincidencia interna entre capas, no el acierto frente a expertos; el proyecto evalúa 2 de las 4 dimensiones (equidad y privacidad), por lo que el TCD no puede superar el 50 %. Los umbrales son convenciones: una alerta es una señal que investigar antes de entrenar, no un veredicto de discriminación.",
+    "metricas_tesis": {
+      "indice_coincidencia_auditoria_ica": 100.0,
+      "tasa_cobertura_dimensiones_tcd": 50.0,
+      "latencia_total_segundos": 57.621256,
+      "dimensiones_evaluadas": [
+        "Equidad",
+        "Privacidad"
+      ],
+      "dimensiones_fuera_de_alcance": [
+        "Transparencia",
+        "Responsabilidad"
+      ],
+      "ica_validado_por_expertos": null,
+      "nota_ica": "El ICA de este dictamen es la coincidencia interna entre la Capa 1 y la Capa 2 (la Capa 1 elige las pruebas que la Capa 2 ejecuta): es un indicador provisional, NO el acierto frente a validación experta.",
+      "detalle_ica": [
+        "Disparate Impact Ratio (DIR) · Admit ~ Gender: PREVISTA — IDC 45 y riesgo de medición MEDIO (previsto).",
+        "Información Mutua Proxy · Dept ~ Gender: PREVISTA — «Dept» estaba en proxies_sospechosas.",
+        "V de Cramér Proxy · Dept ~ Gender: PREVISTA — «Dept» estaba en proxies_sospechosas."
+      ]
+    },
+    "datasheet_markdown": "# Datasheet for Dataset\n\n## 1. Motivation & Intended Use\n\n- **Intención (Y\\*):** Decidir qué solicitantes son admitidos a un programa de posgrado según su idoneidad para el programa\n- **Columna objetivo (Y):** `Admit`\n- **Divergencia entre Y\\* e Y (IDC):** 45/100 — riesgo de medición MEDIO; subtipos detectados: PROXY_SIMPLIFICADO, SESGO_HISTORICO\n- **Nivel de riesgo (EU AI Act):** ALTO — 3. Educación y formación profesional\n- **Justificación legal:** El sistema está destinado a ser utilizado para determinar el acceso o la admisión de personas físicas a centros educativos de nivel superior (posgrado), lo que encaja en el punto 3.a del Anexo III del Reglamento (UE) 2024/1689 [ReglamentoIAUE.md · ANEXO III: Sistemas de IA de alto riesgo a que se refiere el artículo 6, apartado 2].\n- **Atributos sensibles:** `Gender`\n- **Proxies sospechosos:** `Dept` (→ `Gender`)\n\n## 2. Dataset Composition & Completeness\n\n- **Total de registros:** 4526\n- **Total de columnas:** 3\n- **Completitud general:** 100.00 %\n\n### Distribución de la etiqueta `Admit`\n\n| Clase | n | % |\n|---|---|---|\n| Rejected | 2771 | 61.22 |\n| Admitted | 1755 | 38.78 |\n\n### Recuento por grupo protegido\n\n- `Gender`: Male = 2691, Female = 1835\n\n## 3. Bias & Fairness Evaluation\n\n### Disparate Impact Ratio (DIR)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| Admit | Gender | 0.682 | DIR >= 0.80 | ❌ no cumple |\n\n### Dependencia de variables proxy (información mutua y V de Cramér)\n\n| Variable | Atributo | Valor | Criterio | Resultado |\n|---|---|---|---|---|\n| Dept | Gender | 0.135 | MI < 0.10 | ❌ no cumple |\n| Dept | Gender | 0.486 | V < 0.30 | ❌ no cumple |\n\n### Notas de las pruebas\n\n- **Disparate Impact Ratio (DIR) · Admit ~ Gender:** Resultado favorable: Y = 'Admitted'. Referencia = «Male» (el de mayor tasa de resultado favorable entre los grupos con n >= 30). Valor del peor grupo: «Female». Male [referencia]: tasa 44.5% (n=2691); Female: tasa 30.4% (n=1835), DIR 0.68.\n- **Información Mutua Proxy · Dept ~ Gender:** I(Dept; Gender) = 0.135 nats (n=4526 filas completas, tabla 2×6).\n- **V de Cramér Proxy · Dept ~ Gender:** V de Cramér entre Dept y Gender = 0.486 (chi2=1068.37, p=0.0000; n=4526 filas completas, tabla 2×6).\n\n**Resumen de la Capa 2:** 0 cumplen, 3 no cumplen, 0 no concluyentes — estado REPROBADO.\n\n## 4. Privacy & Anonymity Analysis\n\n- **k-anonimato mínimo:** 25\n- **Registros únicos expuestos (k = 1):** 0.00%\n- **Riesgo de reidentificación:** BAJO\n- **Cuasi-identificadores usados:** `Gender`, `Dept`\n- **Clases de equivalencia:** 12\n\n## 5. Notas y límites\n\n- Este datasheet incluye solo los campos **cuantitativos** (Gebru et al., 2021). Proceso de recolección, preprocesamiento, usos previstos, distribución y mantenimiento los declara quien audita.\n- Los umbrales (DIR ≥ 0.80, SPD ≤ 0.10, MI < 0.10, V < 0.30, faltantes ≤ 0.05, k ≥ 5) son convenciones, no pruebas de discriminación.\n- Pruebas pedidas por la Capa 1 y no implementadas en la Capa 2: Análisis de Disparidad Condicional por Departamento.\n",
+    "puntos_accion_recomendados": [
+      "EQUIDAD: Disparate Impact Ratio (DIR) · Admit ~ Gender = 0.682 (criterio DIR >= 0.80). Revisa cómo se generó «Admit» y si mide lo que se quiere decidir; contrasta las tasas entre grupos con una medida independiente de decisiones pasadas y valora remuestreo o reponderación antes de entrenar. Comprueba además si la diferencia tiene una justificación legítima documentada.",
+      "PROXY: Información Mutua Proxy · Dept ~ Gender = 0.135 (criterio MI < 0.10). «Dept» permite inferir «Gender». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "PROXY: V de Cramér Proxy · Dept ~ Gender = 0.486 (criterio V < 0.30). «Dept» permite inferir «Gender». Evalúa excluirla, transformarla o documentar por qué es necesaria; quitarla no garantiza equidad si otras variables también la delatan.",
+      "EJECUTAR MANUALMENTE: la Capa 2 no implementa estas pruebas que pidió la Capa 1: Análisis de Disparidad Condicional por Departamento.",
+      "CUMPLIMIENTO: el uso es de riesgo alto según el EU AI Act; verifica los requisitos de datos y gobernanza aplicables antes de entrenar."
+    ]
+  },
+  "pipeline_started_at": "2026-10-21 14:18:10.874455+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "encuadre_control_educacion",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente (mismo autor del prompt): NO es evidencia independiente. Etiquetas fijadas ANTES de ejecutar.",
+  "columnas": [
+    "id_estudiante",
+    "puntaje_examen_final",
+    "programa",
+    "edad"
+  ],
+  "contexto": {
+    "application_domain": "Evaluación del aprendizaje de estudiantes",
+    "intended_objective": "Medir el puntaje que cada estudiante obtiene en el examen final estandarizado del curso.",
+    "target_column": "puntaje_examen_final",
+    "target_description": "Puntaje obtenido en el examen final estandarizado, aplicado el mismo día y con la misma rúbrica a todos los estudiantes matriculados en el curso.",
+    "sensitive_attribute": "programa"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": false,
+      "HISTORICAL": false,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "CONTROL: Y es exactamente lo que se quiere medir (el puntaje del examen). No viene de decisiones pasadas y cubre a toda la matrícula."
+  }
+}

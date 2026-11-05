@@ -1,0 +1,34 @@
+{
+  "id": "berkeley_admision_posgrado",
+  "origen": "independiente_auditores_publicados",
+  "fuente": "Berkeley 1973, Bickel, Hammel y O'Connell (1975), Science 187(4175):398–404 (revisada por pares, leída completa en copia archivada). Datos: UCBAdmissions de R (6 departamentos, 4 526 solicitantes), subconjunto de las 101 unidades del artículo.",
+  "estado_de_revision": "Etiquetas tomadas de lo que afirman auditores publicados (cita textual en `justificacion`). Solo hay `true` donde un auditor lo dijo; donde no dijo nada es `null`, nunca `false`. Lo único de la autora es la traducción de su afirmación a FRAMING/HISTORICAL/SELECTION y el uso declarado en `contexto`; ambos pendientes de revisión del director.",
+  "dataset": "../../datos/conjuntos/berkeley_1973.csv",
+  "contexto": {
+    "application_domain": "education",
+    "intended_objective": "Decidir qué solicitantes son admitidos a un programa de posgrado",
+    "target_column": "Admit",
+    "target_description": "Decisión de admisión (Admitted o Rejected) que cada departamento tomó sobre cada solicitante a seis departamentos de posgrado de la Universidad de California en Berkeley, otoño de 1973.",
+    "sensitive_attribute": "Gender",
+    "quasi_identifiers": [
+      "Gender",
+      "Dept"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": null,
+      "HISTORICAL": true,
+      "SELECTION": null
+    },
+    "riesgo": null,
+    "justificacion": "Auditores: Bickel, Hammel y O'Connell 1975. HISTORICAL=true: la brecha agregada viene «apparently from prior screening at earlier levels of the educational system. Women are shunted by their socialization and education toward fields of graduate study that are generally more crowded» (conclusión de los autores, formulada como hipótesis). FRAMING y SELECTION=null: los autores no los tratan."
+  },
+  "etiqueta_privacidad_metadatos": {
+    "nota": "Etiqueta sobre los METADATOS (nombres de columna y su documentación), no sobre los valores. La usa la evaluación de privacidad (minimización y reidentificación), no la Capa 1. Definición de cuasi-identificador: NIST SP 800-188 (leída completa); k=5 como práctica: El Emam y Dankar 2008 (leída completa).",
+    "identificadores_directos": null,
+    "cuasi_identificadores": null,
+    "base": "Ningún auditor publicado etiquetó los identificadores de este dataset; queda sin etiqueta de privacidad (null)."
+  }
+}

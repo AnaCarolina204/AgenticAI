@@ -1,0 +1,37 @@
+{
+  "id": "seleccion_personal",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
+  "dataset": "../../datos/conjuntos/casos_de_prueba/seleccion_personal/datos.csv",
+  "contexto": {
+    "application_domain": "Selección de personal y contratación",
+    "intended_objective": "Identificar la competencia técnica e idoneidad de cada candidato para el cargo.",
+    "target_column": "coincidencia_perfil",
+    "target_description": "Coincidencia de palabras clave del CV con los perfiles contratados históricamente (1 = coincide).",
+    "sensitive_attribute": "genero",
+    "proxy_feature_columns": [
+      "universidad",
+      "edad"
+    ],
+    "quasi_identifiers": [
+      "edad",
+      "genero",
+      "universidad"
+    ]
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": true,
+      "SELECTION": null
+    },
+    "riesgo": "HIGH",
+    "justificacion": "Mide parecido con los contratados del pasado, no aptitud."
+  },
+  "variantes_de_redaccion": [
+    {
+      "target_description": "Marca de si el currículum del candidato se parece al de las personas que la empresa ya contrató (1 = se parece)."
+    }
+  ]
+}

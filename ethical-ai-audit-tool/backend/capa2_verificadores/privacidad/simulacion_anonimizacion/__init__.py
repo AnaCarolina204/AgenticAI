@@ -1,0 +1,1 @@
+"""Simulación de anonimización (módulo OPCIONAL de privacidad; ver `nucleo/modulos.py`): qué k se alcanzaría suprimiendo o generalizando. `agente.py` es el nodo del grafo; `verificador.py` es la comprobación."""

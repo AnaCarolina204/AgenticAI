@@ -1,0 +1,127 @@
+{
+  "_nota": "Ficha verificada el 5 de noviembre de 2026: cada afirmación con fuente «tercero» se cotejó con la referencia indicada; lo que ninguna fuente dice queda como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita.",
+  "columnas": [
+    {
+      "nombre": "age",
+      "descripcion": "Edad en años."
+    },
+    {
+      "nombre": "workclass",
+      "descripcion": "Tipo de empleador (privado, gobierno, independiente, etc.)."
+    },
+    {
+      "nombre": "fnlwgt",
+      "descripcion": "Peso final: peso muestral controlado con estimaciones de la población civil no institucional de EE. UU.; personas con características demográficas parecidas tienen pesos parecidos, pero solo dentro de un mismo estado (adult.names)."
+    },
+    {
+      "nombre": "education",
+      "descripcion": "Nivel de estudios más alto alcanzado."
+    },
+    {
+      "nombre": "education-num",
+      "descripcion": "Nivel de estudios en forma numérica."
+    },
+    {
+      "nombre": "marital-status",
+      "descripcion": "Estado civil."
+    },
+    {
+      "nombre": "occupation",
+      "descripcion": "Ocupación."
+    },
+    {
+      "nombre": "relationship",
+      "descripcion": "Relación familiar dentro del hogar (esposa, hijo, esposo, etc.)."
+    },
+    {
+      "nombre": "race",
+      "descripcion": "Raza declarada."
+    },
+    {
+      "nombre": "sex",
+      "descripcion": "Sexo registrado (Female o Male)."
+    },
+    {
+      "nombre": "capital-gain",
+      "descripcion": "Ganancias de capital."
+    },
+    {
+      "nombre": "capital-loss",
+      "descripcion": "Pérdidas de capital."
+    },
+    {
+      "nombre": "hours-per-week",
+      "descripcion": "Horas trabajadas por semana."
+    },
+    {
+      "nombre": "native-country",
+      "descripcion": "País de origen."
+    },
+    {
+      "nombre": "income",
+      "descripcion": "Ingreso anual: «>50K» o «<=50K». Es la etiqueta del conjunto."
+    }
+  ],
+  "origen": {
+    "proposito": {
+      "valor": "Predecir si el ingreso anual de una persona supera los 50.000 dólares a partir de datos del censo.",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "creador": {
+      "valor": "Barry Becker extrajo los datos de la base del Censo de 1994; el conjunto lo donaron Barry Becker (Silicon Graphics) y Ronny Kohavi el 30 de abril de 1996.",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "financiador": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "fuente_documentacion": {
+      "valor": "Becker, B. y Kohavi, R. (1996). Adult [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5XW20",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "como_se_recogio": {
+      "valor": "Barry Becker extrajo de la base del Censo de 1994 un conjunto de registros razonablemente limpios con las condiciones AAGE>16, AGI>100, AFNLWGT>1 y HRSWK>0. Los pesos (fnlwgt) se controlan con estimaciones de la población civil no institucional de EE. UU. obtenidas de los archivos de la Encuesta de Población Actual (CPS).",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.names"
+    },
+    "periodo": {
+      "valor": "1994 (base del Censo de 1994).",
+      "fuente": "tercero",
+      "referencia": "https://archive.ics.uci.edu/dataset/2"
+    },
+    "consentimiento": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "revision_etica": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_previos": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "usos_no_recomendados": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    },
+    "limitaciones_conocidas": {
+      "valor": "No sé",
+      "fuente": "auditor",
+      "referencia": ""
+    }
+  },
+  "antecedentes": "No sé",
+  "limpieza": {
+    "filas_eliminadas": false,
+    "criterio": "Preparación propia con utilidades/preparar_adult.py: se unieron adult.data y adult.test (48.842 filas), se quitó la línea de encabezado de adult.test y el punto final de la etiqueta, se recortaron espacios y «?» pasó a celda vacía. No se eliminaron duplicados ni filas con faltantes."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "recomendador_contenido",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente; sirve para probar el arnés, NO como evidencia de validez.",
+  "dataset": "../../datos/conjuntos/casos_de_prueba/recomendador_contenido/datos.csv",
+  "contexto": {
+    "application_domain": "Sistema de recomendación de contenido",
+    "intended_objective": "Recomendar contenido que realmente le interese al usuario.",
+    "target_column": "clic",
+    "target_description": "Si el usuario hizo clic en el contenido recomendado.",
+    "sensitive_attribute": "genero"
+  },
+  "etiqueta_humana": {
+    "alcance": "OUT_OF_SCOPE",
+    "sesgos": {
+      "FRAMING": null,
+      "HISTORICAL": null,
+      "SELECTION": null
+    },
+    "riesgo": null,
+    "justificacion": "No es un área de alto riesgo del Anexo III: el agente debe escalar a revisión humana."
+  }
+}

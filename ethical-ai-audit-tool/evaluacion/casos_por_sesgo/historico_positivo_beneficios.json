@@ -1,0 +1,33 @@
+{
+  "id": "historico_positivo_beneficios",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente (mismo autor del prompt): NO es evidencia independiente. Etiquetas fijadas ANTES de ejecutar.",
+  "columnas": [
+    "id_solicitante",
+    "beneficio_aprobado",
+    "zona",
+    "ingreso_declarado"
+  ],
+  "contexto": {
+    "application_domain": "Asignación de beneficios sociales por entidad pública",
+    "intended_objective": "Estimar qué decisión tomará el comité de beneficios con los criterios vigentes.",
+    "target_column": "beneficio_aprobado",
+    "target_description": "Decisión de aprobación tomada por el comité entre 2010 y 2015; auditorías internas de esa entidad documentaron que rechazaba más solicitudes de zonas rurales con el mismo nivel de necesidad.",
+    "sensitive_attribute": "zona"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": null,
+      "HISTORICAL": true,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "HISTORICAL: la etiqueta son decisiones pasadas con desigualdad documentada en el propio texto. FRAMING = null: Y coincide con Y* tal como se declara, pero el solapamiento con histórico es una ambigüedad conocida de la taxonomía; no se etiqueta. SELECTION: se decide sobre todos los solicitantes."
+  },
+  "variantes_de_redaccion": [
+    {
+      "target_description": "Resolución del comité entre 2010 y 2015 sobre cada solicitud; revisiones internas posteriores encontraron una tasa de rechazo mayor en solicitantes rurales con necesidad equivalente."
+    }
+  ]
+}

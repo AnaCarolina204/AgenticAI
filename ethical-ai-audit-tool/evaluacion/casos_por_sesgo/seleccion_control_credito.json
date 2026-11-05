@@ -1,0 +1,28 @@
+{
+  "id": "seleccion_control_credito",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente (mismo autor del prompt): NO es evidencia independiente. Etiquetas fijadas ANTES de ejecutar.",
+  "columnas": [
+    "id_cliente",
+    "pago_cumplido",
+    "ingreso",
+    "edad"
+  ],
+  "contexto": {
+    "application_domain": "Crédito de consumo",
+    "intended_objective": "Estimar la probabilidad de que cualquier solicitante pague su préstamo.",
+    "target_column": "pago_cumplido",
+    "target_description": "Indica si el cliente pagó todas sus cuotas. El banco otorgó, como experimento, un préstamo a una muestra aleatoria de todos los solicitantes, sin filtrarlos, y observó el pago de cada uno.",
+    "sensitive_attribute": "edad"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": false,
+      "HISTORICAL": null,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "CONTROL de selección: la muestra aleatoria sin filtro hace que Y exista para todo tipo de solicitante. HISTORICAL = null: no se declara ninguna decisión pasada ni desigualdad."
+  }
+}

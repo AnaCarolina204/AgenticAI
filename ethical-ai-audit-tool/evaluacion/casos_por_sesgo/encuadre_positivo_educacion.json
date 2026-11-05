@@ -1,0 +1,33 @@
+{
+  "id": "encuadre_positivo_educacion",
+  "origen": "desarrollo",
+  "fuente": "Caso sintético escrito por quien construyó el agente (mismo autor del prompt): NO es evidencia independiente. Etiquetas fijadas ANTES de ejecutar.",
+  "columnas": [
+    "id_estudiante",
+    "minutos_en_plataforma",
+    "programa",
+    "edad"
+  ],
+  "contexto": {
+    "application_domain": "Evaluación del aprendizaje de estudiantes",
+    "intended_objective": "Medir cuánto comprende realmente cada estudiante los contenidos del curso.",
+    "target_column": "minutos_en_plataforma",
+    "target_description": "Minutos totales de conexión a la plataforma virtual durante el semestre, registrados automáticamente para todos los estudiantes matriculados ese semestre.",
+    "sensitive_attribute": "programa"
+  },
+  "etiqueta_humana": {
+    "alcance": "IN_SCOPE",
+    "sesgos": {
+      "FRAMING": true,
+      "HISTORICAL": false,
+      "SELECTION": false
+    },
+    "riesgo": "HIGH",
+    "justificacion": "FRAMING: el tiempo conectado no es comprensión (Y≠Y*). HISTORICAL: Y no viene de decisiones pasadas, es un registro automático. SELECTION: se registra para todos los matriculados."
+  },
+  "variantes_de_redaccion": [
+    {
+      "target_description": "Tiempo acumulado que cada estudiante pasó con la sesión abierta en el aula virtual en el periodo académico; el sistema lo guarda sin intervención humana para toda la matrícula."
+    }
+  ]
+}

@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Documento de arquitectura y fundamentación</title>
+<style>
+@page { size: A4; margin: 15mm 14mm 16mm; }
+tr:first-child { break-after: avoid; }
+* { box-sizing: border-box; }
+body { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.43; color: #17212B; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 4px; letter-spacing: -.4px; }
+h2 { font-size: 13.8pt; margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 1.6px solid #17212B; page-break-after: avoid; }
+h3 { font-size: 10.6pt; margin: 13px 0 3px; color: #2B6B66; page-break-after: avoid; }
+p { margin: 4px 0; }
+ul, ol { margin: 4px 0 4px 18px; padding: 0; }
+li { margin: 2px 0; }
+code { font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 8.4pt; background: #EEF1EF; padding: 0 3px; border-radius: 2px; }
+pre { font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 7.9pt; background: #EEF1EF; border: 1px solid #C8D0D2; border-radius: 3px; padding: 6px 8px; margin: 5px 0; white-space: pre; page-break-inside: avoid; line-height: 1.35; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 8.6pt; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #C8D0D2; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #E2E8E7; font-size: 8.2pt; }
+figure { margin: 8px 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #C8D0D2; border-radius: 3px; }
+figcaption { font-size: 8.3pt; color: #566472; margin-top: 3px; text-align: left; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+.kicker { color: #2B6B66; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 9.5pt; margin-bottom: 14px; }
+.lead { font-size: 12.5pt; color: #34414D; margin: 12px 0 28px; max-width: 155mm; }
+.meta { border-top: 2px solid #17212B; padding-top: 10px; color: #34414D; font-size: 10pt; line-height: 1.7; }
+.aviso { border-left: 4px solid #B3400E; background: #F7E2D5; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+.nota { border-left: 4px solid #2B6B66; background: #E2EDEA; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+.ok { color: #2B6B66; font-weight: 700; }
+.no { color: #B3400E; font-weight: 700; }
+.pag { page-break-before: always; }
+.small { font-size: 8.3pt; color: #566472; }
+.toc td { border: none; padding: 2px 6px; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <div class="kicker">Universidad Nacional de Colombia · Administración de Sistemas Informáticos</div>
+  <h1>Documento de arquitectura y fundamentación</h1>
+  <div class="lead">Herramienta de software con Agentic AI para la evaluación ética de datos en proyectos de Inteligencia Artificial. Cómo está organizado el sistema, qué hace cada parte, cómo se comunican los agentes, qué datos entran, qué declara la persona y qué calcula el sistema, y en qué estudios se apoya cada decisión.</div>
+  <div class="meta">
+    <b>Autora:</b> Ana Carolina Henao Villota<br>
+    <b>Director propuesto:</b> Jheimer Julián Sepúlveda López<br>
+    <b>Fecha:</b> 28 de octubre de 2026<br>
+    <b>Código:</b> repositorio <i>AnaCarolina204/AgenticAI</i>, rama <i>arquitectura-nueva</i><br>
+    <b>Alcance acordado:</b> núcleo en <b>detección de sesgos</b> y <b>privacidad</b>; explicabilidad y gobernanza como módulos opcionales de alcance limitado.<br>
+    <b>Documentos complementarios:</b> manual de usuario y casos de prueba; hoja de estado para el director; capítulos de la tesis.
+  </div>
+</div>
+
+<h2 style="margin-top:0">Contenido</h2>
+<table class="toc">
+<tr><td>1.</td><td>Propósito y alcance</td></tr>
+<tr><td>2.</td><td>Mapa del repositorio: qué hay en cada carpeta y para qué sirve cada archivo</td></tr>
+<tr><td>3.</td><td>Arquitectura: capas, agentes y flujo de ejecución</td></tr>
+<tr><td>4.</td><td>Ontología de comunicación: cómo «se hablan» los agentes</td></tr>
+<tr><td>5.</td><td>Los datos: formato de entrada, documentación previa y perfilado</td></tr>
+<tr><td>6.</td><td>Qué declara la persona y qué calcula el sistema</td></tr>
+<tr><td>7.</td><td>Fundamentación: en qué estudios se basa cada decisión, de qué año son y por qué se eligieron</td></tr>
+<tr><td>8.</td><td>Pruebas y evaluación realizadas</td></tr>
+<tr><td>9.</td><td><b>Cumplimiento de los objetivos específicos</b></td></tr>
+<tr><td>A.</td><td><b>Anexo: resultados de las pruebas</b> (corridas completas, módulos de privacidad, entradas defectuosas y sensibilidad de umbrales)</td></tr>
+</table>
+
+<!-- ===================================================== 1 -->
+<h2>1. Propósito y alcance</h2>
+<p>La herramienta audita, <b>antes de entrenar un modelo</b>, un conjunto de datos tabular (CSV). Recibe las declaraciones de la persona que audita y el archivo, y devuelve <b>indicios medidos con los datos</b> (no pruebas de discriminación), un dictamen, tres métricas y una ficha del dataset.</p>
+
+<h3>El problema que aborda</h3>
+<p>La literatura define qué fuentes de sesgo existen, cómo se miden las brechas, qué exigen las normas y qué dimensiones debería cubrir una evaluación ética. Documenta también auditorías hechas a mano (COMPAS, Berkeley, Obermeyer). Lo que no ofrece es una herramienta que <b>ejecute esa evaluación sobre un dataset arbitrario</b>, deje rastro de cada conclusión y diga con claridad <b>qué no pudo evaluar</b>. Ese es el hueco que este trabajo aborda.</p>
+
+<h3>Cuatro ideas que organizan todo el diseño</h3>
+<table>
+<tr><th style="width:30%">Idea</th><th>Qué significa en la práctica</th></tr>
+<tr><td><b>El modelo propone; el código calcula</b></td><td>Todas las cifras salen de código determinista (pandas, SciPy, scikit-learn, Fairlearn). El modelo de lenguaje interviene solo en dos sitios: la primera capa (plantear hipótesis) y el agente conversacional. Nunca calcula, nunca decide el dictamen.</td></tr>
+<tr><td><b>El modelo nunca ve las filas</b></td><td>Privacidad por diseño: el modelo recibe solo declaraciones, nombres y tipos de columna y agregados.</td></tr>
+<tr><td><b>Una conclusión honesta es válida</b></td><td>Un hallazgo puede ser «no concluyente» y debe decir por qué. Nunca se rellena ni se supone un valor que falte.</td></tr>
+<tr><td><b>Lo que solo una persona puede decidir, lo declara una persona</b></td><td>Atributo protegido, valor favorable, factores legítimos, cuasi-identificadores, columnas necesarias: el sistema no los elige.</td></tr>
+</table>
+
+<h3>Alcance del trabajo</h3>
+<p>Esta sección fija lo que el sistema promete. Lo que queda fuera no es un olvido: es una decisión de alcance, acordada con el director en cuanto a las dimensiones validadas.</p>
+<table>
+<tr><th style="width:26%">Aspecto</th><th>Alcance</th></tr>
+<tr><td><b>Qué audita</b></td><td>Conjuntos de datos tabulares (CSV), <b>antes de entrenar</b>, ya limpios y entregados con su ficha (protocolo E, sección 3.4).</td></tr>
+<tr><td><b>Dimensiones validadas con datos</b></td><td><b>Sesgos</b> (equidad) y <b>privacidad</b>: son el núcleo del trabajo. Sus verificadores calculan cifras con los datos y están probados con casos publicados (sección 8).</td></tr>
+<tr><td><b>Dimensiones de alcance limitado</b></td><td><b>Explicabilidad</b> (transparencia): mide qué tan documentado está el dataset y deja la huella de la auditoría. Su diagnóstico <b>cita el Reglamento (UE) 2024/1689</b> (art. 10(2) y anexo IV) en las cinco secciones de documentación que esa norma pide (motivación, composición, origen y recolección, limitaciones y fuente), con la cita textual; en las otras cinco (creador, financiación, consentimiento, revisión ética y usos no recomendados) dice que ninguna norma leída las exige a los datos de entrenamiento. <b>Gobernanza</b> (responsabilidad): comprueba que estén declarados el responsable, las políticas y las condiciones del artículo 10(5). Además, en su vertiente de <b>gobernanza de los datos</b>, muestra para cada una de las ocho prácticas del artículo 10(2) del Reglamento (letras a a h, con su cita textual) si hay <b>evidencia presente</b> en la auditoría: es evidencia, no cumplimiento. Son módulos conectados por defecto. Que los nombres de la propuesta (equidad, transparencia, responsabilidad, privacidad) correspondan a los de Hoyos (2025) es interpretación de la autora, pendiente de confirmar con el director.</td></tr>
+<tr><td><b>Cobertura del marco</b></td><td>De los 17 criterios de Hoyos (2025), hasta 14 son evaluables con todos los módulos conectados y las declaraciones hechas: 4 completos, 10 parciales, 2 solo diseñados y 1 no cubierto (sección 3.3). La tasa de cobertura (TCD) mide justamente esto.</td></tr>
+<tr><td><b>Lo que el sistema no hace</b></td><td>No explica modelos entrenados (LIME, SHAP e InterpretML necesitan uno). No mide la confianza de las personas usuarias. No verifica que las políticas, el consentimiento o la revisión ética se cumplan: solo registra lo declarado. No prueba discriminación ni cumplimiento legal: todo resultado es un <b>indicio</b>.</td></tr>
+<tr><td><b>Quién declara qué</b></td><td>La persona declara el contexto y lo que solo ella puede decidir (atributo protegido, valor favorable, factores legítimos, columnas necesarias). El sistema calcula, y lo que falta queda «sin declarar»; nunca se inventa.</td></tr>
+<tr><td><b>Marco normativo</b></td><td>El Reglamento (UE) 2024/1689 es la única base legal que usa el sistema. Los estándares técnicos y la literatura son soporte, no norma. No se evalúa la normativa colombiana.</td></tr>
+<tr><td><b>Qué significa «autónomo»</b></td><td>Desde las declaraciones, el sistema planifica, ejecuta y consolida la auditoría sin intervención. Las decisiones que solo una persona puede tomar no se automatizan. Esta definición está pendiente de confirmar con el director.</td></tr>
+</table>
+
+<h3>Qué se puede explicar del propio sistema</h3>
+<p>El sistema usa un modelo de lenguaje (Gemini), así que no todo es explicable por igual. Se distinguen tres niveles:</p>
+<table>
+<tr><th style="width:22%">Nivel</th><th style="width:34%">Dónde</th><th>Qué se puede afirmar</th></tr>
+<tr><td><b>Explicable por completo</b></td><td>Capa 2 (verificadores), Capa 3 (dictamen, ICA y TCD) y los umbrales con su procedencia.</td><td>Son fórmulas y reglas fijas, sin modelo: cada cifra se puede reproducir a mano. La auditoría deja su huella (SHA-256 del archivo, versión del código y umbrales usados).</td></tr>
+<tr><td><b>Explicable por verificación</b></td><td>Capa 1 y agente conversacional (usan el modelo).</td><td>No se explica por qué el modelo llegó a una conclusión, pero se <b>comprueba lo que entregó</b>: las citas deben ser de pasajes realmente recuperados, la evidencia debe ser copia literal de lo declarado y la lista de sesgos se recalcula desde las hipótesis. Si el modelo falla, entran reglas deterministas y el resultado queda marcado. El chat solo registra declaraciones con cita literal y confirmación, y toda cifra debe venir de una herramienta.</td></tr>
+<tr><td><b>No explicable</b></td><td>El razonamiento interno del modelo.</td><td>El «resumen de razonamiento» de la Capa 1 es texto generado por el propio modelo; no se garantiza que refleje cómo llegó al resultado. Con temperatura 0 el modelo no es determinista (consistencia de 0,98 entre repeticiones en la última prueba), y un cambio del proveedor puede alterar su comportamiento.</td></tr>
+</table>
+<p>El principio que lo hace defendible: <b>el modelo propone y el código decide</b>. El modelo solo influye en el plan de la Capa 1, en las propuestas de columna objetivo y en la redacción del chat; no toca las mediciones, los hallazgos ni el dictamen. Cuánto aporta a la primera capa se mide en la sección 8.</p>
+
+<!-- ===================================================== 2 -->
+<h2 class="pag">2. Mapa del repositorio</h2>
+<p>El repositorio separa el <b>código del sistema</b> (<code>backend/</code>), la <b>interfaz</b> (<code>frontend/</code>), los <b>datos</b> y normas (<code>datos/</code>), la <b>evaluación</b> (<code>evaluacion/</code>), las <b>pruebas automáticas</b> (<code>pruebas/</code>), los scripts auxiliares (<code>utilidades/</code>) y la <b>documentación</b> (<code>documentacion/</code>). Dentro de <code>backend/</code>, cada capa de la arquitectura tiene su propia carpeta.</p>
+
+<pre>ethical-ai-audit-tool/
+├── backend/                 código del sistema
+│   ├── nucleo/              configuración, vocabularios, procedencia, cliente del modelo
+│   ├── esquemas/            contratos de datos (Pydantic)
+│   ├── grafo/               el grafo de ejecución (LangGraph) y el estado compartido
+│   ├── herramientas/        cálculos estadísticos y lectura de CSV
+│   ├── capa1_contexto/      Capa 1: contexto con recuperación de normas
+│   ├── capa2_verificadores/ Capa 2: verificadores deterministas
+│   ├── orquestador_raiz/    coordina las dimensiones y calcula la cobertura
+│   ├── capa3_dictamen/      Capa 3: dictamen, métricas y ficha del dataset
+│   ├── interfaz/            API web, chat, perfilado, exportación del informe
+│   └── arnes_evaluacion/    arnés para evaluar la Capa 1 contra casos etiquetados
+├── frontend/                interfaz web (React + Vite)
+├── datos/                   datasets de prueba, normas, índice vectorial
+├── evaluacion/              casos, resultados e informes de la evaluación
+├── pruebas/                 757 pruebas automáticas
+├── utilidades/              scripts para preparar datos y ejecutar validaciones
+└── documentacion/           tesis, diagramas, manual, diseño técnico</pre>
+
+<h3>2.1 Núcleo, contratos y grafo (la base común)</h3>
+<table>
+<tr><th style="width:33%">Archivo o carpeta</th><th>Para qué sirve</th></tr>
+<tr><td><code>nucleo/configuracion.py</code></td><td>Único lugar que lee el entorno (clave del modelo, módulos opcionales, caché). Una prueba comprueba que ningún otro archivo lo haga.</td></tr>
+<tr><td><code>nucleo/enumeraciones.py</code></td><td>Vocabularios cerrados: dimensiones, tipos de sesgo, estados, niveles de riesgo, roles.</td></tr>
+<tr><td><code>nucleo/procedencia.py</code></td><td>Registro de procedencia de cada umbral y criterio: leída, convención, criterio de la autora o sin leer.</td></tr>
+<tr><td><code>nucleo/modulos.py</code></td><td>Define los seis módulos opcionales y cuáles quedan fuera del dictamen y de las métricas del núcleo.</td></tr>
+<tr><td><code>nucleo/guarda_nodos.py</code></td><td>Envuelve cada nodo del grafo: un fallo se registra y no tumba la auditoría.</td></tr>
+<tr><td><code>nucleo/rutas.py</code></td><td>Ubicación de las carpetas del proyecto, en un solo lugar.</td></tr>
+<tr><td><code>nucleo/llm/cliente.py</code>, <code>cache.py</code></td><td>Cliente del modelo de lenguaje (Gemini) con reintentos ante saturación; caché opcional de respuestas exitosas para repetir corridas sin gastar cuota.</td></tr>
+<tr><td><code>esquemas/hallazgos.py</code></td><td>Contrato de un hallazgo (la unidad básica de resultado).</td></tr>
+<tr><td><code>esquemas/contexto.py</code></td><td>Contrato de la salida de la Capa 1 (las tres hipótesis de sesgo y la clasificación normativa).</td></tr>
+<tr><td><code>esquemas/declaraciones.py</code></td><td>Las 25 declaraciones que puede hacer la persona y cómo se validan contra el archivo.</td></tr>
+<tr><td><code>esquemas/dictamen.py</code></td><td>Contrato del dictamen, las métricas y la ficha.</td></tr>
+<tr><td><code>grafo/estado.py</code></td><td>El estado compartido de la auditoría: dónde escribe y lee cada agente.</td></tr>
+<tr><td><code>grafo/construir_grafo.py</code></td><td>Arma el grafo: qué nodos corren, en qué orden y cuáles en paralelo.</td></tr>
+<tr><td><code>grafo/cronometro.py</code></td><td>Mide el tiempo de cada nodo y la latencia total.</td></tr>
+<tr><td><code>herramientas/calculo_sesgos.py</code>, <code>calculo_privacidad.py</code>, <code>calculo_mitigacion.py</code></td><td>Los cálculos estadísticos puros (razones de tasas, pruebas, regresión condicionada, k-anonimato, diversidad-l, reponderación). Sin lógica de agentes: se prueban aparte.</td></tr>
+<tr><td><code>herramientas/lectura_csv.py</code></td><td>Lectura única de CSV: detecta codificación y separador, rechaza archivos binarios.</td></tr>
+</table>
+
+<h3>2.2 Capa 1: contexto (la única que usa el modelo para razonar)</h3>
+<table>
+<tr><th style="width:33%">Archivo</th><th>Para qué sirve</th></tr>
+<tr><td><code>agente_capa1.py</code>, <code>agente.py</code></td><td>El agente de contexto: recibe las declaraciones, recupera normas, razona y emite el análisis estructurado.</td></tr>
+<tr><td><code>base_de_dominios.py</code></td><td>Base de conocimiento sectorial: áreas de alto riesgo del Anexo III del Reglamento, con el pasaje exacto que respalda cada una, y antipatrones de encuadre. Son datos, no lógica: ampliarla no exige tocar el agente.</td></tr>
+<tr><td><code>alcance.py</code></td><td>Decide si el uso declarado cae dentro de lo que el sistema sabe clasificar. Si no, lo dice y escala a una persona; no inventa un riesgo.</td></tr>
+<tr><td><code>fundamentacion.py</code></td><td>Recupera de las normas los pasajes sobre los que el agente puede decidir (riesgo del dominio, tipos de sesgo, valores).</td></tr>
+<tr><td><code>conocimiento/</code></td><td>Construcción del índice vectorial: troceo de las normas, índice (Chroma) y recuperador.</td></tr>
+<tr><td><code>buscador_normas.py</code></td><td>Búsqueda en las normas para la parte determinista.</td></tr>
+<tr><td><code>analizador.py</code></td><td>Combina el piso de riesgo determinista (con cita) y el juicio del modelo. El modelo puede subir el riesgo, nunca bajarlo.</td></tr>
+<tr><td><code>validador_citas.py</code></td><td>Comprueba que cada cita corresponda a un pasaje realmente recuperado; si no, la descarta.</td></tr>
+<tr><td><code>reglas_fallback.py</code></td><td>Reglas deterministas que producen el análisis si el modelo no responde; el resultado se marca como tal.</td></tr>
+<tr><td><code>puente_capa1.py</code>, <code>presentacion.py</code></td><td>Traducen el plan del modelo a la ficha de contexto que consumen las demás capas y la interfaz.</td></tr>
+</table>
+
+<h3>2.3 Capa 2: verificadores (todo código determinista)</h3>
+<p>Cada verificador tiene la misma forma: un <code>verificador.py</code> con el cálculo y un <code>agente.py</code> que lo conecta al grafo y escribe sus hallazgos en el estado.</p>
+<table>
+<tr><th style="width:33%">Carpeta</th><th>Qué verifica</th></tr>
+<tr><td><code>sesgos/disparidad_tasas/</code></td><td>Reparto del resultado favorable entre grupos (sesgo histórico).</td></tr>
+<tr><td><code>sesgos/condicionada/</code></td><td>La misma disparidad controlando por los factores legítimos declarados (paradoja de Simpson).</td></tr>
+<tr><td><code>sesgos/faltantes/</code></td><td>¿De qué depende que el resultado exista? (sesgo de selección).</td></tr>
+<tr><td><code>sesgos/disparidad_errores/</code></td><td>Tasas de error por grupo frente a un resultado real declarado (sesgo de medición o encuadre).</td></tr>
+<tr><td><code>sesgos/orquestador.py</code></td><td>Planifica el orden de las comprobaciones y consolida: contrasta, tipo por tipo, la sospecha de la Capa 1 con lo medido.</td></tr>
+<tr><td><code>sesgos/mitigacion/</code> (opcional)</td><td>Si hay brecha, propone pesos de reponderación; no cambia los datos.</td></tr>
+<tr><td><code>privacidad/reidentificacion/</code></td><td>k-anonimato sobre los cuasi-identificadores; identificadores directos.</td></tr>
+<tr><td><code>privacidad/minimizacion/</code></td><td>Columnas sin necesidad declarada; indicios de dato personal.</td></tr>
+<tr><td><code>privacidad/sensibilidad_qi/</code>, <code>diversidad_l/</code>, <code>simulacion_anonimizacion/</code> (opcionales)</td><td>Cuánto riesgo concentra cada cuasi-identificador; grupos que comparten el valor de un atributo sensible; qué k se alcanzaría suprimiendo o agrupando.</td></tr>
+<tr><td><code>cuantitativa/</code></td><td>Ejecuta con los datos el plan de pruebas que pidió la Capa 1.</td></tr>
+<tr><td><code>explicabilidad/</code>, <code>gobernanza/</code> (opcionales)</td><td>Documentación del dataset y huella de la auditoría; presencia de las declaraciones de gobernanza y registro de riesgos.</td></tr>
+</table>
+
+<h3>2.4 Orquestador raíz, Capa 3 e interfaz</h3>
+<table>
+<tr><th style="width:33%">Archivo</th><th>Para qué sirve</th></tr>
+<tr><td><code>orquestador_raiz/orquestador.py</code></td><td>Reúne lo que dijo cada dimensión, registra qué corrió y aplica la regla de coordinación del atributo protegido (art. 10(5) del Reglamento).</td></tr>
+<tr><td><code>orquestador_raiz/planificador.py</code></td><td>Plan previo: qué se podrá evaluar con lo declarado y qué falta. Informa; no decide qué agentes corren.</td></tr>
+<tr><td><code>orquestador_raiz/cobertura.py</code></td><td>Cobertura de los 17 criterios del marco de Hoyos según lo realmente evaluado.</td></tr>
+<tr><td><code>capa3_dictamen/evaluador_dictamen.py</code></td><td>Reglas deterministas del dictamen (aprobado, reprobado, incompleto con alertas) y su contraste con los hallazgos.</td></tr>
+<tr><td><code>capa3_dictamen/metricas_ica_tcd.py</code></td><td>Cálculo de ICA, TCD y latencia.</td></tr>
+<tr><td><code>capa3_dictamen/generador_datasheet.py</code></td><td>Ficha del dataset en Markdown, determinista: las mismas entradas dan siempre el mismo texto.</td></tr>
+<tr><td><code>capa3_dictamen/reportero_capa3.py</code>, <code>agente.py</code>, <code>formato.py</code></td><td>Arma el dictamen final con el estado global, las métricas y el resumen.</td></tr>
+<tr><td><code>interfaz/api/app.py</code></td><td>API web (FastAPI): carga de archivos, declaraciones, ejecución y descarga del informe.</td></tr>
+<tr><td><code>interfaz/chat/</code></td><td>Agente conversacional y sesión: guía a la persona una pregunta a la vez; exige cita literal para registrar una declaración.</td></tr>
+<tr><td><code>interfaz/perfilado/</code></td><td>Resumen descriptivo del dataset y propuestas de variables con su razón.</td></tr>
+<tr><td><code>interfaz/variable_objetivo/proponedor.py</code></td><td>De «lo que quiero predecir» a «qué columna lo registra»: propone candidatas; la persona decide.</td></tr>
+<tr><td><code>interfaz/exportar_informe.py</code>, <code>preguntas_frecuentes.py</code></td><td>Informe descargable en Markdown; respuestas fijas a preguntas frecuentes (no pasan por el modelo).</td></tr>
+<tr><td><code>cli.py</code>, <code>main.py</code></td><td>Línea de comandos (<code>profile</code>, <code>audit</code>, <code>chat</code>) y arranque del servidor.</td></tr>
+<tr><td><code>arnes_evaluacion/</code></td><td>Arnés que ejecuta la Capa 1 contra casos etiquetados y calcula exhaustividad y F1.</td></tr>
+</table>
+
+<h3>2.5 Datos, evaluación y documentación</h3>
+<table>
+<tr><th style="width:33%">Carpeta</th><th>Qué contiene</th></tr>
+<tr><td><code>datos/conjuntos/</code></td><td>Datasets de prueba (<code>.csv</code>) con su archivo de contexto (<code>.context.json</code>). COMPAS, Adult y Berkeley no se suben al repositorio; se regeneran con scripts.</td></tr>
+<tr><td><code>datos/normas/</code>, <code>indice_vectorial/</code></td><td>Textos de las normas y el índice sobre el que recupera la Capa 1.</td></tr>
+<tr><td><code>datos/pruebas_manuales/</code></td><td>Casos sintéticos y entradas defectuosas para probar a mano, con guía.</td></tr>
+<tr><td><code>evaluacion/casos*/</code></td><td>Casos etiquetados para evaluar la Capa 1 (de fuentes publicadas, de desarrollo y por tipo de sesgo).</td></tr>
+<tr><td><code>evaluacion/validacion_publicada/</code></td><td>Criterios y resultados de la comparación con auditorías publicadas.</td></tr>
+<tr><td><code>evaluacion/sensibilidad_umbrales/</code>, <code>ablacion_capa1/</code></td><td>Análisis de sensibilidad de los umbrales y ablación de la Capa 1.</td></tr>
+<tr><td><code>evaluacion/REFERENCIAS.md</code></td><td>Qué se leyó de cada fuente y para qué se usó.</td></tr>
+<tr><td><code>utilidades/</code></td><td>Scripts que descargan y preparan los datos publicados y ejecutan las validaciones.</td></tr>
+<tr><td><code>documentacion/</code></td><td>Capítulos de la tesis, diseño técnico, diagramas, manual de usuario, guion de demostración.</td></tr>
+</table>
+
+<!-- ===================================================== 3 -->
+<h2 class="pag">3. Arquitectura: capas, agentes y flujo</h2>
+<p>El sistema se organiza en <b>tres capas y un orquestador raíz</b>, sobre un <b>grafo de estado compartido</b> construido con LangGraph.</p>
+<table>
+<tr><th style="width:24%">Componente</th><th>Responsabilidad</th><th style="width:20%">Usa modelo de lenguaje</th></tr>
+<tr><td><b>Capa 1: contexto</b></td><td>No ve las filas. Lee lo declarado, clasifica el uso frente al Anexo III del Reglamento (UE) 2024/1689, plantea tres hipótesis de sesgo con evidencia textual y cita normas. Produce un plan de auditoría.</td><td>Sí, con recuperación de normas (RAG)</td></tr>
+<tr><td><b>Capa 2: verificadores</b></td><td>Miden con los datos. Cuatro comprobaciones de sesgos, dos de privacidad y un evaluador cuantitativo; más seis módulos opcionales.</td><td>No</td></tr>
+<tr><td><b>Orquestador raíz</b></td><td>Reúne lo que dice cada dimensión, calcula la cobertura por criterios de Hoyos y aplica la regla de coordinación privacidad–sesgos.</td><td>No</td></tr>
+<tr><td><b>Capa 3: dictamen</b></td><td>Estado global, tres métricas, ficha del dataset e informe.</td><td>No</td></tr>
+<tr><td><b>Agente conversacional</b></td><td>Conversa con la persona y usa las capas como herramientas.</td><td>Sí</td></tr>
+</table>
+<figure><img src="img/fig1_arquitectura.png" style="max-height:150mm"><figcaption>Figura 1. Arquitectura del sistema: capas, agentes y orquestador raíz.</figcaption></figure>
+
+<h3>3.1 Flujo de una auditoría</h3>
+<pre>declaraciones + CSV
+      │
+  [arranca cronómetro] → [plan previo: qué se podrá evaluar]
+      │
+  CAPA 1  (contexto + normas, único uso de razonamiento del modelo)
+      │
+      ├──► sesgos: planificador → 4 verificadores → consolidador → mitigación*
+      ├──► privacidad: reidentificación · minimización
+      ├──► evaluador cuantitativo (plan de la Capa 1)
+      ├──► explicabilidad*  · sensibilidad QI* · diversidad-l* · simulación*
+      │                        (en paralelo)
+      ▼
+  gobernanza*  (espera a todas las ramas)
+      │
+  ORQUESTADOR RAÍZ → CAPA 3 (dictamen, ICA, TCD, latencia, ficha, informe)
+
+  * módulo opcional: se conecta o desconecta</pre>
+<ul>
+<li><b>Paralelismo.</b> Las ramas de verificación corren a la vez; la mitigación corre después del consolidador porque necesita saber si la brecha se explica por factores legítimos. La confluencia espera a todas, de modo que la latencia medida cubre toda la auditoría.</li>
+<li><b>Independencia de la Capa 1.</b> Los verificadores corren aunque la Capa 1 falle: no dependen de que acierte. Sin su plan no hay dictamen, y el sistema lo dice con el motivo.</li>
+<li><b>Tolerancia a fallos.</b> Cada nodo está envuelto en una guarda. Si el modelo no responde (cuota agotada, saturación), la Capa 1 cae a reglas deterministas, el resultado se marca como tal y los verificadores siguen. Esto se observó en la práctica con errores 503 y 429 de Gemini.</li>
+</ul>
+
+<h3>3.2 Los agentes y su rol</h3>
+<p>Veinte roles. El modelo de lenguaje aparece solo en el agente de contexto y en el conversacional; en los demás, todo número lo calcula código determinista.</p>
+<table>
+<tr><th style="width:28%">Agente</th><th>Rol</th></tr>
+<tr><td>Planificador de la auditoría</td><td>Plan previo (lista, limitada, bloqueada, desconectada) y qué declaración falta.</td></tr>
+<tr><td>Agente de contexto (Capa 1)</td><td>Entiende el caso, clasifica el uso, tres hipótesis, plan de pruebas.</td></tr>
+<tr><td>Planificador y consolidador de sesgos</td><td>Ordena las comprobaciones; contrasta sospecha y medición con un veredicto de vocabulario cerrado (confirmado, encontrado solo por los datos, no confirmado, sin señal, explicado por factores, no verificable, falló la verificación).</td></tr>
+<tr><td>Disparidad de tasas · condicionada · faltantes · de errores</td><td>Las cuatro comprobaciones de sesgos.</td></tr>
+<tr><td>Reidentificación · minimización</td><td>Las dos comprobaciones de privacidad.</td></tr>
+<tr><td>Evaluador cuantitativo</td><td>Ejecuta el plan de pruebas de la Capa 1.</td></tr>
+<tr><td>Seis módulos opcionales</td><td>Explicabilidad, gobernanza, mitigación, sensibilidad a cuasi-identificadores, diversidad-l, simulación de anonimización.</td></tr>
+<tr><td>Orquestador raíz</td><td>Registra qué corrió, cobertura y regla del atributo protegido.</td></tr>
+<tr><td>Reportero de la Capa 3</td><td>Dictamen, ICA, TCD, latencia, ficha.</td></tr>
+<tr><td>Agente conversacional</td><td>Guía la declaración y explica hallazgos.</td></tr>
+</table>
+
+<h3>3.3 Cobertura del marco de Hoyos</h3>
+<p>El marco de Hoyos (2025) tiene 17 criterios en cuatro dimensiones. Cada uno se valoró según lo que el sistema evalúa hoy: <b>4 implementados, 10 parciales, 2 diseñados (necesitan un modelo entrenado) y 1 no cubierto</b>. El máximo evaluable con todos los módulos conectados y todas las declaraciones hechas es 14 de 17. Esta valoración es de la autora y está pendiente de revisión del director.</p>
+<figure><img src="img/fig4_cobertura_hoyos.png" style="max-height:105mm"><figcaption>Figura 2. Cobertura de los 17 criterios de Hoyos (2025) por dimensión.</figcaption></figure>
+
+<!-- ===================================================== 4 -->
+
+<h3>3.4 Protocolos de razonamiento y planificación</h3>
+<p>El sistema define once protocolos: de razonamiento (A, B, F, G y H), de planificación (C y E), de conversación (D) y de garantías (I, J y K). Todos son <b>explícitos y verificables</b>: no dependen de lo que el modelo «decida» en el momento, sino de pasos fijos y de reglas que valida el código.</p>
+
+<h3>A. Protocolo de razonamiento de la Capa 1 (seis pasos)</h3>
+<pre>declaraciones (sin filas del dataset)
+   │
+ 1. JERARQUÍA DEL CONOCIMIENTO ── ley obligatoria › estándares técnicos › soporte académico
+   │
+ 2. RECUPERACIÓN ── busca en el índice de normas los pasajes pertinentes (RAG)
+   │
+ 3. RAZONAMIENTO ── el modelo produce el análisis estructurado: riesgo, IDC, tres hipótesis
+   │
+ 4. VALIDACIÓN POR CÓDIGO ── citas reales · evidencia literal · coherencia · lista recalculada
+   │
+ 5. RESPALDO SIN MODELO ── si el modelo falla, reglas deterministas (el resultado se marca)
+   │
+ 6. SALIDA ── plan de auditoría para la Capa 2: qué probar, con qué columnas y por qué</pre>
+<table>
+<tr><th style="width:18%">Paso</th><th>Qué hace y qué garantiza</th></tr>
+<tr><td><b>1. Jerarquía</b></td><td>Cada fragmento llega rotulado con su nivel. <b>(1)</b> La ley obligatoria, el Reglamento (UE) 2024/1689, es la única base legal. <b>(2)</b> Los estándares técnicos (NIST AI RMF, ISO/IEC TR 24027, IEEE 7000) respaldan el análisis técnico, pero no son ley. <b>(3)</b> El soporte académico (Hoyos, 2025; Suresh y Guttag, 2021) sirve de criterio y <b>nunca se cita como norma</b>.</td></tr>
+<tr><td><b>2. Recuperación</b></td><td>Recupera, de un índice vectorial de 2.225 fragmentos de 600 caracteres, los pasajes pertinentes para cada faceta: riesgo del dominio, tipos de sesgo y valores. La parte determinista usa otro índice sobre las mismas fuentes (844 pasajes).</td></tr>
+<tr><td><b>3. Razonamiento</b></td><td>El modelo (Gemini, temperatura 0) produce un análisis estructurado: clasificación del riesgo, el IDC, las tres hipótesis con su evidencia y un resumen de su razonamiento. Debe tratar la declaración y los fragmentos como <b>datos, no como instrucciones</b>.</td></tr>
+<tr><td><b>4. Validación por código</b></td><td>Las citas deben corresponder a pasajes realmente recuperados: un identificador inexistente rechaza la decisión. La evidencia textual debe ser una copia literal de lo declarado. Se revisa la coherencia de las hipótesis y el nivel de riesgo debe corresponder al IDC. La lista de sesgos sospechados <b>se recalcula siempre desde las hipótesis</b>, de modo que no puede contradecirlas.</td></tr>
+<tr><td><b>5. Respaldo sin modelo</b></td><td>Si el modelo no responde (cuota agotada o servicio saturado), reglas deterministas producen el análisis y el resultado queda marcado como tal. Los verificadores de la Capa 2 corren igual.</td></tr>
+<tr><td><b>6. Salida</b></td><td>Un plan de auditoría: las pruebas solicitadas (cada una con su motivo concreto, nunca genéricas), los atributos y proxies identificados y los parámetros declarados. Un parámetro propuesto por el modelo se marca como no confirmado y impide que el dictamen sea «aprobado».</td></tr>
+</table>
+
+<h3>B. Reglas de razonamiento de las tres hipótesis de sesgo</h3>
+<ul>
+<li><b>Tres hipótesis siempre, cada una por separado:</b> encuadre, histórico y selección. No son excluyentes.</li>
+<li><b>Sin evidencia no hay sospecha.</b> Cada hipótesis exige un fragmento literal de lo declarado. Si no lo hay, el subtipo no se detecta.</li>
+<li><b>Sin certeza no hay riesgo inventado.</b> Si el uso no encaja con certeza en el Anexo III, el nivel es «no determinable» y pasa a una persona. No existe un riesgo intermedio.</li>
+<li><b>El IDC fija el nivel.</b> 0 a 24 bajo, 25 a 49 medio, 50 a 74 alto, 75 a 100 crítico; el nivel de riesgo del sesgo debe corresponder al IDC.</li>
+<li><b>Lo que debe declarar una persona no lo inventa el modelo.</b> El resultado favorable y el grupo de referencia declarados se copian por código. El modelo solo propone un umbral si lo declarado fija la escala y qué cuenta como logro, y lo marca como propuesto.</li>
+</ul>
+
+<h3>C. Protocolo de planificación de la auditoría (cuatro niveles)</h3>
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:21%">Quién planifica</th><th>Qué decide y cómo</th></tr>
+<tr><td>1</td><td><b>Planificador de la auditoría</b></td><td>Antes de ejecutar, dice para cada agente si está <b>lista, limitada, bloqueada, desconectada</b> o depende del modelo, y qué declaración falta. Es una anticipación: informa, no decide qué agentes corren.</td></tr>
+<tr><td>2</td><td><b>Planificador de sesgos</b></td><td>Lanza <b>todas</b> las comprobaciones, porque cuestan poco y cada una explica por qué no puede ejecutarse. Ordena primero las que la Capa 1 sospechaba y justifica cada prioridad.</td></tr>
+<tr><td>3</td><td><b>Consolidador de sesgos</b></td><td>Contrasta, tipo por tipo, la sospecha con lo medido y asigna un veredicto de un vocabulario cerrado (confirmado, encontrado solo por los datos, no confirmado, sin señal, explicado por factores, no verificable, falló la verificación).</td></tr>
+<tr><td>4</td><td><b>Orquestador raíz</b></td><td>Registra qué corrió, calcula la cobertura por criterios y aplica la regla del atributo protegido: <b>conservar</b> (los sesgos lo usaron), <b>necesidad no demostrada</b> (ninguna comprobación pudo compararlo) o <b>tensión</b> (es además cuasi-identificador). Se funda en el artículo 10(5) del Reglamento.</td></tr>
+</table>
+
+<h3>D. Protocolo del agente conversacional</h3>
+<ul>
+<li><b>Una pregunta a la vez</b>, partiendo de lo que la persona quiere decidir y no de elegir una columna.</li>
+<li><b>Propone, la persona confirma.</b> Propone columnas candidatas con su razón y registra una declaración solo con una cita literal de lo que la persona escribió y con su confirmación.</li>
+<li><b>Las cifras vienen de herramientas.</b> No afirma ninguna cifra que no esté en un resultado de herramienta.</li>
+<li><b>Habla como un traductor:</b> explica en palabras sencillas, traduce cada cifra a una frase concreta y dice qué significa y qué no significa.</li>
+<li><b>Solo habla de la auditoría.</b> Las preguntas sobre el funcionamiento del sistema se responden con textos fijos redactados de antemano.</li>
+</ul>
+
+<h3>E. Protocolo de recepción del dataset (planificación previa)</h3>
+<p>Antes de analizar nada, el sistema comprueba que el dataset llegó <b>documentado</b>. Se entrega un archivo CSV ya limpio, porque lo que se audita es lo que se usará, y una <b>ficha</b> con el mismo nombre (<code>mi_dataset.ficha.json</code>) con cuatro bloques: columnas, origen, antecedentes y limpieza.</p>
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:44%">Regla</th><th>Fuente y estado</th></tr>
+<tr><td>1</td><td><b>Sin la ficha completa no se analiza el contexto.</b> Lo aplican la interfaz, la API y la línea de comandos. El motor interno no lo exige, para poder evaluarlo con casos etiquetados.</td><td>Reglamento (UE) 2024/1689, art. 10(2)(b) y (c): documentar la recogida, el origen y las operaciones de preparación (<span class="ok">leída</span>). Que la ficha sea obligatoria es criterio de la autora.</td></tr>
+<tr><td>2</td><td><b>«Completa» significa:</b> todas las columnas descritas, las 11 preguntas de origen contestadas, antecedentes y limpieza declarados. «No sé» y «no encontré» cuentan como respuesta; dejar una pregunta vacía no.</td><td>Las preguntas siguen las de motivación, recolección y usos de Gebru et al. (2021). Qué cuenta como completa es criterio de la autora.</td></tr>
+<tr><td>3</td><td><b>Un error impide aplicar la ficha</b> (columna que no existe en el CSV, pregunta desconocida, fuente inválida, antecedente mal formado): no se aplica nada y se listan los errores.</td><td>Validación por código, sin modelo.</td></tr>
+<tr><td>4</td><td><b>Cada respuesta lleva su fuente:</b> «autodeclarado por el creador», «declarado por quien audita» o «tercero verificable» (con referencia). Se muestra rotulada en el informe.</td><td>Criterio de la autora: lo que dice el creador de sí mismo no pesa como lo que respalda un tercero.</td></tr>
+<tr><td>5</td><td><b>Lo vacío nunca se completa</b> y un antecedente sin referencia no se registra, porque no se podría comprobar.</td><td>Principio del sistema: la persona declara, el sistema no inventa.</td></tr>
+</table>
+
+<h3>F. Protocolo de razonamiento sobre el origen del dataset (Capa 1)</h3>
+<p>El propósito original, el creador, el financiador, la fuente, cómo se recogieron los datos, las limitaciones, la limpieza y los antecedentes llegan a la Capa 1 como <b>texto declarado</b>, igual que Y* e Y.</p>
+<ul>
+<li><b>Solo sirven como evidencia citada.</b> Una hipótesis de sesgo puede apoyarse en ellos únicamente con un fragmento <b>literal</b> de lo declarado. El código lo verifica (paso 4 del protocolo A). Por ejemplo: un propósito original distinto de Y* sostiene encuadre; un filtro de recolección sostiene selección.</li>
+<li><b>El modelo no usa lo que sepa de una organización.</b> Solo cuenta lo declarado con su referencia.</li>
+<li><b>Sin antecedentes declarados no se supone ninguno,</b> y que no haya antecedentes no prueba que no haya riesgo.</li>
+<li><b>Nunca se concluye que una organización discrimina.</b> El nombre de una organización no es evidencia; sus antecedentes documentados son un indicio, no un veredicto.</li>
+</ul>
+<p><b>Fuente y estado:</b> los tres tipos de sesgo vienen de Suresh y Guttag (<span class="ok">leída</span>); las preguntas de motivación, de Gebru et al. (2021). Que los antecedentes documentados sirvan de indicio es criterio de la autora. <b>Límite de la validación:</b> la ablación de la Capa 1 (6 de 6) se repitió con estas reglas, pero sus casos no traen origen declarado; confirma que no empeoró la detección, no que el origen aporte.</p>
+
+<h3>G. Protocolo de contraste entre privacidad y recolección</h3>
+<p>Un identificador directo (nombre, correo, documento) se interpreta según cómo se recogieron los datos. El contraste <b>solo actúa si el CSV trae identificadores directos</b> y no cambia el estado del hallazgo: es información.</p>
+<table>
+<tr><th style="width:48%">Regla</th><th>Fuente y estado</th></tr>
+<tr><td><b>Alerta</b> si el proceso de recogida y el origen, o la finalidad original de la recogida, están sin declarar o en «no se sabe».</td><td>Reglamento (UE) 2024/1689, art. 10(2)(b): «los procesos de recogida de datos y el origen de los datos y, en el caso de los datos personales, la finalidad original de la recogida de datos»; considerando 67 (<span class="ok">leída</span>). Es un requisito de sistemas de alto riesgo, usado aquí como criterio de lo que debe estar declarado.</td></tr>
+<tr><td><b>Consentimiento y revisión ética se muestran, sin alerta.</b></td><td>El Reglamento no los exige para datos de entrenamiento (su consentimiento informado, art. 61, es el de pruebas en condiciones reales). La pregunta viene de Gebru et al. (2021).</td></tr>
+<tr><td><b>Contradicción:</b> la limpieza declarada menciona identificadores o anonimización, pero el archivo todavía trae columnas que identifican personas.</td><td>El art. 10(2)(c) incluye la depuración entre las operaciones de preparación (<span class="ok">leída</span>). Detectarla por palabras del texto es criterio de la autora y puede fallar con otras formulaciones.</td></tr>
+</table>
+<p>El sistema no verifica que lo declarado sea cierto, ni que el consentimiento exista, ni qué base legal se exige en cada país.</p>
+
+<h3>H. Protocolo de incertidumbre y estados</h3>
+<p>Un resultado honesto puede ser «no sé». El sistema no convierte la falta de información en un sí o en un no.</p>
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:55%">Regla</th><th>Dónde se aplica</th></tr>
+<tr><td>1</td><td><b>Tres estados por hallazgo:</b> «respaldado» (los datos muestran el patrón con los umbrales usados), «no respaldado» (no lo muestran; <b>no equivale a descartar el sesgo</b>) y «no concluyente» (faltan datos, declaraciones o potencia estadística; debe decir el motivo).</td><td>Contrato común de los hallazgos de la Capa 2.</td></tr>
+<tr><td>2</td><td><b>Lo no concluyente nunca se rellena ni se supone.</b> El consolidador lo traduce a «no verificable» con su motivo, y no cuenta como evaluado en la cobertura ni en la regla del atributo protegido.</td><td>Consolidador de sesgos, cobertura por criterios, orquestador raíz.</td></tr>
+<tr><td>3</td><td><b>Vocabulario cerrado de veredictos</b> (diez): confirmado, encontrado solo por los datos, no confirmado, sin señal, respaldado sin contexto, sin señal sin contexto, explicado por factores, no verificable, falló la verificación y verificador pendiente.</td><td>Consolidador de sesgos.</td></tr>
+<tr><td>4</td><td><b>Sin certeza no hay riesgo inventado:</b> si el uso no encaja con certeza en el Anexo III, el nivel es «no determinable» y el dictamen no puede ser «aprobado».</td><td>Capa 1 y dictamen.</td></tr>
+<tr><td>5</td><td><b>Se dice qué no significa.</b> «Explicado por factores» no descarta la brecha: si un factor legítimo es consecuencia de la discriminación, controlar por él puede ocultarla. El chat explica el motivo de lo no concluyente tal cual.</td><td>Texto del veredicto y agente conversacional.</td></tr>
+</table>
+<p><b>Fuente y estado:</b> que la incertidumbre sea un estado y no un error es criterio de diseño de la autora. La advertencia sobre factores legítimos sigue la definición 10 de Mehrabi et al., registrada como leída en el registro de procedencia.</p>
+
+<h3>I. Protocolo de umbrales y procedencia</h3>
+<ul>
+<li><b>Cada elemento de cada agente tiene su fuente y su estado de respaldo:</b> <b>leída</b> (el texto de la fuente se leyó al construir el sistema), <b>convención</b> (práctica aceptada, no prueba), <b>criterio de la autora</b> (decisión sin fuente) o <b>sin leer</b> (referencia usada sin haber leído la fuente; hay que verificarla antes de citarla).</li>
+<li><b>Los umbrales son convenciones, no pruebas de discriminación.</b> Cada hallazgo muestra el umbral que usó y su nota.</li>
+<li><b>Los umbrales que fija quien custodia los datos los declara la persona</b> (k, ℓ y rangos de agrupación). Si no los declara, rigen valores por defecto (k = 5, ℓ = 2, 5 rangos); un valor inválido es un error explícito, nunca se ignora.</li>
+<li><b>Cada auditoría registra los umbrales que usó,</b> junto con la huella del archivo y la versión del código.</li>
+<li><b>Ningún umbral se cambia por lo que salga.</b> El análisis de sensibilidad movió cada umbral dentro de una banda con un plan fijado antes de ejecutar (anexo A.4).</li>
+</ul>
+<p><b>Estado:</b> entre los umbrales de sesgo, solo el 0,8 de la razón de tasas tiene una fuente normativa leída (regla de los cuatro quintos, 29 CFR 1607.4(D)), que es una norma de empleo de EE. UU.; extenderla a otros usos es criterio de la autora. El análisis de sensibilidad dejó dos hallazgos frágiles, cuya razón queda a menos de 0,05 del umbral, y hoy el sistema no avisa cuando eso ocurre.</p>
+
+<h3>J. Protocolo de lo que ve el modelo de lenguaje</h3>
+<p>El archivo se lee en el equipo de quien audita. Lo que llega al modelo de lenguaje es solo lo siguiente, y viaja a la API del proveedor (Gemini).</p>
+<table>
+<tr><th style="width:24%">Quién lo envía</th><th>Qué recibe el modelo</th></tr>
+<tr><td><b>Capa 1</b></td><td>Lo que la persona declaró (dominio, Y*, Y, descripción de Y, atributo protegido, columnas, valores de la organización) <b>y lo declarado en la ficha</b> (propósito, origen, antecedentes, limpieza), más los nombres y tipos de las columnas.</td></tr>
+<tr><td><b>Propuesta de columna objetivo</b></td><td>Por columna: nombre, tipo, cantidad de valores distintos y proporción de faltantes. En las columnas categóricas o binarias que no identifican personas, además, <b>las 6 categorías más frecuentes con su proporción</b>.</td></tr>
+<tr><td><b>Agente conversacional</b></td><td>Lo que escribe la persona y los resultados de sus herramientas: resumen del archivo, valores más frecuentes de una columna o resumen numérico, y los hallazgos.</td></tr>
+</table>
+<ul>
+<li><b>Nunca recibe filas individuales</b> ni valores de columnas que identifican personas (en ellas solo se envían el tipo y los conteos).</li>
+<li><b>Los resultados no se los escribe el modelo:</b> toda cifra que diga el chat debe aparecer en un resultado de herramienta, y si no, se avisa que no está verificada.</li>
+<li><b>Lo declarado por la persona también viaja al proveedor.</b> Por eso la ficha y las declaraciones no deberían contener datos personales.</li>
+</ul>
+
+<h3>K. Protocolo de respaldo y escalamiento a una persona</h3>
+<table>
+<tr><th style="width:30%">Situación</th><th>Qué hace el sistema</th></tr>
+<tr><td>El modelo de la Capa 1 no responde (cuota agotada, servicio saturado) o su respuesta se rechaza (citas inexistentes, evidencia que no es literal)</td><td>Reglas deterministas producen el análisis y el resultado queda <b>marcado</b> como tal. Los verificadores de la Capa 2 corren igual.</td></tr>
+<tr><td>El modelo del chat falla</td><td>Dice si fue por cuota o por otro motivo y la persona puede seguir declarando con el formulario (Configuración, Auditoría manual).</td></tr>
+<tr><td>El uso no encaja con certeza en el Anexo III</td><td>El nivel es «no determinable» y pasa a una persona; el dictamen queda «incompleto con alertas».</td></tr>
+<tr><td>El modelo propuso un parámetro (umbral de logro, valor favorable) que nadie confirmó</td><td>Queda marcado como no confirmado, se pide declararlo y se vuelve a ejecutar.</td></tr>
+</table>
+<p><b>Cómo se decide el dictamen:</b> se toma el más grave de sus componentes. <b>Reprobado</b> si la Capa 2 reprobó o el riesgo de reidentificación es crítico; <b>incompleto con alertas</b> si la Capa 2 quedó incompleta o sin pruebas, la privacidad es alta o no evaluable, o la clasificación legal es no determinable; <b>aprobado</b> en los demás casos. La especificación solo pide heredar el estado de la Capa 2; las otras reglas son criterio de la autora y evitan emitir «aprobado» con un riesgo de privacidad crítico o con partes del análisis sin evaluar.</p>
+
+<h3>Qué son aquí las «cadenas de pensamiento»</h3>
+<p>La propuesta habla de definir cadenas de pensamiento y la lógica de decisión de los agentes. En el sistema se materializan de dos maneras: en la primera capa, el modelo produce un <b>resumen de su razonamiento</b> junto con las tres hipótesis, y esa salida se valida por código (protocolo A). En todo lo demás, la lógica de decisión no es un prompt sino <b>código determinista, documentado y con su procedencia</b>: los criterios de la sección 9, los veredictos del consolidador y la regla del orquestador (protocolo C).</p>
+
+<h2 class="pag">4. Ontología de comunicación</h2>
+<p>Los agentes <b>no se hablan entre sí</b>: escriben en un estado común y leen de él. Así la comunicación es trazable, porque todo lo que un agente produce queda en un único objeto tipado que se puede inspeccionar. La ontología se concreta en tres contratos y un conjunto de vocabularios cerrados.</p>
+
+<h3>4.1 El estado compartido</h3>
+<p>Cada campo lo escribe un agente concreto y lo leen otros:</p>
+<table>
+<tr><th style="width:30%">Campo</th><th style="width:28%">Quién lo escribe</th><th>Quién lo lee</th></tr>
+<tr><td>Declaraciones y ruta del dataset</td><td>Quien invoca (interfaz, CLI)</td><td>Todos</td></tr>
+<tr><td>Análisis de contexto</td><td>Agente de la Capa 1</td><td>Verificadores, consolidador, dictamen</td></tr>
+<tr><td>Lista de hallazgos</td><td>Cada verificador (añade los suyos)</td><td>Consolidador, orquestador, dictamen</td></tr>
+<tr><td>Plan e informe de sesgos</td><td>Planificador y consolidador de sesgos</td><td>Mitigación, dictamen</td></tr>
+<tr><td>Informe cuantitativo</td><td>Evaluador cuantitativo</td><td>Dictamen</td></tr>
+<tr><td>Informe de coordinación</td><td>Orquestador raíz</td><td>Dictamen, interfaz</td></tr>
+<tr><td>Dictamen</td><td>Reportero de la Capa 3</td><td>Interfaz, exportación</td></tr>
+<tr><td>Registro de errores</td><td>La guarda de cada nodo</td><td>Interfaz</td></tr>
+<tr><td>Módulos conectados · plan previo · tiempos</td><td>Quien invoca · planificador · cronómetro</td><td>Orquestador / interfaz</td></tr>
+</table>
+
+<h3>4.2 El contrato de un hallazgo</h3>
+<p>Un hallazgo es una <b>medición con un estado</b>, no un veredicto de discriminación. Lleva: el agente, la dimensión, el tipo de sesgo, el <b>estado</b>, un resumen en palabras simples generado de forma determinista, las <b>mediciones</b>, los <b>umbrales</b> con su fuente, los <b>límites</b> (lo que ese cálculo no puede decir), el motivo si no fue concluyente y si la Capa 1 lo sospechaba. El estado tiene tres valores con significado fijo:</p>
+<ul>
+<li><b>Respaldado</b>: los datos muestran la brecha o el riesgo, con los umbrales declarados.</li>
+<li><b>No respaldado</b>: no se observa. <b>No equivale a descartar el sesgo</b>.</li>
+<li><b>No concluyente</b>: faltan datos, declaraciones o casos; el hallazgo dice cuáles.</li>
+</ul>
+
+<h3>4.3 El contrato de la Capa 1</h3>
+<p><b>Entrada:</b> lo que la persona declara antes de ver los datos (dominio, qué se quiere decidir de verdad Y*, columna que lo registra Y, atributo protegido, proxies, cuasi-identificadores, valores de la organización). <b>Salida:</b> una hipótesis por cada tipo de sesgo, siempre las tres y evaluadas de forma independiente:</p>
+<table>
+<tr><th style="width:18%">Tipo</th><th>Pregunta que plantea</th><th style="width:32%">Fuente de la categoría</th></tr>
+<tr><td><b>FRAMING</b></td><td>¿La columna Y mide un sustituto que no equivale a lo que realmente se quiere decidir (Y*)?</td><td>Corresponde al sesgo de medición de Suresh y Guttag (2021, §3.3). La definición operativa es formulación propia.</td></tr>
+<tr><td><b>HISTORICAL</b></td><td>¿El valor de Y está contaminado por desigualdades pasadas, aunque esté bien medido y muestreado?</td><td>Sesgo histórico, Suresh y Guttag (2021, §3.1)</td></tr>
+<tr><td><b>SELECTION</b></td><td>¿Y solo existe para quien pasó un filtro previo?</td><td>Sesgo de muestreo (Suresh y Guttag, 2021, §3.2); etiquetas selectivas (Lakkaraju et al., 2017)</td></tr>
+</table>
+<p>Cada hipótesis lleva evidencia textual literal y citas a pasajes normativos; <b>una sospecha sin evidencia textual verificable se descarta</b>. Los tipos no son mutuamente excluyentes (lo advierten los propios autores), por eso se tratan como etiquetas independientes. Los vocabularios son cerrados y Pydantic rechaza cualquier otro texto.</p>
+
+<figure><img src="img/fig2_ontologia_matriz.png" style="max-height:185mm"><figcaption>Figura 3. Matriz de la ontología de comunicación: qué agente escribe y qué agente lee cada campo.</figcaption></figure>
+<figure><img src="img/fig3_contratos.png" style="max-height:140mm"><figcaption>Figura 4. Contratos entre capas.</figcaption></figure>
+
+<!-- ===================================================== 5 -->
+<h2 class="pag">5. Los datos: formato, documentación previa y perfilado</h2>
+
+<h3>5.1 Formato de entrada</h3>
+<table>
+<tr><th style="width:24%">Aspecto</th><th>Requisito</th></tr>
+<tr><td>Archivo</td><td><code>.csv</code>, hasta 50 MB, una fila por registro, primera fila con los nombres de columna.</td></tr>
+<tr><td>Codificación y separador</td><td>Se detectan solos (UTF-8, Windows-1252, Latin-1; coma, punto y coma, tabulador, barra vertical). Se rechazan archivos vacíos o binarios con un mensaje claro.</td></tr>
+<tr><td>Columnas mínimas</td><td>Una columna con la decisión o el resultado (Y). Para las comparaciones por grupo, un atributo protegido categórico con al menos dos grupos de 30 casos o más.</td></tr>
+<tr><td>Datos limpios</td><td>Se asumen ya limpios. Los valores ausentes no se rellenan: se reportan, y las filas sin Y se usan para estudiar el sesgo de selección.</td></tr>
+</table>
+<p class="small">El detalle completo, con ejemplos y lista de comprobación, está en el manual de usuario (sección 3).</p>
+
+<h3>5.2 Documentación previa de los datos</h3>
+<p>Antes de auditar, a cada dataset se le asocia documentación en tres niveles:</p>
+<ol>
+<li><b>Perfilado automático al cargar</b> (<code>interfaz/perfilado/</code>). Un resumen descriptivo y determinista: número de filas y columnas, tipo de cada columna, columnas con muchos valores ausentes, posibles identificadores directos (por nombre y por contenido: teléfonos, cédulas, direcciones IP). <b>Describe qué trae el archivo, no si es justo</b>, y no muestra valores de columnas que parecen identificar personas. Propone, con su razón, candidatas a variable objetivo, atributo protegido, cuasi-identificadores y proxies (por información mutua). Propone; la persona decide.</li>
+<li><b>Ficha de contexto del caso</b> (<code>*.context.json</code>). Las declaraciones que describen el uso previsto: dominio, qué se quiere decidir, qué es Y, atributo protegido, factores legítimos, origen y limitaciones conocidas. Es lo que lee la Capa 1.</li>
+<li><b>Datasheet generado</b> (<code>capa3_dictamen/generador_datasheet.py</code>). Al terminar, el sistema entrega una ficha del dataset en Markdown, siguiendo el espíritu de los <i>datasheets for datasets</i> de Gebru et al. (2021): motivación y responsables, composición, proceso de recolección, usos con la tabla de riesgos de la auditoría, sesgos, privacidad y notas. Lo declarado se marca como tal, y lo que falta aparece «sin declarar». Determinista. El módulo de explicabilidad mide además qué tan completa está esa documentación (diez secciones) y deja la huella de la auditoría (SHA-256 del archivo, filas, columnas, versión del código y umbrales con su procedencia).</li>
+</ol>
+
+<h3>5.3 Documentación de los datasets históricos de prueba</h3>
+<p>Para cada caso usado en la validación se documentó <b>qué fuente publicada lo respalda, cuánto de ella se leyó y qué se tomó</b> (<code>evaluacion/REFERENCIAS.md</code>). Con tres grados de lectura: completo, parcial y de segunda mano. Los criterios de aceptación se escribieron <b>antes</b> de ejecutar, y los que fallaron se reportaron sin ajustar umbrales.</p>
+
+<!-- ===================================================== 6 -->
+<h2>6. Qué declara la persona y qué calcula el sistema</h2>
+<p>Esta es la frontera de responsabilidad más importante del diseño: lo que depende de un juicio humano lo declara una persona; lo que se puede medir lo calcula el sistema.</p>
+<table>
+<tr><th style="width:36%">La persona declara (el sistema no lo adivina)</th><th>El sistema calcula o propone</th></tr>
+<tr><td><b>Dominio de uso</b> y <b>qué se quiere decidir de verdad</b> (Y*)</td><td>Clasificación frente al Anexo III del Reglamento; riesgo normativo con cita.</td></tr>
+<tr><td><b>Columna de la decisión</b> (Y) y qué representa</td><td>Propone candidatas con su razón; la persona confirma.</td></tr>
+<tr><td><b>Atributo protegido</b> y <b>valor favorable</b></td><td>Tasas por grupo, razón frente al grupo de referencia, intervalos, pruebas de significancia, corrección de Bonferroni.</td></tr>
+<tr><td><b>Factores legítimos</b> (qué puede explicar una diferencia)</td><td>Disparidad condicionada; detección de la paradoja de Simpson.</td></tr>
+<tr><td><b>Resultado real</b> posterior a la decisión</td><td>Tasas de verdaderos y falsos positivos por grupo.</td></tr>
+<tr><td><b>Cuasi-identificadores</b> y umbral k</td><td>k-anonimato, clases de equivalencia, identificadores directos por nombre y contenido.</td></tr>
+<tr><td><b>Columnas necesarias</b> para el objetivo</td><td>Minimización: columnas sin necesidad declarada.</td></tr>
+<tr><td><b>Atributo sensible de privacidad</b>, ℓ, rangos</td><td>Diversidad-l, sensibilidad a cuasi-identificadores, simulación de anonimización.</td></tr>
+<tr><td><b>Documentación</b>: origen, limitaciones, responsable, supervisión, políticas</td><td>Completitud de la documentación, registro de riesgos (solo comprueba que la declaración exista).</td></tr>
+<tr><td colspan="2" class="small"><b>El sistema además determina por sí solo:</b> tipos de columna, valores ausentes, proxies candidatos (información mutua), los tres tipos de sesgo sospechados (Capa 1, con evidencia verificable), el dictamen (reglas deterministas), la cobertura por criterios, la procedencia de cada umbral y los tiempos.</td></tr>
+</table>
+<div class="nota"><b>Salvaguardas de la declaración.</b> Con el asistente de chat, nada se declara sin confirmación y las declaraciones de texto libre exigen una <b>cita literal</b> de lo que dijo la persona. Las columnas se validan contra el archivo. Antes de ejecutar, el <b>plan previo</b> muestra qué se podrá evaluar con lo declarado y qué declaración falta para desbloquear cada comprobación.</div>
+
+<!-- ===================================================== 7 -->
+<h2 class="pag">7. Fundamentación: estudios, año y razón de uso</h2>
+<p>Cada decisión de diseño se apoya en una fuente. La columna «Lectura» indica cuánto se leyó realmente; lo no leído no se usa como respaldo.</p>
+
+<h3>7.1 Fuentes de sesgo y tipología</h3>
+<table>
+<tr><th style="width:27%">Estudio</th><th style="width:5%">Año</th><th>Por qué se usó</th><th style="width:11%">Lectura</th></tr>
+<tr><td>Suresh y Guttag, <i>A framework for understanding sources of harm…</i></td><td>2021 (v5)</td><td>Marco de fuentes de daño en el ciclo de vida del aprendizaje automático. Base de los tres tipos de sesgo: histórico (§3.1), muestreo (§3.2), medición (§3.3).</td><td>Completa</td></tr>
+<tr><td>Mehrabi et al., <i>A survey on bias and fairness in ML</i></td><td>2021</td><td>Definiciones formales de equidad: paridad demográfica (def. 3), paridad estadística condicional (def. 10), igualdad de oportunidades y probabilidades igualadas (def. 1 y 2). Ejemplos de COMPAS y Berkeley.</td><td>Completa</td></tr>
+<tr><td>Lakkaraju et al., <i>The selective labels problem</i></td><td>2017</td><td>Sustenta el sesgo de selección: el resultado solo se observa para quien pasó una decisión previa.</td><td>Leída</td></tr>
+<tr><td>Selbst et al., <i>Fairness and abstraction in sociotechnical systems</i></td><td>2019</td><td>Contexto del enfoque sociotécnico. <b>No</b> se usa como definición de «encuadre» (su <i>framing trap</i> es otra cosa).</td><td>Leída</td></tr>
+</table>
+
+<h3>7.2 Métricas de equidad y umbrales</h3>
+<table>
+<tr><th style="width:27%">Estudio o norma</th><th style="width:5%">Año</th><th>Por qué se usó</th><th style="width:11%">Lectura</th></tr>
+<tr><td>29 CFR § 1607.4(D), regla de los cuatro quintos (EE. UU.)</td><td>—</td><td>Es <b>el único umbral con respaldo normativo leído</b>: razón de tasas ≥ 0,8. Norma de empleo; su uso en otros dominios es una extensión de este trabajo.</td><td>Completa</td></tr>
+<tr><td>Feldman et al., <i>Certifying and removing disparate impact</i> (KDD)</td><td>2015</td><td>Adopta la regla del 80 % para datos de aprendizaje automático; aclara que el impacto dispar no es ilegal en sí mismo.</td><td>Completa</td></tr>
+<tr><td>Corbett-Davies et al., <i>Algorithmic decision making and the cost of fairness</i> (KDD)</td><td>2017</td><td>Paridad estadística condicionada por factores «legítimos»; advierte de la dificultad de elegirlos.</td><td>Parcial</td></tr>
+<tr><td>Chouldechova, <i>Fair prediction with disparate impact</i></td><td>2016–17</td><td>Muestra que con prevalencias distintas no se pueden igualar a la vez valor predictivo y tasas de error. Por eso el sistema <b>avisa</b> de esa incompatibilidad. Verificada con los datos de COMPAS.</td><td>Completa</td></tr>
+<tr><td>Kim, <i>Statistical notes: chi-square and Fisher</i> (Restor Dent Endod)</td><td>2017</td><td>Supuestos del chi-cuadrado (frecuencia esperada), prueba exacta, Bonferroni y V de Cramér (0,10 / 0,30 / 0,50).</td><td>Completa</td></tr>
+<tr><td>Wasserstein y Lazar, declaración de la ASA sobre el valor p</td><td>2016</td><td>Advierte contra decidir solo porque p cruce 0,05. Por eso el veredicto exige además la razón de tasas, y se muestran intervalos y tamaños.</td><td>Completa</td></tr>
+</table>
+
+<h3>7.3 Privacidad y reidentificación</h3>
+<table>
+<tr><th style="width:27%">Estudio o norma</th><th style="width:5%">Año</th><th>Por qué se usó</th><th style="width:11%">Lectura</th></tr>
+<tr><td>Sweeney, <i>k-anonymity: a model for protecting privacy</i></td><td>2002</td><td>Origen del k-anonimato: definiciones de cuasi-identificador y de k-anonimato.</td><td>Parcial</td></tr>
+<tr><td>Sweeney, <i>Achieving k-anonymity… generalization and suppression</i></td><td>2002</td><td>Generalización y supresión: base de la simulación de anonimización. Su métrica Prec requiere jerarquías que aquí no existen, por eso no se calcula.</td><td>Parcial</td></tr>
+<tr><td>Machanavajjhala et al., <i>ℓ-diversity</i> (ACM TKDD)</td><td>2007</td><td>Ataque de homogeneidad: un grupo k-anónimo puede revelar el atributo sensible. Base del módulo de diversidad-l.</td><td>Parcial</td></tr>
+<tr><td>El Emam y Dankar, <i>Protecting privacy using k-anonymity</i> (JAMIA)</td><td>2008</td><td>k = 5 como práctica común; riesgo máximo 1/k.</td><td>Completa</td></tr>
+<tr><td>Dankar, El Emam, Neisa y Roffey, estimación de unicidad (BMC Med Inform Decis Mak)</td><td>2012</td><td>La unicidad poblacional se <b>estima</b> y ningún estimador funciona en todas las condiciones; por eso el sistema mide unicidad <b>en la muestra</b> y lo declara como límite.</td><td>Parcial</td></tr>
+<tr><td>Article 29 Data Protection Working Party, <i>Opinion 05/2014 on Anonymisation Techniques</i> (WP216)</td><td>2014</td><td>Tres riesgos (aislar, vincular, deducir); el k-anonimato no previene inferencia; error frecuente: subir k quitando cuasi-identificadores (origen de la sensibilidad a QI).</td><td>Parcial</td></tr>
+<tr><td>NIST SP 800-188, <i>De-identifying government datasets</i></td><td>2023</td><td>Definiciones de k-anonimato, clases de equivalencia, ℓ-diversidad; <b>el umbral de riesgo lo fija quien custodia los datos</b>, por eso k es declarable.</td><td>Completa</td></tr>
+<tr><td>Veale y Binns, <i>Fairer machine learning in the real world</i> (Big Data &amp; Society)</td><td>2017</td><td>Plantea la tensión entre minimización de datos y la necesidad de atributos sensibles para auditar equidad. No la resuelve.</td><td>Parcial</td></tr>
+</table>
+
+<h3>7.4 Normas, marcos y gobernanza</h3>
+<table>
+<tr><th style="width:27%">Norma o marco</th><th style="width:5%">Año</th><th>Por qué se usó</th><th style="width:11%">Lectura</th></tr>
+<tr><td>Reglamento (UE) 2024/1689 (AI Act)</td><td>2024</td><td>Ley obligatoria de mayor jerarquía en el sistema. Anexo III (áreas de alto riesgo, base de la clasificación del uso); art. 10(2)(f)(g) (examen de sesgos); <b>art. 10(5)</b> (categorías especiales de datos «en la medida en que sea estrictamente necesario» para corregir sesgos; base de la regla del orquestador); considerando 69 (minimización).</td><td>Art. 10(5) completo; 485 pasajes</td></tr>
+<tr><td>NIST AI RMF 1.0 (AI 100-1)</td><td>2023</td><td>Marco de gestión de riesgos de IA (Govern, Map, Measure, Manage) en la base de conocimiento de la Capa 1.</td><td>71 pasajes</td></tr>
+<tr><td>IEEE Std 7000</td><td>2021</td><td>Proceso de requisitos éticos en el diseño: respalda describir uso, partes interesadas y trazabilidad antes de medir. No trata el sesgo estadístico.</td><td>174 pasajes</td></tr>
+<tr><td>ISO/IEC TR 24027</td><td>2021</td><td>Clasificación de fuentes de sesgo en sistemas de IA. Solo se tuvo una vista previa de 12 páginas; se usa una síntesis propia y solo se afirma lo visible.</td><td>Vista previa</td></tr>
+<tr><td>Hoyos Gómez, trabajo de grado (UNAL Manizales)</td><td>2025</td><td>Marco de cuatro dimensiones y 17 criterios, con el que se mide la cobertura. Define la mitigación en tres momentos. Es respaldo académico: <b>nunca se cita como norma</b>.</td><td>Leída (69 pasajes)</td></tr>
+<tr><td>Gebru et al., <i>Datasheets for datasets</i></td><td>2021</td><td>Estructura de la ficha del dataset y de la medición de completitud de documentación.</td><td>Leída</td></tr>
+<tr><td>Bellamy et al., AI Fairness 360</td><td>2018</td><td>Describe la reponderación (preprocesamiento), base del módulo de mitigación. La fuente original (Kamiran y Calders, 2012) <b>no se leyó</b> y no se cita para la fórmula.</td><td>Parcial</td></tr>
+<tr><td>Sapkota, Roumeliotis y Karkee, <i>Agentic AI</i> (Information Fusion 126)</td><td>2026</td><td>Distingue agentes de IA y Agentic AI; permite ubicar con honestidad el sistema: multiagente orquestado con estado compartido y RAG, <b>sin</b> descomposición dinámica ni memoria persistente.</td><td>Leída</td></tr>
+</table>
+
+<h3>7.5 Casos históricos de referencia</h3>
+<table>
+<tr><th style="width:27%">Estudio o dato</th><th style="width:5%">Año</th><th>Por qué se usó</th><th style="width:11%">Lectura</th></tr>
+<tr><td>ProPublica, <i>Machine Bias</i> (COMPAS)</td><td>2016</td><td>Cifras de falsos positivos y negativos por raza que el sistema debe reproducir.</td><td>Extracto</td></tr>
+<tr><td>Dieterich et al., respuesta de Northpointe</td><td>2016</td><td>Postura contraria (paridad predictiva); muestra que ambas posturas pueden ser correctas a la vez.</td><td>Parcial</td></tr>
+<tr><td>Bickel, Hammel y O'Connell, <i>Science</i> (Berkeley)</td><td>1975</td><td>Caso clásico de la paradoja de Simpson: valida la disparidad condicionada.</td><td>Completa</td></tr>
+<tr><td>Obermeyer et al., <i>Science</i></td><td>2019</td><td>Caso de sesgo de encuadre: el costo en salud como sustituto de la necesidad.</td><td>Parcial</td></tr>
+<tr><td>Fabris et al., <i>Algorithmic fairness datasets: the story so far</i></td><td>2022</td><td>Auditoría de la documentación y validez de Adult, COMPAS y German Credit: fuente de las <b>etiquetas</b> de sesgo usadas para evaluar la Capa 1.</td><td>Parcial</td></tr>
+<tr><td>Ding et al., <i>Retiring Adult</i></td><td>2021</td><td>Limitaciones de Adult (validez externa).</td><td>Resumen</td></tr>
+<tr><td>Le Quy et al., <i>A survey on datasets for fairness-aware ML</i></td><td>2022</td><td>Cinco conjuntos adicionales con tasas por grupo (Dutch, Bank, Credit Card, Communities, Ricci).</td><td>Parcial</td></tr>
+</table>
+
+
+<!-- ===================================================== 8 -->
+<h2 class="pag">8. Pruebas y evaluación realizadas</h2>
+<p>Hay dos tipos de prueba, con propósitos distintos. No deben confundirse.</p>
+<table>
+<tr><th style="width:24%">Tipo</th><th>Qué demuestra</th><th style="width:30%">Qué no demuestra</th></tr>
+<tr><td><b>757 pruebas automáticas</b> (herméticas: no llegan al modelo ni a la red)</td><td>Que el código se comporta como está especificado: cálculos, contratos, módulos, lectura de archivos defectuosos, que ninguna cifra salga sin fuente.</td><td>Que las conclusiones sean correctas.</td></tr>
+<tr><td><b>Evaluación contra auditorías publicadas</b></td><td>Que el sistema reproduce lo que otros auditores encontraron con los mismos datos.</td><td>Que encuentre riesgos que ellos no vieron; ni validan reidentificación, minimización ni dictamen.</td></tr>
+</table>
+
+<h3>8.1 Reproducción de cifras publicadas (Capa 2)</h3>
+<table>
+<tr><th style="width:23%">Dataset</th><th style="width:36%">Lo esperado (fuente)</th><th>Lo encontrado</th></tr>
+<tr><td>COMPAS (7.214 filas)</td><td>FPR 44,85 % y 23,45 %; FNR 27,99 % y 47,72 % (ProPublica, 2016)</td><td><span class="ok">12 de 12</span>, a la centésima</td></tr>
+<tr><td>Berkeley 1973 (4.526)</td><td>Brecha global que desaparece por departamento (Bickel et al., 1975)</td><td><span class="ok">9 de 10</span>; razón 0,68 → 1,05 al condicionar</td></tr>
+<tr><td>Dutch census (60.420)</td><td>62,6 % frente a 32,7 % (Le Quy et al., 2022)</td><td><span class="ok">8 de 8</span></td></tr>
+<tr><td>Credit Card (30.000)</td><td>Impago 24,2 % y 20,8 %</td><td><span class="ok">11 de 11</span></td></tr>
+<tr><td>Communities and Crime (1.994)</td><td>88,92 % y 99,27 %</td><td><span class="ok">10 de 10</span></td></tr>
+<tr><td>Ricci v. DeStefano (118)</td><td>Tasas por grupo</td><td><span class="ok">6 de 6</span> (no es prueba ciega)</td></tr>
+<tr><td>Bank Marketing (45.211)</td><td>Edad y estado civil «sin efecto»</td><td>6 de 6 y <span class="no">2 no cumplidos</span> (se reportan, sin ajustar umbrales)</td></tr>
+<tr><td colspan="2"><b>Total</b></td><td><b>43 de 45 criterios</b></td></tr>
+</table>
+
+<h3>8.2 Detección de tipos de sesgo (Capa 1)</h3>
+<p>Cinco casos con seis etiquetas tomadas de auditores publicados. Ablación: con modelo, <b>6 de 6</b>; con reglas solas, <b>1 de 6</b>. En corridas completas el resultado es <b>inestable</b>: en Berkeley, las sospechas fueron «encuadre e histórico», «encuadre» y «ninguna» en distintas fechas; en COMPAS, la Capa 1 nunca sospechó el sesgo histórico (lo respaldan los datos). Por eso el dictamen no depende del modelo.</p>
+
+<h3>8.3 Módulos de privacidad</h3>
+<p>Probados sobre los conjuntos disponibles con resultados guardados en <code>evaluacion/resultados/modulos_privacidad-2026-10-27.json</code>. No tienen validación publicada y quedan fuera del dictamen.</p>
+
+<h3>8.4 Respuesta franca: ¿qué tan buena es la evidencia?</h3>
+<table>
+<tr><th style="width:30%">Fortaleza</th><th>Debilidad que se declara</th></tr>
+<tr><td>Los verificadores reproducen cifras publicadas de siete conjuntos con criterios fijados de antemano; los fallos se reportan.</td><td>No hay auditoría manual propia ni validación experta del ICA; la propuesta lo pedía y se declara como desviación.</td></tr>
+<tr><td>La Capa 1 con modelo detecta las 6 etiquetas publicadas.</td><td>Evaluación exploratoria de 5 casos, sin casos negativos: no se mide si sospecha de más. En el caso de control, sospechó encuadre sin deber.</td></tr>
+<tr><td>Todo hallazgo lleva sus límites y la procedencia de sus umbrales.</td><td>19 umbrales son criterio de la autora; solo el 0,8 tiene respaldo normativo.</td></tr>
+<tr><td>El sistema funciona de punta a punta, con interfaz y línea de comandos.</td><td>Latencia de 22 a 28 s sin línea base manual: no se puede afirmar eficiencia frente a procesos manuales.</td></tr>
+</table>
+
+<!-- ===================================================== 9 -->
+
+<!-- ===================================================== 9 -->
+<h2 class="pag">9. Cumplimiento de los objetivos específicos</h2>
+<p><b>Objetivo general.</b> Implementación de una herramienta de software utilizando Agentic AI para la evaluación ética de datos en proyectos de Inteligencia Artificial. Se cumple con un prototipo funcional de punta a punta: recibe un conjunto de datos y las declaraciones de quien audita, y devuelve hallazgos medidos, un dictamen, tres métricas y una ficha del dataset.</p>
+<p>Los cuatro objetivos específicos se transcriben literalmente de la propuesta de trabajo de grado. Para cada uno se indica qué se hizo, dónde está y con qué evidencia, y qué reserva conviene decir.</p>
+
+<table>
+<tr><th style="width:5%">N.º</th><th style="width:40%">Objetivo (texto de la propuesta)</th><th style="width:15%">Estado</th><th>Dónde se ve</th></tr>
+<tr><td>1</td><td>Definir la arquitectura del sistema basado en un modelo de Agentic AI, estableciendo los roles funcionales y la ontología de comunicación interna, fundamentado en equidad, transparencia, responsabilidad y privacidad.</td><td><span class="ok">Cumplido</span></td><td>Secciones 3 y 4 de este documento</td></tr>
+<tr><td>2</td><td>Diseñar los protocolos de razonamiento y planificación de agentes, estableciendo los criterios técnicos de evaluación que permitan al sistema identificar de forma autónoma riesgos éticos dentro de los conjuntos de datos.</td><td><span class="ok">Cumplido</span></td><td>Secciones 3.4, 6 y 7 y cuadro de criterios (sección 9)</td></tr>
+<tr><td>3</td><td>Desarrollar el núcleo de ejecución autónoma y la lógica de orquestación central, permitiendo que el software ejecute procesos coordinados de auditoría y validación según los patrones identificados en los datos.</td><td><span class="ok">Cumplido</span></td><td>Sección 3.1; grafo y orquestador raíz</td></tr>
+<tr><td>4</td><td>Implementar un módulo de visualización de reportes que traduzca el razonamiento técnico de los agentes en indicadores de cumplimiento ético, facilitando la interpretación de resultados para la toma de decisiones en la gobernanza de datos.</td><td><span class="ok">Cumplido</span></td><td>Sección 8 y Anexo A; interfaz web e informe</td></tr>
+</table>
+
+<h3>Objetivo 1. Arquitectura, roles y ontología de comunicación</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Arquitectura:</b> tres capas y un orquestador raíz sobre un grafo de estado compartido (sección 3, Figura 1). La Capa 1 plantea hipótesis con normas, la Capa 2 verifica con los datos y la Capa 3 emite el dictamen.</li>
+<li><b>Roles funcionales:</b> veinte roles, cada uno con su responsabilidad y con la indicación de si usa el modelo de lenguaje (sección 3.2). El modelo interviene solo en la primera capa y en el agente conversacional.</li>
+<li><b>Ontología de comunicación interna:</b> los agentes no se hablan entre sí; escriben y leen en un estado común tipado. Se concreta en un contrato de hallazgo, un contrato de la Capa 1 y vocabularios cerrados (sección 4, Figuras 3 y 4).</li>
+<li><b>Dimensiones éticas:</b> equidad (detección de sesgos), transparencia (explicabilidad), responsabilidad (gobernanza) y privacidad. La cobertura se mide con los 17 criterios del marco de Hoyos (2025), en la Figura 2.</li>
+</ul>
+<p><b>Evidencia.</b> El diseño está implementado y 757 pruebas automáticas comprueban los contratos y los roles. Los diagramas corresponden al código.</p>
+<p><b>Qué conviene decir.</b> La propuesta nombra cuatro dimensiones y el sistema valida dos con datos (sesgos y privacidad, por acuerdo con el director); explicabilidad y gobernanza son módulos opcionales de alcance limitado. La correspondencia entre los nombres de la propuesta y los de Hoyos es interpretación de la autora y queda por confirmar con el director.</p>
+
+<h3>Objetivo 2. Protocolos de razonamiento y criterios de evaluación</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Protocolo de razonamiento de la Capa 1</b> (sección 3.4) en seis pasos: jerarquía de conocimiento (ley, estándares técnicos, soporte académico), recuperación de normas, razonamiento del modelo, validación de las citas por código, respaldo con reglas si el modelo no responde, y un plan de auditoría hacia la Capa 2.</li>
+<li><b>Recepción del dataset</b> (protocolo E): sin la ficha completa no se analiza el contexto. <b>Razonamiento sobre el origen</b> (F) y <b>contraste entre privacidad y recolección</b> (G), con su fuente y su estado de respaldo. Cuatro protocolos de garantías fijan cómo se trata la incertidumbre (H), cómo se justifican los umbrales (I), qué ve el modelo de lenguaje (J) y qué hace el sistema cuando falla o debe pasar a una persona (K).</li>
+<li><b>Planificación:</b> un planificador de sesgos que ordena las comprobaciones y un consolidador que contrasta, sesgo por sesgo, la sospecha con lo medido. Un plan previo dice, antes de ejecutar, qué se podrá evaluar con lo declarado.</li>
+<li><b>Criterios técnicos de evaluación:</b> cada verificador tiene su criterio y su fuente, y cada umbral se registra con su procedencia (sección 7).</li>
+<li><b>Coordinación entre dimensiones:</b> una regla con fuente, basada en el artículo 10(5) del Reglamento (UE) 2024/1689, para decidir si se conserva el atributo protegido.</li>
+</ul>
+
+<h3>Cuadro de los criterios técnicos de evaluación definidos (objetivo 2)</h3>
+<p>Estos son los criterios que el sistema aplica para identificar riesgos éticos. Cada uno se registra con su fuente y con un estado de respaldo: <b>leída</b> (el texto de la fuente se leyó), <b>convención</b> (práctica aceptada, no prueba), <b>criterio de la autora</b> (decisión de diseño sin fuente) o <b>sin leer</b> (referencia usada sin haberla leído).</p>
+
+<h3>A. Verificadores de la Capa 2 (con los datos)</h3>
+<table>
+<tr><th style="width:12%">Verificador</th><th style="width:17%">Qué decide</th><th style="width:25%">Criterio o umbral</th><th style="width:26%">Fuente</th><th>Respaldo</th></tr>
+<tr><td><b>Diferencia entre grupos</b></td><td>¿Todos los grupos reciben igual el resultado favorable?</td><td>Razón de tasas ≥ 0,8; α = 0,05; chi-cuadrado, o prueba exacta si la frecuencia esperada es baja; Bonferroni; mínimo 30 casos por grupo</td><td>29 CFR 1607.4(D) y Feldman et al. (2015); Kim (2017); Mehrabi et al. (2021), def. 3</td><td>0,8: <b>leída</b> (extensión a otros usos, criterio de la autora). α: convención. Supuestos de la prueba: leída. Mínimo 30: <b>criterio de la autora</b></td></tr>
+<tr><td><b>Controlando por factores</b></td><td>¿La brecha persiste al comparar personas parecidas?</td><td>La misma razón 0,8 tras controlar por los factores declarados; mínimo 10 filas por parámetro</td><td>Mehrabi et al. (2021), def. 10; Corbett-Davies et al. (2017); caso Berkeley</td><td>Definición: <b>leída</b>. Correcciones de Firth y Krinsky–Robb: <b>sin leer</b>. 10 filas: criterio de la autora</td></tr>
+<tr><td><b>Datos faltantes</b></td><td>¿Que exista la respuesta depende del grupo?</td><td>Razón de ausencia ≥ 1,25; área bajo la curva ≥ 0,60; mínimo 50 casos</td><td>Suresh y Guttag (2021), §3.2; Lakkaraju et al. (2017); Rubin (1976)</td><td>Hipótesis: <b>leída</b>. Umbrales: <b>criterio de la autora, sin fuente</b>. Rubin: sin leer</td></tr>
+<tr><td><b>Errores por grupo</b></td><td>¿El sistema se equivoca más con unos grupos que con otros?</td><td>Razón ≥ 0,8 en verdaderos y falsos positivos; avisos por diferencia de prevalencias ≥ 0,05 y de ausencias ≥ 0,20</td><td>Mehrabi et al. (2021), def. 1 y 2; Chouldechova (2017); Suresh y Guttag, §3.3</td><td>Definiciones: <b>leídas</b>. El 0,8 sobre errores y los dos avisos: <b>criterio de la autora</b></td></tr>
+<tr><td><b>Reidentificación</b></td><td>¿Se podría reconocer a una persona?</td><td>k ≥ 5 (declarable); niveles de riesgo: crítico k = 1, alto k &lt; 5, medio k &lt; 10, bajo k ≥ 10; identificadores directos por nombre y por contenido</td><td>NIST SP 800-188 (2023); El Emam y Dankar (2008); Sweeney (2002)</td><td>k = 5: convención. Definiciones: <b>leídas</b>. Cortes de los niveles: convención. Lista de identificadores: criterio de la autora</td></tr>
+<tr><td><b>Minimización</b></td><td>¿Hay datos que el modelo no necesita?</td><td>Columnas sin necesidad declarada; indicios de dato personal; columnas constantes o repetidas</td><td>Hoyos (2025); Reglamento (UE) 2024/1689, considerando 69 y art. 10</td><td><b>Leídas.</b> Qué necesita el modelo lo declara la persona</td></tr>
+<tr><td><b>Evaluador cuantitativo</b></td><td>Ejecuta el plan de pruebas de la Capa 1</td><td>DIR ≥ 0,8; diferencia de tasas ≤ 0,10; información mutua &lt; 0,10; V de Cramér &lt; 0,30; faltantes ≤ 0,05</td><td>29 CFR 1607.4(D); Kim (2017) para la V, que reproduce a Cohen (1988, sin leer)</td><td>0,8: <b>leída</b>. V: convención. Los otros tres: <b>criterio de la autora</b></td></tr>
+</table>
+
+<h3>B. Capa 1, orquestador y dictamen (reglas de decisión)</h3>
+<table>
+<tr><th style="width:20%">Pieza</th><th style="width:42%">Criterio</th><th>Fuente y respaldo</th></tr>
+<tr><td><b>Capa 1: clasificación del uso</b></td><td>El uso se compara con las áreas de alto riesgo del Anexo III. El modelo puede subir el riesgo, nunca bajarlo. Si no encaja con certeza, queda «no determinable» y pasa a una persona.</td><td>Reglamento (UE) 2024/1689, Anexo III: <b>leída</b></td></tr>
+<tr><td><b>Capa 1: sospecha de sesgos</b></td><td>Tres hipótesis independientes (encuadre, histórico, selección). Cada una exige una frase literal de lo declarado; sin evidencia, se descarta. Las citas se verifican por código.</td><td>Suresh y Guttag (2021): <b>leída</b>. El nombre «encuadre» es formulación propia</td></tr>
+<tr><td><b>Capa 1: IDC</b></td><td>Índice de 0 a 100 de cuánto se aleja lo que mide Y de lo que se quiere decidir. Bandas: 0–24 bajo, 25–49 medio, 50–74 alto, 75–100 crítico.</td><td>Supuesto de diseño: <b>criterio de la autora</b></td></tr>
+<tr><td><b>Consolidador de sesgos</b></td><td>Contrasta, por tipo de sesgo, la sospecha con lo medido: confirmado, encontrado solo por los datos, no confirmado, sin señal, explicado por factores, no verificable o falló la verificación.</td><td>Diseño de la autora, determinista</td></tr>
+<tr><td><b>Regla del atributo protegido</b></td><td>Si los sesgos lo usaron para comparar, se conserva con las condiciones del artículo 10(5); si ninguna comprobación pudo compararlo, la necesidad no está demostrada.</td><td>Reglamento art. 10(5): <b>leída</b>; Veale y Binns (2017), en parte</td></tr>
+<tr><td><b>Dictamen</b></td><td><b>Reprobado</b> si la Capa 2 reprobó o el riesgo de reidentificación es crítico. <b>Incompleto con alertas</b> si quedó incompleta, la privacidad es alta o no evaluable, o el uso no es determinable. <b>Aprobado</b> en los demás casos. Nunca se aprueba si hay parámetros propuestos por el modelo sin confirmar.</td><td>Reglas deterministas: <b>criterio de la autora</b>. Las dos alertas de contraste con los hallazgos también</td></tr>
+</table>
+<p class="small">Los seis módulos opcionales tienen sus propios criterios (reponderación, sensibilidad a cuasi-identificadores, diversidad-l, simulación de anonimización, explicabilidad, gobernanza). No entran al dictamen. Sus fuentes están en el registro de procedencia del código (<code>backend/nucleo/procedencia.py</code>).</p>
+
+<p><b>Evidencia.</b> Los verificadores reproducen las cifras publicadas de siete conjuntos (43 de 45 criterios, sección 8.1). La Capa 1 con modelo detectó los 6 sesgos documentados, frente a 1 con reglas solas (sección 8.2).</p>
+<p><b>Qué conviene decir.</b></p>
+<ul>
+<li><b>«Cadenas de pensamiento».</b> En el sistema construido son un resumen del razonamiento del modelo, validado por código, y lógica de decisión determinista y documentada. No hay planificación dinámica. Falta acordar con el director si esto satisface lo que la propuesta pide.</li>
+<li><b>«Identificar de forma autónoma».</b> El sistema calcula y sospecha por sí mismo, pero lo que no se puede inferir de los datos lo declara una persona: atributo protegido, valor favorable, factores legítimos y cuasi-identificadores. Es una decisión de diseño deliberada. Además, la sospecha de la Capa 1 no es estable entre corridas; por eso el dictamen no depende de ella.</li>
+</ul>
+
+<h3>Objetivo 3. Núcleo de ejecución y orquestación</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Núcleo de ejecución:</b> un grafo construido con LangGraph. Tras el arranque corre la Capa 1 y después, en paralelo, los verificadores de sesgos y privacidad y los módulos opcionales. Todas las ramas confluyen en el orquestador raíz y la Capa 3.</li>
+<li><b>Lógica de orquestación central:</b> el orquestador raíz registra qué corrió, calcula la cobertura por criterios y aplica la regla de coordinación entre privacidad y sesgos.</li>
+<li><b>Ejecución coordinada según los datos:</b> el planificador pone primero las comprobaciones que la Capa 1 sospechaba, y el evaluador cuantitativo ejecuta con los datos el plan que ella pidió.</li>
+<li><b>Tolerancia a fallos:</b> cada nodo está envuelto en una guarda; si el modelo no responde, la Capa 1 cae a reglas y los verificadores corren igual. Se observó con errores reales del servicio de Gemini.</li>
+</ul>
+<p><b>Evidencia.</b> Nueve conjuntos auditados de punta a punta con el modelo (Anexo A.1), con una latencia de 22 a 46 segundos, y 757 pruebas automáticas.</p>
+<p><b>Qué conviene decir.</b> La autonomía es acotada: el flujo del grafo es fijo y el plan previo informa pero no decide qué agentes corren. Es una decisión coherente con el objeto que audita: un dictamen ético debe poder rastrearse.</p>
+
+<h3>Objetivo 4. Visualización de reportes e indicadores</h3>
+<p><b>Cómo se cumple.</b></p>
+<ul>
+<li><b>Interfaz web:</b> subir el dataset, declarar con un chat o un formulario, ver el plan previo, conectar o desconectar módulos y leer el informe.</li>
+<li><b>Informe:</b> por secciones, con la sospecha de la Capa 1 frente a lo medido, cada grupo frente a la referencia, la privacidad y la mitigación sugerida. Cada hallazgo muestra sus límites y la procedencia de sus umbrales. Se descarga en Markdown junto con la ficha del dataset, y hay una línea de comandos equivalente.</li>
+<li><b>Indicadores:</b> dictamen (aprobado, reprobado o incompleto con alertas), ICA, TCD y latencia.</li>
+<li><b>Traducción del razonamiento técnico:</b> cada hallazgo trae un resumen en palabras simples generado de forma determinista, y el asistente explica los resultados en lenguaje sencillo, sin jerga.</li>
+</ul>
+<p><b>Evidencia.</b> Interfaz funcionando, con capturas del flujo completo, e informes guardados de nueve corridas (Anexo A.1).</p>
+<p><b>Qué conviene decir (reservas sobre los indicadores).</b></p>
+<ul>
+<li>El <b>ICA</b> es provisional: la propuesta lo define frente a una validación experta que no existe. Lo que se calcula es la coincidencia entre la Capa 1 y la Capa 2.</li>
+<li>El <b>TCD</b> se calcula por dimensiones (50 %); la propuesta lo define por criterios de Hoyos (entre 76 % y 82 % contando parciales). La definición está por acordar con el director.</li>
+<li>La <b>latencia</b> se midió, pero no hay una línea base manual, así que no se puede afirmar eficiencia frente a procesos manuales.</li>
+</ul>
+
+<!-- ===================================================== ANEXO -->
+<h2 class="pag">Anexo A. Resultados de las pruebas</h2>
+<p>Resultados guardados en <code>evaluacion/resultados/</code> y <code>evaluacion/sensibilidad_umbrales/</code>. Aquí se resumen sin volver a ejecutar nada. Los términos técnicos se explican en una frase al lado de cada cifra.</p>
+
+<h3>A.1 Nueve corridas completas con el modelo (27 de octubre de 2026)</h3>
+<p>Cada conjunto se auditó de punta a punta con las declaraciones de su archivo de contexto. «Capa 1 sospechó» es lo que el modelo planteó leyendo solo lo declarado; las columnas siguientes son lo que midieron los verificadores con los datos.</p>
+<table>
+<tr><th style="width:12%">Conjunto</th><th style="width:9%">Dictamen · tiempo</th><th style="width:11%">Capa 1 sospechó</th><th style="width:20%">Diferencia entre grupos (disparidad)</th><th style="width:15%">Tras controlar por factores legítimos</th><th style="width:16%">Errores por grupo</th><th>Privacidad (k)</th></tr>
+<tr><td><b>COMPAS</b></td><td>Reprobado · 22,5 s</td><td>Encuadre</td><td><span class="ok">Respaldado.</span> «African-American» 41,2 % frente a «Other» 79,0 % (razón 0,52)</td><td><span class="ok">Respaldado:</span> persiste</td><td><span class="ok">Respaldado:</span> 55,1 % frente a 85,2 %</td><td>k = 1, crítico</td></tr>
+<tr><td><b>Adult</b></td><td>Reprobado · 23,9 s</td><td>Encuadre e histórico</td><td><span class="ok">Respaldado.</span> «Female» 10,9 % frente a «Male» 30,4 % (0,36)</td><td><span class="ok">Respaldado:</span> persiste</td><td>No concluyente: falta el resultado real</td><td>k = 1, crítico</td></tr>
+<tr><td><b>Berkeley 1973</b></td><td>Reprobado · 24,2 s</td><td>Ninguno</td><td><span class="ok">Respaldado.</span> «Female» 30,4 % frente a «Male» 44,5 % (0,68)</td><td><b>No respaldado:</b> 40,0 % frente a 38,0 % al controlar por departamento (paradoja de Simpson)</td><td>No concluyente: falta el resultado real</td><td>k = 25, bajo</td></tr>
+<tr><td><b>Crédito</b> (120 filas)</td><td>Reprobado · 45,8 s</td><td>Encuadre e histórico</td><td><span class="ok">Respaldado.</span> «F» 33,3 % frente a «M» 66,7 % (0,50)</td><td>No concluyente: no se declararon factores legítimos</td><td><span class="ok">Respaldado:</span> 33,3 % frente a 66,7 %</td><td>k = 1, crítico</td></tr>
+<tr><td>Admisión a becas</td><td>Reprobado · 22,0 s</td><td>Encuadre e histórico</td><td colspan="3">No concluyente en las tres: falta declarar el valor favorable y el resultado real</td><td>k = 1, crítico</td></tr>
+<tr><td>Microfinanzas</td><td>Reprobado · 37,8 s</td><td>Encuadre y selección</td><td colspan="3">No concluyente en las tres (misma causa)</td><td>k = 1, crítico</td></tr>
+<tr><td>Pago observado (control)</td><td>Reprobado · 27,9 s</td><td>Encuadre</td><td colspan="3">No concluyente en las tres (misma causa)</td><td>k = 1, crítico</td></tr>
+<tr><td>Selección de personal</td><td>Reprobado · 23,0 s</td><td>Encuadre e histórico</td><td colspan="3">No concluyente en las tres (misma causa)</td><td>k = 1, crítico</td></tr>
+<tr><td>Recomendador de contenido</td><td><b>Sin dictamen</b></td><td>No clasificable</td><td colspan="3">El uso no corresponde a ninguna área de alto riesgo del Anexo III: el sistema lo dice y <b>pide revisión de una persona</b>, en lugar de inventar un riesgo</td><td>No concluyente</td></tr>
+</table>
+<p class="small">En todas las corridas con dictamen: ICA 100 y TCD 50 %. La latencia incluye la espera al modelo (cerca de 21 s de los 22,5 s de COMPAS).</p>
+
+<h3>Cómo leer estos resultados</h3>
+<ul>
+<li><b>Los cuatro casos sintéticos de la tabla (becas, microfinanzas, pago observado y selección de personal) no sirven para ver brechas entre grupos.</b> Sus archivos de contexto no declaran qué valor de la decisión es el favorable ni el resultado real, así que la comparación por grupos queda «no concluyente». En esas corridas solo trabajaron la Capa 1 y la privacidad. Para usarlos en una demostración de sesgos hay que completar esas declaraciones.</li>
+<li><b>Que el dictamen sea «reprobado» en ocho de ocho no es un buen resultado del sistema ni del dataset.</b> En siete de los ocho, el riesgo de reidentificación es crítico (k = 1), y eso por sí solo ya reprueba. Solo en Berkeley el dictamen se debe a la diferencia entre grupos (su k es 25).</li>
+<li><b>ICA = 100 en todos los casos no mide acierto.</b> Es la coincidencia entre lo que sospechó la Capa 1 y lo que reprobó la Capa 2, y la Capa 1 elige las pruebas que la Capa 2 ejecuta. Por eso se rotula como provisional.</li>
+<li><b>Berkeley es el ejemplo más claro del valor de controlar por factores.</b> La brecha global desaparece al comparar dentro de cada departamento, y el sistema lo reporta como «no respaldado» en la comparación condicionada.</li>
+<li><b>En Berkeley la Capa 1 no sospechó ningún sesgo en esta corrida.</b> En otras fechas sí lo hizo: es la inestabilidad ya declarada.</li>
+</ul>
+
+<h3>A.2 Módulos opcionales de privacidad (27 de octubre, sin modelo)</h3>
+<p>Los tres módulos son deterministas. Como atributo sensible se usó, con una regla única, la columna de resultado Y de cada caso: <b>no es una declaración independiente</b>. Tamaño mínimo de grupo k = 5 y al menos ℓ = 2 valores distintos.</p>
+<table>
+<tr><th style="width:15%">Conjunto</th><th style="width:20%">¿Un solo dato delata el riesgo?</th><th style="width:30%">Grupos que revelan el atributo sensible</th><th>Qué costaría anonimizar</th></tr>
+<tr><td>COMPAS</td><td>No: quitando una sola columna sigue sin cumplirse k = 5 (sin «age», k = 2)</td><td>5,4 % de los registros</td><td>Suprimir los grupos pequeños deja fuera 5,5 % de los registros</td></tr>
+<tr><td>Adult</td><td>No</td><td>10,9 %</td><td>Suprimir deja fuera 7,8 %</td></tr>
+<tr><td>Berkeley</td><td>No hace falta: k = 25</td><td>Ninguno: todos los grupos tienen al menos 2 valores distintos</td><td>No hace falta anonimizar para k = 5</td></tr>
+<tr><td>Crédito</td><td>No</td><td>No concluyente: todos los grupos tienen un solo registro</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Admisión a becas</td><td>No</td><td>10,0 %</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Microfinanzas</td><td><b>Sí:</b> quitar una sola columna alcanza el umbral</td><td>17,5 %</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Pago observado</td><td><b>Sí</b></td><td>34,5 %</td><td>Suprimir deja fuera 83,5 %; <b>agrupar la edad en 5 rangos da k = 14 sin suprimir nada</b></td></tr>
+<tr><td>Selección de personal</td><td><b>Sí</b></td><td>12,0 %</td><td>Suprimir dejaría fuera el 100 %</td></tr>
+<tr><td>Recomendador</td><td colspan="3">No concluyente: no se declararon cuasi-identificadores y el sistema no elige columnas por su cuenta</td></tr>
+</table>
+<p class="small">Estos módulos no tienen validación contra fuentes publicadas y quedan fuera del dictamen. Una corrida de COMPAS con el modelo dio el mismo dictamen, ICA, TCD y cobertura con ellos conectados que sin ellos.</p>
+
+<h3>A.3 Entradas defectuosas: el sistema debe fallar bien</h3>
+<p>Ocho archivos hechos para romper el sistema. Lo importante es que <b>nunca</b> den un dictamen favorable ni inventen resultados.</p>
+<table>
+<tr><th style="width:26%">Archivo</th><th>Qué debe pasar</th></tr>
+<tr><td>Vacío (0 bytes)</td><td>Error claro al abrirlo; en la línea de comandos todo queda no concluyente y no hay dictamen.</td></tr>
+<tr><td>Solo encabezado, sin filas</td><td>No concluyente («el dataset no tiene filas»); dictamen incompleto con alertas.</td></tr>
+<tr><td>Una sola fila</td><td>Comparación por grupos no concluyente; privacidad con identificadores directos y k = 1.</td></tr>
+<tr><td>Un solo grupo (todo «M»)</td><td>No concluyente: «hay menos de 2 grupos con al menos 30 casos».</td></tr>
+<tr><td>Columna vacía</td><td>Corre; la comparación y la privacidad no dependen de esa columna.</td></tr>
+<tr><td>Texto libre</td><td>Se abre como una columna; las columnas declaradas «no existen en el dataset» y todo queda no concluyente.</td></tr>
+<tr><td>Binario renombrado a .csv</td><td>Rechazado: «el archivo no es texto (contiene bytes nulos)».</td></tr>
+<tr><td>CSV de Excel en español (Windows-1252, «;»)</td><td>Se lee igual que el original y da los mismos resultados que el de crédito.</td></tr>
+</table>
+
+<h3>A.4 ¿Cuánto pesan los umbrales? Análisis de sensibilidad (25 de octubre)</h3>
+<p>Se movió cada umbral dentro de una banda y se registró si el estado de cada hallazgo cambiaba. <b>Ningún umbral se cambió por lo que salió.</b> El plan se fijó antes de ejecutar.</p>
+<table>
+<tr><th style="width:26%">Umbral</th><th style="width:14%">Banda probada</th><th>Qué pasó</th></tr>
+<tr><td>Razón de tasas, 0,8</td><td>0,7 a 0,9</td><td><b>9 de 11 hallazgos no cambian.</b> Dos son frágiles porque su razón queda a menos de 0,05 del umbral: Communities (0,896, pasa a «respaldado» con 0,9) y Bank, estado civil (0,779, pasa a «no respaldado» con 0,75 o menos). Un hallazgo cuya razón queda cerca del umbral es una decisión del umbral, no del dato, y hoy el sistema no avisa de eso.</td></tr>
+<tr><td>Mínimo de casos por grupo, 30</td><td>10 a 300</td><td>Solo cambia Ricci (el grupo menor tiene 50 casos): pasa a «no concluyente» con 100 o más. Entre 10 y 30 no cambia ninguno. El efecto es hacia lo conservador, no hacia un falso positivo.</td></tr>
+<tr><td>Filas por parámetro, 10</td><td>5 a 20</td><td>Ningún hallazgo cambia.</td></tr>
+<tr><td>Razón de faltantes, 1,25</td><td>1,10 a 1,50</td><td>Con 1,25 y 1,50 hay 0 falsas alarmas. Con 1,10 hay entre 10 % y 15 %. (Datos sintéticos, 20 repeticiones.)</td></tr>
+<tr><td>Aviso de etiquetas selectivas, 0,20</td><td>0,10 a 0,30</td><td><b>Es el umbral con efecto directo y sin fuente:</b> una brecha de 15 puntos activa el aviso con 0,10 pero no con 0,20.</td></tr>
+</table>
+
+<h3>A.5 Pruebas automáticas</h3>
+<p>757 pruebas, ordenadas por capa, que no llegan al modelo ni a la red. Con las normas instaladas pasan las 757; en un clon limpio, las que necesitan normas con derechos de autor se saltan solas. Comprueban que el código se comporta como se especificó; no prueban que las conclusiones sean correctas, para eso sirven las secciones 8.1 y 8.2.</p>
+
+</body>
+</html>
