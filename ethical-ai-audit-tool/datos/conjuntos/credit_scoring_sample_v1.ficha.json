@@ -1,5 +1,5 @@
 {
-  "_nota": "BORRADOR de la ficha, armado con resultados de búsqueda y con lo que consta en el repositorio. La autora debe abrir cada referencia y confirmar que dice lo que aquí se afirma; lo que ninguna fuente dijo está como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita. Este conjunto parece sintético: nombres falsos, correos de example.com y teléfonos generados.",
+  "_nota": "Ficha verificada el 5 de noviembre de 2026: cada afirmación con fuente «tercero» se cotejó con la referencia indicada; lo que ninguna fuente dice queda como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita. Este conjunto parece sintético (nombres falsos, correos de example.com y teléfonos generados). Se incorporó al repositorio el 17 de septiembre de 2026 (commit 1ffb319); su origen solo lo puede declarar la autora.",
   "columnas": [
     {
       "nombre": "gender",

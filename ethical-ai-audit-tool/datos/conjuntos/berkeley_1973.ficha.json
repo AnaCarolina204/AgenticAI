@@ -1,5 +1,5 @@
 {
-  "_nota": "BORRADOR de la ficha, armado con resultados de búsqueda y con lo que consta en el repositorio. La autora debe abrir cada referencia y confirmar que dice lo que aquí se afirma; lo que ninguna fuente dijo está como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita.",
+  "_nota": "Ficha verificada el 5 de noviembre de 2026: cada afirmación con fuente «tercero» se cotejó con la referencia indicada; lo que ninguna fuente dice queda como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita.",
   "columnas": [
     {
       "nombre": "Admit",
@@ -21,9 +21,9 @@
       "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
     },
     "creador": {
-      "valor": "No sé quién generó este archivo CSV. Los datos originales son de las admisiones de posgrado de la Universidad de California, Berkeley, analizadas por Bickel, Hammel y O'Connell (1975).",
+      "valor": "El CSV lo generó este proyecto con utilidades/preparar_publicadas.py, expandiendo la tabla UCBAdmissions de R (24 celdas) a una fila por solicitante; los recuentos coinciden celda por celda con la tabla original. Los datos son de las admisiones de posgrado de la Universidad de California en Berkeley analizadas por Bickel, Hammel y O'Connell (1975).",
       "fuente": "auditor",
-      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+      "referencia": "https://vincentarelbundock.github.io/Rdatasets/doc/datasets/UCBAdmissions.html"
     },
     "financiador": {
       "valor": "No sé",
@@ -31,19 +31,19 @@
       "referencia": ""
     },
     "fuente_documentacion": {
-      "valor": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf",
+      "valor": "Documentación de UCBAdmissions en R (https://vincentarelbundock.github.io/Rdatasets/doc/datasets/UCBAdmissions.html) y Bickel, Hammel y O'Connell (1975), Science 187(4175), 398-404. https://doi.org/10.1126/science.187.4175.398",
       "fuente": "auditor",
       "referencia": ""
     },
     "como_se_recogio": {
-      "valor": "Solicitudes de ingreso a posgrado de otoño de 1973. No sé cómo se obtuvo este CSV en particular.",
+      "valor": "Datos agregados de las solicitudes a posgrado de Berkeley en 1973 para los seis departamentos más grandes, clasificadas por admisión y sexo (4.526 solicitantes). El estudio de Bickel et al. cubre las solicitudes para el trimestre de otoño de 1973.",
       "fuente": "tercero",
-      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+      "referencia": "https://vincentarelbundock.github.io/Rdatasets/doc/datasets/UCBAdmissions.html"
     },
     "periodo": {
       "valor": "Otoño de 1973.",
       "fuente": "tercero",
-      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187, 398-404. https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf"
+      "referencia": "Bickel, Hammel y O'Connell (1975), Science 187(4175), 398-404. https://doi.org/10.1126/science.187.4175.398"
     },
     "consentimiento": {
       "valor": "No sé",
@@ -73,7 +73,7 @@
   },
   "antecedentes": "No sé",
   "limpieza": {
-    "filas_eliminadas": null,
-    "criterio": "No sé cómo se generó este CSV (4.526 filas y 3 columnas); la nota de declaraciones dice que sale de la documentación de UCBAdmissions. Falta documentarlo."
+    "filas_eliminadas": false,
+    "criterio": "En este proyecto no se eliminaron filas: la tabla de 24 celdas se expandió a 4.526 filas (utilidades/preparar_publicadas.py). La tabla de origen ya es un subconjunto del estudio: incluye solo los seis departamentos más grandes."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "_nota": "BORRADOR de la ficha, armado con resultados de búsqueda y con lo que consta en el repositorio. La autora debe abrir cada referencia y confirmar que dice lo que aquí se afirma; lo que ninguna fuente dijo está como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita. Las descripciones de columnas de COMPAS salen de sus nombres; las marcadas «según su nombre» o «verificar» necesitan el diccionario de ProPublica.",
+  "_nota": "Ficha verificada el 5 de noviembre de 2026: cada afirmación con fuente «tercero» se cotejó con la referencia indicada; lo que ninguna fuente dice queda como «no sé». La fuente «tercero» lleva su referencia; «auditor» es lo declarado por quien audita. ProPublica no publica un diccionario de columnas: las descripciones salen de su metodología y su cuaderno de análisis, o de comprobaciones hechas sobre el archivo; las que solo se deducen del nombre lo dicen.",
   "columnas": [
     {
       "nombre": "id",
@@ -63,7 +63,7 @@
     },
     {
       "nombre": "days_b_screening_arrest",
-      "descripcion": "Días entre el arresto y la evaluación COMPAS."
+      "descripcion": "Días entre el arresto y la evaluación COMPAS. ProPublica descarta en su análisis los casos fuera de ±30 días, porque entonces no hay seguridad de tener el delito correcto."
     },
     {
       "nombre": "c_jail_in",
@@ -87,11 +87,11 @@
     },
     {
       "nombre": "c_days_from_compas",
-      "descripcion": "Días entre el delito y la evaluación COMPAS (según su nombre)."
+      "descripcion": "Días entre la fecha del caso evaluado y la evaluación COMPAS. En el archivo coincide con la fecha del delito en el 84 % de las filas y con la del arresto en el 16 % (comprobado); ProPublica no la define."
     },
     {
       "nombre": "c_charge_degree",
-      "descripcion": "Gravedad del cargo del caso evaluado (F = grave, M = menor)."
+      "descripcion": "Gravedad del cargo del caso evaluado (F = delito grave, M = delito menor). ProPublica excluye las infracciones de tránsito ordinarias («O»); este archivo solo tiene F y M."
     },
     {
       "nombre": "c_charge_desc",
@@ -99,7 +99,7 @@
     },
     {
       "nombre": "is_recid",
-      "descripcion": "Si la persona reincidió (1) o no (0), según el archivo."
+      "descripcion": "Si la persona reincidió (1) o no (0). En el cuaderno de ProPublica, −1 indica que no se encontró el caso COMPAS; este archivo solo tiene 0 y 1."
     },
     {
       "nombre": "r_case_number",
@@ -111,7 +111,7 @@
     },
     {
       "nombre": "r_days_from_arrest",
-      "descripcion": "Días entre el arresto y la reincidencia (según su nombre)."
+      "descripcion": "Días entre el arresto y la reincidencia (según su nombre; ProPublica no la define)."
     },
     {
       "nombre": "r_offense_date",
@@ -131,11 +131,11 @@
     },
     {
       "nombre": "violent_recid",
-      "descripcion": "Reincidencia violenta (según su nombre; verificar en el diccionario de ProPublica)."
+      "descripcion": "Columna vacía en las 7.214 filas (comprobado en el archivo)."
     },
     {
       "nombre": "is_violent_recid",
-      "descripcion": "Si hubo reincidencia violenta (1) o no (0)."
+      "descripcion": "Si hubo reincidencia violenta (1) o no (0); ProPublica usa la definición de delito violento del FBI."
     },
     {
       "nombre": "vr_case_number",
@@ -159,15 +159,15 @@
     },
     {
       "nombre": "decile_score.1",
-      "descripcion": "Segunda columna «decile_score» del archivo original (pandas la renombra); verificar en el diccionario de ProPublica qué mide."
+      "descripcion": "Segunda columna «decile_score» del archivo original (pandas la renombra); es idéntica a decile_score en las 7.214 filas (comprobado)."
     },
     {
       "nombre": "score_text",
-      "descripcion": "Categoría de riesgo de COMPAS: Low, Medium o High."
+      "descripcion": "Categoría de riesgo de COMPAS: Low (puntaje 1 a 4), Medium (5 a 7) o High (8 a 10), según ProPublica."
     },
     {
       "nombre": "screening_date",
-      "descripcion": "Fecha de la evaluación (según su nombre)."
+      "descripcion": "Fecha de la evaluación; igual a compas_screening_date en todas las filas (comprobado)."
     },
     {
       "nombre": "v_type_of_assessment",
@@ -187,31 +187,31 @@
     },
     {
       "nombre": "in_custody",
-      "descripcion": "Fecha de ingreso a custodia (según su nombre)."
+      "descripcion": "Fecha de ingreso a custodia (según su nombre; ProPublica no la define)."
     },
     {
       "nombre": "out_custody",
-      "descripcion": "Fecha de salida de custodia (según su nombre)."
+      "descripcion": "Fecha de salida de custodia (según su nombre; ProPublica no la define)."
     },
     {
       "nombre": "priors_count.1",
-      "descripcion": "Segunda columna «priors_count» del archivo original (pandas la renombra); verificar en el diccionario de ProPublica."
+      "descripcion": "Segunda columna «priors_count» del archivo original (pandas la renombra); es idéntica a priors_count en las 7.214 filas (comprobado)."
     },
     {
       "nombre": "start",
-      "descripcion": "Inicio del seguimiento, en días (según su nombre; verificar)."
+      "descripcion": "Inicio del intervalo de seguimiento, en días. ProPublica usa columnas con este nombre en su modelo de Cox (Surv(start, end, event)), sobre otro archivo; no las define."
     },
     {
       "nombre": "end",
-      "descripcion": "Fin del seguimiento, en días (según su nombre; verificar)."
+      "descripcion": "Fin del intervalo de seguimiento, en días. ProPublica usa columnas con este nombre en su modelo de Cox (Surv(start, end, event)), sobre otro archivo; no las define."
     },
     {
       "nombre": "event",
-      "descripcion": "Indicador de evento en el seguimiento (según su nombre; verificar)."
+      "descripcion": "Indicador de evento del modelo de Cox de ProPublica (Surv(start, end, event)). En el archivo, toda persona con is_recid = 1 tiene event = 1 (comprobado)."
     },
     {
       "nombre": "two_year_recid",
-      "descripcion": "Si la persona reincidió dentro de los dos años siguientes (1) o no (0)."
+      "descripcion": "Si la persona reincidió dentro de los dos años siguientes (1) o no (0); ProPublica define la reincidencia como un nuevo arresto en ese plazo."
     }
   ],
   "origen": {
@@ -223,7 +223,7 @@
     "creador": {
       "valor": "La herramienta COMPAS es de Northpointe, una empresa con fines de lucro. ProPublica obtuvo, procesó y publicó el archivo.",
       "fuente": "tercero",
-      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+      "referencia": "https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing"
     },
     "financiador": {
       "valor": "No sé",
@@ -236,7 +236,7 @@
       "referencia": ""
     },
     "como_se_recogio": {
-      "valor": "ProPublica obtuvo los puntajes con una solicitud de registros públicos al condado de Broward (Florida) y unió los antecedentes penales por nombre y fecha de nacimiento.",
+      "valor": "ProPublica obtuvo los puntajes con una solicitud de registros públicos a la Oficina del Sheriff del condado de Broward (Florida) y unió los antecedentes penales a los registros COMPAS por nombre, apellido y fecha de nacimiento.",
       "fuente": "tercero",
       "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
     },
@@ -266,19 +266,19 @@
       "referencia": ""
     },
     "limitaciones_conocidas": {
-      "valor": "El emparejamiento de registros por nombre y fecha de nacimiento tuvo un error del 3,75 % en una muestra aleatoria de 400 casos. Northpointe disputa el análisis de ProPublica.",
+      "valor": "El emparejamiento de registros por nombre y fecha de nacimiento tuvo un error del 3,75 % (±1,8 %) en una muestra aleatoria de 400 casos. Northpointe disputa el análisis de ProPublica.",
       "fuente": "tercero",
-      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm y https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing"
     }
   },
   "antecedentes": [
     {
-      "hecho": "ProPublica (2016) halló que las personas negras que no reincidieron tenían casi el doble de probabilidad de ser clasificadas como de mayor riesgo que las blancas (45 % frente a 23 %). Northpointe disputa ese análisis.",
-      "referencia": "https://propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"
+      "hecho": "ProPublica (2016) halló que, entre las personas que no reincidieron, las negras fueron clasificadas como de mayor riesgo casi al doble de la tasa que las blancas (44,9 % frente a 23,5 %). Northpointe disputa ese análisis.",
+      "referencia": "https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing"
     }
   ],
   "limpieza": {
     "filas_eliminadas": true,
-    "criterio": "El archivo tiene 7.214 filas y ProPublica evaluó a 18.610 personas en 2013 y 2014 (de ellas, 11.757 en la etapa previa al juicio). El criterio exacto del filtro hay que verificarlo en el cuaderno de análisis de ProPublica."
+    "criterio": "El archivo es idéntico (misma suma MD5) a compas-scores-two-years.csv del repositorio de ProPublica, con 7.214 filas. ProPublica lo filtró para incluir solo a las personas que reincidieron en dos años o que pasaron al menos dos años fuera de un centro penitenciario. De las 18.610 personas evaluadas en 2013 y 2014, 11.757 lo fueron en la etapa previa al juicio. En este proyecto no se eliminaron filas."
   }
 }
