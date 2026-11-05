@@ -18,9 +18,9 @@ Sistema congelado, con el modelo de lenguaje. Son las que se citan como resultad
 
 | Archivo o carpeta | Dónde se usa |
 |---|---|
-| `adult-`, `berkeley_1973-` y `compas-2026-10-26-completo.json` | Tesis, Tabla 5: ejecuciones completas con el modelo del 26 de octubre. |
+| `adult-`, `berkeley_1973-` y `compas-2026-10-26-completo.json` | Tesis, Tabla 6: ejecuciones completas con el modelo del 26 de octubre. |
 | `20261025-211657/` | Línea base de la ablación de la primera capa (solo reglas). |
-| `20261026-170014/` | Ablación válida de la primera capa (5 repeticiones por caso): tesis, Tabla 6. |
+| `20261026-170014/` | Ablación válida de la primera capa (5 repeticiones por caso): tesis, Tabla 7. |
 | `ablacion-origen-2026-10-30/` | Repetición de la evaluación de la primera capa del 30 de octubre (5 casos, 3 repeticiones, solo la configuración con normas). |
 | `modulos_privacidad-2026-10-27.json` | Corrida de los módulos opcionales de privacidad (informe de evaluación, sección 3.8; documento de arquitectura). |
 

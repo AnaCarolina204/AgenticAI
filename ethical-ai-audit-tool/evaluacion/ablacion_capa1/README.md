@@ -17,7 +17,7 @@ Necesita cuota de Gemini (el nivel gratuito permite 20 generaciones al día) y q
 
 ## Estado (actualizado el 5 de noviembre de 2026)
 
-Ejecutada. La corrida válida es `evaluacion/resultados/20261026-170014/` (5 repeticiones por caso) y la línea base solo con reglas, `evaluacion/resultados/20261025-211657/`. Los intentos fallidos por cuota están en `evaluacion/resultados/historico/`. La lectura de los resultados está en `evaluacion/informe_evaluacion.md`, sección 3.5, y en la tesis, Tabla 6.
+Ejecutada. La corrida válida es `evaluacion/resultados/20261026-170014/` (5 repeticiones por caso) y la línea base solo con reglas, `evaluacion/resultados/20261025-211657/`. Los intentos fallidos por cuota están en `evaluacion/resultados/historico/`. La lectura de los resultados está en `evaluacion/informe_evaluacion.md`, sección 3.5, y en la tesis, Tabla 7.
 
 ## Casos (2026-10-24)
 
