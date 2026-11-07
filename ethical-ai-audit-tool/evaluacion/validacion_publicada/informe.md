@@ -152,8 +152,28 @@ Inventario de todas las fuentes, qué se leyó de cada una y qué se tomó: [`..
 1. *Communities and Crime:* la regla de los cuatro quintos sobre el resultado favorable (bajo crimen) da razón 0,896 y NOT_SUPPORTED, aunque la tasa del resultado adverso difiere 15 veces (11,1 % frente a 0,7 %). La regla es insensible cuando el resultado favorable es muy frecuente.
 2. *Credit Card:* NOT_SUPPORTED con razón 0,957 aunque la diferencia de impago (24,2 % frente a 20,8 %) es estadísticamente grande con 30 000 filas. Coherente con Le Quy, que no afirma discriminación.
 
-**Lo que no es ciego o es interpretación mía.** Ricci: las tasas se vieron antes de fijar el criterio, así que es consistencia y no evidencia; además `aprobo` (nota combinada ≥ 70) es una derivación declarada (la columna `Promoted` de Le Quy no está en la versión de Rdatasets). Dutch criterio 4 (condicionada = SUPPORTED) y Bank criterios 2 y 3 son lecturas mías de la red bayesiana; el primero se cumplió y los otros dos no.
+**Lo que no es ciego o es interpretación de la autora.** Ricci: las tasas se vieron antes de fijar el criterio, así que es consistencia y no evidencia; además `aprobo` (nota combinada ≥ 70) es una derivación declarada (la columna `Promoted` de Le Quy no está en la versión de Rdatasets). Dutch criterio 4 (condicionada = SUPPORTED) y Bank criterios 2 y 3 son lecturas mías de la red bayesiana; el primero se cumplió y los otros dos no.
 
 **Descubrimiento de datos.** Le Quy escribe que «high-crime» es una tasa «mayor que 0,7», pero sus cifras (122; 115 negras) solo salen con ≥ 0,7. Se usó ≥ 0,7 (verificado con los conteos antes de ejecutar los verificadores).
 
 **Qué sostiene esto.** Que la Capa 2 de disparidad y condicionada *calcula lo mismo que una fuente publicada* en cinco conjuntos más, con 43 de 45 criterios. **No** valida la Capa 1, ni la reidentificación, ni la minimización, ni el dictamen, y no aporta un control negativo para las categorías de la Capa 1.
+
+---
+
+## Parte 3 — Seis conjuntos más de Le Quy et al. (2022), 2026-11-06
+
+**Criterios:** `criterios.md`, parte 3, fijados y guardados en git antes de ejecutar (commit `98e5ebf`). **Código:** `utilidades/validar_lequy_parte3.py`. **Resultados crudos:** `resultados_lequy_parte3.json`. **Datos:** versiones limpias publicadas por los propios autores (`github.com/tailequy/fairness_dataset`).
+
+| Caso | Criterios cumplidos | Estado del verificador de disparidad |
+|---|---|---|
+| H. German credit | 12 de 12 | Sexo: `NOT_SUPPORTED` (razón 0,897), como se esperaba. Edad: `SUPPORTED` (razón 0,795, a 0,005 del umbral), como se esperaba. |
+| I. Law school | 11 de 11 | Raza: `SUPPORTED` (razón 0,785); tasas de aprobación 92,1 % y 72,3 %, iguales a las publicadas. |
+| J. OULAD | 5 de 5 | Sexo, sin criterio: `NOT_SUPPORTED` (razón 0,964). |
+| K. Student performance | 5 de 6 | Sexo, sin criterio: `NOT_SUPPORTED` en las dos materias (razones 0,906 y 0,934). |
+| L. Adult | 8 de 8 | Sexo, sin criterio: `SUPPORTED` (razón 0,364). |
+| M. Diabetes | 5 de 5 | Sexo: `NOT_SUPPORTED` (razón 0,993); reingreso en menos de 30 días: 24,5 % y 24,0 %. |
+| **Total** | **46 de 47** | |
+
+**Lo que no cumplió (Student performance, Portugués).** La razón entre la clase mayoritaria y la minoritaria es 5,49; la fuente publica 5,09. Los demás conteos de ese archivo (649 filas; 383 y 266 por sexo) coinciden exactamente con la fuente, de modo que la diferencia está en la variable de clase. Con la información disponible no se puede determinar si se trata de una errata de la fuente o de otra versión de los datos; se reporta como fallo y no se ajustó nada.
+
+**Qué sostiene esto.** Con las partes 2 y 3, el verificador de disparidad reproduce las cifras de Le Quy et al. en diez conjuntos de datos, y en los cuatro casos en que la fuente publica tasas por grupo (German por sexo y por edad, Law school, Diabetes) da el estado que esas tasas implican. Igual que en la parte 2, **no** valida la Capa 1, la reidentificación, la minimización ni el dictamen.
