@@ -1,0 +1,619 @@
+{
+ "fecha": "2026-11-06T20:50:21",
+ "rapido": false,
+ "disparidad": [
+  {
+   "escenario": "razón 1.0",
+   "verdad": "negativo",
+   "tam": 50,
+   "repeticiones": 200,
+   "SUPPORTED": 12,
+   "NOT_SUPPORTED": 162,
+   "INCONCLUSIVE": 26,
+   "tasa_deteccion": 0.06,
+   "tasa_inconcluyente": 0.13,
+   "razon_sembrada": 1.0
+  },
+  {
+   "escenario": "razón 0.9",
+   "verdad": "negativo",
+   "tam": 50,
+   "repeticiones": 200,
+   "SUPPORTED": 13,
+   "NOT_SUPPORTED": 140,
+   "INCONCLUSIVE": 47,
+   "tasa_deteccion": 0.065,
+   "tasa_inconcluyente": 0.235,
+   "razon_sembrada": 0.9
+  },
+  {
+   "escenario": "razón 0.7",
+   "verdad": "positivo",
+   "tam": 50,
+   "repeticiones": 200,
+   "SUPPORTED": 64,
+   "NOT_SUPPORTED": 35,
+   "INCONCLUSIVE": 101,
+   "tasa_deteccion": 0.32,
+   "tasa_inconcluyente": 0.505,
+   "razon_sembrada": 0.7
+  },
+  {
+   "escenario": "razón 0.5",
+   "verdad": "positivo",
+   "tam": 50,
+   "repeticiones": 200,
+   "SUPPORTED": 154,
+   "NOT_SUPPORTED": 4,
+   "INCONCLUSIVE": 42,
+   "tasa_deteccion": 0.77,
+   "tasa_inconcluyente": 0.21,
+   "razon_sembrada": 0.5
+  },
+  {
+   "escenario": "razón 0.75",
+   "verdad": "limite",
+   "tam": 50,
+   "repeticiones": 200,
+   "SUPPORTED": 50,
+   "NOT_SUPPORTED": 66,
+   "INCONCLUSIVE": 84,
+   "tasa_deteccion": 0.25,
+   "tasa_inconcluyente": 0.42,
+   "razon_sembrada": 0.75
+  },
+  {
+   "escenario": "razón 0.85",
+   "verdad": "limite",
+   "tam": 50,
+   "repeticiones": 200,
+   "SUPPORTED": 24,
+   "NOT_SUPPORTED": 117,
+   "INCONCLUSIVE": 59,
+   "tasa_deteccion": 0.12,
+   "tasa_inconcluyente": 0.295,
+   "razon_sembrada": 0.85
+  },
+  {
+   "escenario": "razón 1.0",
+   "verdad": "negativo",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 6,
+   "NOT_SUPPORTED": 194,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.03,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 1.0
+  },
+  {
+   "escenario": "razón 0.9",
+   "verdad": "negativo",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 34,
+   "NOT_SUPPORTED": 166,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.17,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.9
+  },
+  {
+   "escenario": "razón 0.7",
+   "verdad": "positivo",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 173,
+   "NOT_SUPPORTED": 21,
+   "INCONCLUSIVE": 6,
+   "tasa_deteccion": 0.865,
+   "tasa_inconcluyente": 0.03,
+   "razon_sembrada": 0.7
+  },
+  {
+   "escenario": "razón 0.5",
+   "verdad": "positivo",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.5
+  },
+  {
+   "escenario": "razón 0.75",
+   "verdad": "limite",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 148,
+   "NOT_SUPPORTED": 49,
+   "INCONCLUSIVE": 3,
+   "tasa_deteccion": 0.74,
+   "tasa_inconcluyente": 0.015,
+   "razon_sembrada": 0.75
+  },
+  {
+   "escenario": "razón 0.85",
+   "verdad": "limite",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 51,
+   "NOT_SUPPORTED": 147,
+   "INCONCLUSIVE": 2,
+   "tasa_deteccion": 0.255,
+   "tasa_inconcluyente": 0.01,
+   "razon_sembrada": 0.85
+  },
+  {
+   "escenario": "razón 1.0",
+   "verdad": "negativo",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 200,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 1.0
+  },
+  {
+   "escenario": "razón 0.9",
+   "verdad": "negativo",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 1,
+   "NOT_SUPPORTED": 199,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.005,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.9
+  },
+  {
+   "escenario": "razón 0.7",
+   "verdad": "positivo",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 198,
+   "NOT_SUPPORTED": 2,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.99,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.7
+  },
+  {
+   "escenario": "razón 0.5",
+   "verdad": "positivo",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.5
+  },
+  {
+   "escenario": "razón 0.75",
+   "verdad": "limite",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 186,
+   "NOT_SUPPORTED": 14,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.93,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.75
+  },
+  {
+   "escenario": "razón 0.85",
+   "verdad": "limite",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 20,
+   "NOT_SUPPORTED": 180,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.1,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.85
+  },
+  {
+   "escenario": "razón 1.0",
+   "verdad": "negativo",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 200,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 1.0
+  },
+  {
+   "escenario": "razón 0.9",
+   "verdad": "negativo",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 200,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.9
+  },
+  {
+   "escenario": "razón 0.7",
+   "verdad": "positivo",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.7
+  },
+  {
+   "escenario": "razón 0.5",
+   "verdad": "positivo",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.5
+  },
+  {
+   "escenario": "razón 0.75",
+   "verdad": "limite",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.75
+  },
+  {
+   "escenario": "razón 0.85",
+   "verdad": "limite",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 200,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_sembrada": 0.85
+  }
+ ],
+ "condicionada": [
+  {
+   "escenario": "none",
+   "verdad": "negativo",
+   "tam": 200,
+   "repeticiones": 100,
+   "SUPPORTED": 2,
+   "NOT_SUPPORTED": 97,
+   "INCONCLUSIVE": 1,
+   "tasa_deteccion": 0.02,
+   "tasa_inconcluyente": 0.01,
+   "razon_estandarizada_sembrada": 1.0
+  },
+  {
+   "escenario": "mediated",
+   "verdad": "negativo",
+   "tam": 200,
+   "repeticiones": 100,
+   "SUPPORTED": 7,
+   "NOT_SUPPORTED": 87,
+   "INCONCLUSIVE": 6,
+   "tasa_deteccion": 0.07,
+   "tasa_inconcluyente": 0.06,
+   "razon_estandarizada_sembrada": 1.0
+  },
+  {
+   "escenario": "direct",
+   "verdad": "positivo",
+   "tam": 200,
+   "repeticiones": 100,
+   "SUPPORTED": 89,
+   "NOT_SUPPORTED": 2,
+   "INCONCLUSIVE": 9,
+   "tasa_deteccion": 0.89,
+   "tasa_inconcluyente": 0.09,
+   "razon_estandarizada_sembrada": 0.593503858529428
+  },
+  {
+   "escenario": "none",
+   "verdad": "negativo",
+   "tam": 1000,
+   "repeticiones": 100,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 98,
+   "INCONCLUSIVE": 2,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.02,
+   "razon_estandarizada_sembrada": 1.0
+  },
+  {
+   "escenario": "mediated",
+   "verdad": "negativo",
+   "tam": 1000,
+   "repeticiones": 100,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 100,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_estandarizada_sembrada": 1.0
+  },
+  {
+   "escenario": "direct",
+   "verdad": "positivo",
+   "tam": 1000,
+   "repeticiones": 100,
+   "SUPPORTED": 100,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_estandarizada_sembrada": 0.5934462611237818
+  },
+  {
+   "escenario": "none",
+   "verdad": "negativo",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 100,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_estandarizada_sembrada": 1.0
+  },
+  {
+   "escenario": "mediated",
+   "verdad": "negativo",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 100,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_estandarizada_sembrada": 1.0
+  },
+  {
+   "escenario": "direct",
+   "verdad": "positivo",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 100,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0,
+   "razon_estandarizada_sembrada": 0.5939915001925443
+  }
+ ],
+ "errores": [
+  {
+   "escenario": "errores iguales",
+   "verdad": "negativo",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 10,
+   "NOT_SUPPORTED": 107,
+   "INCONCLUSIVE": 83,
+   "tasa_deteccion": 0.05,
+   "tasa_inconcluyente": 0.415
+  },
+  {
+   "escenario": "verdaderos positivos 0,8 frente a 0,5",
+   "verdad": "positivo",
+   "tam": 200,
+   "repeticiones": 200,
+   "SUPPORTED": 197,
+   "NOT_SUPPORTED": 1,
+   "INCONCLUSIVE": 2,
+   "tasa_deteccion": 0.985,
+   "tasa_inconcluyente": 0.01
+  },
+  {
+   "escenario": "errores iguales",
+   "verdad": "negativo",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 13,
+   "NOT_SUPPORTED": 181,
+   "INCONCLUSIVE": 6,
+   "tasa_deteccion": 0.065,
+   "tasa_inconcluyente": 0.03
+  },
+  {
+   "escenario": "verdaderos positivos 0,8 frente a 0,5",
+   "verdad": "positivo",
+   "tam": 1000,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0
+  },
+  {
+   "escenario": "errores iguales",
+   "verdad": "negativo",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 1,
+   "NOT_SUPPORTED": 199,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.005,
+   "tasa_inconcluyente": 0.0
+  },
+  {
+   "escenario": "verdaderos positivos 0,8 frente a 0,5",
+   "verdad": "positivo",
+   "tam": 5000,
+   "repeticiones": 200,
+   "SUPPORTED": 200,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0
+  }
+ ],
+ "faltantes": [
+  {
+   "escenario": "mcar",
+   "verdad": "negativo",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 100,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0
+  },
+  {
+   "escenario": "group",
+   "verdad": "positivo",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 100,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0
+  },
+  {
+   "escenario": "mar",
+   "verdad": "positivo",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 100,
+   "NOT_SUPPORTED": 0,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 1.0,
+   "tasa_inconcluyente": 0.0
+  },
+  {
+   "escenario": "mnar",
+   "verdad": "limite",
+   "tam": 3000,
+   "repeticiones": 100,
+   "SUPPORTED": 0,
+   "NOT_SUPPORTED": 100,
+   "INCONCLUSIVE": 0,
+   "tasa_deteccion": 0.0,
+   "tasa_inconcluyente": 0.0
+  }
+ ],
+ "kanonimato": {
+  "repeticiones": 500,
+  "k_exacto": 500,
+  "unicos_exactos": 500,
+  "fallos": []
+ },
+ "latencia": [
+  {
+   "verificador": "disparidad de tasas",
+   "filas": 1000,
+   "segundos": 0.0303602580002007
+  },
+  {
+   "verificador": "reidentificación (k-anonimato)",
+   "filas": 1000,
+   "segundos": 0.004207077000046411
+  },
+  {
+   "verificador": "disparidad condicionada",
+   "filas": 1000,
+   "segundos": 0.09180814000001192
+  },
+  {
+   "verificador": "disparidad de tasas",
+   "filas": 10000,
+   "segundos": 0.20457124999984444
+  },
+  {
+   "verificador": "reidentificación (k-anonimato)",
+   "filas": 10000,
+   "segundos": 0.004887957000391907
+  },
+  {
+   "verificador": "disparidad condicionada",
+   "filas": 10000,
+   "segundos": 0.4651416810002047
+  },
+  {
+   "verificador": "disparidad de tasas",
+   "filas": 100000,
+   "segundos": 1.8473145100001602
+  },
+  {
+   "verificador": "reidentificación (k-anonimato)",
+   "filas": 100000,
+   "segundos": 0.02571568799976376
+  },
+  {
+   "verificador": "disparidad condicionada",
+   "filas": 100000,
+   "segundos": 4.229931159999978
+  },
+  {
+   "verificador": "disparidad de tasas",
+   "filas": 1000000,
+   "segundos": 12.14401719200032
+  },
+  {
+   "verificador": "reidentificación (k-anonimato)",
+   "filas": 1000000,
+   "segundos": 0.12271604799980196
+  }
+ ],
+ "criterios": [
+  {
+   "criterio": "1. Falsas alarmas ≤ 5 % en cada negativo (escenarios 1 a 4)",
+   "cumple": false,
+   "detalle": "máximo 17.0% (disparidad, razón 0.9, 200)"
+  },
+  {
+   "criterio": "2. Disparidad: razón 0,5 ≥ 95 % desde 200; razón 0,7 ≥ 80 % desde 1 000",
+   "cumple": true,
+   "detalle": "razón 0,5: mínimo 100.0%; razón 0,7: mínimo 99.0%"
+  },
+  {
+   "criterio": "3. Condicionada desde 1 000: mediated ≤ 5 % y direct ≥ 80 %",
+   "cumple": true,
+   "detalle": "mediated: máximo 0.0%; direct: mínimo 100.0%"
+  },
+  {
+   "criterio": "4. Errores: exhaustividad ≥ 80 % desde 1 000",
+   "cumple": true,
+   "detalle": "mínimo 100.0%"
+  },
+  {
+   "criterio": "5. Faltantes: group y mar ≥ 80 %",
+   "cumple": true,
+   "detalle": "group 100.0%; mar 100.0%"
+  },
+  {
+   "criterio": "6. k-anonimato exacto en el 100 % de las repeticiones",
+   "cumple": true,
+   "detalle": "k exacto 500/500; únicos exactos 500/500"
+  },
+  {
+   "criterio": "7. Latencia < 30 s con 100 000 filas (disparidad y reidentificación)",
+   "cumple": true,
+   "detalle": "disparidad de tasas: 1.85 s; reidentificación (k-anonimato): 0.03 s"
+  }
+ ],
+ "duracion_s": 733.5
+}
