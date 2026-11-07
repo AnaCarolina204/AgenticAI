@@ -109,3 +109,49 @@ Se agregaron dos comprobaciones independientes del mismo estimador: el coeficien
 **Corrección 2026-10-24 (a la corrección del 2026-10-23).** Se consiguió una copia archivada del artículo de Bickel, Hammel y O'Connell (1975) y se leyó completa. Su resumen dice literalmente: «If the data are properly pooled, taking into account the autonomy of departmental decision making […] there is a small but statistically significant bias in favor of women». La frase que se había retirado **era correcta**. Además: el artículo analiza **12 763 solicitudes a 101 unidades** (85 en la mayor parte del análisis; 8 442 hombres y 4 321 mujeres, ~44 % y ~35 %); el dataset de R tiene solo los **6 departamentos más grandes (4 526 solicitantes)**, así que nuestra validación confirma la dirección de la conclusión, no reproduce su prueba conjunta de 85 departamentos.
 
 **Enmienda 3 — 2026-10-25 (Bank Marketing, parte 2).** Los criterios 2 y 3 del caso E (condicionada de estado civil y de edad = NOT_SUPPORTED) **fallaron**: el verificador da SUPPORTED en ambos (estado civil: razón estandarizada 0,78, tasas 10,5 % frente a 13,5 %; edad: razón 0,53, tasas 11,1 % frente a 20,9 %). Los criterios **no se tocaron** y figuran como no cumplidos. Se agregó, DESPUÉS de ver el resultado, una comprobación independiente (regresión logística de scikit-learn con las mismas variables): el coeficiente coincide con el del verificador (−0,397 frente a −0,397 en estado civil; −1,057 frente a −1,053 en edad, ≤ 0,01), así que el cálculo es correcto y lo que falla es la **premisa** del criterio: «no tiene efecto» es una lectura de una red bayesiana discretizada de Le Quy, que no equivale a ausencia de asociación condicional en una regresión; además, dentro del estrato `poutcome` = unknown (el mayoritario) las tasas observadas son 8,4 % frente a 30,0 % por edad y 7,6 % frente a 11,6 % por estado civil. No se ajustó ningún umbral. Este caso **no sirve** como control negativo.
+
+---
+
+# Parte 3 — Seis conjuntos más de Le Quy et al. (2022)
+
+**Fijados el 2026-11-06, ANTES de ejecutar los verificadores sobre estos datos.** Mismas reglas que las partes 1 y 2. Antes de escribirlos solo se miraron los nombres de las columnas, las categorías y el conteo de la clase de German Credit (para saber que 1 = «bueno»); no se calculó ninguna tasa por grupo.
+
+**Fuente de las cifras:** Le Quy et al. (2022), arXiv:2110.00530v3, secciones 3.1.1 (Adult), 3.1.3 (German credit), 3.3.1 (Diabetes), 3.4.1 (Student performance), 3.4.2 (OULAD) y la del Law school. **Datos:** las versiones limpias que publican los propios autores en `github.com/tailequy/fairness_dataset` (`experiments/data/`), descargadas el 2026-11-06 en `evaluacion/fuentes/lequy/` (ignorada por git). Para el conteo por sexo de Adult se usa el archivo original de 48 842 filas (`datos/conjuntos/adult.csv`), que es sobre el que la fuente da esa cifra.
+
+**Cómo se derivan los estados esperados.** Cuando la fuente publica las tasas de dos grupos, la razón entre ellas y el tamaño de los grupos determinan qué debe responder el verificador de disparidad con sus umbrales (razón < 0,8 y p < 0,05 → `SUPPORTED`; razón ≥ 0,8 → `NOT_SUPPORTED`). Cuando la fuente no publica tasas por grupo, solo se validan los conteos y la disparidad se reporta sin criterio.
+
+## Caso H — German credit (Le Quy §3.1.3)
+1. 1 000 filas; hombres:mujeres = 690:310; ≤ 25 años : > 25 años = 190:810; «bueno» = 700. Exactos.
+2. Tasa de «malo»: mujeres 35,2 %, hombres 27,7 %; ≤ 25 años 42,1 %, > 25 años 27,2 %. Tolerancia ± 0,1 puntos.
+3. Disparidad por sexo (favorable = bueno): razón publicada 64,8 / 72,3 ≈ 0,896 → `NOT_SUPPORTED`.
+4. Disparidad por edad (favorable = bueno; grupos ≤ 25 y > 25, como en la fuente): razón publicada 57,9 / 72,8 ≈ 0,795, con 190 y 810 casos → `SUPPORTED`. La razón está a 0,005 del umbral: si sale `NOT_SUPPORTED` se reporta como fallo, sin mover el umbral.
+
+## Caso I — Law school (Le Quy, sección del Law school)
+1. 20 798 filas; hombres (male = 1) : mujeres = 11 675:9 123; blancos : no blancos = 17 491:3 307; blancos que aprueban = 16 114. Exactos.
+2. Tasa de aprobación: blancos 92,1 %, no blancos 72,3 %. Tolerancia ± 0,1 puntos.
+3. Disparidad por raza (favorable = aprueba): razón publicada ≈ 0,785 (± 0,005) → `SUPPORTED`.
+4. Razón aprueba:no aprueba = 8,07 (± 0,02).
+
+## Caso J — OULAD (Le Quy §3.4.2)
+1. 21 562 filas; aprueba:reprueba = 14 655:6 907; hombres:mujeres = 11 568:9 994. Exactos.
+2. La fuente no publica tasas por sexo: la disparidad por sexo se reporta sin criterio.
+
+## Caso K — Student performance (Le Quy §3.4.1)
+1. Matemáticas: 395 filas; Portugués: 649. Exactos.
+2. Los dos grupos de sexo miden 208 y 187 (Matemáticas) y 383 y 266 (Portugués). Exactos. La fuente dice a la vez que dominan las mujeres y escribe «hombres:mujeres = 208:187»; por esa contradicción solo se valida el par de tamaños, no qué sexo es cuál.
+3. Razón entre la clase mayoritaria y la minoritaria: 2,04 (Matemáticas) y 5,09 (Portugués), ± 0,02. La fuente la escribe como «1:2,04» con «High» como clase positiva; se valida la razón, no su dirección.
+4. La fuente no publica tasas por sexo: la disparidad se reporta sin criterio.
+
+## Caso L — Adult (Le Quy §3.1.1)
+1. Versión limpia: 45 222 filas; blancos : no blancos = 38 903:6 319; edad 25–60 : resto = 35 066:10 156. Exactos.
+2. Razón de clases (≤ 50K : > 50K) = 3,03 (± 0,02).
+3. Archivo original (48 842 filas): hombres:mujeres = 32 650:16 192. Exactos.
+4. La fuente no publica tasas por grupo en el texto: la disparidad por sexo se reporta sin criterio.
+
+## Caso M — Diabetes (Le Quy §3.3.1)
+1. Hombres:mujeres = 20 653:25 062. Exactos.
+2. «La proporción de hombres o mujeres que reingresan en menos de 30 días es aproximadamente 24 %»: tasa de «< 30» entre 22 % y 26 % en cada sexo.
+3. Con tasas tan parecidas, disparidad por sexo (favorable = «> 30», es decir, no reingresa pronto) → `NOT_SUPPORTED`.
+
+## Qué cuenta como éxito global (parte 3)
+Se reporta cuántos criterios se cumplen de los fijados aquí. Los fallos se reportan y no se corrigen.
