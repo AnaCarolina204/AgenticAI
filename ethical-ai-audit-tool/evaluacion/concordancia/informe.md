@@ -11,7 +11,7 @@
 | Privacidad (k, ℓ, ℓ por entropía, clases) | 10 de 10 | 40 | pyCANON 1.3.6 (IFCA-CSIC) |
 | **Total** | **42 de 42** | **914** | |
 
-En los 42 escenarios, que abarcan 13 conjuntos de datos, la herramienta y las tres referencias dan los mismos tamaños de grupo y los mismos conteos. Las tasas, TPR y FPR difieren en menos de 10⁻⁹, y la razón y la diferencia entre la tasa más baja y la más alta solo difieren por el redondeo a cuatro decimales. La k, la ℓ y el número de clases de equivalencia son idénticos.
+En los 42 escenarios, que abarcan 12 conjuntos de datos, la herramienta y las tres referencias dan los mismos tamaños de grupo y los mismos conteos. Las tasas, TPR y FPR difieren en menos de 10⁻⁹, y la razón y la diferencia entre la tasa más baja y la más alta solo difieren por el redondeo a cuatro decimales. La k, la ℓ y el número de clases de equivalencia son idénticos.
 
 ## Comprobación de que la comparación no es vacía
 Se alteraron a propósito, en una copia, cuatro valores de la herramienta: una tasa en una millonésima, una razón en 0,0002, un conteo de falsos positivos en una unidad y una k en una unidad. El comparador marcó los cuatro escenarios afectados y solo esos. La prueba automática repite esta comprobación.
