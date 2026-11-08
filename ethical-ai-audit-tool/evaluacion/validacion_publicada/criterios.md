@@ -155,3 +155,30 @@ Se agregaron dos comprobaciones independientes del mismo estimador: el coeficien
 
 ## Qué cuenta como éxito global (parte 3)
 Se reporta cuántos criterios se cumplen de los fijados aquí. Los fallos se reportan y no se corrigen.
+
+# Parte 4 — Auditorías de COMPAS hechas por otros auditores (Aequitas y Chouldechova)
+
+Fijados el 2026-11-08, ANTES de ejecutar el verificador sobre estos criterios. Las partes 1 a 3 se apoyan en ProPublica, Bickel et al. y Le Quy et al.; esta parte agrega dos equipos distintos que auditaron por su cuenta el mismo archivo público de COMPAS (7 214 filas, `datos/conjuntos/compas.csv`). En ambos la decisión es «riesgo medio o alto» (`score_text` distinto de «Low», es decir, decil > 4) y el resultado real es `two_year_recid`.
+
+## Caso N — Aequitas (Saleiro et al., 2018, arXiv:1811.05577v2, apéndice A; cuaderno `compas_demo.ipynb` del repositorio `dssg/aequitas`)
+**Fuente de las cifras:** la tabla de conteos por grupo que publica el cuaderno (salida de `get_crosstabs`, columnas `tp`, `fp`, `fn`, `tn`) y el texto del apéndice A del artículo. **Qué se compara:** los conteos que entrega el verificador de disparidad de errores (`true_positives`, `false_positives`, `real_positives − true_positives`, `real_negatives − false_positives`).
+1. Matriz de confusión de cada uno de los 11 grupos publicados (6 de raza, 2 de sexo, 3 de edad) — un criterio por grupo, los cuatro conteos exactos:
+   - African-American: TP 1369, FP 805, FN 532, TN 990 · Asian: 6, 2, 3, 21 · Caucasian: 505, 349, 461, 1139 · Hispanic: 103, 87, 129, 318 · Native American: 9, 3, 1, 5 · Other: 43, 36, 90, 208
+   - Female: 303, 288, 195, 609 · Male: 1732, 994, 1021, 2072
+   - 25 - 45: 1183, 741, 706, 1479 · Greater than 45: 213, 181, 285, 897 · Less than 25: 639, 360, 225, 305
+2. «La FPR de los afroamericanos es casi el doble que la de los caucásicos»: razón de FPR entre 1,8 y 2,0.
+3. «La FPR de los menores de 25 es 1,6 veces la del grupo de 25 a 45»: razón entre 1,55 y 1,65.
+4. «La FDR de las mujeres es 1,34 veces la de los hombres»: razón 1,34 ± 0,01 (FDR = 1 − valor predictivo positivo).
+5. «COMPAS es justo en FDR por raza»: razón de FDR afroamericanos/caucásicos entre 0,8 y 1,25 (umbral τ = 0,8 del artículo).
+6. «Por sexo el modelo es justo en FPR»: razón de FPR mujeres/hombres entre 0,8 y 1,25.
+7. Veredictos del verificador de disparidad de errores coherentes con esas conclusiones: raza → `SUPPORTED`; edad → `SUPPORTED`; sexo → `NOT_SUPPORTED` (tres criterios).
+
+## Caso O — Chouldechova (2017), «Fair prediction with disparate impact», arXiv:1703.00056
+**Fuente de las cifras:** texto de la sección 2 y tabla 3 del apéndice B (regresión logística de «falso positivo» sobre la raza, solo con quienes no reinciden; negros frente a blancos).
+1. «85 % de las personas son afroamericanas o caucásicas»: entre 84,5 % y 85,5 %.
+2. Tasa de reincidencia: negros 51 %, blancos 39 % (± 0,5 puntos), con los conteos del verificador.
+3. Tabla 3, con los falsos positivos y verdaderos negativos que entrega el verificador (la regresión con una sola variable binaria tiene solución cerrada: intercepto = log(FP/TN) de los blancos; coeficiente = log de la razón de odds): intercepto −1,183, coeficiente 0,976, errores estándar 0,061 y 0,077; tolerancia ± 0,0005 en cada uno (cuatro criterios).
+4. «Las odds de que un negro que no reincide reciba riesgo alto son e^0,976 = 2,6 veces las de un blanco»: razón de odds entre 2,55 y 2,65.
+
+## Qué cuenta como éxito global (parte 4)
+Se reporta cuántos criterios se cumplen de los 27 fijados aquí (19 del caso N y 8 del caso O). Los fallos se reportan y no se corrigen.
