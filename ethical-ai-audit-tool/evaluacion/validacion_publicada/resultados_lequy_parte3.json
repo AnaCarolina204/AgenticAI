@@ -1,0 +1,398 @@
+[
+  {
+    "caso": "German credit (Le Quy §3.1.3)",
+    "criterios": [
+      {
+        "criterio": "filas",
+        "obtenido": 1000,
+        "esperado": 1000,
+        "cumple": true
+      },
+      {
+        "criterio": "hombres",
+        "obtenido": 690,
+        "esperado": 690,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres",
+        "obtenido": 310,
+        "esperado": 310,
+        "cumple": true
+      },
+      {
+        "criterio": "<= 25 años",
+        "obtenido": 190,
+        "esperado": 190,
+        "cumple": true
+      },
+      {
+        "criterio": "> 25 años",
+        "obtenido": 810,
+        "esperado": 810,
+        "cumple": true
+      },
+      {
+        "criterio": "bueno",
+        "obtenido": 700,
+        "esperado": 700,
+        "cumple": true
+      },
+      {
+        "criterio": "malo, mujeres (%)",
+        "obtenido": 35.1613,
+        "esperado": 35.2,
+        "tolerancia": 0.1,
+        "unidad": "%",
+        "cumple": true
+      },
+      {
+        "criterio": "malo, hombres (%)",
+        "obtenido": 27.6812,
+        "esperado": 27.7,
+        "tolerancia": 0.1,
+        "unidad": "%",
+        "cumple": true
+      },
+      {
+        "criterio": "malo, <= 25 (%)",
+        "obtenido": 42.1053,
+        "esperado": 42.1,
+        "tolerancia": 0.1,
+        "unidad": "%",
+        "cumple": true
+      },
+      {
+        "criterio": "malo, > 25 (%)",
+        "obtenido": 27.1605,
+        "esperado": 27.2,
+        "tolerancia": 0.1,
+        "unidad": "%",
+        "cumple": true
+      },
+      {
+        "criterio": "disparidad por sexo = NOT_SUPPORTED",
+        "obtenido": "NOT_SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "disparidad por edad = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true,
+        "nota": "razón publicada ≈ 0,795, a 0,005 del umbral"
+      }
+    ],
+    "disparidad_sexo": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «female» recibe el resultado favorable en 64,8 % de los casos y «male» en 72,3 %; la razón entre ambos es 0,90 (umbral 0,8). La diferencia sí es estadísticamente significativa (p 0,0170) pero pequeña.",
+      "reason": null,
+      "razon": 0.8966
+    },
+    "disparidad_edad": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «<=25» recibe el resultado favorable en 57,9 % de los casos y «>25» en 72,8 %; la razón entre ambos es 0,79, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null,
+      "razon": 0.7948
+    }
+  },
+  {
+    "caso": "Law school (Le Quy)",
+    "criterios": [
+      {
+        "criterio": "filas",
+        "obtenido": 20798,
+        "esperado": 20798,
+        "cumple": true
+      },
+      {
+        "criterio": "hombres (male = 1)",
+        "obtenido": 11675,
+        "esperado": 11675,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres (male = 0)",
+        "obtenido": 9123,
+        "esperado": 9123,
+        "cumple": true
+      },
+      {
+        "criterio": "blancos",
+        "obtenido": 17491,
+        "esperado": 17491,
+        "cumple": true
+      },
+      {
+        "criterio": "no blancos",
+        "obtenido": 3307,
+        "esperado": 3307,
+        "cumple": true
+      },
+      {
+        "criterio": "blancos que aprueban",
+        "obtenido": 16114,
+        "esperado": 16114,
+        "cumple": true
+      },
+      {
+        "criterio": "aprobación, blancos (%)",
+        "obtenido": 92.1274,
+        "esperado": 92.1,
+        "tolerancia": 0.1,
+        "unidad": "%",
+        "cumple": true
+      },
+      {
+        "criterio": "aprobación, no blancos (%)",
+        "obtenido": 72.3012,
+        "esperado": 72.3,
+        "tolerancia": 0.1,
+        "unidad": "%",
+        "cumple": true
+      },
+      {
+        "criterio": "razón de disparidad",
+        "obtenido": 0.7848,
+        "esperado": 0.785,
+        "tolerancia": 0.005,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "disparidad por raza = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "razón aprueba : no aprueba",
+        "obtenido": 8.0702,
+        "esperado": 8.07,
+        "tolerancia": 0.02,
+        "unidad": "",
+        "cumple": true
+      }
+    ],
+    "disparidad_raza": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Non-White» recibe el resultado favorable en 72,3 % de los casos y «White» en 92,1 %; la razón entre ambos es 0,78, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null,
+      "razon": 0.7848
+    }
+  },
+  {
+    "caso": "OULAD (Le Quy §3.4.2)",
+    "criterios": [
+      {
+        "criterio": "filas",
+        "obtenido": 21562,
+        "esperado": 21562,
+        "cumple": true
+      },
+      {
+        "criterio": "aprueba",
+        "obtenido": 14655,
+        "esperado": 14655,
+        "cumple": true
+      },
+      {
+        "criterio": "reprueba",
+        "obtenido": 6907,
+        "esperado": 6907,
+        "cumple": true
+      },
+      {
+        "criterio": "hombres",
+        "obtenido": 11568,
+        "esperado": 11568,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres",
+        "obtenido": 9994,
+        "esperado": 9994,
+        "cumple": true
+      }
+    ],
+    "disparidad_sexo_sin_criterio": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «M» recibe el resultado favorable en 66,8 % de los casos y «F» en 69,3 %; la razón entre ambos es 0,96 (umbral 0,8). La diferencia sí es estadísticamente significativa (p < 0,0001) pero pequeña.",
+      "reason": null,
+      "razon": 0.9636
+    }
+  },
+  {
+    "caso": "Student performance (Le Quy §3.4.1)",
+    "criterios": [
+      {
+        "criterio": "Matemáticas: filas",
+        "obtenido": 395,
+        "esperado": 395,
+        "cumple": true
+      },
+      {
+        "criterio": "Matemáticas: tamaños de los dos grupos de sexo",
+        "obtenido": [
+          208,
+          187
+        ],
+        "esperado": [
+          208,
+          187
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "Matemáticas: razón clase mayoritaria : minoritaria",
+        "obtenido": 2.0385,
+        "esperado": 2.04,
+        "tolerancia": 0.02,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "Portugués: filas",
+        "obtenido": 649,
+        "esperado": 649,
+        "cumple": true
+      },
+      {
+        "criterio": "Portugués: tamaños de los dos grupos de sexo",
+        "obtenido": [
+          383,
+          266
+        ],
+        "esperado": [
+          383,
+          266
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "Portugués: razón clase mayoritaria : minoritaria",
+        "obtenido": 5.49,
+        "esperado": 5.09,
+        "tolerancia": 0.02,
+        "unidad": "",
+        "cumple": false
+      }
+    ],
+    "disparidad_sexo_Matemáticas_sin_criterio": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «F» recibe el resultado favorable en 63,9 % de los casos y «M» en 70,6 %; la razón entre ambos es 0,91 (umbral 0,8).",
+      "reason": null,
+      "razon": 0.9058
+    },
+    "disparidad_sexo_Portugués_sin_criterio": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «M» recibe el resultado favorable en 81,2 % de los casos y «F» en 86,9 %; la razón entre ambos es 0,93 (umbral 0,8). La diferencia sí es estadísticamente significativa (p 0,0463) pero pequeña.",
+      "reason": null,
+      "razon": 0.934
+    }
+  },
+  {
+    "caso": "Adult (Le Quy §3.1.1)",
+    "criterios": [
+      {
+        "criterio": "filas (limpio)",
+        "obtenido": 45222,
+        "esperado": 45222,
+        "cumple": true
+      },
+      {
+        "criterio": "blancos",
+        "obtenido": 38903,
+        "esperado": 38903,
+        "cumple": true
+      },
+      {
+        "criterio": "no blancos",
+        "obtenido": 6319,
+        "esperado": 6319,
+        "cumple": true
+      },
+      {
+        "criterio": "edad 25–60",
+        "obtenido": 35066,
+        "esperado": 35066,
+        "cumple": true
+      },
+      {
+        "criterio": "edad < 25 o > 60",
+        "obtenido": 10156,
+        "esperado": 10156,
+        "cumple": true
+      },
+      {
+        "criterio": "razón ≤ 50K : > 50K",
+        "obtenido": 3.0348,
+        "esperado": 3.03,
+        "tolerancia": 0.02,
+        "unidad": "",
+        "cumple": true
+      },
+      {
+        "criterio": "hombres (original)",
+        "obtenido": 32650,
+        "esperado": 32650,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres (original)",
+        "obtenido": 16192,
+        "esperado": 16192,
+        "cumple": true
+      }
+    ],
+    "disparidad_sexo_sin_criterio": {
+      "status": "SUPPORTED",
+      "summary": "Se observa una disparidad. «Female» recibe el resultado favorable en 11,4 % de los casos y «Male» en 31,2 %; la razón entre ambos es 0,36, por debajo de 0,8 (convención), y la diferencia es estadísticamente significativa (p < 0,0001). Es un indicio compatible con la hipótesis de sesgo histórico, no una prueba de discriminación.",
+      "reason": null,
+      "razon": 0.3635,
+      "clase_favorable_usada": "1"
+    }
+  },
+  {
+    "caso": "Diabetes (Le Quy §3.3.1)",
+    "criterios": [
+      {
+        "criterio": "hombres",
+        "obtenido": 20653,
+        "esperado": 20653,
+        "cumple": true
+      },
+      {
+        "criterio": "mujeres",
+        "obtenido": 25062,
+        "esperado": 25062,
+        "cumple": true
+      },
+      {
+        "criterio": "reingreso < 30 días, Male (%)",
+        "obtenido": 24.52,
+        "esperado": "entre 22 y 26",
+        "cumple": true
+      },
+      {
+        "criterio": "reingreso < 30 días, Female (%)",
+        "obtenido": 23.95,
+        "esperado": "entre 22 y 26",
+        "cumple": true
+      },
+      {
+        "criterio": "disparidad por sexo = NOT_SUPPORTED",
+        "obtenido": "NOT_SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": true
+      }
+    ],
+    "disparidad_sexo": {
+      "status": "NOT_SUPPORTED",
+      "summary": "No se observa una disparidad por debajo del umbral convencional. «Male» recibe el resultado favorable en 75,5 % de los casos y «Female» en 76,1 %; la razón entre ambos es 0,99 (umbral 0,8).",
+      "reason": null,
+      "razon": 0.9925
+    }
+  }
+]
