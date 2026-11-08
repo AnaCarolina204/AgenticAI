@@ -196,4 +196,4 @@ Las partes 1 a 3 se apoyan en ProPublica, Bickel et al. y Le Quy et al. Esta par
 
 **Qué sostiene esto.** Que el verificador de disparidad de errores reproduce, conteo por conteo, la auditoría publicada de un segundo equipo, y que sus veredictos coinciden con las conclusiones de ese equipo. **No** valida la Capa 1 ni el dictamen.
 
-Con esta parte, la validación con auditorías publicadas suma **115 de 119 criterios** en 13 conjuntos de datos y cinco equipos auditores (ProPublica; Bickel et al.; Le Quy et al.; Saleiro et al.; Chouldechova). La concordancia con AIF360, Aequitas y pyCANON está en `evaluacion/concordancia/`.
+Con esta parte, la validación con auditorías publicadas suma **145 de 153 criterios** en 13 conjuntos de datos y cinco equipos auditores: 30 de 34 frente a ProPublica y Bickel et al. (parte 1), 89 de 92 frente a Le Quy et al. (partes 2 y 3) y 26 de 27 frente a Saleiro et al. y Chouldechova (parte 4). La concordancia con AIF360, Aequitas y pyCANON está en `evaluacion/concordancia/`.
