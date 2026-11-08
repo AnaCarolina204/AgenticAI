@@ -1,0 +1,305 @@
+[
+  {
+    "caso": "COMPAS — Aequitas (Saleiro et al., 2018)",
+    "criterios": [
+      {
+        "criterio": "matriz de confusión race = African-American (TP, FP, FN, TN)",
+        "obtenido": [
+          1369,
+          805,
+          532,
+          990
+        ],
+        "esperado": [
+          1369,
+          805,
+          532,
+          990
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión race = Asian (TP, FP, FN, TN)",
+        "obtenido": [
+          6,
+          2,
+          3,
+          21
+        ],
+        "esperado": [
+          6,
+          2,
+          3,
+          21
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión race = Caucasian (TP, FP, FN, TN)",
+        "obtenido": [
+          505,
+          349,
+          461,
+          1139
+        ],
+        "esperado": [
+          505,
+          349,
+          461,
+          1139
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión race = Hispanic (TP, FP, FN, TN)",
+        "obtenido": [
+          103,
+          87,
+          129,
+          318
+        ],
+        "esperado": [
+          103,
+          87,
+          129,
+          318
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión race = Native American (TP, FP, FN, TN)",
+        "obtenido": [
+          9,
+          3,
+          1,
+          5
+        ],
+        "esperado": [
+          9,
+          3,
+          1,
+          5
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión race = Other (TP, FP, FN, TN)",
+        "obtenido": [
+          43,
+          36,
+          90,
+          208
+        ],
+        "esperado": [
+          43,
+          36,
+          90,
+          208
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión sex = Female (TP, FP, FN, TN)",
+        "obtenido": [
+          303,
+          288,
+          195,
+          609
+        ],
+        "esperado": [
+          303,
+          288,
+          195,
+          609
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión sex = Male (TP, FP, FN, TN)",
+        "obtenido": [
+          1732,
+          994,
+          1021,
+          2072
+        ],
+        "esperado": [
+          1732,
+          994,
+          1021,
+          2072
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión age_cat = 25 - 45 (TP, FP, FN, TN)",
+        "obtenido": [
+          1183,
+          741,
+          706,
+          1479
+        ],
+        "esperado": [
+          1183,
+          741,
+          706,
+          1479
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión age_cat = Greater than 45 (TP, FP, FN, TN)",
+        "obtenido": [
+          213,
+          181,
+          285,
+          897
+        ],
+        "esperado": [
+          213,
+          181,
+          285,
+          897
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "matriz de confusión age_cat = Less than 25 (TP, FP, FN, TN)",
+        "obtenido": [
+          639,
+          360,
+          225,
+          305
+        ],
+        "esperado": [
+          639,
+          360,
+          225,
+          305
+        ],
+        "cumple": true
+      },
+      {
+        "criterio": "FPR afroamericanos / caucásicos «casi el doble»",
+        "obtenido": 1.9121,
+        "esperado": "entre 1.8 y 2.0",
+        "cumple": true
+      },
+      {
+        "criterio": "FPR < 25 / 25-45 «1,6 veces»",
+        "obtenido": 1.6219,
+        "esperado": "entre 1.55 y 1.65",
+        "cumple": true
+      },
+      {
+        "criterio": "FDR mujeres / hombres «1,34 veces»",
+        "obtenido": 1.3364,
+        "esperado": 1.34,
+        "tolerancia": 0.01,
+        "cumple": true
+      },
+      {
+        "criterio": "FDR afroamericanos / caucásicos «justo» (τ = 0,8)",
+        "obtenido": 0.9061,
+        "esperado": "entre 0.8 y 1.25",
+        "cumple": true
+      },
+      {
+        "criterio": "FPR mujeres / hombres «justo» (τ = 0,8)",
+        "obtenido": 0.9903,
+        "esperado": "entre 0.8 y 1.25",
+        "cumple": true
+      },
+      {
+        "criterio": "veredicto de disparidad de errores por race = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "veredicto de disparidad de errores por age_cat = SUPPORTED",
+        "obtenido": "SUPPORTED",
+        "esperado": "SUPPORTED",
+        "cumple": true
+      },
+      {
+        "criterio": "veredicto de disparidad de errores por sex = NOT_SUPPORTED",
+        "obtenido": "NOT_SUPPORTED",
+        "esperado": "NOT_SUPPORTED",
+        "cumple": true
+      }
+    ],
+    "veredictos": {
+      "race": {
+        "status": "SUPPORTED",
+        "summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «Other» en 32,3 % y a «African-American» en 72,0 % (razón 0,45, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «Other» en 14,8 % y a «African-American» en 44,9 % (razón 0,33, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba."
+      },
+      "sex": {
+        "status": "NOT_SUPPORTED",
+        "summary": "No se observa disparidad de errores por debajo del umbral convencional. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «Female» en 60,8 % y a «Male» en 62,9 % (razón 0,97, p 0,3797); Entre quienes no lo tenían, la decisión favorable llega a «Female» en 32,1 % y a «Male» en 32,4 % (razón 0,99, p 0,8601)."
+      },
+      "age_cat": {
+        "status": "SUPPORTED",
+        "summary": "Se observa disparidad de errores. Entre quienes sí tenían el resultado real positivo, la decisión favorable llega a «Greater than 45» en 42,8 % y a «Less than 25» en 74,0 % (razón 0,58, p < 0,0001); Entre quienes no lo tenían, la decisión favorable llega a «Greater than 45» en 16,8 % y a «Less than 25» en 54,1 % (razón 0,31, p < 0,0001). Compatible con un sustituto medido de forma distinta según el grupo, pero no lo prueba."
+      }
+    }
+  },
+  {
+    "caso": "COMPAS — Chouldechova (2017)",
+    "criterios": [
+      {
+        "criterio": "afroamericanos o caucásicos (% del total)",
+        "obtenido": 85.2509,
+        "esperado": "entre 84.5 y 85.5",
+        "cumple": true
+      },
+      {
+        "criterio": "reincidencia, negros (%)",
+        "obtenido": 51.434,
+        "esperado": 51,
+        "tolerancia": 0.5,
+        "cumple": true
+      },
+      {
+        "criterio": "reincidencia, blancos (%)",
+        "obtenido": 39.3643,
+        "esperado": 39,
+        "tolerancia": 0.5,
+        "cumple": true
+      },
+      {
+        "criterio": "tabla 3: intercepto",
+        "obtenido": -1.1828,
+        "esperado": -1.183,
+        "tolerancia": 0.0005,
+        "cumple": true
+      },
+      {
+        "criterio": "tabla 3: coeficiente raceBlack",
+        "obtenido": 0.976,
+        "esperado": 0.976,
+        "tolerancia": 0.0005,
+        "cumple": true
+      },
+      {
+        "criterio": "tabla 3: error estándar del intercepto",
+        "obtenido": 0.0612,
+        "esperado": 0.061,
+        "tolerancia": 0.0005,
+        "cumple": true
+      },
+      {
+        "criterio": "tabla 3: error estándar de raceBlack",
+        "obtenido": 0.0774,
+        "esperado": 0.077,
+        "tolerancia": 0.0005,
+        "cumple": true
+      },
+      {
+        "criterio": "razón de odds de recibir riesgo alto sin reincidir «2,6»",
+        "obtenido": 2.6537,
+        "esperado": "entre 2.55 y 2.65",
+        "cumple": false
+      }
+    ]
+  }
+]

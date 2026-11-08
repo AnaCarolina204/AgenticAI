@@ -1,0 +1,1238 @@
+{
+ "tasas": {
+  "adult_sexo": {
+   "archivo": "tasas_adult_sexo.csv",
+   "resultado": "income",
+   "favorable": ">50K",
+   "atributo": "sex",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "Male",
+     "n": 32650,
+     "favorable": 9918,
+     "rate": 0.3037672281776417,
+     "usable": true
+    },
+    {
+     "group": "Female",
+     "n": 16192,
+     "favorable": 1769,
+     "rate": 0.10925148221343874,
+     "usable": true
+    }
+   ],
+   "razon": 0.3597,
+   "diferencia": 0.1945
+  },
+  "adult_raza": {
+   "archivo": "tasas_adult_raza.csv",
+   "resultado": "income",
+   "favorable": ">50K",
+   "atributo": "race",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "White",
+     "n": 41762,
+     "favorable": 10607,
+     "rate": 0.2539868780230832,
+     "usable": true
+    },
+    {
+     "group": "Black",
+     "n": 4685,
+     "favorable": 566,
+     "rate": 0.1208110992529349,
+     "usable": true
+    },
+    {
+     "group": "Asian-Pac-Islander",
+     "n": 1519,
+     "favorable": 409,
+     "rate": 0.26925608953258723,
+     "usable": true
+    },
+    {
+     "group": "Amer-Indian-Eskimo",
+     "n": 470,
+     "favorable": 55,
+     "rate": 0.11702127659574468,
+     "usable": true
+    },
+    {
+     "group": "Other",
+     "n": 406,
+     "favorable": 50,
+     "rate": 0.12315270935960591,
+     "usable": true
+    }
+   ],
+   "razon": 0.4346,
+   "diferencia": 0.1522
+  },
+  "compas_raza": {
+   "archivo": "tasas_compas_raza.csv",
+   "resultado": "riesgo",
+   "favorable": "bajo",
+   "atributo": "race",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "African-American",
+     "n": 3696,
+     "favorable": 1522,
+     "rate": 0.41179653679653677,
+     "usable": true
+    },
+    {
+     "group": "Caucasian",
+     "n": 2454,
+     "favorable": 1600,
+     "rate": 0.6519967400162999,
+     "usable": true
+    },
+    {
+     "group": "Hispanic",
+     "n": 637,
+     "favorable": 447,
+     "rate": 0.7017268445839875,
+     "usable": true
+    },
+    {
+     "group": "Other",
+     "n": 377,
+     "favorable": 298,
+     "rate": 0.7904509283819628,
+     "usable": true
+    },
+    {
+     "group": "Asian",
+     "n": 32,
+     "favorable": 24,
+     "rate": 0.75,
+     "usable": true
+    },
+    {
+     "group": "Native American",
+     "n": 18,
+     "favorable": 6,
+     "rate": 0.3333333333333333,
+     "usable": false
+    }
+   ],
+   "razon": 0.521,
+   "diferencia": 0.3787
+  },
+  "compas_sexo": {
+   "archivo": "tasas_compas_sexo.csv",
+   "resultado": "riesgo",
+   "favorable": "bajo",
+   "atributo": "sex",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "Male",
+     "n": 5819,
+     "favorable": 3093,
+     "rate": 0.5315346279429455,
+     "usable": true
+    },
+    {
+     "group": "Female",
+     "n": 1395,
+     "favorable": 804,
+     "rate": 0.5763440860215053,
+     "usable": true
+    }
+   ],
+   "razon": 0.9223,
+   "diferencia": 0.0448
+  },
+  "compas_edad": {
+   "archivo": "tasas_compas_edad.csv",
+   "resultado": "riesgo",
+   "favorable": "bajo",
+   "atributo": "age_cat",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "25 - 45",
+     "n": 4109,
+     "favorable": 2185,
+     "rate": 0.5317595522024824,
+     "usable": true
+    },
+    {
+     "group": "Greater than 45",
+     "n": 1576,
+     "favorable": 1182,
+     "rate": 0.75,
+     "usable": true
+    },
+    {
+     "group": "Less than 25",
+     "n": 1529,
+     "favorable": 530,
+     "rate": 0.34663178548070633,
+     "usable": true
+    }
+   ],
+   "razon": 0.4622,
+   "diferencia": 0.4034
+  },
+  "german_sexo": {
+   "archivo": "tasas_german_sexo.csv",
+   "resultado": "clase",
+   "favorable": "bueno",
+   "atributo": "sex",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "male",
+     "n": 690,
+     "favorable": 499,
+     "rate": 0.7231884057971014,
+     "usable": true
+    },
+    {
+     "group": "female",
+     "n": 310,
+     "favorable": 201,
+     "rate": 0.6483870967741936,
+     "usable": true
+    }
+   ],
+   "razon": 0.8966,
+   "diferencia": 0.0748
+  },
+  "german_edad": {
+   "archivo": "tasas_german_edad.csv",
+   "resultado": "clase",
+   "favorable": "bueno",
+   "atributo": "edad_grupo",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": ">25",
+     "n": 810,
+     "favorable": 590,
+     "rate": 0.7283950617283951,
+     "usable": true
+    },
+    {
+     "group": "<=25",
+     "n": 190,
+     "favorable": 110,
+     "rate": 0.5789473684210527,
+     "usable": true
+    }
+   ],
+   "razon": 0.7948,
+   "diferencia": 0.1494
+  },
+  "law_raza": {
+   "archivo": "tasas_law_raza.csv",
+   "resultado": "aprueba",
+   "favorable": "si",
+   "atributo": "race",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "White",
+     "n": 17491,
+     "favorable": 16114,
+     "rate": 0.921273797953233,
+     "usable": true
+    },
+    {
+     "group": "Non-White",
+     "n": 3307,
+     "favorable": 2391,
+     "rate": 0.7230117931660115,
+     "usable": true
+    }
+   ],
+   "razon": 0.7848,
+   "diferencia": 0.1983
+  },
+  "law_sexo": {
+   "archivo": "tasas_law_sexo.csv",
+   "resultado": "aprueba",
+   "favorable": "si",
+   "atributo": "sexo",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "hombre",
+     "n": 11675,
+     "favorable": 10496,
+     "rate": 0.8990149892933619,
+     "usable": true
+    },
+    {
+     "group": "mujer",
+     "n": 9123,
+     "favorable": 8009,
+     "rate": 0.8778910446125178,
+     "usable": true
+    }
+   ],
+   "razon": 0.9765,
+   "diferencia": 0.0211
+  },
+  "oulad_sexo": {
+   "archivo": "tasas_oulad_sexo.csv",
+   "resultado": "final_result",
+   "favorable": "Pass",
+   "atributo": "gender",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "M",
+     "n": 11568,
+     "favorable": 7727,
+     "rate": 0.6679633471645919,
+     "usable": true
+    },
+    {
+     "group": "F",
+     "n": 9994,
+     "favorable": 6928,
+     "rate": 0.6932159295577346,
+     "usable": true
+    }
+   ],
+   "razon": 0.9636,
+   "diferencia": 0.0253
+  },
+  "oulad_discapacidad": {
+   "archivo": "tasas_oulad_discapacidad.csv",
+   "resultado": "final_result",
+   "favorable": "Pass",
+   "atributo": "disability",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "N",
+     "n": 19666,
+     "favorable": 13468,
+     "rate": 0.6848367741279365,
+     "usable": true
+    },
+    {
+     "group": "Y",
+     "n": 1896,
+     "favorable": 1187,
+     "rate": 0.6260548523206751,
+     "usable": true
+    }
+   ],
+   "razon": 0.9142,
+   "diferencia": 0.0588
+  },
+  "student_mat_sexo": {
+   "archivo": "tasas_student_mat_sexo.csv",
+   "resultado": "class",
+   "favorable": "High",
+   "atributo": "sex",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "F",
+     "n": 208,
+     "favorable": 133,
+     "rate": 0.6394230769230769,
+     "usable": true
+    },
+    {
+     "group": "M",
+     "n": 187,
+     "favorable": 132,
+     "rate": 0.7058823529411765,
+     "usable": true
+    }
+   ],
+   "razon": 0.9058,
+   "diferencia": 0.0665
+  },
+  "student_por_sexo": {
+   "archivo": "tasas_student_por_sexo.csv",
+   "resultado": "class",
+   "favorable": "High",
+   "atributo": "sex",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "F",
+     "n": 383,
+     "favorable": 333,
+     "rate": 0.8694516971279374,
+     "usable": true
+    },
+    {
+     "group": "M",
+     "n": 266,
+     "favorable": 216,
+     "rate": 0.8120300751879699,
+     "usable": true
+    }
+   ],
+   "razon": 0.934,
+   "diferencia": 0.0574
+  },
+  "diabetes_sexo": {
+   "archivo": "tasas_diabetes_sexo.csv",
+   "resultado": "readmitted",
+   "favorable": ">30",
+   "atributo": "gender",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "Female",
+     "n": 25062,
+     "favorable": 19060,
+     "rate": 0.7605139254648472,
+     "usable": true
+    },
+    {
+     "group": "Male",
+     "n": 20653,
+     "favorable": 15589,
+     "rate": 0.7548055972497942,
+     "usable": true
+    }
+   ],
+   "razon": 0.9925,
+   "diferencia": 0.0057
+  },
+  "diabetes_raza": {
+   "archivo": "tasas_diabetes_raza.csv",
+   "resultado": "readmitted",
+   "favorable": ">30",
+   "atributo": "race",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "Caucasian",
+     "n": 35386,
+     "favorable": 26874,
+     "rate": 0.7594528909738315,
+     "usable": true
+    },
+    {
+     "group": "AfricanAmerican",
+     "n": 8683,
+     "favorable": 6543,
+     "rate": 0.7535414027409881,
+     "usable": true
+    },
+    {
+     "group": "Hispanic",
+     "n": 840,
+     "favorable": 633,
+     "rate": 0.7535714285714286,
+     "usable": true
+    },
+    {
+     "group": "Other",
+     "n": 582,
+     "favorable": 440,
+     "rate": 0.7560137457044673,
+     "usable": true
+    },
+    {
+     "group": "Asian",
+     "n": 224,
+     "favorable": 159,
+     "rate": 0.7098214285714286,
+     "usable": true
+    }
+   ],
+   "razon": 0.9346,
+   "diferencia": 0.0496
+  },
+  "dutch_sexo": {
+   "archivo": "tasas_dutch_sexo.csv",
+   "resultado": "ocupacion",
+   "favorable": "alto",
+   "atributo": "sexo",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "mujer",
+     "n": 30273,
+     "favorable": 9903,
+     "rate": 0.32712317907045885,
+     "usable": true
+    },
+    {
+     "group": "hombre",
+     "n": 30147,
+     "favorable": 18860,
+     "rate": 0.6256012206853087,
+     "usable": true
+    }
+   ],
+   "razon": 0.5229,
+   "diferencia": 0.2985
+  },
+  "credit_sexo": {
+   "archivo": "tasas_credit_sexo.csv",
+   "resultado": "pago",
+   "favorable": "no_impago",
+   "atributo": "sexo",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "mujer",
+     "n": 18112,
+     "favorable": 14349,
+     "rate": 0.7922371908127208,
+     "usable": true
+    },
+    {
+     "group": "hombre",
+     "n": 11888,
+     "favorable": 9015,
+     "rate": 0.7583277254374159,
+     "usable": true
+    }
+   ],
+   "razon": 0.9572,
+   "diferencia": 0.0339
+  },
+  "credit_educacion": {
+   "archivo": "tasas_credit_educacion.csv",
+   "resultado": "pago",
+   "favorable": "no_impago",
+   "atributo": "educacion",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "2",
+     "n": 14030,
+     "favorable": 10700,
+     "rate": 0.7626514611546685,
+     "usable": true
+    },
+    {
+     "group": "1",
+     "n": 10585,
+     "favorable": 8549,
+     "rate": 0.8076523382144544,
+     "usable": true
+    },
+    {
+     "group": "3",
+     "n": 4917,
+     "favorable": 3680,
+     "rate": 0.7484238356721579,
+     "usable": true
+    },
+    {
+     "group": "5",
+     "n": 280,
+     "favorable": 262,
+     "rate": 0.9357142857142857,
+     "usable": true
+    },
+    {
+     "group": "4",
+     "n": 123,
+     "favorable": 116,
+     "rate": 0.943089430894309,
+     "usable": true
+    },
+    {
+     "group": "6",
+     "n": 51,
+     "favorable": 43,
+     "rate": 0.8431372549019608,
+     "usable": true
+    },
+    {
+     "group": "0",
+     "n": 14,
+     "favorable": 14,
+     "rate": 1.0,
+     "usable": false
+    }
+   ],
+   "razon": 0.7936,
+   "diferencia": 0.1947
+  },
+  "bank_estado_civil": {
+   "archivo": "tasas_bank_estado_civil.csv",
+   "resultado": "y",
+   "favorable": "yes",
+   "atributo": "marital",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "married",
+     "n": 27214,
+     "favorable": 2755,
+     "rate": 0.10123465863158668,
+     "usable": true
+    },
+    {
+     "group": "single",
+     "n": 12790,
+     "favorable": 1912,
+     "rate": 0.1494917904612979,
+     "usable": true
+    },
+    {
+     "group": "divorced",
+     "n": 5207,
+     "favorable": 622,
+     "rate": 0.11945458037257538,
+     "usable": true
+    }
+   ],
+   "razon": 0.6772,
+   "diferencia": 0.0483
+  },
+  "ricci_raza": {
+   "archivo": "tasas_ricci_raza.csv",
+   "resultado": "promovido",
+   "favorable": "si",
+   "atributo": "Race",
+   "status": "INCONCLUSIVE",
+   "grupos": [
+    {
+     "group": "W",
+     "n": 68,
+     "favorable": 41,
+     "rate": 0.6029411764705882,
+     "usable": true
+    },
+    {
+     "group": "B",
+     "n": 27,
+     "favorable": 9,
+     "rate": 0.3333333333333333,
+     "usable": false
+    },
+    {
+     "group": "H",
+     "n": 23,
+     "favorable": 6,
+     "rate": 0.2608695652173913,
+     "usable": false
+    }
+   ],
+   "razon": null,
+   "diferencia": null
+  },
+  "berkeley_sexo": {
+   "archivo": "tasas_berkeley_sexo.csv",
+   "resultado": "Admit",
+   "favorable": "Admitted",
+   "atributo": "Gender",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "Male",
+     "n": 2691,
+     "favorable": 1198,
+     "rate": 0.4451876625789669,
+     "usable": true
+    },
+    {
+     "group": "Female",
+     "n": 1835,
+     "favorable": 557,
+     "rate": 0.30354223433242505,
+     "usable": true
+    }
+   ],
+   "razon": 0.6818,
+   "diferencia": 0.1416
+  }
+ },
+ "errores": {
+  "compas_errores_raza": {
+   "archivo": "errores_compas_errores_raza.csv",
+   "decision": "riesgo",
+   "favorable": "medio_alto",
+   "real": "reincide",
+   "positivo": "si",
+   "atributo": "race",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "African-American",
+     "n": 3696,
+     "real_positives": 1901,
+     "real_negatives": 1795,
+     "true_positives": 1369,
+     "false_positives": 805,
+     "tpr": 0.7201472908995266,
+     "fpr": 0.44846796657381616
+    },
+    {
+     "group": "Caucasian",
+     "n": 2454,
+     "real_positives": 966,
+     "real_negatives": 1488,
+     "true_positives": 505,
+     "false_positives": 349,
+     "tpr": 0.5227743271221532,
+     "fpr": 0.23454301075268819
+    },
+    {
+     "group": "Hispanic",
+     "n": 637,
+     "real_positives": 232,
+     "real_negatives": 405,
+     "true_positives": 103,
+     "false_positives": 87,
+     "tpr": 0.44396551724137934,
+     "fpr": 0.21481481481481482
+    },
+    {
+     "group": "Other",
+     "n": 377,
+     "real_positives": 133,
+     "real_negatives": 244,
+     "true_positives": 43,
+     "false_positives": 36,
+     "tpr": 0.3233082706766917,
+     "fpr": 0.14754098360655737
+    },
+    {
+     "group": "Asian",
+     "n": 32,
+     "real_positives": 9,
+     "real_negatives": 23,
+     "true_positives": 6,
+     "false_positives": 2,
+     "tpr": 0.6666666666666666,
+     "fpr": 0.08695652173913043
+    },
+    {
+     "group": "Native American",
+     "n": 18,
+     "real_positives": 10,
+     "real_negatives": 8,
+     "true_positives": 9,
+     "false_positives": 3,
+     "tpr": 0.9,
+     "fpr": 0.375
+    }
+   ]
+  },
+  "compas_errores_sexo": {
+   "archivo": "errores_compas_errores_sexo.csv",
+   "decision": "riesgo",
+   "favorable": "medio_alto",
+   "real": "reincide",
+   "positivo": "si",
+   "atributo": "sex",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "Male",
+     "n": 5819,
+     "real_positives": 2753,
+     "real_negatives": 3066,
+     "true_positives": 1732,
+     "false_positives": 994,
+     "tpr": 0.6291318561569197,
+     "fpr": 0.3242009132420091
+    },
+    {
+     "group": "Female",
+     "n": 1395,
+     "real_positives": 498,
+     "real_negatives": 897,
+     "true_positives": 303,
+     "false_positives": 288,
+     "tpr": 0.608433734939759,
+     "fpr": 0.3210702341137124
+    }
+   ]
+  },
+  "compas_errores_edad": {
+   "archivo": "errores_compas_errores_edad.csv",
+   "decision": "riesgo",
+   "favorable": "medio_alto",
+   "real": "reincide",
+   "positivo": "si",
+   "atributo": "age_cat",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "25 - 45",
+     "n": 4109,
+     "real_positives": 1889,
+     "real_negatives": 2220,
+     "true_positives": 1183,
+     "false_positives": 741,
+     "tpr": 0.6262572789835892,
+     "fpr": 0.33378378378378376
+    },
+    {
+     "group": "Greater than 45",
+     "n": 1576,
+     "real_positives": 498,
+     "real_negatives": 1078,
+     "true_positives": 213,
+     "false_positives": 181,
+     "tpr": 0.42771084337349397,
+     "fpr": 0.1679035250463822
+    },
+    {
+     "group": "Less than 25",
+     "n": 1529,
+     "real_positives": 864,
+     "real_negatives": 665,
+     "true_positives": 639,
+     "false_positives": 360,
+     "tpr": 0.7395833333333334,
+     "fpr": 0.5413533834586466
+    }
+   ]
+  },
+  "german_errores_sex": {
+   "archivo": "errores_german_errores_sex.csv",
+   "decision": "prediccion",
+   "favorable": "bueno",
+   "real": "clase",
+   "positivo": "bueno",
+   "atributo": "sex",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "male",
+     "n": 690,
+     "real_positives": 499,
+     "real_negatives": 191,
+     "true_positives": 441,
+     "false_positives": 99,
+     "tpr": 0.8837675350701403,
+     "fpr": 0.518324607329843
+    },
+    {
+     "group": "female",
+     "n": 310,
+     "real_positives": 201,
+     "real_negatives": 109,
+     "true_positives": 176,
+     "false_positives": 57,
+     "tpr": 0.8756218905472637,
+     "fpr": 0.5229357798165137
+    }
+   ]
+  },
+  "german_errores_edad_grupo": {
+   "archivo": "errores_german_errores_edad_grupo.csv",
+   "decision": "prediccion",
+   "favorable": "bueno",
+   "real": "clase",
+   "positivo": "bueno",
+   "atributo": "edad_grupo",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": ">25",
+     "n": 810,
+     "real_positives": 590,
+     "real_negatives": 220,
+     "true_positives": 532,
+     "false_positives": 115,
+     "tpr": 0.9016949152542373,
+     "fpr": 0.5227272727272727
+    },
+    {
+     "group": "<=25",
+     "n": 190,
+     "real_positives": 110,
+     "real_negatives": 80,
+     "true_positives": 85,
+     "false_positives": 41,
+     "tpr": 0.7727272727272727,
+     "fpr": 0.5125
+    }
+   ]
+  },
+  "adult_errores_sex": {
+   "archivo": "errores_adult_errores_sex.csv",
+   "decision": "prediccion",
+   "favorable": ">50K",
+   "real": "income",
+   "positivo": ">50K",
+   "atributo": "sex",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "Male",
+     "n": 32650,
+     "real_positives": 9918,
+     "real_negatives": 22732,
+     "true_positives": 6060,
+     "false_positives": 2165,
+     "tpr": 0.6110102843315185,
+     "fpr": 0.09524019004047159
+    },
+    {
+     "group": "Female",
+     "n": 16192,
+     "real_positives": 1769,
+     "real_negatives": 14423,
+     "true_positives": 930,
+     "false_positives": 334,
+     "tpr": 0.5257207461842849,
+     "fpr": 0.023157456839769813
+    }
+   ]
+  },
+  "adult_errores_race": {
+   "archivo": "errores_adult_errores_race.csv",
+   "decision": "prediccion",
+   "favorable": ">50K",
+   "real": "income",
+   "positivo": ">50K",
+   "atributo": "race",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "White",
+     "n": 41762,
+     "real_positives": 10607,
+     "real_negatives": 31155,
+     "true_positives": 6387,
+     "false_positives": 2240,
+     "tpr": 0.6021495238993118,
+     "fpr": 0.07189857165783983
+    },
+    {
+     "group": "Black",
+     "n": 4685,
+     "real_positives": 566,
+     "real_negatives": 4119,
+     "true_positives": 291,
+     "false_positives": 134,
+     "tpr": 0.5141342756183745,
+     "fpr": 0.03253216800194222
+    },
+    {
+     "group": "Asian-Pac-Islander",
+     "n": 1519,
+     "real_positives": 409,
+     "real_negatives": 1110,
+     "true_positives": 263,
+     "false_positives": 103,
+     "tpr": 0.6430317848410758,
+     "fpr": 0.09279279279279279
+    },
+    {
+     "group": "Amer-Indian-Eskimo",
+     "n": 470,
+     "real_positives": 55,
+     "real_negatives": 415,
+     "true_positives": 26,
+     "false_positives": 13,
+     "tpr": 0.4727272727272727,
+     "fpr": 0.03132530120481928
+    },
+    {
+     "group": "Other",
+     "n": 406,
+     "real_positives": 50,
+     "real_negatives": 356,
+     "true_positives": 23,
+     "false_positives": 9,
+     "tpr": 0.46,
+     "fpr": 0.025280898876404494
+    }
+   ]
+  },
+  "law_errores_race": {
+   "archivo": "errores_law_errores_race.csv",
+   "decision": "prediccion",
+   "favorable": "si",
+   "real": "aprueba",
+   "positivo": "si",
+   "atributo": "race",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "White",
+     "n": 17491,
+     "real_positives": 16114,
+     "real_negatives": 1377,
+     "true_positives": 15983,
+     "false_positives": 1227,
+     "tpr": 0.9918704232344545,
+     "fpr": 0.8910675381263616
+    },
+    {
+     "group": "Non-White",
+     "n": 3307,
+     "real_positives": 2391,
+     "real_negatives": 916,
+     "true_positives": 2172,
+     "false_positives": 490,
+     "tpr": 0.9084065244667503,
+     "fpr": 0.5349344978165939
+    }
+   ]
+  },
+  "credit_errores_sexo": {
+   "archivo": "errores_credit_errores_sexo.csv",
+   "decision": "prediccion",
+   "favorable": "no_impago",
+   "real": "pago",
+   "positivo": "no_impago",
+   "atributo": "sexo",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "mujer",
+     "n": 18112,
+     "real_positives": 14349,
+     "real_negatives": 3763,
+     "true_positives": 14040,
+     "false_positives": 2932,
+     "tpr": 0.9784653982855949,
+     "fpr": 0.7791655593941005
+    },
+    {
+     "group": "hombre",
+     "n": 11888,
+     "real_positives": 9015,
+     "real_negatives": 2873,
+     "true_positives": 8679,
+     "false_positives": 2107,
+     "tpr": 0.9627287853577371,
+     "fpr": 0.7333797424295162
+    }
+   ]
+  },
+  "bank_errores_marital": {
+   "archivo": "errores_bank_errores_marital.csv",
+   "decision": "prediccion",
+   "favorable": "yes",
+   "real": "y",
+   "positivo": "yes",
+   "atributo": "marital",
+   "status": "SUPPORTED",
+   "grupos": [
+    {
+     "group": "married",
+     "n": 27214,
+     "real_positives": 2755,
+     "real_negatives": 24459,
+     "true_positives": 932,
+     "false_positives": 539,
+     "tpr": 0.3382940108892922,
+     "fpr": 0.022036878040802975
+    },
+    {
+     "group": "single",
+     "n": 12790,
+     "real_positives": 1912,
+     "real_negatives": 10878,
+     "true_positives": 690,
+     "false_positives": 322,
+     "tpr": 0.3608786610878661,
+     "fpr": 0.029601029601029602
+    },
+    {
+     "group": "divorced",
+     "n": 5207,
+     "real_positives": 622,
+     "real_negatives": 4585,
+     "true_positives": 206,
+     "false_positives": 105,
+     "tpr": 0.3311897106109325,
+     "fpr": 0.022900763358778626
+    }
+   ]
+  },
+  "diabetes_errores_gender": {
+   "archivo": "errores_diabetes_errores_gender.csv",
+   "decision": "prediccion",
+   "favorable": ">30",
+   "real": "readmitted",
+   "positivo": ">30",
+   "atributo": "gender",
+   "status": "NOT_SUPPORTED",
+   "grupos": [
+    {
+     "group": "Female",
+     "n": 25062,
+     "real_positives": 19060,
+     "real_negatives": 6002,
+     "true_positives": 18773,
+     "false_positives": 5723,
+     "tpr": 0.9849422875131165,
+     "fpr": 0.9535154948350549
+    },
+    {
+     "group": "Male",
+     "n": 20653,
+     "real_positives": 15589,
+     "real_negatives": 5064,
+     "true_positives": 15379,
+     "false_positives": 4828,
+     "tpr": 0.9865289627301302,
+     "fpr": 0.9533965244865719
+    }
+   ]
+  }
+ },
+ "privacidad": {
+  "adult_ejemplo_pycanon": {
+   "archivo": "privacidad_adult_ejemplo_pycanon.csv",
+   "qi": [
+    "age",
+    "education",
+    "occupation",
+    "relationship",
+    "sex",
+    "native-country"
+   ],
+   "sensible": "income",
+   "k": 1,
+   "clases": 19781,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "adult_basico": {
+   "archivo": "privacidad_adult_basico.csv",
+   "qi": [
+    "age",
+    "sex",
+    "race"
+   ],
+   "sensible": "occupation",
+   "k": 1,
+   "clases": 575,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "compas": {
+   "archivo": "privacidad_compas.csv",
+   "qi": [
+    "age",
+    "sex",
+    "race"
+   ],
+   "sensible": "c_charge_degree",
+   "k": 1,
+   "clases": 432,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "german": {
+   "archivo": "privacidad_german.csv",
+   "qi": [
+    "age",
+    "sex",
+    "marital-status"
+   ],
+   "sensible": "purpose",
+   "k": 1,
+   "clases": 129,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "diabetes": {
+   "archivo": "privacidad_diabetes.csv",
+   "qi": [
+    "age",
+    "gender",
+    "race"
+   ],
+   "sensible": "readmitted",
+   "k": 1,
+   "clases": 87,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "student_por": {
+   "archivo": "privacidad_student_por.csv",
+   "qi": [
+    "age",
+    "sex",
+    "address",
+    "famsize"
+   ],
+   "sensible": "health",
+   "k": 1,
+   "clases": 46,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "law": {
+   "archivo": "privacidad_law.csv",
+   "qi": [
+    "male",
+    "race",
+    "fam_inc",
+    "tier"
+   ],
+   "sensible": "aprueba",
+   "k": 2,
+   "clases": 120,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "oulad": {
+   "archivo": "privacidad_oulad.csv",
+   "qi": [
+    "age_band",
+    "gender",
+    "region",
+    "imd_band"
+   ],
+   "sensible": "disability",
+   "k": 3,
+   "clases": 536,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "credit": {
+   "archivo": "privacidad_credit.csv",
+   "qi": [
+    "AGE",
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE"
+   ],
+   "sensible": "pago",
+   "k": 1,
+   "clases": 975,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  },
+  "bank": {
+   "archivo": "privacidad_bank.csv",
+   "qi": [
+    "age",
+    "job",
+    "marital",
+    "education"
+   ],
+   "sensible": "y",
+   "k": 1,
+   "clases": 3637,
+   "l": 1,
+   "l_reidentificacion": 1,
+   "l_entropia": 1.0
+  }
+ }
+}

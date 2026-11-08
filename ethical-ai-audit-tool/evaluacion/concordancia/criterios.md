@@ -33,3 +33,6 @@ Cada escenario cuenta como un criterio que se cumple solo si concuerdan TODAS su
 
 ## Qué cuenta como éxito global
 Se reporta cuántos escenarios concuerdan. Una discrepancia se investiga y se explica, pero no se corrige el criterio después de verla.
+
+## Enmiendas
+1. (2026-11-08, al ejecutar por primera vez, antes de ver ningún resultado de comparación) El escenario de privacidad de Law school fijado arriba usa `age`, pero el archivo de Le Quy et al. no tiene esa columna. Se reemplaza por los cuasi-identificadores `male`, `race`, `fam_inc`, `tier` con el mismo atributo sensible (aprobar el examen). El escenario original no se pudo ejecutar.

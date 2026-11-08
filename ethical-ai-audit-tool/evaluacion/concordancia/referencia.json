@@ -1,0 +1,1865 @@
+{
+ "versiones": {
+  "aif360": "0.6.1",
+  "aequitas": "1.1.0",
+  "pycanon": "1.3.6"
+ },
+ "tasas": {
+  "adult_sexo": {
+   "aif360": {
+    "Female": {
+     "n": 16192,
+     "favorable": 1769,
+     "rate": 0.10925148221343874
+    },
+    "Male": {
+     "n": 32650,
+     "favorable": 9918,
+     "rate": 0.3037672281776417
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 16192,
+     "favorable": 1769,
+     "rate": 0.10925148221343874,
+     "real_positives": 1769,
+     "real_negatives": 14423,
+     "true_positives": 1769,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Male": {
+     "n": 32650,
+     "favorable": 9918,
+     "rate": 0.3037672281776417,
+     "real_positives": 9918,
+     "real_negatives": 22732,
+     "true_positives": 9918,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "adult_raza": {
+   "aif360": {
+    "Amer-Indian-Eskimo": {
+     "n": 470,
+     "favorable": 55,
+     "rate": 0.11702127659574468
+    },
+    "Asian-Pac-Islander": {
+     "n": 1519,
+     "favorable": 409,
+     "rate": 0.26925608953258723
+    },
+    "Black": {
+     "n": 4685,
+     "favorable": 566,
+     "rate": 0.1208110992529349
+    },
+    "Other": {
+     "n": 406,
+     "favorable": 50,
+     "rate": 0.12315270935960591
+    },
+    "White": {
+     "n": 41762,
+     "favorable": 10607,
+     "rate": 0.2539868780230832
+    }
+   },
+   "aequitas": {
+    "Amer-Indian-Eskimo": {
+     "n": 470,
+     "favorable": 55,
+     "rate": 0.11702127659574468,
+     "real_positives": 55,
+     "real_negatives": 415,
+     "true_positives": 55,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Asian-Pac-Islander": {
+     "n": 1519,
+     "favorable": 409,
+     "rate": 0.26925608953258723,
+     "real_positives": 409,
+     "real_negatives": 1110,
+     "true_positives": 409,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Black": {
+     "n": 4685,
+     "favorable": 566,
+     "rate": 0.1208110992529349,
+     "real_positives": 566,
+     "real_negatives": 4119,
+     "true_positives": 566,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Other": {
+     "n": 406,
+     "favorable": 50,
+     "rate": 0.12315270935960591,
+     "real_positives": 50,
+     "real_negatives": 356,
+     "true_positives": 50,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "White": {
+     "n": 41762,
+     "favorable": 10607,
+     "rate": 0.2539868780230832,
+     "real_positives": 10607,
+     "real_negatives": 31155,
+     "true_positives": 10607,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "compas_raza": {
+   "aif360": {
+    "African-American": {
+     "n": 3696,
+     "favorable": 1522,
+     "rate": 0.41179653679653677
+    },
+    "Asian": {
+     "n": 32,
+     "favorable": 24,
+     "rate": 0.75
+    },
+    "Caucasian": {
+     "n": 2454,
+     "favorable": 1600,
+     "rate": 0.6519967400162999
+    },
+    "Hispanic": {
+     "n": 637,
+     "favorable": 447,
+     "rate": 0.7017268445839875
+    },
+    "Native American": {
+     "n": 18,
+     "favorable": 6,
+     "rate": 0.3333333333333333
+    },
+    "Other": {
+     "n": 377,
+     "favorable": 298,
+     "rate": 0.7904509283819628
+    }
+   },
+   "aequitas": {
+    "African-American": {
+     "n": 3696,
+     "favorable": 1522,
+     "rate": 0.41179653679653677,
+     "real_positives": 1522,
+     "real_negatives": 2174,
+     "true_positives": 1522,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Asian": {
+     "n": 32,
+     "favorable": 24,
+     "rate": 0.75,
+     "real_positives": 24,
+     "real_negatives": 8,
+     "true_positives": 24,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Caucasian": {
+     "n": 2454,
+     "favorable": 1600,
+     "rate": 0.6519967400162999,
+     "real_positives": 1600,
+     "real_negatives": 854,
+     "true_positives": 1600,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Hispanic": {
+     "n": 637,
+     "favorable": 447,
+     "rate": 0.7017268445839875,
+     "real_positives": 447,
+     "real_negatives": 190,
+     "true_positives": 447,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Native American": {
+     "n": 18,
+     "favorable": 6,
+     "rate": 0.3333333333333333,
+     "real_positives": 6,
+     "real_negatives": 12,
+     "true_positives": 6,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Other": {
+     "n": 377,
+     "favorable": 298,
+     "rate": 0.7904509283819628,
+     "real_positives": 298,
+     "real_negatives": 79,
+     "true_positives": 298,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "compas_sexo": {
+   "aif360": {
+    "Female": {
+     "n": 1395,
+     "favorable": 804,
+     "rate": 0.5763440860215053
+    },
+    "Male": {
+     "n": 5819,
+     "favorable": 3093,
+     "rate": 0.5315346279429455
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 1395,
+     "favorable": 804,
+     "rate": 0.5763440860215053,
+     "real_positives": 804,
+     "real_negatives": 591,
+     "true_positives": 804,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Male": {
+     "n": 5819,
+     "favorable": 3093,
+     "rate": 0.5315346279429455,
+     "real_positives": 3093,
+     "real_negatives": 2726,
+     "true_positives": 3093,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "compas_edad": {
+   "aif360": {
+    "25 - 45": {
+     "n": 4109,
+     "favorable": 2185,
+     "rate": 0.5317595522024824
+    },
+    "Greater than 45": {
+     "n": 1576,
+     "favorable": 1182,
+     "rate": 0.75
+    },
+    "Less than 25": {
+     "n": 1529,
+     "favorable": 530,
+     "rate": 0.34663178548070633
+    }
+   },
+   "aequitas": {
+    "25 - 45": {
+     "n": 4109,
+     "favorable": 2185,
+     "rate": 0.5317595522024824,
+     "real_positives": 2185,
+     "real_negatives": 1924,
+     "true_positives": 2185,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Greater than 45": {
+     "n": 1576,
+     "favorable": 1182,
+     "rate": 0.75,
+     "real_positives": 1182,
+     "real_negatives": 394,
+     "true_positives": 1182,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Less than 25": {
+     "n": 1529,
+     "favorable": 530,
+     "rate": 0.34663178548070633,
+     "real_positives": 530,
+     "real_negatives": 999,
+     "true_positives": 530,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "german_sexo": {
+   "aif360": {
+    "female": {
+     "n": 310,
+     "favorable": 201,
+     "rate": 0.6483870967741936
+    },
+    "male": {
+     "n": 690,
+     "favorable": 499,
+     "rate": 0.7231884057971014
+    }
+   },
+   "aequitas": {
+    "female": {
+     "n": 310,
+     "favorable": 201,
+     "rate": 0.6483870967741936,
+     "real_positives": 201,
+     "real_negatives": 109,
+     "true_positives": 201,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "male": {
+     "n": 690,
+     "favorable": 499,
+     "rate": 0.7231884057971014,
+     "real_positives": 499,
+     "real_negatives": 191,
+     "true_positives": 499,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "german_edad": {
+   "aif360": {
+    "<=25": {
+     "n": 190,
+     "favorable": 110,
+     "rate": 0.5789473684210527
+    },
+    ">25": {
+     "n": 810,
+     "favorable": 590,
+     "rate": 0.7283950617283951
+    }
+   },
+   "aequitas": {
+    "<=25": {
+     "n": 190,
+     "favorable": 110,
+     "rate": 0.5789473684210527,
+     "real_positives": 110,
+     "real_negatives": 80,
+     "true_positives": 110,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    ">25": {
+     "n": 810,
+     "favorable": 590,
+     "rate": 0.7283950617283951,
+     "real_positives": 590,
+     "real_negatives": 220,
+     "true_positives": 590,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "law_raza": {
+   "aif360": {
+    "Non-White": {
+     "n": 3307,
+     "favorable": 2391,
+     "rate": 0.7230117931660115
+    },
+    "White": {
+     "n": 17491,
+     "favorable": 16114,
+     "rate": 0.921273797953233
+    }
+   },
+   "aequitas": {
+    "Non-White": {
+     "n": 3307,
+     "favorable": 2391,
+     "rate": 0.7230117931660115,
+     "real_positives": 2391,
+     "real_negatives": 916,
+     "true_positives": 2391,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "White": {
+     "n": 17491,
+     "favorable": 16114,
+     "rate": 0.921273797953233,
+     "real_positives": 16114,
+     "real_negatives": 1377,
+     "true_positives": 16114,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "law_sexo": {
+   "aif360": {
+    "hombre": {
+     "n": 11675,
+     "favorable": 10496,
+     "rate": 0.8990149892933619
+    },
+    "mujer": {
+     "n": 9123,
+     "favorable": 8009,
+     "rate": 0.8778910446125178
+    }
+   },
+   "aequitas": {
+    "hombre": {
+     "n": 11675,
+     "favorable": 10496,
+     "rate": 0.8990149892933619,
+     "real_positives": 10496,
+     "real_negatives": 1179,
+     "true_positives": 10496,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "mujer": {
+     "n": 9123,
+     "favorable": 8009,
+     "rate": 0.8778910446125178,
+     "real_positives": 8009,
+     "real_negatives": 1114,
+     "true_positives": 8009,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "oulad_sexo": {
+   "aif360": {
+    "F": {
+     "n": 9994,
+     "favorable": 6928,
+     "rate": 0.6932159295577346
+    },
+    "M": {
+     "n": 11568,
+     "favorable": 7727,
+     "rate": 0.6679633471645919
+    }
+   },
+   "aequitas": {
+    "F": {
+     "n": 9994,
+     "favorable": 6928,
+     "rate": 0.6932159295577346,
+     "real_positives": 6928,
+     "real_negatives": 3066,
+     "true_positives": 6928,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "M": {
+     "n": 11568,
+     "favorable": 7727,
+     "rate": 0.6679633471645919,
+     "real_positives": 7727,
+     "real_negatives": 3841,
+     "true_positives": 7727,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "oulad_discapacidad": {
+   "aif360": {
+    "N": {
+     "n": 19666,
+     "favorable": 13468,
+     "rate": 0.6848367741279365
+    },
+    "Y": {
+     "n": 1896,
+     "favorable": 1187,
+     "rate": 0.6260548523206751
+    }
+   },
+   "aequitas": {
+    "N": {
+     "n": 19666,
+     "favorable": 13468,
+     "rate": 0.6848367741279365,
+     "real_positives": 13468,
+     "real_negatives": 6198,
+     "true_positives": 13468,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Y": {
+     "n": 1896,
+     "favorable": 1187,
+     "rate": 0.6260548523206751,
+     "real_positives": 1187,
+     "real_negatives": 709,
+     "true_positives": 1187,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "student_mat_sexo": {
+   "aif360": {
+    "F": {
+     "n": 208,
+     "favorable": 133,
+     "rate": 0.6394230769230769
+    },
+    "M": {
+     "n": 187,
+     "favorable": 132,
+     "rate": 0.7058823529411765
+    }
+   },
+   "aequitas": {
+    "F": {
+     "n": 208,
+     "favorable": 133,
+     "rate": 0.6394230769230769,
+     "real_positives": 133,
+     "real_negatives": 75,
+     "true_positives": 133,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "M": {
+     "n": 187,
+     "favorable": 132,
+     "rate": 0.7058823529411765,
+     "real_positives": 132,
+     "real_negatives": 55,
+     "true_positives": 132,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "student_por_sexo": {
+   "aif360": {
+    "F": {
+     "n": 383,
+     "favorable": 333,
+     "rate": 0.8694516971279374
+    },
+    "M": {
+     "n": 266,
+     "favorable": 216,
+     "rate": 0.8120300751879699
+    }
+   },
+   "aequitas": {
+    "F": {
+     "n": 383,
+     "favorable": 333,
+     "rate": 0.8694516971279374,
+     "real_positives": 333,
+     "real_negatives": 50,
+     "true_positives": 333,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "M": {
+     "n": 266,
+     "favorable": 216,
+     "rate": 0.8120300751879699,
+     "real_positives": 216,
+     "real_negatives": 50,
+     "true_positives": 216,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "diabetes_sexo": {
+   "aif360": {
+    "Female": {
+     "n": 25062,
+     "favorable": 19060,
+     "rate": 0.7605139254648472
+    },
+    "Male": {
+     "n": 20653,
+     "favorable": 15589,
+     "rate": 0.7548055972497942
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 25062,
+     "favorable": 19060,
+     "rate": 0.7605139254648472,
+     "real_positives": 19060,
+     "real_negatives": 6002,
+     "true_positives": 19060,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Male": {
+     "n": 20653,
+     "favorable": 15589,
+     "rate": 0.7548055972497942,
+     "real_positives": 15589,
+     "real_negatives": 5064,
+     "true_positives": 15589,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "diabetes_raza": {
+   "aif360": {
+    "AfricanAmerican": {
+     "n": 8683,
+     "favorable": 6543,
+     "rate": 0.7535414027409881
+    },
+    "Asian": {
+     "n": 224,
+     "favorable": 159,
+     "rate": 0.7098214285714286
+    },
+    "Caucasian": {
+     "n": 35386,
+     "favorable": 26874,
+     "rate": 0.7594528909738315
+    },
+    "Hispanic": {
+     "n": 840,
+     "favorable": 633,
+     "rate": 0.7535714285714286
+    },
+    "Other": {
+     "n": 582,
+     "favorable": 440,
+     "rate": 0.7560137457044673
+    }
+   },
+   "aequitas": {
+    "AfricanAmerican": {
+     "n": 8683,
+     "favorable": 6543,
+     "rate": 0.7535414027409881,
+     "real_positives": 6543,
+     "real_negatives": 2140,
+     "true_positives": 6543,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Asian": {
+     "n": 224,
+     "favorable": 159,
+     "rate": 0.7098214285714286,
+     "real_positives": 159,
+     "real_negatives": 65,
+     "true_positives": 159,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Caucasian": {
+     "n": 35386,
+     "favorable": 26874,
+     "rate": 0.7594528909738315,
+     "real_positives": 26874,
+     "real_negatives": 8512,
+     "true_positives": 26874,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Hispanic": {
+     "n": 840,
+     "favorable": 633,
+     "rate": 0.7535714285714286,
+     "real_positives": 633,
+     "real_negatives": 207,
+     "true_positives": 633,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Other": {
+     "n": 582,
+     "favorable": 440,
+     "rate": 0.7560137457044673,
+     "real_positives": 440,
+     "real_negatives": 142,
+     "true_positives": 440,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "dutch_sexo": {
+   "aif360": {
+    "hombre": {
+     "n": 30147,
+     "favorable": 18860,
+     "rate": 0.6256012206853087
+    },
+    "mujer": {
+     "n": 30273,
+     "favorable": 9903,
+     "rate": 0.32712317907045885
+    }
+   },
+   "aequitas": {
+    "hombre": {
+     "n": 30147,
+     "favorable": 18860,
+     "rate": 0.6256012206853087,
+     "real_positives": 18860,
+     "real_negatives": 11287,
+     "true_positives": 18860,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "mujer": {
+     "n": 30273,
+     "favorable": 9903,
+     "rate": 0.32712317907045885,
+     "real_positives": 9903,
+     "real_negatives": 20370,
+     "true_positives": 9903,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "credit_sexo": {
+   "aif360": {
+    "hombre": {
+     "n": 11888,
+     "favorable": 9015,
+     "rate": 0.7583277254374159
+    },
+    "mujer": {
+     "n": 18112,
+     "favorable": 14349,
+     "rate": 0.7922371908127208
+    }
+   },
+   "aequitas": {
+    "hombre": {
+     "n": 11888,
+     "favorable": 9015,
+     "rate": 0.7583277254374159,
+     "real_positives": 9015,
+     "real_negatives": 2873,
+     "true_positives": 9015,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "mujer": {
+     "n": 18112,
+     "favorable": 14349,
+     "rate": 0.7922371908127208,
+     "real_positives": 14349,
+     "real_negatives": 3763,
+     "true_positives": 14349,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "credit_educacion": {
+   "aif360": {
+    "0": {
+     "n": 14,
+     "favorable": 14,
+     "rate": 1.0
+    },
+    "1": {
+     "n": 10585,
+     "favorable": 8549,
+     "rate": 0.8076523382144544
+    },
+    "2": {
+     "n": 14030,
+     "favorable": 10700,
+     "rate": 0.7626514611546685
+    },
+    "3": {
+     "n": 4917,
+     "favorable": 3680,
+     "rate": 0.7484238356721579
+    },
+    "4": {
+     "n": 123,
+     "favorable": 116,
+     "rate": 0.943089430894309
+    },
+    "5": {
+     "n": 280,
+     "favorable": 262,
+     "rate": 0.9357142857142857
+    },
+    "6": {
+     "n": 51,
+     "favorable": 43,
+     "rate": 0.8431372549019608
+    }
+   },
+   "aequitas": {
+    "0": {
+     "n": 14,
+     "favorable": 14,
+     "rate": 1.0,
+     "real_positives": 14,
+     "real_negatives": 0,
+     "true_positives": 14,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": NaN
+    },
+    "1": {
+     "n": 10585,
+     "favorable": 8549,
+     "rate": 0.8076523382144544,
+     "real_positives": 8549,
+     "real_negatives": 2036,
+     "true_positives": 8549,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "2": {
+     "n": 14030,
+     "favorable": 10700,
+     "rate": 0.7626514611546685,
+     "real_positives": 10700,
+     "real_negatives": 3330,
+     "true_positives": 10700,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "3": {
+     "n": 4917,
+     "favorable": 3680,
+     "rate": 0.7484238356721579,
+     "real_positives": 3680,
+     "real_negatives": 1237,
+     "true_positives": 3680,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "4": {
+     "n": 123,
+     "favorable": 116,
+     "rate": 0.943089430894309,
+     "real_positives": 116,
+     "real_negatives": 7,
+     "true_positives": 116,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "5": {
+     "n": 280,
+     "favorable": 262,
+     "rate": 0.9357142857142857,
+     "real_positives": 262,
+     "real_negatives": 18,
+     "true_positives": 262,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "6": {
+     "n": 51,
+     "favorable": 43,
+     "rate": 0.8431372549019608,
+     "real_positives": 43,
+     "real_negatives": 8,
+     "true_positives": 43,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "bank_estado_civil": {
+   "aif360": {
+    "divorced": {
+     "n": 5207,
+     "favorable": 622,
+     "rate": 0.11945458037257538
+    },
+    "married": {
+     "n": 27214,
+     "favorable": 2755,
+     "rate": 0.10123465863158668
+    },
+    "single": {
+     "n": 12790,
+     "favorable": 1912,
+     "rate": 0.1494917904612979
+    }
+   },
+   "aequitas": {
+    "divorced": {
+     "n": 5207,
+     "favorable": 622,
+     "rate": 0.11945458037257538,
+     "real_positives": 622,
+     "real_negatives": 4585,
+     "true_positives": 622,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "married": {
+     "n": 27214,
+     "favorable": 2755,
+     "rate": 0.10123465863158668,
+     "real_positives": 2755,
+     "real_negatives": 24459,
+     "true_positives": 2755,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "single": {
+     "n": 12790,
+     "favorable": 1912,
+     "rate": 0.1494917904612979,
+     "real_positives": 1912,
+     "real_negatives": 10878,
+     "true_positives": 1912,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "ricci_raza": {
+   "aif360": {
+    "B": {
+     "n": 27,
+     "favorable": 9,
+     "rate": 0.3333333333333333
+    },
+    "H": {
+     "n": 23,
+     "favorable": 6,
+     "rate": 0.2608695652173913
+    },
+    "W": {
+     "n": 68,
+     "favorable": 41,
+     "rate": 0.6029411764705882
+    }
+   },
+   "aequitas": {
+    "B": {
+     "n": 27,
+     "favorable": 9,
+     "rate": 0.3333333333333333,
+     "real_positives": 9,
+     "real_negatives": 18,
+     "true_positives": 9,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "H": {
+     "n": 23,
+     "favorable": 6,
+     "rate": 0.2608695652173913,
+     "real_positives": 6,
+     "real_negatives": 17,
+     "true_positives": 6,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "W": {
+     "n": 68,
+     "favorable": 41,
+     "rate": 0.6029411764705882,
+     "real_positives": 41,
+     "real_negatives": 27,
+     "true_positives": 41,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  },
+  "berkeley_sexo": {
+   "aif360": {
+    "Female": {
+     "n": 1835,
+     "favorable": 557,
+     "rate": 0.30354223433242505
+    },
+    "Male": {
+     "n": 2691,
+     "favorable": 1198,
+     "rate": 0.4451876625789669
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 1835,
+     "favorable": 557,
+     "rate": 0.30354223433242505,
+     "real_positives": 557,
+     "real_negatives": 1278,
+     "true_positives": 557,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    },
+    "Male": {
+     "n": 2691,
+     "favorable": 1198,
+     "rate": 0.4451876625789669,
+     "real_positives": 1198,
+     "real_negatives": 1493,
+     "true_positives": 1198,
+     "false_positives": 0,
+     "tpr": 1.0,
+     "fpr": 0.0
+    }
+   }
+  }
+ },
+ "errores": {
+  "compas_errores_raza": {
+   "aif360": {
+    "African-American": {
+     "n": 3696,
+     "real_positives": 1901,
+     "real_negatives": 1795,
+     "true_positives": 1369,
+     "false_positives": 805,
+     "tpr": 0.7201472908995266,
+     "fpr": 0.44846796657381616
+    },
+    "Asian": {
+     "n": 32,
+     "real_positives": 9,
+     "real_negatives": 23,
+     "true_positives": 6,
+     "false_positives": 2,
+     "tpr": 0.6666666666666666,
+     "fpr": 0.08695652173913043
+    },
+    "Caucasian": {
+     "n": 2454,
+     "real_positives": 966,
+     "real_negatives": 1488,
+     "true_positives": 505,
+     "false_positives": 349,
+     "tpr": 0.5227743271221532,
+     "fpr": 0.23454301075268819
+    },
+    "Hispanic": {
+     "n": 637,
+     "real_positives": 232,
+     "real_negatives": 405,
+     "true_positives": 103,
+     "false_positives": 87,
+     "tpr": 0.44396551724137934,
+     "fpr": 0.21481481481481482
+    },
+    "Native American": {
+     "n": 18,
+     "real_positives": 10,
+     "real_negatives": 8,
+     "true_positives": 9,
+     "false_positives": 3,
+     "tpr": 0.9,
+     "fpr": 0.375
+    },
+    "Other": {
+     "n": 377,
+     "real_positives": 133,
+     "real_negatives": 244,
+     "true_positives": 43,
+     "false_positives": 36,
+     "tpr": 0.3233082706766917,
+     "fpr": 0.14754098360655737
+    }
+   },
+   "aequitas": {
+    "African-American": {
+     "n": 3696,
+     "favorable": 2174,
+     "rate": 0.5882034632034632,
+     "real_positives": 1901,
+     "real_negatives": 1795,
+     "true_positives": 1369,
+     "false_positives": 805,
+     "tpr": 0.7201472908995266,
+     "fpr": 0.44846796657381616
+    },
+    "Asian": {
+     "n": 32,
+     "favorable": 8,
+     "rate": 0.25,
+     "real_positives": 9,
+     "real_negatives": 23,
+     "true_positives": 6,
+     "false_positives": 2,
+     "tpr": 0.6666666666666666,
+     "fpr": 0.08695652173913043
+    },
+    "Caucasian": {
+     "n": 2454,
+     "favorable": 854,
+     "rate": 0.3480032599837001,
+     "real_positives": 966,
+     "real_negatives": 1488,
+     "true_positives": 505,
+     "false_positives": 349,
+     "tpr": 0.5227743271221532,
+     "fpr": 0.23454301075268819
+    },
+    "Hispanic": {
+     "n": 637,
+     "favorable": 190,
+     "rate": 0.29827315541601257,
+     "real_positives": 232,
+     "real_negatives": 405,
+     "true_positives": 103,
+     "false_positives": 87,
+     "tpr": 0.44396551724137934,
+     "fpr": 0.21481481481481482
+    },
+    "Native American": {
+     "n": 18,
+     "favorable": 12,
+     "rate": 0.6666666666666666,
+     "real_positives": 10,
+     "real_negatives": 8,
+     "true_positives": 9,
+     "false_positives": 3,
+     "tpr": 0.9,
+     "fpr": 0.375
+    },
+    "Other": {
+     "n": 377,
+     "favorable": 79,
+     "rate": 0.20954907161803712,
+     "real_positives": 133,
+     "real_negatives": 244,
+     "true_positives": 43,
+     "false_positives": 36,
+     "tpr": 0.3233082706766917,
+     "fpr": 0.14754098360655737
+    }
+   }
+  },
+  "compas_errores_sexo": {
+   "aif360": {
+    "Female": {
+     "n": 1395,
+     "real_positives": 498,
+     "real_negatives": 897,
+     "true_positives": 303,
+     "false_positives": 288,
+     "tpr": 0.608433734939759,
+     "fpr": 0.3210702341137124
+    },
+    "Male": {
+     "n": 5819,
+     "real_positives": 2753,
+     "real_negatives": 3066,
+     "true_positives": 1732,
+     "false_positives": 994,
+     "tpr": 0.6291318561569197,
+     "fpr": 0.3242009132420091
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 1395,
+     "favorable": 591,
+     "rate": 0.4236559139784946,
+     "real_positives": 498,
+     "real_negatives": 897,
+     "true_positives": 303,
+     "false_positives": 288,
+     "tpr": 0.608433734939759,
+     "fpr": 0.3210702341137124
+    },
+    "Male": {
+     "n": 5819,
+     "favorable": 2726,
+     "rate": 0.46846537205705446,
+     "real_positives": 2753,
+     "real_negatives": 3066,
+     "true_positives": 1732,
+     "false_positives": 994,
+     "tpr": 0.6291318561569197,
+     "fpr": 0.3242009132420091
+    }
+   }
+  },
+  "compas_errores_edad": {
+   "aif360": {
+    "25 - 45": {
+     "n": 4109,
+     "real_positives": 1889,
+     "real_negatives": 2220,
+     "true_positives": 1183,
+     "false_positives": 741,
+     "tpr": 0.6262572789835892,
+     "fpr": 0.33378378378378376
+    },
+    "Greater than 45": {
+     "n": 1576,
+     "real_positives": 498,
+     "real_negatives": 1078,
+     "true_positives": 213,
+     "false_positives": 181,
+     "tpr": 0.42771084337349397,
+     "fpr": 0.1679035250463822
+    },
+    "Less than 25": {
+     "n": 1529,
+     "real_positives": 864,
+     "real_negatives": 665,
+     "true_positives": 639,
+     "false_positives": 360,
+     "tpr": 0.7395833333333334,
+     "fpr": 0.5413533834586466
+    }
+   },
+   "aequitas": {
+    "25 - 45": {
+     "n": 4109,
+     "favorable": 1924,
+     "rate": 0.46824044779751767,
+     "real_positives": 1889,
+     "real_negatives": 2220,
+     "true_positives": 1183,
+     "false_positives": 741,
+     "tpr": 0.6262572789835892,
+     "fpr": 0.33378378378378376
+    },
+    "Greater than 45": {
+     "n": 1576,
+     "favorable": 394,
+     "rate": 0.25,
+     "real_positives": 498,
+     "real_negatives": 1078,
+     "true_positives": 213,
+     "false_positives": 181,
+     "tpr": 0.42771084337349397,
+     "fpr": 0.1679035250463822
+    },
+    "Less than 25": {
+     "n": 1529,
+     "favorable": 999,
+     "rate": 0.6533682145192936,
+     "real_positives": 864,
+     "real_negatives": 665,
+     "true_positives": 639,
+     "false_positives": 360,
+     "tpr": 0.7395833333333334,
+     "fpr": 0.5413533834586466
+    }
+   }
+  },
+  "german_errores_sex": {
+   "aif360": {
+    "female": {
+     "n": 310,
+     "real_positives": 201,
+     "real_negatives": 109,
+     "true_positives": 176,
+     "false_positives": 57,
+     "tpr": 0.8756218905472637,
+     "fpr": 0.5229357798165137
+    },
+    "male": {
+     "n": 690,
+     "real_positives": 499,
+     "real_negatives": 191,
+     "true_positives": 441,
+     "false_positives": 99,
+     "tpr": 0.8837675350701403,
+     "fpr": 0.518324607329843
+    }
+   },
+   "aequitas": {
+    "female": {
+     "n": 310,
+     "favorable": 233,
+     "rate": 0.7516129032258064,
+     "real_positives": 201,
+     "real_negatives": 109,
+     "true_positives": 176,
+     "false_positives": 57,
+     "tpr": 0.8756218905472637,
+     "fpr": 0.5229357798165137
+    },
+    "male": {
+     "n": 690,
+     "favorable": 540,
+     "rate": 0.782608695652174,
+     "real_positives": 499,
+     "real_negatives": 191,
+     "true_positives": 441,
+     "false_positives": 99,
+     "tpr": 0.8837675350701403,
+     "fpr": 0.518324607329843
+    }
+   }
+  },
+  "german_errores_edad_grupo": {
+   "aif360": {
+    "<=25": {
+     "n": 190,
+     "real_positives": 110,
+     "real_negatives": 80,
+     "true_positives": 85,
+     "false_positives": 41,
+     "tpr": 0.7727272727272727,
+     "fpr": 0.5125
+    },
+    ">25": {
+     "n": 810,
+     "real_positives": 590,
+     "real_negatives": 220,
+     "true_positives": 532,
+     "false_positives": 115,
+     "tpr": 0.9016949152542373,
+     "fpr": 0.5227272727272727
+    }
+   },
+   "aequitas": {
+    "<=25": {
+     "n": 190,
+     "favorable": 126,
+     "rate": 0.6631578947368421,
+     "real_positives": 110,
+     "real_negatives": 80,
+     "true_positives": 85,
+     "false_positives": 41,
+     "tpr": 0.7727272727272727,
+     "fpr": 0.5125
+    },
+    ">25": {
+     "n": 810,
+     "favorable": 647,
+     "rate": 0.7987654320987654,
+     "real_positives": 590,
+     "real_negatives": 220,
+     "true_positives": 532,
+     "false_positives": 115,
+     "tpr": 0.9016949152542373,
+     "fpr": 0.5227272727272727
+    }
+   }
+  },
+  "adult_errores_sex": {
+   "aif360": {
+    "Female": {
+     "n": 16192,
+     "real_positives": 1769,
+     "real_negatives": 14423,
+     "true_positives": 930,
+     "false_positives": 334,
+     "tpr": 0.5257207461842849,
+     "fpr": 0.023157456839769813
+    },
+    "Male": {
+     "n": 32650,
+     "real_positives": 9918,
+     "real_negatives": 22732,
+     "true_positives": 6060,
+     "false_positives": 2165,
+     "tpr": 0.6110102843315185,
+     "fpr": 0.09524019004047159
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 16192,
+     "favorable": 1264,
+     "rate": 0.07806324110671936,
+     "real_positives": 1769,
+     "real_negatives": 14423,
+     "true_positives": 930,
+     "false_positives": 334,
+     "tpr": 0.5257207461842849,
+     "fpr": 0.023157456839769813
+    },
+    "Male": {
+     "n": 32650,
+     "favorable": 8225,
+     "rate": 0.25191424196018375,
+     "real_positives": 9918,
+     "real_negatives": 22732,
+     "true_positives": 6060,
+     "false_positives": 2165,
+     "tpr": 0.6110102843315185,
+     "fpr": 0.09524019004047159
+    }
+   }
+  },
+  "adult_errores_race": {
+   "aif360": {
+    "Amer-Indian-Eskimo": {
+     "n": 470,
+     "real_positives": 55,
+     "real_negatives": 415,
+     "true_positives": 26,
+     "false_positives": 13,
+     "tpr": 0.4727272727272727,
+     "fpr": 0.03132530120481928
+    },
+    "Asian-Pac-Islander": {
+     "n": 1519,
+     "real_positives": 409,
+     "real_negatives": 1110,
+     "true_positives": 263,
+     "false_positives": 103,
+     "tpr": 0.6430317848410758,
+     "fpr": 0.09279279279279279
+    },
+    "Black": {
+     "n": 4685,
+     "real_positives": 566,
+     "real_negatives": 4119,
+     "true_positives": 291,
+     "false_positives": 134,
+     "tpr": 0.5141342756183745,
+     "fpr": 0.03253216800194222
+    },
+    "Other": {
+     "n": 406,
+     "real_positives": 50,
+     "real_negatives": 356,
+     "true_positives": 23,
+     "false_positives": 9,
+     "tpr": 0.46,
+     "fpr": 0.025280898876404494
+    },
+    "White": {
+     "n": 41762,
+     "real_positives": 10607,
+     "real_negatives": 31155,
+     "true_positives": 6387,
+     "false_positives": 2240,
+     "tpr": 0.6021495238993118,
+     "fpr": 0.07189857165783983
+    }
+   },
+   "aequitas": {
+    "Amer-Indian-Eskimo": {
+     "n": 470,
+     "favorable": 39,
+     "rate": 0.08297872340425531,
+     "real_positives": 55,
+     "real_negatives": 415,
+     "true_positives": 26,
+     "false_positives": 13,
+     "tpr": 0.4727272727272727,
+     "fpr": 0.03132530120481928
+    },
+    "Asian-Pac-Islander": {
+     "n": 1519,
+     "favorable": 366,
+     "rate": 0.24094799210006584,
+     "real_positives": 409,
+     "real_negatives": 1110,
+     "true_positives": 263,
+     "false_positives": 103,
+     "tpr": 0.6430317848410758,
+     "fpr": 0.09279279279279279
+    },
+    "Black": {
+     "n": 4685,
+     "favorable": 425,
+     "rate": 0.09071504802561366,
+     "real_positives": 566,
+     "real_negatives": 4119,
+     "true_positives": 291,
+     "false_positives": 134,
+     "tpr": 0.5141342756183745,
+     "fpr": 0.03253216800194222
+    },
+    "Other": {
+     "n": 406,
+     "favorable": 32,
+     "rate": 0.07881773399014778,
+     "real_positives": 50,
+     "real_negatives": 356,
+     "true_positives": 23,
+     "false_positives": 9,
+     "tpr": 0.46,
+     "fpr": 0.025280898876404494
+    },
+    "White": {
+     "n": 41762,
+     "favorable": 8627,
+     "rate": 0.20657535558641826,
+     "real_positives": 10607,
+     "real_negatives": 31155,
+     "true_positives": 6387,
+     "false_positives": 2240,
+     "tpr": 0.6021495238993118,
+     "fpr": 0.07189857165783983
+    }
+   }
+  },
+  "law_errores_race": {
+   "aif360": {
+    "Non-White": {
+     "n": 3307,
+     "real_positives": 2391,
+     "real_negatives": 916,
+     "true_positives": 2172,
+     "false_positives": 490,
+     "tpr": 0.9084065244667503,
+     "fpr": 0.5349344978165939
+    },
+    "White": {
+     "n": 17491,
+     "real_positives": 16114,
+     "real_negatives": 1377,
+     "true_positives": 15983,
+     "false_positives": 1227,
+     "tpr": 0.9918704232344545,
+     "fpr": 0.8910675381263616
+    }
+   },
+   "aequitas": {
+    "Non-White": {
+     "n": 3307,
+     "favorable": 2662,
+     "rate": 0.8049591775022679,
+     "real_positives": 2391,
+     "real_negatives": 916,
+     "true_positives": 2172,
+     "false_positives": 490,
+     "tpr": 0.9084065244667503,
+     "fpr": 0.5349344978165939
+    },
+    "White": {
+     "n": 17491,
+     "favorable": 17210,
+     "rate": 0.9839345949345377,
+     "real_positives": 16114,
+     "real_negatives": 1377,
+     "true_positives": 15983,
+     "false_positives": 1227,
+     "tpr": 0.9918704232344545,
+     "fpr": 0.8910675381263616
+    }
+   }
+  },
+  "credit_errores_sexo": {
+   "aif360": {
+    "hombre": {
+     "n": 11888,
+     "real_positives": 9015,
+     "real_negatives": 2873,
+     "true_positives": 8679,
+     "false_positives": 2107,
+     "tpr": 0.9627287853577371,
+     "fpr": 0.7333797424295162
+    },
+    "mujer": {
+     "n": 18112,
+     "real_positives": 14349,
+     "real_negatives": 3763,
+     "true_positives": 14040,
+     "false_positives": 2932,
+     "tpr": 0.9784653982855949,
+     "fpr": 0.7791655593941005
+    }
+   },
+   "aequitas": {
+    "hombre": {
+     "n": 11888,
+     "favorable": 10786,
+     "rate": 0.9073014804845222,
+     "real_positives": 9015,
+     "real_negatives": 2873,
+     "true_positives": 8679,
+     "false_positives": 2107,
+     "tpr": 0.9627287853577371,
+     "fpr": 0.7333797424295162
+    },
+    "mujer": {
+     "n": 18112,
+     "favorable": 16972,
+     "rate": 0.9370583038869258,
+     "real_positives": 14349,
+     "real_negatives": 3763,
+     "true_positives": 14040,
+     "false_positives": 2932,
+     "tpr": 0.9784653982855949,
+     "fpr": 0.7791655593941005
+    }
+   }
+  },
+  "bank_errores_marital": {
+   "aif360": {
+    "divorced": {
+     "n": 5207,
+     "real_positives": 622,
+     "real_negatives": 4585,
+     "true_positives": 206,
+     "false_positives": 105,
+     "tpr": 0.3311897106109325,
+     "fpr": 0.022900763358778626
+    },
+    "married": {
+     "n": 27214,
+     "real_positives": 2755,
+     "real_negatives": 24459,
+     "true_positives": 932,
+     "false_positives": 539,
+     "tpr": 0.3382940108892922,
+     "fpr": 0.022036878040802975
+    },
+    "single": {
+     "n": 12790,
+     "real_positives": 1912,
+     "real_negatives": 10878,
+     "true_positives": 690,
+     "false_positives": 322,
+     "tpr": 0.3608786610878661,
+     "fpr": 0.029601029601029602
+    }
+   },
+   "aequitas": {
+    "divorced": {
+     "n": 5207,
+     "favorable": 311,
+     "rate": 0.05972729018628769,
+     "real_positives": 622,
+     "real_negatives": 4585,
+     "true_positives": 206,
+     "false_positives": 105,
+     "tpr": 0.3311897106109325,
+     "fpr": 0.022900763358778626
+    },
+    "married": {
+     "n": 27214,
+     "favorable": 1471,
+     "rate": 0.054053060924524145,
+     "real_positives": 2755,
+     "real_negatives": 24459,
+     "true_positives": 932,
+     "false_positives": 539,
+     "tpr": 0.3382940108892922,
+     "fpr": 0.022036878040802975
+    },
+    "single": {
+     "n": 12790,
+     "favorable": 1012,
+     "rate": 0.07912431587177482,
+     "real_positives": 1912,
+     "real_negatives": 10878,
+     "true_positives": 690,
+     "false_positives": 322,
+     "tpr": 0.3608786610878661,
+     "fpr": 0.029601029601029602
+    }
+   }
+  },
+  "diabetes_errores_gender": {
+   "aif360": {
+    "Female": {
+     "n": 25062,
+     "real_positives": 19060,
+     "real_negatives": 6002,
+     "true_positives": 18773,
+     "false_positives": 5723,
+     "tpr": 0.9849422875131165,
+     "fpr": 0.9535154948350549
+    },
+    "Male": {
+     "n": 20653,
+     "real_positives": 15589,
+     "real_negatives": 5064,
+     "true_positives": 15379,
+     "false_positives": 4828,
+     "tpr": 0.9865289627301302,
+     "fpr": 0.9533965244865719
+    }
+   },
+   "aequitas": {
+    "Female": {
+     "n": 25062,
+     "favorable": 24496,
+     "rate": 0.9774160082994174,
+     "real_positives": 19060,
+     "real_negatives": 6002,
+     "true_positives": 18773,
+     "false_positives": 5723,
+     "tpr": 0.9849422875131165,
+     "fpr": 0.9535154948350549
+    },
+    "Male": {
+     "n": 20653,
+     "favorable": 20207,
+     "rate": 0.9784050743233429,
+     "real_positives": 15589,
+     "real_negatives": 5064,
+     "true_positives": 15379,
+     "false_positives": 4828,
+     "tpr": 0.9865289627301302,
+     "fpr": 0.9533965244865719
+    }
+   }
+  }
+ },
+ "privacidad": {
+  "adult_ejemplo_pycanon": {
+   "pycanon": {
+    "k": 1,
+    "clases": 19781,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "adult_basico": {
+   "pycanon": {
+    "k": 1,
+    "clases": 575,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "compas": {
+   "pycanon": {
+    "k": 1,
+    "clases": 432,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "german": {
+   "pycanon": {
+    "k": 1,
+    "clases": 129,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "diabetes": {
+   "pycanon": {
+    "k": 1,
+    "clases": 87,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "student_por": {
+   "pycanon": {
+    "k": 1,
+    "clases": 46,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "law": {
+   "pycanon": {
+    "k": 2,
+    "clases": 120,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "oulad": {
+   "pycanon": {
+    "k": 3,
+    "clases": 536,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "credit": {
+   "pycanon": {
+    "k": 1,
+    "clases": 975,
+    "l": 1,
+    "l_entropia": 1
+   }
+  },
+  "bank": {
+   "pycanon": {
+    "k": 1,
+    "clases": 3637,
+    "l": 1,
+    "l_entropia": 1
+   }
+  }
+ }
+}
