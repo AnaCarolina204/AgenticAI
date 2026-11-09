@@ -13,7 +13,7 @@ from ....grafo.estado import AuditState
 from .verificador import check_minimization, inconclusive
 from ....nucleo.guarda_nodos import audit_node_guard
 from ..reidentificacion.agente import _columns
-from ....herramientas.lectura_csv import leer_csv
+from ....nucleo.herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 

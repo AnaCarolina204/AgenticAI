@@ -24,7 +24,7 @@ from ...esquemas.declaraciones import (  # noqa: F401 (se reexportan: la API, la
     NUMERIC_FIELDS, OTHER_FIELDS, as_list, normalize_module_value, normalize_text, valid_numeric_declaration,
 )
 from ..perfilado import propose_context, quick_profile
-from ...herramientas.lectura_csv import leer_csv
+from ...nucleo.herramientas.lectura_csv import leer_csv
 
 # El vocabulario de declaraciones (campos, tipos, normalización) vive en `esquemas/declaraciones.py`; aquí se valida contra los datos y se confirma con la persona.
 _norm = normalize_text

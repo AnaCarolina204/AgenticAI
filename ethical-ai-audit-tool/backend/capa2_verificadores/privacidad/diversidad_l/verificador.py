@@ -18,7 +18,7 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas.calculo_privacidad import diversity_profile
+from ....nucleo.herramientas.calculo_privacidad import diversity_profile
 
 AGENT = "L_DIVERSITY_AGENT"
 CONTINUOUS_DISTINCT_LIMIT = 20  # criterio de la autora: más valores distintos que esto en una columna numérica se trata como continua

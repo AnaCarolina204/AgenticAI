@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from backend.herramientas import calculo_privacidad as priv
-from backend.herramientas import calculo_sesgos as sesgos
+from backend.nucleo.herramientas import calculo_privacidad as priv
+from backend.nucleo.herramientas import calculo_sesgos as sesgos
 
 
 def _module_constants(module) -> list[str]:

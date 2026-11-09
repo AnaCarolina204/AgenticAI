@@ -18,8 +18,8 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas import calculo_privacidad as calculo
-from ....herramientas.calculo_privacidad import direct_identifier_columns
+from ....nucleo.herramientas import calculo_privacidad as calculo
+from ....nucleo.herramientas.calculo_privacidad import direct_identifier_columns
 
 
 AGENT = "MINIMIZATION_AGENT"

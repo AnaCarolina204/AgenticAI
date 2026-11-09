@@ -138,7 +138,7 @@ def test_sin_identificadores_directos_el_contexto_no_actua():
 def test_las_fichas_de_los_datasets_de_ejemplo_son_validas_y_completas(nombre):
     from pathlib import Path
 
-    from backend.herramientas.lectura_csv import leer_csv
+    from backend.nucleo.herramientas.lectura_csv import leer_csv
     from backend.nucleo import rutas
 
     base = Path(rutas.RAIZ) / "datos" / "conjuntos"

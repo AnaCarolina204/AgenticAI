@@ -29,7 +29,7 @@ import pandas as pd
 from .nucleo import rutas
 from .capa1_contexto.presentacion import render_context_markdown, render_context_text
 from .interfaz.perfilado import propose_context
-from .herramientas.lectura_csv import leer_csv
+from .nucleo.herramientas.lectura_csv import leer_csv
 
 REQUIRED = ("application_domain", "intended_objective", "target_column", "target_description")
 

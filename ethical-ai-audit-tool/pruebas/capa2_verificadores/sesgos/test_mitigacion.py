@@ -10,7 +10,7 @@ from backend.capa2_verificadores.sesgos.mitigacion.verificador import check_miti
 from backend.capa2_verificadores.gobernanza.verificador import risk_register
 from backend.esquemas.hallazgos import FindingStatus
 from backend.grafo.estado import AuditState
-from backend.herramientas.calculo_mitigacion import reweighing_from_counts
+from backend.nucleo.herramientas.calculo_mitigacion import reweighing_from_counts
 from utilidades.sesgo_plantado import disparity_dataset
 
 

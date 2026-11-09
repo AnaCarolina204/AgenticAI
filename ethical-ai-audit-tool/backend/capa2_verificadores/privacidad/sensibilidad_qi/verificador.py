@@ -6,7 +6,7 @@ Por qué existe: el k-anonimato depende de qué columnas se consideran cuasi-ide
 señala como error frecuente «subir k reduciendo los cuasi-identificadores». Este módulo no puede detectar los que NO se declararon (eso solo lo sabe quien conoce al atacante),
 pero muestra cuánto pesa cada uno de los declarados. Quitar columnas solo puede subir k (las clases se fusionan).
 
-No agrega umbrales: usa el k de quien audita (NIST SP 800-188). El cálculo está en `herramientas/calculo_privacidad.py`.
+No agrega umbrales: usa el k de quien audita (NIST SP 800-188). El cálculo está en `nucleo/herramientas/calculo_privacidad.py`.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas.calculo_privacidad import qi_sensitivity_profile
+from ....nucleo.herramientas.calculo_privacidad import qi_sensitivity_profile
 
 AGENT = "QI_SENSITIVITY_AGENT"
 

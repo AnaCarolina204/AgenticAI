@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from backend.herramientas.calculo_privacidad import (
+from backend.nucleo.herramientas.calculo_privacidad import (
     anonymization_scenarios, diversity_profile, generalize_numeric_columns, qi_sensitivity_profile,
 )
 

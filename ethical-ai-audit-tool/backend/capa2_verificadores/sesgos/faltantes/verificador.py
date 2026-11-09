@@ -24,7 +24,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas import calculo_sesgos as calculo
+from ....nucleo.herramientas import calculo_sesgos as calculo
 from ....interfaz.perfilado.perfilador import is_id_column
 
 AGENT = "MISSINGNESS_AGENT"
@@ -68,7 +68,7 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
     )
 
 
-# La matemática vive en `herramientas/calculo_sesgos.py`; aquí se llama con los umbrales (convenciones) de este verificador.
+# La matemática vive en `nucleo/herramientas/calculo_sesgos.py`; aquí se llama con los umbrales (convenciones) de este verificador.
 _missing_mask = calculo.missing_mask
 _covariate_effects = calculo.covariate_effects
 

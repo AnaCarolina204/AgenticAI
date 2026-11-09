@@ -9,7 +9,7 @@ from ..reidentificacion.agente import _columns
 from ..reidentificacion.verificador import valid_k_threshold
 from ....esquemas.declaraciones import valid_numeric_declaration
 from ....grafo.estado import AuditState
-from ....herramientas.lectura_csv import leer_csv
+from ....nucleo.herramientas.lectura_csv import leer_csv
 from ....nucleo.enumeraciones import AgentRole
 from ....nucleo.guarda_nodos import audit_node_guard
 from ....nucleo.modulos import is_enabled

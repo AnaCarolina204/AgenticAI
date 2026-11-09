@@ -21,7 +21,7 @@ from sklearn.metrics import roc_auc_score
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas import calculo_sesgos as calculo
+from ....nucleo.herramientas import calculo_sesgos as calculo
 from ....interfaz.perfilado.perfilador import is_id_column
 from ..disparidad_tasas.verificador import ALPHA, MIN_GROUP_SIZE, RATIO_THRESHOLD, _favorable_mask, _num, _p, _pct, check_disparity
 
@@ -57,7 +57,7 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
     )
 
 
-# La matemática (IRLS, Firth, estandarización marginal) vive en `herramientas/calculo_sesgos.py`; aquí se llama con los parámetros de este verificador.
+# La matemática (IRLS, Firth, estandarización marginal) vive en `nucleo/herramientas/calculo_sesgos.py`; aquí se llama con los parámetros de este verificador.
 ModelError = calculo.ModelError
 fit_logit = calculo.fit_logit
 _coefficient = calculo.coefficient_summary

@@ -12,7 +12,7 @@ from .verificador import check_disparity, inconclusive
 from ....nucleo.enumeraciones import AgentRole
 from ....grafo.estado import AuditState
 from ....nucleo.guarda_nodos import audit_node_guard, context_suspicion
-from ....herramientas.lectura_csv import leer_csv
+from ....nucleo.herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 
