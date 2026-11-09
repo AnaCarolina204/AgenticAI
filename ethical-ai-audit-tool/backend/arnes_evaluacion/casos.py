@@ -28,7 +28,7 @@ from typing import Any, Optional
 import pandas as pd
 
 from ..esquemas.contexto import ProblemContextInput
-from ..herramientas.lectura_csv import leer_csv
+from ..nucleo.herramientas.lectura_csv import leer_csv
 
 SCOPES = {"IN_SCOPE", "OUT_OF_SCOPE"}
 RISKS = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}

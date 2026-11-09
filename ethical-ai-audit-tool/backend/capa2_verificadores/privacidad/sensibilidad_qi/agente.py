@@ -8,7 +8,7 @@ from .verificador import check_qi_sensitivity, inconclusive
 from ..reidentificacion.agente import _columns
 from ..reidentificacion.verificador import valid_k_threshold
 from ....grafo.estado import AuditState
-from ....herramientas.lectura_csv import leer_csv
+from ....nucleo.herramientas.lectura_csv import leer_csv
 from ....nucleo.enumeraciones import AgentRole
 from ....nucleo.guarda_nodos import audit_node_guard
 from ....nucleo.modulos import is_enabled

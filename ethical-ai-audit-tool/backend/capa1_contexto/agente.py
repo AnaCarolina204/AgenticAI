@@ -11,7 +11,7 @@ from ..esquemas.contexto import ProblemContextInput
 from ..nucleo.enumeraciones import AgentRole
 from ..grafo.estado import AuditState
 from ..nucleo.guarda_nodos import MissingAuditVariable, audit_node_guard
-from ..herramientas.lectura_csv import leer_csv
+from ..nucleo.herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 

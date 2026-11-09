@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from backend.herramientas.lectura_csv import leer_csv
+from backend.nucleo.herramientas.lectura_csv import leer_csv
 
 TEXTO = "nombre,género,aprobado\nJosé,F,1\nMaría,M,0\nPeña,F,1\n"
 

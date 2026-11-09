@@ -299,7 +299,7 @@ def group_missing_differential(df: pd.DataFrame, missing: pd.Series, sensitive: 
 
 
 def candidate_covariates(df: pd.DataFrame, target: str, *, max_levels: int) -> list[str]:
-    from ..interfaz.perfilado.perfilador import is_id_column  # import tardío: el perfilador importa los verificadores, que importan este módulo
+    from ...interfaz.perfilado.perfilador import is_id_column  # import tardío: el perfilador importa los verificadores, que importan este módulo
 
     keep = []
     for column in df.columns:

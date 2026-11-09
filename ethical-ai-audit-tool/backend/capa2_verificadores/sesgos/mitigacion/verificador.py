@@ -5,7 +5,7 @@ los datos, no entrena ningún modelo y no mide cuánto mejora la equidad de un m
 después de él, Bellamy et al., 2018, §8.2) necesitan un modelo y no se implementan.
 
 No decide por su cuenta si hay brecha: usa el hallazgo del agente de disparidad (mismo umbral, misma medición, mismos grupos), de modo que
-las dos cifras no pueden contradecirse. El cálculo está en `herramientas/calculo_mitigacion.py`.
+las dos cifras no pueden contradecirse. El cálculo está en `nucleo/herramientas/calculo_mitigacion.py`.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import pandas as pd
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas.calculo_mitigacion import reweighing_from_counts
+from ....nucleo.herramientas.calculo_mitigacion import reweighing_from_counts
 from ..disparidad_tasas.verificador import MIN_GROUP_SIZE, RATIO_THRESHOLD, check_disparity
 
 AGENT = "MITIGATION_AGENT"

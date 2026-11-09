@@ -17,8 +17,8 @@ from scipy import stats
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas import calculo_sesgos as calculo
-from ....herramientas.calculo_sesgos import favorable_mask as _favorable_mask
+from ....nucleo.herramientas import calculo_sesgos as calculo
+from ....nucleo.herramientas.calculo_sesgos import favorable_mask as _favorable_mask
 
 AGENT = "DISPARITY_AGENT"
 MIN_GROUP_SIZE = 30  # por debajo, la tasa de un grupo es demasiado inestable para compararla
@@ -58,7 +58,7 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
     )
 
 
-# La matemática vive en `herramientas/calculo_sesgos.py` sin umbrales propios; estas funciones la llaman con los umbrales (convenciones) de este verificador.
+# La matemática vive en `nucleo/herramientas/calculo_sesgos.py` sin umbrales propios; estas funciones la llaman con los umbrales (convenciones) de este verificador.
 def _bounds() -> dict[str, Any]:
     return {"min_group_size": MIN_GROUP_SIZE, "alpha": ALPHA, "ratio_threshold": RATIO_THRESHOLD, "min_expected_count": MIN_EXPECTED_COUNT}
 

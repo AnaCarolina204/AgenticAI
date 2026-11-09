@@ -303,7 +303,7 @@ def test_cuasi_identificador_numerico_continuo_no_se_agrupa_para_el_k():
 
 
 def test_el_k_del_evaluador_coincide_con_el_de_la_herramienta_del_verificador():
-    from backend.herramientas.calculo_privacidad import equivalence_class_profile
+    from backend.nucleo.herramientas.calculo_privacidad import equivalence_class_profile
 
     df = pd.DataFrame({"edad": np.arange(200, dtype=float) % 37, "genero": ["F", "M"] * 100, "y": 1})
     esperado = equivalence_class_profile(df, ["edad", "genero"], 5)["k"]

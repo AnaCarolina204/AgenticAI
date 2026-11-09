@@ -12,7 +12,7 @@ from ....grafo.estado import AuditState
 from ....nucleo.enumeraciones import AgentRole
 from ....nucleo.guarda_nodos import audit_node_guard
 from ....nucleo.modulos import is_enabled
-from ....herramientas.lectura_csv import leer_csv
+from ....nucleo.herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 

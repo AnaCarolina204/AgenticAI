@@ -11,7 +11,7 @@ from ....nucleo.enumeraciones import AgentRole
 from ....grafo.estado import AuditState
 from .verificador import check_reidentification, con_contexto_de_recoleccion, inconclusive, valid_k_threshold
 from ....nucleo.guarda_nodos import audit_node_guard
-from ....herramientas.lectura_csv import leer_csv
+from ....nucleo.herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 

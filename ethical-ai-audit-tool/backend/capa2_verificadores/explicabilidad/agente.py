@@ -11,7 +11,7 @@ from ...nucleo.enumeraciones import AgentRole
 from ...nucleo.guarda_nodos import audit_node_guard
 from ...nucleo.modulos import is_enabled
 from .verificador import check_explainability, inconclusive
-from ...herramientas.lectura_csv import leer_csv
+from ...nucleo.herramientas.lectura_csv import leer_csv
 
 logger = logging.getLogger(__name__)
 

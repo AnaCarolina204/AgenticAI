@@ -19,8 +19,8 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas import calculo_privacidad as calculo
-from ....herramientas.calculo_privacidad import DIRECT_ID_EXACT_NAMES, DIRECT_ID_NAME_PARTS, direct_identifier_columns  # noqa: F401 (se reexportan: otros módulos los importan de aquí)
+from ....nucleo.herramientas import calculo_privacidad as calculo
+from ....nucleo.herramientas.calculo_privacidad import DIRECT_ID_EXACT_NAMES, DIRECT_ID_NAME_PARTS, direct_identifier_columns  # noqa: F401 (se reexportan: otros módulos los importan de aquí)
 
 AGENT = "REIDENTIFICATION_AGENT"
 K_THRESHOLD = 5  # convención de uso común; no es una norma

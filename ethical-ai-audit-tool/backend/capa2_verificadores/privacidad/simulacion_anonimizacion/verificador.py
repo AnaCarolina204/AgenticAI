@@ -18,7 +18,7 @@ import pandas as pd
 
 from ....esquemas.contexto import DIM_PRIVACY
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas.calculo_privacidad import anonymization_scenarios
+from ....nucleo.herramientas.calculo_privacidad import anonymization_scenarios
 
 AGENT = "ANONYMIZATION_SIMULATION_AGENT"
 

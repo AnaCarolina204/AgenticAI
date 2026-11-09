@@ -19,7 +19,7 @@ from scipy import stats
 
 from ....esquemas.contexto import BiasType
 from ....esquemas.hallazgos import Finding, FindingStatus
-from ....herramientas import calculo_sesgos as calculo
+from ....nucleo.herramientas import calculo_sesgos as calculo
 from ..disparidad_tasas.verificador import chi2_assumptions, comparisons_block, ALPHA, MIN_EXPECTED_COUNT, MIN_GROUP_SIZE, RATIO_THRESHOLD, UNKNOWN_GROUP_TOKENS, _favorable_mask, _num, _p, _pct
 
 AGENT = "ERROR_DISPARITY_AGENT"
@@ -48,7 +48,7 @@ def inconclusive(reason: str, **measurements: Any) -> Finding:
 
 
 def _side(name: str, rows: list[dict[str, Any]], count_key: str, hit_key: str, rate_key: str, reference_group: Optional[str] = None) -> Optional[dict[str, Any]]:
-    """Compara una tasa (TPR o FPR) entre grupos; la matemática está en `herramientas/calculo_sesgos.py` y los umbrales son los de este verificador."""
+    """Compara una tasa (TPR o FPR) entre grupos; la matemática está en `nucleo/herramientas/calculo_sesgos.py` y los umbrales son los de este verificador."""
     return calculo.compare_error_rates(name, rows, count_key, hit_key, rate_key, reference_group, min_group_size=MIN_GROUP_SIZE, alpha=ALPHA,
                                        ratio_threshold=RATIO_THRESHOLD, min_expected_count=MIN_EXPECTED_COUNT)
 

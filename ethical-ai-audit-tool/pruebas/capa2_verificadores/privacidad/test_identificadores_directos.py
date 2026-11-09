@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from backend.herramientas.calculo_privacidad import direct_identifier_columns
+from backend.nucleo.herramientas.calculo_privacidad import direct_identifier_columns
 
 
 def _flagged(columns: dict) -> set[str]:
