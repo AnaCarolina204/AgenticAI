@@ -4,7 +4,8 @@ Evidencia de la prueba de concepto del trabajo de grado. Cada línea de evaluaci
 
 | Carpeta o archivo | Qué contiene |
 |---|---|
-| `validacion_publicada/` | Validación de los verificadores con auditorías publicadas (ProPublica, Bickel et al., Le Quy et al., Fabris et al., Obermeyer et al.): criterios, resultados e informe. |
+| `validacion_publicada/` | Validación de los verificadores con auditorías publicadas (ProPublica, Bickel et al., Le Quy et al., Aequitas/Saleiro et al., Chouldechova, Fabris et al., Obermeyer et al.): criterios, resultados e informe. |
+| `concordancia/` | Las mismas métricas calculadas con herramientas de otros auditores (AIF360, Aequitas, pyCANON) sobre los mismos archivos: criterios, resultados e informe. |
 | `sensibilidad_umbrales/` | Análisis de sensibilidad de los umbrales sin fuente: plan, resultados e informe. |
 | `ablacion_capa1/` | Ablación de la primera capa (reglas, modelo sin normas, modelo con normas). |
 | `agente_conversacional/` | Evaluación del agente conversacional con el modelo real: criterios, guion, resultados e informe. |

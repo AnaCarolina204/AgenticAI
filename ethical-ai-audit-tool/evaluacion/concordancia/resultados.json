@@ -1,0 +1,306 @@
+{
+ "versiones_referencia": {
+  "aif360": "0.6.1",
+  "aequitas": "1.1.0",
+  "pycanon": "1.3.6"
+ },
+ "escenarios_concordantes": 42,
+ "escenarios": 42,
+ "valores_comparados": 914,
+ "detalle": [
+  {
+   "tipo": "tasas",
+   "escenario": "adult_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "adult_raza",
+   "valores_comparados": 34,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "compas_raza",
+   "valores_comparados": 40,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "compas_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "compas_edad",
+   "valores_comparados": 22,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "german_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "german_edad",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "law_raza",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "law_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "oulad_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "oulad_discapacidad",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "student_mat_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "student_por_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "diabetes_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "diabetes_raza",
+   "valores_comparados": 34,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "dutch_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "credit_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "credit_educacion",
+   "valores_comparados": 46,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "bank_estado_civil",
+   "valores_comparados": 22,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "ricci_raza",
+   "valores_comparados": 18,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "tasas",
+   "escenario": "berkeley_sexo",
+   "valores_comparados": 16,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "compas_errores_raza",
+   "valores_comparados": 84,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "compas_errores_sexo",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "compas_errores_edad",
+   "valores_comparados": 42,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "german_errores_sex",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "german_errores_edad_grupo",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "adult_errores_sex",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "adult_errores_race",
+   "valores_comparados": 70,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "law_errores_race",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "credit_errores_sexo",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "bank_errores_marital",
+   "valores_comparados": 42,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "errores",
+   "escenario": "diabetes_errores_gender",
+   "valores_comparados": 28,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "adult_ejemplo_pycanon",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "adult_basico",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "compas",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "german",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "diabetes",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "student_por",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "law",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "oulad",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "credit",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  },
+  {
+   "tipo": "privacidad",
+   "escenario": "bank",
+   "valores_comparados": 4,
+   "cumple": true,
+   "discrepancias": []
+  }
+ ]
+}

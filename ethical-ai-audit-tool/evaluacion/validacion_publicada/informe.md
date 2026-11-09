@@ -177,3 +177,23 @@ Inventario de todas las fuentes, qué se leyó de cada una y qué se tomó: [`..
 **Lo que no cumplió (Student performance, Portugués).** La razón entre la clase mayoritaria y la minoritaria es 5,49; la fuente publica 5,09. Los demás conteos de ese archivo (649 filas; 383 y 266 por sexo) coinciden exactamente con la fuente, de modo que la diferencia está en la variable de clase. Con la información disponible no se puede determinar si se trata de una errata de la fuente o de otra versión de los datos; se reporta como fallo y no se ajustó nada.
 
 **Qué sostiene esto.** Con las partes 2 y 3, el verificador de disparidad reproduce las cifras de Le Quy et al. en diez conjuntos de datos, y en los cuatro casos en que la fuente publica tasas por grupo (German por sexo y por edad, Law school, Diabetes) da el estado que esas tasas implican. Igual que en la parte 2, **no** valida la Capa 1, la reidentificación, la minimización ni el dictamen.
+
+---
+
+## Parte 4 — COMPAS auditado por otros equipos: Aequitas y Chouldechova, 2026-11-08
+
+**Criterios:** `criterios.md`, parte 4, fijados y guardados en git antes de ejecutar (commit `b1b04ee`). **Código:** `utilidades/validar_auditorias_compas.py`. **Resultados crudos:** `resultados_auditorias_compas.json`.
+
+Las partes 1 a 3 se apoyan en ProPublica, Bickel et al. y Le Quy et al. Esta parte agrega dos auditorías independientes del mismo archivo público de COMPAS: la de Saleiro et al. (2018), del Center for Data Science and Public Policy de la Universidad de Chicago, hecha con Aequitas, y la de Chouldechova (2017), de Carnegie Mellon.
+
+| Caso | Criterios cumplidos | Qué se comparó |
+|---|---|---|
+| N. Aequitas (Saleiro et al., 2018) | 19 de 19 | Matriz de confusión exacta de los 11 grupos publicados (raza, sexo, edad); las cinco conclusiones del artículo (FPR casi el doble para afroamericanos, 1,6 veces para menores de 25, FDR 1,34 veces para mujeres, FDR justa por raza, FPR justa por sexo); y los veredictos del verificador por raza, edad y sexo. |
+| O. Chouldechova (2017) | 7 de 8 | Proporción de afroamericanos y caucásicos; tasas de reincidencia de 51 % y 39 %; los cuatro valores de la tabla 3 (intercepto −1,183, coeficiente 0,976, errores estándar 0,061 y 0,077). |
+| **Total** | **26 de 27** | |
+
+**Lo que no cumplió.** La autora escribe que la razón de odds es «e^0,976 = 2,6»; el criterio fijado fue entre 2,55 y 2,65. La herramienta obtiene 2,654: el coeficiente coincide con el publicado (0,976) y e^0,976 es 2,654, de modo que la diferencia está en cómo la fuente expresó ese número y en lo estrecho del rango fijado. Se reporta como fallo y no se ajustó.
+
+**Qué sostiene esto.** Que el verificador de disparidad de errores reproduce, conteo por conteo, la auditoría publicada de un segundo equipo, y que sus veredictos coinciden con las conclusiones de ese equipo. **No** valida la Capa 1 ni el dictamen.
+
+Con esta parte, la validación con auditorías publicadas suma **145 de 153 criterios** en 13 conjuntos de datos y cinco equipos auditores: 30 de 34 frente a ProPublica y Bickel et al. (parte 1), 89 de 92 frente a Le Quy et al. (partes 2 y 3) y 26 de 27 frente a Saleiro et al. y Chouldechova (parte 4). La concordancia con AIF360, Aequitas y pyCANON está en `evaluacion/concordancia/`.

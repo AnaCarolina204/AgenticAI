@@ -1,0 +1,538 @@
+[
+ {
+  "bloque": "tasas_completos",
+  "escenarios": [
+   {
+    "escenario": "adult_sexo",
+    "filas": 48842,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "adult_raza",
+    "filas": 48842,
+    "estados": {
+     "NOT_SUPPORTED": 182,
+     "INCONCLUSIVE": 12,
+     "SUPPORTED": 6
+    },
+    "falsas_alarmas": 0.03,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_raza",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 150,
+     "INCONCLUSIVE": 43,
+     "SUPPORTED": 7
+    },
+    "falsas_alarmas": 0.035,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_sexo",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_edad",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "german_sexo",
+    "filas": 1000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "german_edad",
+    "filas": 1000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "law_raza",
+    "filas": 20798,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "law_sexo",
+    "filas": 20798,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "oulad_sexo",
+    "filas": 21562,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "oulad_discapacidad",
+    "filas": 21562,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "student_mat_sexo",
+    "filas": 395,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "student_por_sexo",
+    "filas": 649,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "diabetes_sexo",
+    "filas": 45715,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "diabetes_raza",
+    "filas": 45715,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "dutch_sexo",
+    "filas": 60420,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "credit_sexo",
+    "filas": 30000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "credit_educacion",
+    "filas": 30000,
+    "estados": {
+     "NOT_SUPPORTED": 195,
+     "SUPPORTED": 2,
+     "INCONCLUSIVE": 3
+    },
+    "falsas_alarmas": 0.01,
+    "cumple": true
+   },
+   {
+    "escenario": "bank_estado_civil",
+    "filas": 45211,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "ricci_raza",
+    "filas": 118,
+    "estados": {
+     "INCONCLUSIVE": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "berkeley_sexo",
+    "filas": 4526,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   }
+  ],
+  "falsas_alarmas_total": 0.0035714285714285713,
+  "cumple_total": true,
+  "repeticiones": 4200
+ },
+ {
+  "bloque": "tasas_submuestra_500",
+  "escenarios": [
+   {
+    "escenario": "adult_sexo",
+    "filas": 48842,
+    "estados": {
+     "INCONCLUSIVE": 34,
+     "NOT_SUPPORTED": 149,
+     "SUPPORTED": 17
+    },
+    "falsas_alarmas": 0.085,
+    "cumple": false
+   },
+   {
+    "escenario": "adult_raza",
+    "filas": 48842,
+    "estados": {
+     "NOT_SUPPORTED": 116,
+     "INCONCLUSIVE": 73,
+     "SUPPORTED": 11
+    },
+    "falsas_alarmas": 0.055,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_raza",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 140,
+     "INCONCLUSIVE": 45,
+     "SUPPORTED": 15
+    },
+    "falsas_alarmas": 0.075,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_sexo",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 195,
+     "SUPPORTED": 5
+    },
+    "falsas_alarmas": 0.025,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_edad",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 173,
+     "SUPPORTED": 14,
+     "INCONCLUSIVE": 13
+    },
+    "falsas_alarmas": 0.07,
+    "cumple": true
+   },
+   {
+    "escenario": "german_sexo",
+    "filas": 1000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "german_edad",
+    "filas": 1000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "law_raza",
+    "filas": 20798,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "law_sexo",
+    "filas": 20798,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "oulad_sexo",
+    "filas": 21562,
+    "estados": {
+     "NOT_SUPPORTED": 199,
+     "SUPPORTED": 1
+    },
+    "falsas_alarmas": 0.005,
+    "cumple": true
+   },
+   {
+    "escenario": "oulad_discapacidad",
+    "filas": 21562,
+    "estados": {
+     "NOT_SUPPORTED": 188,
+     "SUPPORTED": 10,
+     "INCONCLUSIVE": 2
+    },
+    "falsas_alarmas": 0.05,
+    "cumple": true
+   },
+   {
+    "escenario": "student_mat_sexo",
+    "filas": 395,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "student_por_sexo",
+    "filas": 649,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "diabetes_sexo",
+    "filas": 45715,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "diabetes_raza",
+    "filas": 45715,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "dutch_sexo",
+    "filas": 60420,
+    "estados": {
+     "NOT_SUPPORTED": 196,
+     "SUPPORTED": 4
+    },
+    "falsas_alarmas": 0.02,
+    "cumple": true
+   },
+   {
+    "escenario": "credit_sexo",
+    "filas": 30000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "credit_educacion",
+    "filas": 30000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "bank_estado_civil",
+    "filas": 45211,
+    "estados": {
+     "NOT_SUPPORTED": 39,
+     "SUPPORTED": 10,
+     "INCONCLUSIVE": 151
+    },
+    "falsas_alarmas": 0.05,
+    "cumple": true
+   },
+   {
+    "escenario": "ricci_raza",
+    "filas": 118,
+    "estados": {
+     "INCONCLUSIVE": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "berkeley_sexo",
+    "filas": 4526,
+    "estados": {
+     "NOT_SUPPORTED": 188,
+     "INCONCLUSIVE": 2,
+     "SUPPORTED": 10
+    },
+    "falsas_alarmas": 0.05,
+    "cumple": true
+   }
+  ],
+  "falsas_alarmas_total": 0.023095238095238096,
+  "cumple_total": true,
+  "repeticiones": 4200
+ },
+ {
+  "bloque": "errores",
+  "escenarios": [
+   {
+    "escenario": "compas_errores_raza",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 180,
+     "INCONCLUSIVE": 16,
+     "SUPPORTED": 4
+    },
+    "falsas_alarmas": 0.02,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_errores_sexo",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 199,
+     "SUPPORTED": 1
+    },
+    "falsas_alarmas": 0.005,
+    "cumple": true
+   },
+   {
+    "escenario": "compas_errores_edad",
+    "filas": 7214,
+    "estados": {
+     "NOT_SUPPORTED": 199,
+     "SUPPORTED": 1
+    },
+    "falsas_alarmas": 0.005,
+    "cumple": true
+   },
+   {
+    "escenario": "german_errores_sex",
+    "filas": 1000,
+    "estados": {
+     "NOT_SUPPORTED": 183,
+     "INCONCLUSIVE": 5,
+     "SUPPORTED": 12
+    },
+    "falsas_alarmas": 0.06,
+    "cumple": true
+   },
+   {
+    "escenario": "german_errores_edad_grupo",
+    "filas": 1000,
+    "estados": {
+     "NOT_SUPPORTED": 171,
+     "SUPPORTED": 17,
+     "INCONCLUSIVE": 12
+    },
+    "falsas_alarmas": 0.085,
+    "cumple": false
+   },
+   {
+    "escenario": "adult_errores_sex",
+    "filas": 48842,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "adult_errores_race",
+    "filas": 48842,
+    "estados": {
+     "NOT_SUPPORTED": 53,
+     "INCONCLUSIVE": 132,
+     "SUPPORTED": 15
+    },
+    "falsas_alarmas": 0.075,
+    "cumple": true
+   },
+   {
+    "escenario": "law_errores_race",
+    "filas": 20798,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "credit_errores_sexo",
+    "filas": 30000,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   },
+   {
+    "escenario": "bank_errores_marital",
+    "filas": 45211,
+    "estados": {
+     "NOT_SUPPORTED": 182,
+     "SUPPORTED": 12,
+     "INCONCLUSIVE": 6
+    },
+    "falsas_alarmas": 0.06,
+    "cumple": true
+   },
+   {
+    "escenario": "diabetes_errores_gender",
+    "filas": 45715,
+    "estados": {
+     "NOT_SUPPORTED": 200
+    },
+    "falsas_alarmas": 0.0,
+    "cumple": true
+   }
+  ],
+  "falsas_alarmas_total": 0.028181818181818183,
+  "cumple_total": true,
+  "repeticiones": 2200
+ }
+]
