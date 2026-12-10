@@ -178,7 +178,7 @@ def test_el_dictamen_declara_las_dimensiones_fuera_de_alcance_y_que_el_ica_es_pr
     m = Capa3ReporteroGobernanza().generar_dictamen(plan, reporte, 12.4).metricas_tesis
 
     assert m.dimensiones_fuera_de_alcance == ["Transparencia", "Responsabilidad"]
-    assert m.ica_validado_por_expertos is None and "NO el acierto frente a validación experta" in m.nota_ica
+    assert m.ica_validado_por_expertos is None and "indicador interno de esta ejecución" in m.nota_ica
 
 
 def test_tcd_puede_ser_0_25_50_75_o_100():
@@ -338,7 +338,7 @@ def test_el_resumen_ejecutivo_nombra_estado_riesgo_idc_pruebas_privacidad_y_metr
     d = _dictamen(_plan(idc=60), _reporte([_prueba(DIR), _prueba(SPD, cumple=True)], resumen={"total_pruebas": 2, "aprobadas": 1, "fallidas": 1}, k=1, riesgo="CRÍTICO", unicos=0.01))
     r = d.resumen_ejecutivo
     for esperado in ("Dictamen: REPROBADO.", "riesgo alto según el EU AI Act (3. Educación)", "IDC de 60/100", "ejecutó 2 pruebas: 1 cumplen, 1 no cumplen",
-                     "k mínimo 1 y 1.0% de registros únicos", "reidentificación crítico", "(ICA)", "(TCD)", "convenciones"):
+                     "k mínimo 1 y 1.0% de registros únicos", "reidentificación crítico", "coincidencia entre capas", "convenciones"):
         assert esperado in r, esperado
 
 

@@ -428,13 +428,13 @@ function Dictamen({ governance, tension, dataset }) {
       )}
       <div className="row">
         <div className="metric"><b>{layer2 ? `${layer2.aprobadas} de ${layer2.total_pruebas}` : "—"}</b><span className="small muted">pruebas de la Capa 2 que cumplen</span></div>
-        <div className="metric"><b>{num(metrics.indice_coincidencia_auditoria_ica, 0)} %</b><span className="small muted">ICA · provisional</span></div>
-        <div className="metric"><b>{num(metrics.tasa_cobertura_dimensiones_tcd, 0)} %</b><span className="small muted">TCD · {metrics.dimensiones_evaluadas.length} de {metrics.dimensiones_evaluadas.length + metrics.dimensiones_fuera_de_alcance.length} dimensiones</span></div>
+        <div className="metric"><b>{num(metrics.indice_coincidencia_auditoria_ica, 0)} %</b><span className="small muted">ICA · coincidencia entre capas</span></div>
+        <div className="metric"><b>{metrics.tcd_por_criterios ? `${metrics.tcd_por_criterios.evaluados} de ${metrics.tcd_por_criterios.criterios_total}` : "—"}</b><span className="small muted">TCD · criterios de Hoyos</span></div>
         <div className="metric"><b>{num(metrics.latencia_total_segundos, 1)} s</b><span className="small muted">latencia total</span></div>
       </div>
-      <p className="small muted">{metrics.nota_ica} Dimensiones evaluadas: {metrics.dimensiones_evaluadas.join(" y ")}. Fuera del alcance de este proyecto: {metrics.dimensiones_fuera_de_alcance.join(" y ")}, por lo que el TCD por dimensiones no puede superar el {num(100 * (4 - metrics.dimensiones_fuera_de_alcance.length) / 4, 0)} %.</p>
+      <p className="small muted">{metrics.nota_ica}</p>
       {metrics.tcd_por_criterios && (
-        <p className="small muted"><strong>Segunda lectura del TCD, por criterios de Hoyos:</strong> {metrics.tcd_por_criterios.evaluados} de {metrics.tcd_por_criterios.criterios_total} criterios evaluados ({num(metrics.tcd_por_criterios.porcentaje_con_parciales, 0)} % contando los parciales; {num(metrics.tcd_por_criterios.porcentaje_solo_completos, 0)} % solo los cubiertos por completo). {metrics.tcd_por_criterios.nota}</p>
+        <p className="small muted"><strong>TCD, por criterios de Hoyos:</strong> {metrics.tcd_por_criterios.evaluados} de {metrics.tcd_por_criterios.criterios_total} criterios evaluados ({num(metrics.tcd_por_criterios.porcentaje_con_parciales, 0)} % contando los parciales; {num(metrics.tcd_por_criterios.porcentaje_solo_completos, 0)} % solo los cubiertos por completo). {metrics.tcd_por_criterios.nota}</p>
       )}
       {governance.consistency && governance.consistency.alertas.map((a) => <div key={a} className="notice"><strong>Contraste con los verificadores:</strong> {a}</div>)}
       {governance.consistency && (

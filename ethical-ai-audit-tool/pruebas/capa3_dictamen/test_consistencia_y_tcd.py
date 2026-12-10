@@ -46,7 +46,7 @@ def test_the_criteria_coverage_becomes_the_second_reading_of_the_tcd():
     tcd = cobertura_por_criterios(coverage)
     assert tcd.criterios_total == coverage["total"] == 17 and tcd.evaluados == coverage["evaluated"]
     assert tcd.porcentaje_con_parciales == pytest.approx(100 * coverage["evaluated"] / 17, abs=0.01)
-    assert tcd.porcentaje_solo_completos <= tcd.porcentaje_con_parciales and "director" in tcd.nota
+    assert tcd.porcentaje_solo_completos <= tcd.porcentaje_con_parciales and "Hoyos" in tcd.nota
     assert cobertura_por_criterios(None) is None and cobertura_por_criterios({}) is None
 
 

@@ -98,7 +98,7 @@ def render_report_markdown(report: dict[str, Any], dataset: str = "") -> str:
     if gov.get("available"):
         m = gov["metrics"]
         out += [f"**Estado:** {_DICTAMEN.get(gov['state'], gov['state'])}", "", gov["summary"], "",
-                f"- ICA (provisional): {m['indice_coincidencia_auditoria_ica']} %. {m['nota_ica']}",
+                f"- ICA (coincidencia entre capas): {m['indice_coincidencia_auditoria_ica']} %. {m['nota_ica']}",
                 f"- TCD por dimensiones: {m['tasa_cobertura_dimensiones_tcd']} % ({len(m['dimensiones_evaluadas'])} de 4: {', '.join(m['dimensiones_evaluadas'])})",
                 f"- Latencia total: {m['latencia_total_segundos']:.1f} s"]
         t = m.get("tcd_por_criterios")

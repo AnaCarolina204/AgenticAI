@@ -45,7 +45,7 @@ class MetricasEvaluacionTesis(BaseModel):
     dimensiones_evaluadas: List[str]
     dimensiones_fuera_de_alcance: List[str] = Field(default_factory=list, description="Dimensiones que el proyecto no evalúa (trabajo futuro): no cuentan en el TCD.")
     ica_validado_por_expertos: Optional[float] = Field(default=None, description="Acierto frente a validación experta: no calculable en una auditoría individual (requiere etiquetas de expertos, fase de evaluación).")
-    nota_ica: str = Field(default="El ICA de este dictamen es la coincidencia interna entre la Capa 1 y la Capa 2 (la Capa 1 elige las pruebas que la Capa 2 ejecuta): es un indicador provisional, NO el acierto frente a validación experta.")
+    nota_ica: str = Field(default="El ICA de este dictamen es la coincidencia interna entre la Capa 1 y la Capa 2 (la Capa 1 elige las pruebas que la Capa 2 ejecuta): es un indicador interno de esta ejecución. El ICA frente a auditorías publicadas (criterios reproducidos) se calcula en la validación, no en cada auditoría.")
     tcd_por_criterios: Optional[CoberturaPorCriterios] = Field(default=None, description="Segunda lectura del TCD, por criterios de Hoyos; None si no se calculó la cobertura.")
     detalle_ica: List[str] = Field(
         description="Una línea por prueba reprobada: si la Capa 1 la previó y por qué. Extensión sobre la especificación, para poder auditar el ICA."

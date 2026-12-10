@@ -58,11 +58,11 @@ def _resumen_ejecutivo(plan: _Plan1, reporte: ReporteCapa2Cuantitativo, estado: 
         if qi:
             partes.append(f"Cuasi-identificadores {priv.datasheet_resumen.get('cuasi_identificadores_origen') or 'usados'}: {', '.join(qi)}.")
     partes.append(
-        f"El análisis cualitativo previó el {ica:.1f} % de las pruebas reprobadas (ICA) y se evaluó el {tcd:.0f} % de las dimensiones (TCD)."
+        f"El análisis cualitativo previó el {ica:.1f} % de las pruebas reprobadas (coincidencia entre capas)."
     )
     partes.append(
-        "El ICA aquí es la coincidencia interna entre capas, no el acierto frente a expertos; el proyecto evalúa 2 de las 4 dimensiones "
-        "(equidad y privacidad), por lo que el TCD no puede superar el 50 %."
+        "En esta ejecución el ICA se muestra como coincidencia entre capas; el ICA frente a auditorías publicadas se calcula en la validación. "
+        "El TCD se reporta por criterios de Hoyos en el apartado de métricas."
     )
     partes.append("Los umbrales son convenciones: una alerta es una señal que investigar antes de entrenar, no un veredicto de discriminación.")
     return " ".join(partes)
@@ -170,5 +170,5 @@ def cobertura_por_criterios(cobertura: Optional[dict[str, Any]]) -> Optional[Cob
     return CoberturaPorCriterios(
         criterios_total=int(cobertura["total"]), evaluados=int(cobertura["evaluated"]), evaluados_completos=int(cobertura["evaluated_complete"]),
         porcentaje_con_parciales=round(100.0 * float(cobertura["share_evaluated"]), 2), porcentaje_solo_completos=round(100.0 * float(cobertura["share_evaluated_complete"]), 2),
-        nota="Es la segunda lectura del TCD: proporción de criterios evaluados sobre el total. El TCD de arriba cuenta dimensiones (2 de 4 en el alcance del proyecto). Cuál adoptar lo decide el director.",
+        nota="TCD: proporción de criterios del marco de Hoyos evaluados sobre el total, contando los cubiertos de forma parcial y de forma completa por separado.",
     )
